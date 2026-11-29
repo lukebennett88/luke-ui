@@ -1,16 +1,7 @@
-import {
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	readdirSync,
-	realpathSync,
-	rmSync,
-	writeFileSync,
-} from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createFileSystemGeneratorCache, generateHash } from 'fumadocs-typescript';
+import { join, normalize } from 'node:path';
+import { createFileSystemGeneratorCache } from 'fumadocs-typescript';
 import { createServer } from 'vite-plus';
 import type { ViteDevServer } from 'vite-plus';
 import { expect, test } from 'vite-plus/test';
@@ -20,7 +11,6 @@ import { typeTokensToText } from '../type-tokens.js';
 import { createComponentPropsGenerator } from './create-component-props-generator.js';
 import { createLiveTypescriptGenerator } from './create-live-typescript-generator.js';
 import { remarkWatchTypeTableSources } from './remark-watch-type-table-sources.js';
-import { collectTypescriptSourceGraph } from './typescript-source-graph.js';
 
 const timeout = 60_000;
 
@@ -167,39 +157,6 @@ test('remark watch plugin is a no-op when the MDX compiler has no addDependency'
 		fixture.cleanup();
 	}
 });
-
-test(
-	'live generator cache key includes the installed fumadocs-typescript version',
-	async () => {
-		const fixture = createWatchFixture();
-		const cacheDir = mkdtempSync(join(tmpdir(), 'luke-live-version-'));
-		try {
-			const generator = createLiveTypescriptGenerator({
-				cache: createFileSystemGeneratorCache(cacheDir),
-				tsconfigPath: fixture.tsconfigPath,
-			});
-
-			await generator.generateTypeTable(
-				{ path: fixture.buttonRel, name: 'ButtonProps' },
-				{ basePath: fixture.root },
-			);
-
-			const version = fumadocsTypescriptVersion();
-			const graphHash = collectTypescriptSourceGraph(fixture.buttonPath, buttonSource).hash;
-			const expectedKey = generateHash(
-				`${fixture.buttonPath}:ButtonProps:${graphHash}:${version}:2:`,
-			);
-			const withoutVersion = generateHash(`${fixture.buttonPath}:ButtonProps:${graphHash}:2:`);
-
-			expect(readdirSync(cacheDir)).toContain(`${expectedKey}.json`);
-			expect(readdirSync(cacheDir)).not.toContain(`${withoutVersion}.json`);
-		} finally {
-			rmSync(cacheDir, { recursive: true, force: true });
-			fixture.cleanup();
-		}
-	},
-	timeout,
-);
 
 test(
 	'Vite recompiles MDX when a type-table TypeScript source changes without editing MDX',
@@ -470,27 +427,4 @@ function pressActionDefinitionText(doc: EnrichedGeneratedDoc | undefined) {
 	const tokens = doc?.typeDefinitions?.PressAction?.definition;
 	if (tokens === undefined) return undefined;
 	return typeTokensToText(tokens, { multiline: true });
-}
-
-function fumadocsTypescriptVersion(): string {
-	const entryUrl = import.meta.resolve('fumadocs-typescript');
-	let dir = dirname(fileURLToPath(entryUrl));
-	for (;;) {
-		try {
-			const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
-				name?: string;
-				version?: string;
-			};
-			if (pkg.name === 'fumadocs-typescript' && typeof pkg.version === 'string') {
-				return pkg.version;
-			}
-		} catch {
-			// Keep walking toward the package root.
-		}
-		const parent = dirname(dir);
-		if (parent === dir) {
-			throw new Error('Could not resolve fumadocs-typescript package version');
-		}
-		dir = parent;
-	}
 }

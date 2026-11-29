@@ -1,5 +1,4 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
 	Cache,
@@ -10,13 +9,19 @@ import type {
 } from 'fumadocs-typescript';
 import { createGenerator, createProject, generateHash } from 'fumadocs-typescript';
 import { readFile } from 'node:fs/promises';
-import { collectTypescriptSourceGraph } from './typescript-source-graph.js';
+import {
+	collectTypescriptSourceGraph,
+	hashModuleAndDependencies,
+} from './typescript-source-graph.js';
 
-/** Bump when the live-generator cache payload shape or key inputs change. */
-const LIVE_GENERATOR_CACHE_VERSION = '2';
-
-/** Matches upstream `createGenerator` cache keys so upgrades cannot reuse incompatible output. */
-const FUMADOCS_TYPESCRIPT_VERSION = readFumadocsTypescriptVersion();
+/**
+ * Changes with this module's code or any installed package, including fumadocs-typescript, so
+ * neither can serve output cached by an older version.
+ */
+const CODE_AND_DEPENDENCIES_HASH = hashModuleAndDependencies(
+	fileURLToPath(import.meta.url),
+	fileURLToPath(new URL('../../../../../pnpm-lock.yaml', import.meta.url)),
+);
 
 /**
  * Options for the live generator. Omits `project`: this wrapper owns the TypeScript process and
@@ -35,10 +40,12 @@ type LiveTypescriptPostprocess = (
 interface LiveTypescriptGeneratorInternalOptions extends LiveTypescriptGeneratorOptions {
 	/**
 	 * Runs inside the cache-miss path. Its output must be JSON-serializable and depend only on the
-	 * entry's relative import graph and the code identified by `postprocessKey`.
+	 * entry's relative import graph, installed packages, and the code identified by `postprocessKey`.
 	 */
 	postprocess?: LiveTypescriptPostprocess;
-	/** Changes whenever `postprocess` output could change for the same source graph. */
+	/**
+	 * Changes whenever the `postprocess` code changes. Installed packages are already in the key.
+	 */
 	postprocessKey?: string;
 }
 
@@ -52,8 +59,8 @@ interface LiveTypescriptGeneratorInternalOptions extends LiveTypescriptGenerator
  *    native TypeScript program on the old text — `getSourceFile` sees matching overlay/disk content
  *    and skips a snapshot update.
  *
- * This wrapper keys the cache on a hash of the entry file plus its relative import graph and the
- * installed fumadocs-typescript version, and uses a fresh TypeScript project on each cache miss so
+ * This wrapper keys the cache on a hash of the entry file plus its relative import graph, this
+ * module's code, and the lockfile, and uses a fresh TypeScript project on each cache miss so
  * the program always reads current sources. Creating a project is cheap relative to type
  * collection; cache hits skip that work entirely, including any `postprocess` step, whose output is
  * cached in place of the raw docs. Overlapping cache misses share one
@@ -98,7 +105,7 @@ export function createLiveTypescriptGenerator(
 			storage === null
 				? undefined
 				: generateHash(
-						`${fullPath}:${name ?? ''}:${graphHash}:${FUMADOCS_TYPESCRIPT_VERSION}:${LIVE_GENERATOR_CACHE_VERSION}:${postprocessKey}`,
+						`${fullPath}:${name ?? ''}:${graphHash}:${CODE_AND_DEPENDENCIES_HASH}:${postprocessKey}`,
 					);
 
 		if (storage !== null && cacheKey !== undefined) {
@@ -189,27 +196,4 @@ function createProjectSlot(projectOptions: { tsconfigPath?: string }) {
 			await ensure();
 		},
 	};
-}
-
-function readFumadocsTypescriptVersion(): string {
-	const entryUrl = import.meta.resolve('fumadocs-typescript');
-	let dir = dirname(fileURLToPath(entryUrl));
-	for (;;) {
-		try {
-			const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
-				name?: string;
-				version?: string;
-			};
-			if (pkg.name === 'fumadocs-typescript' && typeof pkg.version === 'string') {
-				return pkg.version;
-			}
-		} catch {
-			// Keep walking toward the package root.
-		}
-		const parent = dirname(dir);
-		if (parent === dir) {
-			throw new Error('Could not resolve fumadocs-typescript package version');
-		}
-		dir = parent;
-	}
 }

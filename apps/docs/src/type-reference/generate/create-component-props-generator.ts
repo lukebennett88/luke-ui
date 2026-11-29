@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { GeneratedDoc, Generator } from 'fumadocs-typescript';
-import { generateHash } from 'fumadocs-typescript';
 import { NATIVE_PROPS_FORWARDING_KEY, renderNativePropsNote } from '../component-prop-groups.js';
 import {
 	filterGeneratedDoc,
@@ -32,29 +31,8 @@ export function createComponentPropsGenerator(
 		...options,
 		// The ts-morph analysis below costs far more than a cache read, so the cache holds its output.
 		postprocess: enrichComponentPropsDocs,
-		postprocessKey: enrichmentCacheKey(),
+		postprocessKey: hashTypescriptSourceGraph(thisModulePath, readFileSync(thisModulePath, 'utf8')),
 	});
-}
-
-/**
- * Changes when the enrichment code or an installed package changes. The analysis resolves types from
- * dependencies such as `react-aria-components`, which the entry's relative import graph does not
- * cover.
- */
-function enrichmentCacheKey(): string {
-	const codeHash = hashTypescriptSourceGraph(thisModulePath, readFileSync(thisModulePath, 'utf8'));
-	const lockfile = readFileIfPresent(
-		fileURLToPath(new URL('../../../../../pnpm-lock.yaml', import.meta.url)),
-	);
-	return generateHash(`${codeHash}:${lockfile ?? ''}`);
-}
-
-function readFileIfPresent(filePath: string): string | undefined {
-	try {
-		return readFileSync(filePath, 'utf8');
-	} catch {
-		return undefined;
-	}
 }
 
 async function enrichComponentPropsDocs(
