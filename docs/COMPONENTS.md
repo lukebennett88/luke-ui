@@ -76,5 +76,5 @@ regenerate the icon masks and the `iconNames` union:
 pnpm --dir packages/@luke-ui/react run generate:icons
 ```
 
-The generated `iconNames` export drives the docs gallery at `/docs/iconography`, so a new icon needs
-no other change.
+The generated `iconNames` export drives the docs gallery at `/components/visuals/icon#icon-gallery`,
+so a new icon needs no other change.

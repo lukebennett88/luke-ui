@@ -17,18 +17,11 @@ description: Build responsive structure with layout utilities and breakpoints.
 | [AspectRatio](/components/layout/aspect-ratio) | Media should fill a locked inline-to-block ratio                 |
 | [ScrollFade](/components/layout/scroll-fade)   | Scrollable content should fade at its edges                      |
 
-Use Grid for a two-dimensional layout with explicit grid structure. Use Stack or Cluster for a
-single-axis layout. Place a child in a Grid with
-[`GridItem`](/components/layout/grid#place-a-child).
+Place a child in a Grid with [`GridItem`](/components/layout/grid#place-a-child).
 
 ## Box
 
-Box is the general layout element. Use it to:
-
-- Provide spacing to child elements.
-- Impose sizing constraints on content.
-- Control layout behaviour within flex containers.
-- Hide content responsively.
+Use Box to pad or constrain content, size a flex item, or hide content at a breakpoint.
 
 ```tsx
 import { Box } from '@luke-ui/react/box';
@@ -38,8 +31,7 @@ import { Box } from '@luke-ui/react/box';
 </Box>;
 ```
 
-Use semantic HTML when no layout properties are needed. Box is a layout tool, not a replacement for
-every element.
+Use semantic HTML when you need no layout properties.
 
 ## Responsive values
 
@@ -104,43 +96,16 @@ in both writing directions without a second layout rule.
 
 ## Visual styles
 
-The layout properties include theme-backed background, border colour, radius, and shadow values,
-plus fixed border width and style values. Typography and interaction states stay with a component
-API. When a custom element that is not a Box needs a visual token, use `vars` from
-`@luke-ui/react/theme`. Semantic values follow the active identity and colour mode, while Luke UI
-defines its spacing scale and typography styles in source.
+Use [Box's visual props](/components/layout/box#visual-styles) for theme-backed backgrounds, border
+colours, radii, and shadows. Place a layout component such as Stack or Grid inside Box when you need
+both visual styles and a dedicated layout. Use
+[`vars`](/docs/styling#use-semantic-variables-for-custom-ui) to apply theme tokens to an element you
+own.
 
 ## Continue learning
 
 <Cards>
-	<Card href="/components/layout/stack" title="Stack">
-		Stack children on the block axis.
-	</Card>
-	<Card href="/components/layout/cluster" title="Cluster">
-		Cluster lays out children on the inline axis with wrapping by default.
-	</Card>
-	<Card href="/components/layout/grid" title="Grid">
-		Lay out children with column tracks, rows, and named areas.
-	</Card>
-	<Card href="/components/layout/lockup" title="Lockup">
-		Place supporting content beside one flexible body.
-	</Card>
-	<Card href="/components/layout/container" title="Container">
-		Constrain content and establish a local size container.
-	</Card>
-	<Card href="/components/layout/bleed" title="Bleed">
-		Extend content beyond the space provided by its parent.
-	</Card>
-	<Card href="/components/layout/aspect-ratio" title="Aspect ratio">
-		Lock media to an inline-to-block ratio.
-	</Card>
-	<Card href="/components/layout/scroll-fade" title="Scroll Fade">
-		Fade scrollable content at its edges.
-	</Card>
-	<Card href="/components/layout/box" title="Box">
-		See the Box example, props, and custom element rendering contract.
-	</Card>
 	<Card href="/docs/styling" title="Styling">
-		Learn where layout utilities sit beside components.
+		Choose between component props, layout utilities, and semantic variables.
 	</Card>
 </Cards>

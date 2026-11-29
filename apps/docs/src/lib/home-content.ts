@@ -19,8 +19,8 @@ export const HOME_SECTIONS: ReadonlyArray<HomeSection> = [
 		title: 'Installation',
 	},
 	{
-		description: 'Composition, styling, layout, typography, and icons.',
-		href: '/docs/composition',
+		description: 'Style components, build layouts, and compose primitives.',
+		href: '/docs/styling',
 		title: 'Foundations',
 	},
 	{

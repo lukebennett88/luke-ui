@@ -16,12 +16,8 @@ pnpm add @luke-ui/react @luke-ui/theme-tactile react-aria-components
 
 ## Set up the theme
 
-The theme's identity class goes on `<html>`, and it must be there before the first paint. How you
-set it depends on whether React renders the whole document.
-
-Luke UI's shared stylesheet paints `<body>` with the theme's surface, text colour, and body font,
-and portals rendered into `<body>` inherit them. Read [Styling](/docs/styling#set-up-static-styles)
-for what else it changes.
+Import the shared stylesheet and the theme stylesheet, and set the Tactile identity class on
+`<html>` in the initial HTML.
 
 ### Single-page apps
 
@@ -72,15 +68,6 @@ Content-Security-Policy: img-src 'self' data:
 
 Without `data:`, the browser blocks the icons and they do not appear.
 
-## Change the theme
-
-Paper uses the same component APIs with a flatter visual treatment. To use it, install
-`@luke-ui/theme-paper`, import its `stylesheet.css` and `fonts.css` instead of Tactile's, and set
-`luke-ui-theme-paper` on `<html>`. Each theme package exports its class as `themeClassName`.
-
-Without `data-color-mode`, the theme follows the system colour mode. Read
-[Applying a theme](/docs/applying-a-theme#choose-a-colour-mode) to set a mode.
-
 ## Continue learning
 
 <Cards>
@@ -91,9 +78,9 @@ Without `data-color-mode`, the theme follows the system colour mode. Read
 		Build responsive structure with Box.
 	</Card>
 	<Card href="/docs/theming" title="Theming">
-		Understand how the theme identity, colour mode, and tokens fit together.
+		Switch themes or choose a colour mode.
 	</Card>
-	<Card href="/components/actions/button" title="Components">
+	<Card href="/components" title="Components">
 		Browse the available components.
 	</Card>
 </Cards>

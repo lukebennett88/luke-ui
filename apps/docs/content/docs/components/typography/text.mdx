@@ -35,10 +35,22 @@ The two props are mutually exclusive. A `Text` `renderRoot` callback must return
 <Text elementType="label">Email address</Text>
 ```
 
-## Typography
+## Typography styles
 
-Pass `typography` to choose a style. `body` is the default. See [Typography](/docs/typography) for
-the full style reference.
+Pass `typography` to choose a font family, size, weight, line height, letter spacing, and trim
+together. `Text` defaults to `body`. Use [Heading](/components/typography/heading#typography) for
+document and section headings. It chooses a style based on the heading level.
+
+| Style                 | Intended use                                              |
+| --------------------- | --------------------------------------------------------- |
+| `caption`             | Ancillary text at the smallest size                       |
+| `label`               | Terse UI and control text at label size with label weight |
+| `body`                | Normal body copy                                          |
+| `lead`                | Larger introductory body copy                             |
+| `heading4`–`heading1` | Visual heading hierarchy                                  |
+| `display`             | Oversized editorial or marketing moments                  |
+
+<ExampleBlock src="text/typography" title="Text: Typography styles" />
 
 <ExampleBlock src="text/lead" title="Text: Lead typography" />
 
@@ -84,6 +96,19 @@ cannot interrupt the surrounding line. Set `shouldDisableTrim` explicitly when y
 the element-type inference.
 
 <ExampleBlock src="text/trim" title="Text: Trimming" />
+
+Use `Text` with `elementType` to apply trim to a custom text element. The style's trim values are
+private to the typography components.
+
+## Fonts
+
+A theme's body font sets `caption`, `label`, `body`, and `lead`. Its optional display font sets
+`heading4` through `heading1` and `display`. All styles use the body font when the theme omits a
+display font. Read [Authoring a theme](/docs/authoring-a-theme#fonts) to set and load both fonts.
+
+Each style trims text using Capsize metrics for the first font in its stack. Trim can be off while a
+fallback font renders during loading. With a system font stack, trim matches the platforms that use
+the font those metrics describe.
 
 ## Truncation
 

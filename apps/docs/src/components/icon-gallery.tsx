@@ -105,7 +105,7 @@ export function IconGallery(): JSX.Element {
 	}
 
 	return (
-		<Stack className="not-prose" gap="space.16">
+		<Stack className="not-prose" gap="space.16" marginBlockStart="space.32">
 			<Lockup
 				className={referenceStyles.filterToolbarCaption}
 				gap="space.12"

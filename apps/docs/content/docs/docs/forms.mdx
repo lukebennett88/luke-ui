@@ -4,9 +4,8 @@ description:
   Build an accessible form from Luke UI's Form and field components, and handle submit and reset.
 ---
 
-A Luke UI form uses [`Form`](/components/forms/form). Compose it from Luke UI fields and buttons.
-Put fields in a layout primitive such as [`Stack`](/components/layout/stack). `Form` is not a layout
-wrapper.
+Wrap fields in [`Form`](/components/forms/form) to share validation settings and submit values.
+Arrange the fields with a layout component such as [`Stack`](/components/layout/stack).
 
 <ExampleBlock src="forms/build-a-form" title="Forms: Build a form" />
 
@@ -27,23 +26,14 @@ A placeholder disappears after someone enters a value. Do not use a placeholder 
 
 ## Descriptions
 
-Pass `description` when someone needs information before they complete a field. Luke UI associates
-the description with its control.
-
-Keep each description to one sentence. Luke UI keeps it visible and associated with the control when
-an error message appears.
+Pass `description` for information someone needs to complete the field. Luke UI keeps the
+description visible and associated with its control when an error appears.
 
 ## Required fields
 
-Requiredness has three parts:
-
-- **Semantics.** Set `isRequired` on each field that must be completed. With native validation, the
-  browser blocks submission while a required field is empty. When `validationBehavior="aria"` is
-  set, the control remains required, but the application or form library handles validation and
-  submission.
-- **Visible marker.** Choose how the label shows that state with `necessityIndicator`.
-- **Accessible name.** Required markers stay visual. Assistive technology reads required state from
-  the control. An optional marker with `'optional-label'` becomes part of the accessible name.
+Set `isRequired` on each field that must be completed. Assistive technology reads the required state
+from the control. With native validation, the browser blocks submission while a required field is
+empty. With `validationBehavior="aria"`, the application or form library decides whether to submit.
 
 Choose a marker with `necessityIndicator`:
 
@@ -51,16 +41,14 @@ Choose a marker with `necessityIndicator`:
 - `'required-label'` adds visible "(required)" after a required label.
 - `'optional-label'` adds "(optional)" after a definitely optional label.
 
-Set `necessityIndicator` on [`Form`](/components/forms/form) to use the same convention across its
-fields. An individual field can override that setting. When neither the field nor its Form specifies
-an indicator, required labels display an asterisk.
+Set `necessityIndicator` on [`Form`](/components/forms/form) to choose a default for its fields. An
+individual field can override it. Required labels show an asterisk by default.
 
-A field with only `aria-label` or `aria-labelledby` shows no marker and gets no "(optional)" suffix.
+Required markers are visual only. The "(optional)" suffix becomes part of the accessible name.
+Indicators apply only to visible labels.
 
 When required fields use an asterisk, explain what the marker means near the start of the form. When
 using `'optional-label'`, explain that fields are required unless marked optional.
-`'required-label'` states requiredness in the label itself, so a separate legend is usually
-unnecessary. The indicator changes the label, not the field's required state.
 
 ## Related fields
 
@@ -81,33 +69,18 @@ For a controlled `CheckboxField` or `SwitchField`, pass `isSelected` and `onChan
 
 ## Submit
 
-Prefer Form's `action` for ordinary submissions. Pass a React Action, often from `useActionState`,
-so the handler receives `FormData` without a submit event. Use the pending flag for the submit
-[`Button`](/components/actions/button). After a successful Action, React resets uncontrolled fields.
-Return server errors from the Action and pass them through `validationErrors`. Read
-[Server validation](/docs/validation#server-validation) for that pattern.
+Give the submit [`Button`](/components/actions/button) `type="submit"`. For ordinary submissions,
+pass a [React Action](https://react.dev/reference/react-dom/components/form#props) to Form's
+`action` so the handler receives `FormData`. After a successful Action, React resets uncontrolled
+fields. See [Server validation](/docs/validation#server-validation) for pending and error states.
 
-Use `onSubmit` when the handler needs the submit event: calling `preventDefault`, reading the form
-element, or wiring a form library. Libraries such as React Hook Form and TanStack Form expect
-`onSubmit`. They own pending state and errors themselves. Read
-[React Hook Form](/docs/react-hook-form) and [TanStack Form](/docs/tanstack-form) for those
-integrations.
-
-React's [form Actions](https://react.dev/reference/react-dom/components/form#props) document
-`action` and pending behaviour in detail.
-
-Give the submit button `type="submit"`.
+Use `onSubmit` when the handler needs the submit event, for example to call `preventDefault` or
+connect a [form library](/docs/form-libraries).
 
 ## Reset
 
-Avoid a `type="reset"` button in ordinary forms. Someone can clear completed work by accident.
-
-When a form needs to restore defaults, a reset control can be appropriate. The browser restores
-uncontrolled fields to their starting values. Controlled fields keep the state React owns, so an
-`onReset` handler must reset that state too.
-
-That is separate from the automatic reset after a successful Action, which restores uncontrolled
-fields without a reset button.
+Use a `type="reset"` button only when restoring defaults is part of the task. The browser resets
+uncontrolled fields to their starting values. Reset controlled values in `onReset`.
 
 ## Fields outside the form element
 
@@ -117,24 +90,14 @@ React subtree, it does not inherit the shared necessity indicator, validation be
 errors. Set `necessityIndicator` and `validationBehavior` on the field itself, and pass server
 errors through its `errorMessage`.
 
-## Validation
-
-Start with native form validation. Read [Validation](/docs/validation) for browser constraints,
-custom rules, server errors, and focus after an unsuccessful submission. When a form library owns
-the form state, read [React Hook Form](/docs/react-hook-form) or
-[TanStack Form](/docs/tanstack-form).
-
 ## Continue learning
 
 <Cards>
 	<Card href="/docs/validation" title="Validation">
 		Validate a field and write the message that names the fix.
 	</Card>
-	<Card href="/docs/react-hook-form" title="React Hook Form">
-		Wire Luke UI fields to React Hook Form.
-	</Card>
-	<Card href="/docs/tanstack-form" title="TanStack Form">
-		Wire Luke UI fields to TanStack Form.
+	<Card href="/docs/form-libraries" title="Form libraries">
+		Connect fields to React Hook Form or TanStack Form.
 	</Card>
 	<Card href="/components/forms/text-input-field" title="Text Input Field">
 		Collect a labelled line of text.
