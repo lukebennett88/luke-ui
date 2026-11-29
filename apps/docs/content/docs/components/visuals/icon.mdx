@@ -4,17 +4,59 @@ description: Show an icon from the Luke UI icon set.
 source: packages/@luke-ui/react/src/exports/icon.ts
 ---
 
-`Icon` shows an icon from the Luke UI set. It takes the colour of the text around it.
-
-See [Iconography](/docs/iconography) for available icons, sizing, colour, and setup.
+`Icon` shows an icon from the Luke UI set. Pass a name from the gallery as `name`.
 
 <ExampleBlock src="icon/basic" layout="centered" title="Icon: Basic" />
 
+## Icon gallery
+
+All icons share a weight and a 24 by 24 grid. The Luke UI stylesheet loads them from `data:` URLs.
+If your application sets a Content Security Policy, see
+[Installation](/docs/installation#content-security-policy).
+
+<IconGallery />
+
+`iconNames` lists the available names in no guaranteed order.
+
+## Size
+
+Pass `xsmall`, `small`, `medium`, or `large` as the `size`. At a 16px root font size, these
+correspond to 16px, 20px, 24px, and 32px. They scale with the root font size.
+
+<ExampleBlock src="icon/sizes" title="Icon: Sizes" />
+
+Controls size the icons inside them, so an icon in a control needs no `size`. A Button and an Icon
+Button use `xsmall`. A field control uses `xsmall` at the `small` control size and `small` at
+`medium`. Elsewhere, the default size is `medium`.
+
+<ExampleBlock src="icon/container-size" layout="centered" title="Icon: Size from a control" />
+
+### Shared size
+
+To give a group of icons the same size, set the `--luke-icon-size` custom property on an element
+around them. `iconSizeVars(size)` returns that property for one of the four sizes. Pass the result
+to the element's `style`, or to the `vars` of a Vanilla Extract style. The nearest element that sets
+the property wins, so an inner group can use another size. An icon that has its own `size` keeps
+that size. [Loading Spinner](/components/feedback/loading-spinner#size) takes its size the same way.
+
+<ExampleBlock src="icon/size-scope" layout="centered" title="Icon: Shared size" />
+
+## Colour
+
+An icon takes the colour of the text around it, including the readable colour a Luke UI background
+sets. To give an icon a semantic colour, wrap it in [Text](/components/typography/text#colour) and
+pass `color` to `Text`.
+
+<ExampleBlock src="icon/colours" title="Icon: Colour" />
+
+An icon that gives information must have a contrast ratio of 3 to 1 or more against its background.
+An icon that only decorates adjacent text has no contrast requirement.
+
 ## Custom icons
 
-Use `createIcon` for a one-off icon that is not in the set, such as a brand mark. It returns an SVG
-component with the same sizing and accessibility behaviour as `Icon`, including the size a control
-or `--luke-icon-size` sets.
+Use `createIcon` for a custom symbol such as a brand mark. It returns an SVG component with the same
+sizing and accessibility behaviour as `Icon`, including the size a control or `--luke-icon-size`
+sets.
 
 <ExampleBlock src="icon/custom" layout="centered" title="Icon: Custom" />
 
@@ -24,11 +66,18 @@ yourself.
 
 ## Accessibility
 
-Pass `title` when an icon conveys meaning without adjacent text, such as a standalone status icon.
-`Icon` then exposes it to assistive technology with `role="img"`. When `title` is omitted, the icon
-is decorative.
+Omit `title` when adjacent text conveys the meaning. The icon is decorative and hidden from
+assistive technology.
 
-Read [Iconography](/docs/iconography#accessibility) for decorative and informative examples.
+<ExampleBlock src="icon/decorative" layout="centered" title="Icon: Decorative" />
+
+Pass `title` when an icon conveys meaning on its own, such as a standalone status icon. `Icon` then
+exposes it to assistive technology with `role="img"`. Leave `aria-hidden` unset so the title stays
+available.
+
+<ExampleBlock src="icon/informative" layout="centered" title="Icon: Informative" />
+
+Use [Icon Button](/components/actions/icon-button) when the icon itself triggers an action.
 
 ## API
 

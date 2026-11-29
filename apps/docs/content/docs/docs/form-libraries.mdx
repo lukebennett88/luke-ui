@@ -1,0 +1,55 @@
+---
+title: Form libraries
+description: Connect Luke UI fields to React Hook Form or TanStack Form.
+---
+
+Set `validationBehavior="aria"` on Luke UI's [`Form`](/components/forms/form) so the library
+receives the submit event even when a field is invalid. Pass the library's current validation
+message to the field's `errorMessage` to show the error and mark the field invalid. Set `isRequired`
+on required fields so the control exposes the required state.
+
+Pass the library's field name as `name`, and connect its value, change handler, and blur handler.
+Checkbox and switch fields take their boolean value through `isSelected`.
+
+## React Hook Form
+
+Wrap each field in `Controller`. Pass `field.value`, `field.onChange`, and `field.onBlur` to the
+control, and use `fieldState.error?.message` for `errorMessage`. Pass `form.handleSubmit(onSubmit)`
+to Form's `onSubmit`.
+
+React Hook Form uses `field.ref` to focus the first invalid control on submit. Pass it to `inputRef`
+on [`TextInputField`](/components/forms/text-input-field#api) and to `triggerRef` on
+[`SelectField`](/components/forms/select-field#api). Check each component's API for the prop that
+reaches its control. A primitive such as `ComboboxInput` takes `ref` directly.
+
+<ExampleBlock src="forms/react-hook-form" title="Form libraries: React Hook Form text fields" />
+
+<ExampleBlock
+	src="forms/react-hook-form-checkbox"
+	title="Form libraries: React Hook Form checkbox"
+/>
+
+## TanStack Form
+
+Wrap each field in `form.Field`. Pass `field.state.value`, `field.handleChange`, and
+`field.handleBlur` to the control. Pass the current message from `field.state.meta.errors` to
+`errorMessage`. In Form's `onSubmit`, call `event.preventDefault()` and then `form.handleSubmit()`.
+
+TanStack Form leaves focus where it is after an invalid submission. Use `onSubmitInvalid` to focus
+the first invalid control. The examples use a ref to the form to find the control marked
+`aria-invalid` or the focusable control inside an invalid group.
+
+<ExampleBlock src="forms/tanstack-form" title="Form libraries: TanStack Form text fields" />
+
+<ExampleBlock src="forms/tanstack-form-checkbox" title="Form libraries: TanStack Form checkbox" />
+
+## Continue learning
+
+<Cards>
+	<Card href="/docs/forms#required-fields" title="Required fields">
+		Mark required fields and choose how to label them.
+	</Card>
+	<Card href="/docs/validation" title="Validation">
+		Show validation messages and manage focus after submission.
+	</Card>
+</Cards>

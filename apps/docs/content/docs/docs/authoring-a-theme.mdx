@@ -33,9 +33,7 @@ be omitted. How each colour treats them differs:
 - `accent`, `info`, `success`, `warning`, `danger`, `neutral`, and `surface.base` adapt one string
   to each mode: they keep its hue, choose a lightness for the mode, and may reduce its chroma to fit
   sRGB. A missing side is adapted from the side you set. Omitted optional chromatic roles use
-  curated defaults for both modes. A status role with one authored side previously used a default
-  for the other mode, while a single string was used unchanged in both modes. To preserve either
-  behaviour, set explicit `light` and `dark` values. For a single string, use that value for both.
+  curated defaults for both modes.
 - `focus` and `backdrop` use one string as written in both modes. A missing side uses Luke UI's
   default for that mode.
 - `surface.subdued` and `surface.raised` take only the object, because one value cannot suit both
@@ -83,7 +81,7 @@ no `@font-face` rule, so the browser does not download the font. Load every font
 theme uses, with your own `@font-face` rules or a package such as Fontsource. The `family` stack
 must name the family that the `@font-face` rule declares. For example, `@fontsource-variable/inter`
 declares `'Inter Variable'`. Until a font loads, text renders in the next font of the stack. Read
-[Typography](/docs/typography#fonts) for how that affects trims.
+[Fonts in the Text guide](/components/typography/text#fonts) for how that affects trims.
 
 `typography.fontWeight` sets the `body`, `label`, `heading`, and `emphasis` weights, which default
 to 400, 500, 600, and 700. Keep `label` at least 100 heavier than `body`. A low-prominence text Link
@@ -98,10 +96,9 @@ than 100 above `body`.
 neutral colour.
 
 Every other surface is a fixed lightness offset from `base` for the mode. Set `subdued` or `raised`
-when a default does not suit the theme. Raised is shared by elevated inline and detached content.
-Choose borders and shadow separately. A raised surface does not add either. Luke UI maps an authored
-colour into the sRGB gamut but never changes its lightness to pass contrast. If a surface fails
-[contrast validation](#contrast-validation), set it explicitly or choose a different value.
+when a default does not suit the theme. Luke UI maps an authored surface colour into the sRGB gamut
+and keeps its lightness. If a surface fails [contrast validation](#contrast-validation), set it
+explicitly or choose a different value.
 
 ## Compose a theme
 
@@ -197,9 +194,7 @@ does the same over the surfaces and subtle backgrounds. A `shadow` or `controlFi
 toward that, so a flat theme still shows every state. Whether a state looks raised or recessed is up
 to your materials. If your surfaces leave no tint that is both visibly different and readable,
 `defineTheme` throws `ThemeInteractionTintError`, naming the mode and the limiting pair. Move the
-surface or subtle background it names. The
-[generation guide](https://github.com/lukebennett88/luke-ui/blob/main/packages/@luke-ui/react/src/theme/README.md#interaction-states)
-describes how the states are generated.
+surface or subtle background it names.
 
 At 3:1, against every surface:
 
@@ -227,26 +222,17 @@ on-solid text checks already hold at 4.5:1 against the solid.
 If any pair fails, `defineTheme` throws `ThemeContrastError` instead of returning CSS. Its
 `failures` array names the colour mode, foreground and background tokens with their states, achieved
 ratio, and required ratio for every failing pair. Validation uses the final rounded colours mapped
-into the sRGB gamut. Custom themes that previously compiled may fail the cross-role subtle checks.
-Adjust the authored sources or surfaces to satisfy every pairing. The compiler does not repair
-cross-role failures.
+into the sRGB gamut. Adjust the authored sources or surfaces to satisfy every pairing.
 
 Validation guarantees the token colours above. It does not see `controlFinish`. A solid or standard
 control paints its finish over its fill and under its text (a hovered or pressed low Button over a
 solid fill does too), so a highlight on a dark fill, or a shade on a light one, lowers the text's
 contrast. Keep each finish faint enough that the text still reaches 4.5:1 over it.
 
-Luke UI checks the rendered result for Paper and Tactile in a separate test that runs in Chromium.
-For all six roles, in light and dark mode, it paints the solid fill, its `controlFinish` rung, and
-the `onSolid` text for rest, hover, and pressed. It then measures the contrast of the text colour
-against every pixel behind the text, so a gradient that fails only in the middle fails the test.
-That check is a guarantee for the bundled themes, and the repository's
-[test guide](https://github.com/lukebennett88/luke-ui/blob/main/docs/TESTING.md#material-contrast)
-shows how to run it on yours from a Luke UI checkout. It also measures high, standard and low
-Buttons, at the medium and small sizes, over the page surfaces and every role's solid fill, in rest,
-hover and pressed, and requires 4.5:1 for each label. It covers those Button labels only. It does
-not cover other layering you apply to a finish, text sizes with different thresholds, disabled
-controls, or forced colours, and a pass does not make any other composition accessible.
+Luke UI tests rendered text contrast across finishes for Paper and Tactile. Use the
+[material contrast test guide](https://github.com/lukebennett88/luke-ui/blob/main/docs/TESTING.md#material-contrast)
+to run the same checks on your theme. Check any additional layering, text or states in your
+application separately.
 
 Role borders, such as `color.border.accent`, and `color.border.decorative` never fail validation.
 Never rely on one alone to show a required state such as selected, invalid, or checked. Pair it with
@@ -265,7 +251,7 @@ solid's lightness until `onSolid` text reaches 4.5:1.
 ## Continue learning
 
 <Cards>
-	<Card href="/docs/applying-a-theme" title="Applying a theme">
+	<Card href="/docs/theming" title="Theming">
 		Load the stylesheet, set the identity class, and handle colour mode.
 	</Card>
 	<Card href="/docs/token-reference" title="Token reference">

@@ -3,14 +3,12 @@ title: Validation
 description: Validate a form field, and write the message that tells someone how to fix it.
 ---
 
-Every Luke UI form field can report a problem. An invalid field takes the danger border colour and
-renders a message beneath the control.
+Pair an invalid field with a message that explains how to fix the value.
 
 <ExampleBlock src="forms/validation" title="Validation: Invalid fields" />
 
-Pass `errorMessage` for a controlled error from a form library, your server, or your own state. The
-field is invalid as soon as you pass a non-empty message. When the field should generate its own
-message instead, from a constraint or a `validate` rule, leave `errorMessage` out entirely.
+Pass a non-empty `errorMessage` to mark a field invalid and show a controlled error. Leave
+`errorMessage` out to let a constraint or `validate` rule supply the message.
 
 ## Let the browser validate
 
@@ -23,26 +21,16 @@ normally appear after someone blurs a field or submits the form.
 
 <ExampleBlock src="forms/constraint-validation" title="Validation: Constraint validation" />
 
-Native validation is the default. It prevents form submission when a field fails validation, so a
-form-library submit handler never runs.
-
-Set `validationBehavior="aria"` on [`Form`](/components/forms/form) when a form library owns
-validation. This lets the library receive the submit event and decide whether the form is valid. An
-individual field can override the Form setting.
+Native validation is the default. The browser blocks submission when a field fails validation. See
+[Form libraries](/docs/form-libraries) to let a library handle submission and errors.
 
 ### Native validation messages
 
 Constraint messages come from the browser. They follow the browser or operating system language
 setting.
 
-Keep the browser message when it matches the product language and names the fix clearly enough. Pass
-your own copy when the message must use the field's wording, match a style guide, or name a product
-rule the browser cannot describe.
-
-On composed fields such as `TextInputField`, `errorMessage` is React content for a controlled error.
 To customise a constraint message from the field's validity state, compose the
-[field primitives](/components/primitives/field) and pass a render function to `FieldError`. For a
-rule the browser cannot check, prefer `validate` on the field instead.
+[field primitives](/components/primitives/field) and pass a render function to `FieldError`.
 
 ## Custom validation
 
@@ -59,11 +47,8 @@ messages with spaces rather than rendering a list.
 
 ## Realtime validation
 
-Pass a controlled `errorMessage` for feedback that must update on every keystroke, such as password
-strength. You decide validity here, not the field. Make the field controlled with `value` and
-`onChange`, and compute `errorMessage` from that value on every render. An absent message keeps the
-field valid, so `undefined`, `null`, `false`, and an empty string all mean no error. The message
-appears when the application supplies a non-empty value and clears when that message is removed.
+For feedback on each keystroke, control the field with `value` and `onChange` and compute
+`errorMessage` from the current value. Pass `undefined` when the value passes your rule.
 
 ```tsx
 const [password, setPassword] = useState('');
@@ -78,15 +63,6 @@ const isTooShort = password.length > 0 && password.length < 12;
 />;
 ```
 
-## Form libraries
-
-Pass the library's current error message as `errorMessage`. The field goes invalid as soon as the
-library reports one, and clears once the library clears it. Set `validationBehavior="aria"` on
-`Form` so native validation does not block the library's submit handler.
-
-Read [React Hook Form](/docs/react-hook-form) and [TanStack Form](/docs/tanstack-form) for the full
-setup.
-
 ## Server validation
 
 Pass server errors through Luke UI's [`Form`](/components/forms/form) as `validationErrors`, keyed
@@ -95,17 +71,16 @@ the value is committed, for example when the field blurs after an edit.
 
 A React Action can return those errors with the submitted values. Pass the Action to Form's
 `action`, feed `validationErrors` from `useActionState`, and restore each field with `defaultValue`
-so values survive an unsuccessful response. After a successful Action, React resets uncontrolled
-fields. Pass the pending state to the submit [`Button`](/components/actions/button).
+so values survive an unsuccessful response. Pass the pending state to the submit
+[`Button`](/components/actions/button).
 
 <ExampleBlock src="forms/server-validation" title="Validation: Server errors" />
 
 Try the username `admin` to see a server error. Change the value and leave the field to clear it,
 then choose another name to submit successfully.
 
-A non-empty field-level `errorMessage` overrides that field's entry in `validationErrors`. Clearing
-the field error reveals the outstanding server error if the value has not been committed. Committing
-a new value also clears that field's server error.
+A non-empty field-level `errorMessage` takes precedence over that field's entry in
+`validationErrors`. Clearing the field error reveals any outstanding server error.
 
 ## Focus after validation
 
@@ -118,25 +93,18 @@ move, then move focus yourself. See
 [React Aria's Form focus management](https://react-aria.adobe.com/Form#focus-management) for an
 error-summary pattern.
 
-Server errors from `validationErrors` appear after the Action returns. They do not use that
-invalid-event focus path. Form libraries often manage focus themselves. Read
-[React Hook Form](/docs/react-hook-form#focus-the-first-invalid-field) when that library owns
-validation.
+Server errors from `validationErrors` appear after the Action returns. Move focus yourself if
+someone needs to be directed to those errors. See [Form libraries](/docs/form-libraries) for focus
+after library validation.
 
 ## Always pair an invalid field with a message
 
-An error message reports the problem when someone cannot distinguish the danger border from the
-resting border. It shows an error icon before its text.
-
-Give every invalid field a message, as WCAG 1.4.1 Use of Colour requires. Let a constraint or
-`validate` generate the message, or pass your own through `errorMessage`. The primitive roots take
-`isInvalid` directly, so pair that state with a message yourself.
+When you set `isInvalid` on a primitive root, provide a message so the error is identifiable without
+relying on the border colour.
 
 ## Write the message
 
-An error message has two jobs: name the problem, and name the fix.
-
-`errorMessage` takes any React content, so a message with a link or emphasis works directly.
+`errorMessage` accepts React content, including a link or emphasis.
 
 | Instead of             | Write                                  |
 | ---------------------- | -------------------------------------- |
@@ -144,12 +112,8 @@ An error message has two jobs: name the problem, and name the fix.
 | This field is required | Choose a country.                      |
 | Error                  | Passwords need at least 12 characters. |
 
-- Say what to do next, not only what went wrong. "Choose a delivery date" beats "No date selected".
-- Use the field's own words. If the label says "Country", the message says country, not region.
-- Keep it to one sentence. A long message pushes the rest of the form down the page.
-- Describe what is wrong with the value. Do not blame the reader. "Enter a date after today" rather
-  than "You entered an invalid date".
-- Repeat anything someone needs from `description`. They may never look back up.
+Give one action using the field's own terms, and repeat any details from its `description` needed to
+fix the value.
 
 ## Continue learning
 
@@ -157,11 +121,8 @@ An error message has two jobs: name the problem, and name the fix.
 	<Card href="/docs/forms" title="Forms">
 		Build a form from Luke UI Form and fields.
 	</Card>
-	<Card href="/docs/react-hook-form" title="React Hook Form">
-		Hand validity to React Hook Form with validationBehavior.
-	</Card>
-	<Card href="/docs/tanstack-form" title="TanStack Form">
-		Hand validity to TanStack Form with validationBehavior.
+	<Card href="/docs/form-libraries" title="Form libraries">
+		Connect field errors to React Hook Form or TanStack Form.
 	</Card>
 	<Card href="/components/forms/text-input-field" title="Text Input Field">
 		See labels, required markers, and error messages on a field.

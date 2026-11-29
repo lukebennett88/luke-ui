@@ -1,69 +1,62 @@
 ---
 title: Theming
-description: Understand how the theme identity, colour mode, and tokens fit together.
+description: Choose a theme, set its identity class, and control the document's colour mode.
 ---
 
 A theme supplies the semantic values used by Luke UI components and custom UI. It is static CSS and
-does not change component behaviour.
+needs no provider.
 
-## Theme foundations
+## Use one identity class
 
-A theme is a stylesheet and an identity class. The stylesheet declares the theme's semantic values
-for the element that carries its identity class, and that class belongs on `<html>`. A document uses
-one theme at a time.
+Load the shared Luke UI stylesheet and a theme stylesheet, then set the theme's identity class on
+`<html>`. See [Installation](/docs/installation#set-up-the-theme) for the imports and root layout
+examples.
 
-Luke UI provides two themes as separate packages, `@luke-ui/theme-tactile` and
-`@luke-ui/theme-paper`. A product can also compile its own theme with
-[`defineTheme`](/docs/authoring-a-theme).
+Luke UI provides Tactile and Paper. To use Paper, install `@luke-ui/theme-paper`, import its
+`stylesheet.css` and `fonts.css` in place of Tactile's, and set `luke-ui-theme-paper` on `<html>`.
+Each theme package exports its identity class as `themeClassName`. For a custom theme, see
+[Authoring a theme](/docs/authoring-a-theme).
 
-The shared stylesheet, `@luke-ui/react/stylesheet.css`, sets the document baseline from the theme's
-tokens. It carries no theme identity.
+Set exactly one identity class on `<html>`. An identity class on any other element has no effect. To
+switch between loaded themes at runtime, replace the existing identity class. If two identity
+classes are present, stylesheet order determines which values win.
 
-Each theme includes light and dark colour values. Without an explicit `data-color-mode`, the
-document follows the system preference. `data-color-mode` on `<html>` fixes the mode for the whole
-document.
+## Choose a colour mode
 
-Read [Applying a theme](/docs/applying-a-theme) for the exact imports, classes, and colour-mode
-rules.
+Without a colour mode, the document follows the system preference, and changes with it live. Set
+`data-color-mode="light"` or `data-color-mode="dark"` on `<html>` to fix the mode for the whole
+document, as in `<html class="luke-ui-theme-tactile" data-color-mode="dark">`.
 
-## Component variants
+The theme sets the native `color-scheme` property for each mode. Browser controls and scrollbars
+then match the Luke UI content.
 
-Components define the choices available within the theme. For example, Button owns its appearance,
-tone, prominence, size, and interaction behaviour. The theme supplies the semantic values behind
-those choices.
+System mode exists only at the document level, and it means no attribute. When a preference control
+offers "System", remove `data-color-mode` from `<html>`. Do not resolve the preference to `light` or
+`dark` yourself, because the attribute would then stop following a later system change. Only
+lowercase `light` and `dark` are valid values.
 
-```tsx
-import { Button } from '@luke-ui/react/button';
+## Set the mode before first paint
 
-function SaveButton() {
-	return <Button prominence="high">Save changes</Button>;
-}
-```
+Put the identity class, and any mode you know in advance, in the initial HTML. When the mode comes
+from a preference stored in the browser, set it with an inline script in `<head>`, before the page
+paints. The script sets `data-color-mode` only for an explicit choice.
 
-Prefer component props over custom CSS. Author a theme when the product needs a different visual
-foundation across the system.
+<SourceCodeBlock src="theming/color-mode-script" />
 
-## Semantic tokens
-
-The active theme exposes a typed, public `vars` contract. Use it when a custom element sits beside
-Luke UI components.
-
-Read [Token reference](/docs/token-reference) for the full contract. Read [Colour](/docs/color) for
-the semantic roles it exposes.
+In a single-page app, put the same script in a `<script>` element in the `<head>` of `index.html`.
+In a framework that renders `<html>`, set `suppressHydrationWarning` on it, because the script
+changes `<html>` before React hydrates it.
 
 ## Continue learning
 
 <Cards>
-	<Card href="/docs/applying-a-theme" title="Applying a theme">
-		Load the CSS, set the identity class, and choose colour modes.
+	<Card href="/docs/authoring-a-theme" title="Authoring a theme">
+		Create a product-owned stylesheet.
 	</Card>
 	<Card href="/docs/color" title="Colour">
 		Choose semantic surfaces and roles for custom UI.
 	</Card>
-	<Card href="/docs/authoring-a-theme" title="Authoring a theme">
-		Compile a product-owned stylesheet from a curated `defineTheme` input.
-	</Card>
 	<Card href="/docs/token-reference" title="Token reference">
-		Browse the public semantic CSS variables for custom UI.
+		Browse the public tokens supplied by the active theme.
 	</Card>
 </Cards>

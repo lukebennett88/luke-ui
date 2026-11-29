@@ -1,52 +1,28 @@
 ---
 title: Styling
-description:
-  Choose component props, recipes, layout utilities, variables, or themes. Do not override
-  internals.
+description: Style components, compose primitives, and build custom UI with semantic tokens.
 ---
 
-Luke UI ships static CSS. It does not inject styles at runtime. Import the shared stylesheet and a
-theme stylesheet once. Then use component props for the variations each component supports.
+Luke UI ships static CSS. Follow [Installation](/docs/installation#set-up-the-theme) to import the
+shared stylesheet and a theme.
 
 ## Choose a styling approach
 
-Work from the most specific public API to the broadest one.
-
 1. Use a component's props for its supported appearance, size, state, and behaviour.
-2. Use layout utilities for spacing, sizing, and responsive structure around components.
-3. Use semantic variables for application-owned custom UI when no component fits.
-4. Author a custom theme when the product needs a different visual foundation everywhere.
-
-Read [Composition](/docs/composition) when the choice is between a component and a documented
-primitive rather than between styling mechanisms.
-
-| Guidance | Practices                                                                                  |
-| -------- | ------------------------------------------------------------------------------------------ |
-| Do       | Use a supported component prop for its appearance, size, state, or behaviour.              |
-| Do       | Use a layout utility for its element contract, and `vars` for application-owned custom UI. |
-| Don't    | Target generated selectors or undocumented state attributes.                               |
-
-Do not override component recipe selectors or target state attributes unless the component documents
-that attribute as part of its supported DOM contract. Many React Aria attributes are implementation
-details and can change without a migration path. When a component deliberately exposes a state
-attribute for styling or integration, treat it as public for that component only.
-
-### Start with component props
-
-Component props cover supported variants, states, and behaviour. The active identity supplies
-semantic colours, font roles, radii, and shadow. Luke UI defines its type and spacing scale in
-source.
+2. Use layout utilities for spacing, sizing, and responsive structure, and Box for visual styles.
+3. Use semantic variables for application-owned custom UI.
+4. Author a custom theme to change the product's visual foundation.
 
 <SourceCodeBlock src="styling/component-props" />
 
+Style through the component's public API, including any state attributes its guide documents.
+Generated selectors and undocumented attributes such as `data-focus-visible` and `data-pressed` can
+change.
+
 ### Apply a component recipe
 
-Import a recipe when you own the element and need that component's visual treatment. Use the
-component when you want its behaviour as well.
-
-Use a recipe only when the component cannot render the element you need to style. For button-shaped
-navigation, prefer [`Link`](/components/actions/link) with `appearance="button"` over applying
-`buttonRecipe` to an anchor.
+Use a recipe when you own the element and need the component's visual treatment. For button-shaped
+navigation, use [`Link`](/components/actions/link) with `appearance="button"`.
 
 Each recipe lives on the component or primitive entrypoint that owns it. Import `buttonRecipe` from
 `@luke-ui/react/button`. There is no `@luke-ui/react/recipes` barrel.
@@ -69,9 +45,6 @@ const variants: ButtonRecipeVariants = {
 const className = buttonRecipe({ ...variants, className: 'my-class' });
 ```
 
-Recipes that style a component's private multi-part anatomy stay package-private. Compose the public
-primitives instead of importing those recipes.
-
 A primitive's recipe imports from the primitive's entrypoint. `textInputRecipe` styles an input you
 own:
 
@@ -81,29 +54,25 @@ import { textInputRecipe } from '@luke-ui/react/primitives/text-input';
 <input aria-label="Example input" className={textInputRecipe({ size: 'medium' })} />;
 ```
 
-Do not import a recipe to restyle a Luke UI component from the outside. Use the component's props
-for supported variation.
-
 ### Use layout components for structure
 
-`Box` and the other layout components handle spacing, sizing, positioning, and responsive structure
-around components. They do not set semantic colour, typography, or pseudo states. Read
-[Layout](/docs/layout) for the full API.
+Use [Layout](/docs/layout) to choose a component for spacing, sizing, positioning, and responsive
+structure. Use [Box's visual props](/components/layout/box#visual-styles) to set a theme-backed
+background, border colour, radius, or shadow.
 
 ### Size elements outside the utility values
 
-Layout sizing props accept keywords such as `100%` and `fit-content`, and `maxInlineSize` accepts
-the `container.*` presets. They do not accept arbitrary lengths. Put a fixed length on `style`. For
-a size that changes at a breakpoint, write CSS with a `@container` query built from `breakpoints` in
-`@luke-ui/react/theme`, then pass it as `className`.
+For a size outside the [layout values](/docs/layout#spacing-and-sizing), put a fixed length on
+`style`. For a size that changes at a breakpoint, write a `@container` query using `breakpoints`
+from `@luke-ui/react/theme` and pass the class as `className`.
 
 <SourceCodeBlock src="styling/responsive-size.css.ts" />
 
 <SourceCodeBlock src="styling/responsive-size" />
 
-An unnamed `@container` query measures the nearest ancestor size container, the same one responsive
-layout props use. That is the document root unless a `Container` sits closer. Do not swap it for a
-`@media` query, which measures the viewport instead.
+Use an unnamed `@container` query to match
+[responsive layout props](/docs/layout#responsive-values). Both measure the nearest ancestor size
+container.
 
 ### Use semantic variables for custom UI
 
@@ -121,22 +90,58 @@ A background you set with `vars` does not set the text colour for `Text` inside 
 colour in the same rule. Use a `Box` `backgroundColor` when the element should set it for you. Read
 [Colour](/docs/color#custom-surfaces) for the difference.
 
-The token contract is public. Component selectors, generated palette values, and theme
-implementation details are not. See the [token reference](/docs/token-reference) for the full
-contract.
-
 ### Change the visual foundation with a custom theme
 
-Use a [custom theme](/docs/authoring-a-theme) when a product needs a different identity, typeface,
-or semantic colour system. `defineTheme` produces a static stylesheet for the full semantic contract
-from a curated accent and neutral character. It is not a per-component override tool.
+Use [`defineTheme`](/docs/authoring-a-theme) to build a static theme stylesheet when a product needs
+its own typeface or semantic colours.
+
+## Compose a custom component
+
+Start with the component that provides the behaviour and accessibility you need. Reach for a
+documented primitive when its component's props do not fit. For example, use the
+[Button primitive](/components/primitives/button#composition) to change Button's child layout or
+[pending treatment](/components/primitives/button#pending).
+
+<SourceCodeBlock src="styling/primitive" />
+
+### Compose a field
+
+Start with the control's semantic root, such as
+[`TextInputRoot`](/components/primitives/text-input#choosing-a-composition) or
+[`ComboboxRoot`](/components/primitives/combobox#anatomy). Its documented parts connect the label,
+description, and error to the control. Use [`Field`](/components/primitives/field) inside the root
+for the standard field layout.
+
+<ExampleBlock src="composition/amount-field" title="Styling: Compose a field" />
+
+For a layout with a label beside a switch, place `FieldLabel` and `FieldDescription` inside
+`SwitchRoot`. The root names and describes the control without explicit IDs. See
+[Labels from the layout](/components/primitives/switch#labels-from-the-layout).
+
+Follow the primitive's documented structure and keep its accessible name, keyboard behaviour, and
+focus behaviour. Use ordinary React elements for surrounding content.
+
+### Style from interaction state
+
+Use a state-aware `className` or `style` callback to change a primitive's visual feedback while
+keeping its root and semantics.
+
+<ExampleBlock src="composition/animated-button" title="Styling: Style from interaction state" />
+
+Use [Link](/components/actions/link) or [IconLink](/components/actions/icon-link) for navigation.
+
+### Choose or own the rendered element
+
+Use `elementType` to choose a supported element. Use `renderRoot` when a callback must own the
+element and its DOM attributes. Pass one prop on components that expose both, such as
+[Box](/components/layout/box#own-the-rendered-element) and
+[Text](/components/typography/text#element-type). Use
+[Heading's resolved tag](/components/typography/heading#heading-level) when a callback owns a
+heading.
 
 ## Set up static styles
 
-Read [Applying a theme](/docs/applying-a-theme) for stylesheet imports, the identity class, and
-colour modes.
-
-The shared stylesheet gives the whole document a small baseline:
+The shared stylesheet sets document-wide defaults.
 
 - **Document.** `<body>` gets the theme's base surface, text colour, accent colour, and body font, a
   unitless `1.5` line height, and no margin. Its background fills the page, including short pages
@@ -149,14 +154,8 @@ The shared stylesheet gives the whole document a small baseline:
 - **Container queries.** The root element is an inline-size container, so an unnamed `@container`
   query measures the page width.
 
-Everything else keeps its browser presentation. Headings keep their sizes, lists keep their markers,
-and paragraphs, tables, and native buttons keep their spacing. Luke UI components keep their own
-appearance beside native markup. The stylesheet does not change animations, including under reduced
-motion. Each Luke UI component adapts its own motion.
-
-Override any of these defaults with your own CSS, for example a `body` rule in your stylesheet.
-Component state attributes such as `data-focus-visible` and `data-pressed` are implementation
-details, not styling hooks.
+Native elements keep their browser presentation beyond this baseline. Luke UI components draw their
+own appearance and adapt their motion to reduced-motion preferences.
 
 ## Use application CSS alongside Luke UI
 
@@ -190,10 +189,8 @@ markers outside `Prose`.
 
 ### Application styles
 
-Tailwind utilities, CSS Modules, and application CSS work well for application-owned layout and
-custom elements. Put Tailwind classes on surrounding elements or `Box`. Use CSS Modules or
-application styles with public semantic variables for custom UI. Unlayered application CSS sits
-outside Luke UI's layers, so do not use it to reach into a component's internal DOM.
+Put Tailwind classes on surrounding elements or `Box`. Use CSS Modules or application styles with
+public semantic variables for custom UI.
 
 ```tsx
 import { Box } from '@luke-ui/react/box';
@@ -203,9 +200,8 @@ import { Box } from '@luke-ui/react/box';
 </Box>;
 ```
 
-When a CSS Module or application stylesheet needs a token, use the stable `--luke-*` variable listed
-in the [token reference](/docs/token-reference). Do not couple application CSS to undocumented
-selectors or implementation attributes.
+Use the `--luke-*` variables in the [token reference](/docs/token-reference) for theme tokens in
+CSS.
 
 ## Continue learning
 
@@ -213,13 +209,7 @@ selectors or implementation attributes.
 	<Card href="/docs/layout" title="Layout">
 		Use Box and layout components for responsive structure.
 	</Card>
-	<Card href="/docs/color" title="Colour">
-		Choose semantic surfaces and roles for custom UI.
-	</Card>
-	<Card href="/docs/token-reference" title="Token reference">
-		Browse every public semantic CSS variable.
-	</Card>
-	<Card href="/docs/authoring-a-theme" title="Author a theme">
-		Create a product-owned visual foundation when the bundled identities do not fit.
+	<Card href="/docs/theming#choose-a-colour-mode" title="Theming">
+		Choose a colour mode for the document.
 	</Card>
 </Cards>
