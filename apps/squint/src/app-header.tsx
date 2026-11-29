@@ -25,13 +25,18 @@ export function AppHeader({
 			href={window.location.pathname}
 			prominence="low"
 		>
-			<span className={styles.brand}>
-				{/* The name beside it says it all, so the logo is decoration. */}
-				<img alt="" className={styles.logo} height={28} src={logo} width={28} />
-				<Text color="primary" fontWeight="emphasis" typography="label">
-					Squint
-				</Text>
-			</span>
+			{/* A block-level Lockup keeps the link free of a line box, so the wordmark centres in the bar. */}
+			<Lockup gap="space.8" railAlignment="center">
+				<LockupRail>
+					{/* The name beside it says it all, so the logo is decoration. */}
+					<img alt="" className={styles.logo} height={28} src={logo} width={28} />
+				</LockupRail>
+				<LockupBody>
+					<Text color="primary" elementType="div" fontWeight="emphasis" typography="label">
+						Squint
+					</Text>
+				</LockupBody>
+			</Lockup>
 		</Link>
 	);
 

@@ -56,12 +56,12 @@ export type StageProps = {
 	regions: ReadonlyArray<DiffRegion> | undefined;
 	/** The element that scrolls a capture wider than the stage sideways. */
 	scrollerRef: RefObject<HTMLDivElement | null>;
-	/** Where Compare's divider sits, as a percentage from the start: Expected before it, Actual after. */
+	/** Where Compare's divider sits, as a percentage from the start: Before ahead of it, After past it. */
 	split: number;
 	zoom: Zoom;
 };
 
-/** Actual at fit width, or Before and After with a movable divider in the same viewport. */
+/** After at fit width, or Before and After with a movable divider in the same viewport. */
 export function Stage(props: StageProps) {
 	const { activeRegion, activeRegionRef, baseUrl, capture, isChangedSinceViewed, metrics } = props;
 	const { onSplit, regions, scrollerRef, split, zoom } = props;
@@ -91,9 +91,9 @@ export function Stage(props: StageProps) {
 	};
 	const label = (() => {
 		if (isCompare) return 'Before and After';
-		if (capture.status === 'removed') return 'Before · Removed';
-		if (capture.status === 'added') return 'Actual · Added';
-		return 'Actual';
+		if (capture.status === 'removed') return 'Removed';
+		if (capture.status === 'added') return 'Added';
+		return 'After';
 	})();
 	const isScrollable = box.width > availableWidth;
 	const isPannable = isScrollable || box.height > metrics.screenHeight;
@@ -139,10 +139,15 @@ export function Stage(props: StageProps) {
 
 	return (
 		<div className={styles.stage}>
-			<div aria-hidden className={styles.compareLabels} style={{ inlineSize: visibleWidth }}>
-				<span className={cx(styles.chip, styles.compareChip)}>{isCompare ? 'Before' : label}</span>
-				{isCompare ? <span className={cx(styles.chip, styles.compareChip)}>After</span> : null}
-			</div>
+			{/* A changed capture shows After unless it says otherwise, so only the other views are named. */}
+			{label === 'After' ? null : (
+				<div aria-hidden className={styles.compareLabels} style={{ inlineSize: visibleWidth }}>
+					<span className={cx(styles.chip, styles.compareChip)}>
+						{isCompare ? 'Before' : label}
+					</span>
+					{isCompare ? <span className={cx(styles.chip, styles.compareChip)}>After</span> : null}
+				</div>
+			)}
 			{/* Mouse drag supplements the scroller's native keyboard and touch panning. */}
 			{/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
 			<div
@@ -281,7 +286,7 @@ function CaptureImage(props: CaptureImageProps) {
 			    rather than showing the image underneath, so growth and shrinkage stay visible. */}
 			{clip ? <span aria-hidden className={styles.compareBlank} style={clip} /> : null}
 			<img
-				alt={`${clipStart === undefined && kind === 'actual' ? 'Actual' : PANE_LABELS[kind]} screenshot of ${capture.id}`}
+				alt={`${PANE_LABELS[kind]} screenshot of ${capture.id}`}
 				className={cx(
 					styles.image,
 					clip && styles.imageOverBlank,

@@ -222,17 +222,7 @@ export function ExampleSection({ ref, ...props }: ExampleSectionProps) {
 							</Button>
 						) : null}
 						<ZoomControl isCompact={isCompact} onZoom={props.onZoom} zoom={view.zoom} />
-						{regions?.length === 1 ? (
-							<Button
-								className={touchTarget}
-								onPress={() => onStepDifference(1, 1)}
-								prominence="low"
-								size={isCompact ? 'medium' : 'small'}
-							>
-								Jump to change
-							</Button>
-						) : null}
-						{regions && regions.length > 1 ? (
+						{regions && regions.length > 0 ? (
 							<DiffStepper
 								active={view.activeRegion}
 								isCompact={isCompact}
