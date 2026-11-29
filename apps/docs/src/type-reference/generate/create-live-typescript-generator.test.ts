@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createFileSystemGeneratorCache } from 'fumadocs-typescript';
@@ -189,6 +189,36 @@ test(
 			const definitionAfter = pressActionDefinitionText(after[0]);
 			expect(definitionAfter).toContain('(value: string)');
 			expect(definitionAfter).not.toBe(definitionBefore);
+		} finally {
+			rmSync(cacheDir, { recursive: true, force: true });
+			fixture.cleanup();
+		}
+	},
+	timeout,
+);
+
+test(
+	'component props generator caches its enriched tables',
+	async () => {
+		const fixture = createLiveFixture();
+		const cacheDir = mkdtempSync(join(tmpdir(), 'luke-live-enriched-'));
+		try {
+			const generator = createComponentPropsGenerator({
+				cache: createFileSystemGeneratorCache(cacheDir),
+				tsconfigPath: fixture.tsconfigPath,
+			});
+
+			const generated = await generator.generateTypeTable(
+				{ path: fixture.buttonRel, name: 'ButtonProps' },
+				{ basePath: fixture.root },
+			);
+			expect(pressActionDefinitionText(generated[0])).toBeTruthy();
+
+			// A restart reads this file instead of rerunning the ts-morph analysis.
+			const cached = readdirSync(cacheDir).map((file) =>
+				JSON.parse(readFileSync(join(cacheDir, file), 'utf8')),
+			);
+			expect(cached).toStrictEqual([generated]);
 		} finally {
 			rmSync(cacheDir, { recursive: true, force: true });
 			fixture.cleanup();

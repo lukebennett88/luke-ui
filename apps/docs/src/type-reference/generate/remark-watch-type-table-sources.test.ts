@@ -187,9 +187,9 @@ test(
 			const version = fumadocsTypescriptVersion();
 			const graphHash = collectTypescriptSourceGraph(fixture.buttonPath, buttonSource).hash;
 			const expectedKey = generateHash(
-				`${fixture.buttonPath}:ButtonProps:${graphHash}:${version}:1`,
+				`${fixture.buttonPath}:ButtonProps:${graphHash}:${version}:2:`,
 			);
-			const withoutVersion = generateHash(`${fixture.buttonPath}:ButtonProps:${graphHash}:1`);
+			const withoutVersion = generateHash(`${fixture.buttonPath}:ButtonProps:${graphHash}:2:`);
 
 			expect(readdirSync(cacheDir)).toContain(`${expectedKey}.json`);
 			expect(readdirSync(cacheDir)).not.toContain(`${withoutVersion}.json`);

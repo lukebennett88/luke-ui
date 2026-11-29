@@ -13,7 +13,7 @@ import { readFile } from 'node:fs/promises';
 import { collectTypescriptSourceGraph } from './typescript-source-graph.js';
 
 /** Bump when the live-generator cache payload shape or key inputs change. */
-const LIVE_GENERATOR_CACHE_VERSION = '1';
+const LIVE_GENERATOR_CACHE_VERSION = '2';
 
 /** Matches upstream `createGenerator` cache keys so upgrades cannot reuse incompatible output. */
 const FUMADOCS_TYPESCRIPT_VERSION = readFumadocsTypescriptVersion();
@@ -23,6 +23,24 @@ const FUMADOCS_TYPESCRIPT_VERSION = readFumadocsTypescriptVersion();
  * replaces it after cache misses. Callers pass `tsconfigPath` (and optional cache) only.
  */
 export type LiveTypescriptGeneratorOptions = Omit<GeneratorOptions, 'project'>;
+
+type GenerateDocumentation = Generator['generateDocumentation'];
+
+/** Rewrites generated docs on a cache miss. The cache stores its result, so hits skip it. */
+type LiveTypescriptPostprocess = (
+	docs: Array<GeneratedDoc>,
+	...args: Parameters<GenerateDocumentation>
+) => Promise<Array<GeneratedDoc>>;
+
+interface LiveTypescriptGeneratorInternalOptions extends LiveTypescriptGeneratorOptions {
+	/**
+	 * Runs inside the cache-miss path. Its output must be JSON-serializable and depend only on the
+	 * entry's relative import graph and the code identified by `postprocessKey`.
+	 */
+	postprocess?: LiveTypescriptPostprocess;
+	/** Changes whenever `postprocess` output could change for the same source graph. */
+	postprocessKey?: string;
+}
 
 /**
  * Wraps `createGenerator` so API tables follow disk edits during `vp dev` without restarting.
@@ -37,7 +55,8 @@ export type LiveTypescriptGeneratorOptions = Omit<GeneratorOptions, 'project'>;
  * This wrapper keys the cache on a hash of the entry file plus its relative import graph and the
  * installed fumadocs-typescript version, and uses a fresh TypeScript project on each cache miss so
  * the program always reads current sources. Creating a project is cheap relative to type
- * collection; cache hits skip that work entirely. Overlapping cache misses share one
+ * collection; cache hits skip that work entirely, including any `postprocess` step, whose output is
+ * cached in place of the raw docs. Overlapping cache misses share one
  * reset-and-generate queue so concurrent tables cannot close a project still in use.
  *
  * The project passed to `createGenerator` is a stable stand-in that delegates to the current native
@@ -47,12 +66,13 @@ export type LiveTypescriptGeneratorOptions = Omit<GeneratorOptions, 'project'>;
  * cycle checks import `source.config` from the repo root).
  */
 export function createLiveTypescriptGenerator(
-	options: LiveTypescriptGeneratorOptions = {},
+	options: LiveTypescriptGeneratorInternalOptions = {},
 ): Generator {
-	const storage = resolveCache(options.cache);
-	const slot = createProjectSlot({ tsconfigPath: options.tsconfigPath });
+	const { postprocess, postprocessKey = '', ...generatorOptions } = options;
+	const storage = resolveCache(generatorOptions.cache);
+	const slot = createProjectSlot({ tsconfigPath: generatorOptions.tsconfigPath });
 	const generator = createGenerator({
-		...options,
+		...generatorOptions,
 		cache: false,
 		project: slot.project,
 	});
@@ -78,7 +98,7 @@ export function createLiveTypescriptGenerator(
 			storage === null
 				? undefined
 				: generateHash(
-						`${fullPath}:${name ?? ''}:${graphHash}:${FUMADOCS_TYPESCRIPT_VERSION}:${LIVE_GENERATOR_CACHE_VERSION}`,
+						`${fullPath}:${name ?? ''}:${graphHash}:${FUMADOCS_TYPESCRIPT_VERSION}:${LIVE_GENERATOR_CACHE_VERSION}:${postprocessKey}`,
 					);
 
 		if (storage !== null && cacheKey !== undefined) {
@@ -94,7 +114,15 @@ export function createLiveTypescriptGenerator(
 			}
 
 			await slot.reset();
-			const docs = await generateDocumentation({ path: fullPath, content }, name, generateOptions);
+			const generated = await generateDocumentation(
+				{ path: fullPath, content },
+				name,
+				generateOptions,
+			);
+			const docs =
+				postprocess === undefined
+					? generated
+					: await postprocess(generated, { path: fullPath, content }, name, generateOptions);
 
 			if (storage !== null && cacheKey !== undefined) {
 				await storage.write(cacheKey, docs);
