@@ -234,15 +234,15 @@ function ContentsItem({ example, isCurrent, onSelect, stateOf }: ContentsItemPro
 				</LockupBody>
 				<LockupRail aria-hidden className={styles.itemState} elementType="span">
 					{hasChanged ? <span className={styles.changedDot} /> : null}
-					{seen === total ? (
-						<Icon name="check" size="xsmall" />
-					) : (
+					{seen === total ? <Icon name="check" size="xsmall" /> : null}
+					{/* A count helps only when there is more than one theme to get through. */}
+					{seen < total && total > 1 ? (
 						<Text
 							color="secondary"
 							fontVariantNumeric="tabular-nums"
 							typography="label"
 						>{`${seen}/${total}`}</Text>
-					)}
+					) : null}
 				</LockupRail>
 			</Lockup>
 		</li>

@@ -9,7 +9,7 @@ import { Text } from '@luke-ui/react/text';
 import type { ReactNode } from 'react';
 import { Suspense, use, useId } from 'react';
 import { AppHeader } from '../app-header.js';
-import { isLocalSourceAvailable, pullRequestUrl, repository } from '../config.js';
+import { dataUrlTemplate, isLocalSourceAvailable, pullRequestUrl } from '../config.js';
 import { loadReport } from '../report/load-report.js';
 import { ReviewStatusLabel } from '../review/review-status-label.js';
 import { REVIEW_STATUSES } from '../review/review-status.js';
@@ -24,8 +24,7 @@ const STATE_LABELS = {
 	'no-differences': 'No visual changes',
 	'no-report': 'No report',
 	'out-of-date': 'Report is for an older commit',
-	unconfigured: 'No data source',
-} as const satisfies Record<Exclude<ReportState['kind'], 'differences'>, string>;
+} as const satisfies Record<Exclude<ReportState['kind'], 'differences' | 'unconfigured'>, string>;
 
 export function DashboardPage() {
 	const result = use(loadOpenPullRequests());
@@ -48,7 +47,7 @@ export function DashboardPage() {
 							Open pull requests
 						</Heading>
 						<Text color="secondary" elementType="p" typography="lead">
-							Visual differences between each pull request and main in {repository}.
+							Screenshot differences between each pull request and main.
 						</Text>
 					</Stack>
 					<PullRequestList result={result} />
@@ -165,15 +164,8 @@ function Row({ children, href, meta, title }: RowProps) {
 	);
 }
 
+/** Sits under the page heading, which already names it, so it has no heading of its own. */
 function PullRequestList({ result }: { result: PullRequestsResult }) {
-	return (
-		<ListSection heading="Pull requests">
-			<PullRequestListContent result={result} />
-		</ListSection>
-	);
-}
-
-function PullRequestListContent({ result }: { result: PullRequestsResult }) {
 	if (result.status !== 'ready') {
 		return (
 			<Notice role="status">
@@ -189,20 +181,29 @@ function PullRequestListContent({ result }: { result: PullRequestsResult }) {
 	}
 
 	return (
-		<List>
-			{orderByReview(result.pullRequests).map((pullRequest) => (
-				<Suspense
-					key={pullRequest.number}
-					fallback={
-						<PullRequestRow pullRequest={pullRequest}>
-							<LoadingSpinner aria-label="Loading report" size="small" />
-						</PullRequestRow>
-					}
-				>
-					<PullRequestReport pullRequest={pullRequest} />
-				</Suspense>
-			))}
-		</List>
+		<Stack gap="space.12">
+			{/* Said once here, rather than on every row, since no row can load a report. */}
+			{dataUrlTemplate ? null : (
+				<Notice role="status">
+					Reports are not available in this build, so each pull request links to GitHub. Set
+					VITE_VISUAL_REVIEW_DATA_URL_TEMPLATE to load them.
+				</Notice>
+			)}
+			<List>
+				{orderByReview(result.pullRequests).map((pullRequest) => (
+					<Suspense
+						key={pullRequest.number}
+						fallback={
+							<PullRequestRow pullRequest={pullRequest}>
+								<LoadingSpinner aria-label="Loading report" size="small" />
+							</PullRequestRow>
+						}
+					>
+						<PullRequestReport pullRequest={pullRequest} />
+					</Suspense>
+				))}
+			</List>
+		</Stack>
 	);
 }
 
@@ -217,6 +218,8 @@ function PullRequestReport({ pullRequest }: { pullRequest: PullRequest }) {
 			</PullRequestRow>
 		);
 	}
+
+	if (state.kind === 'unconfigured') return <PullRequestRow pullRequest={pullRequest} />;
 
 	const label = STATE_LABELS[state.kind];
 	const reviewLabel = pullRequest.review
@@ -235,7 +238,7 @@ function PullRequestRow({
 	pullRequest,
 	reviewHref,
 }: {
-	children: ReactNode;
+	children?: ReactNode;
 	pullRequest: PullRequest;
 	reviewHref?: string;
 }) {

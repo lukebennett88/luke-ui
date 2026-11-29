@@ -405,7 +405,7 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 		{ keys: { z: undoLast }, label: 'Undo the last mark' },
 		{
 			keys: { d: () => stepCurrentDifference(1), D: () => stepCurrentDifference(-1) },
-			label: 'Next, previous change',
+			label: 'Next, previous difference',
 		},
 		{ keys: { c: onCurrent(toggleCompare) }, label: 'Compare Before and After' },
 		{ keys: { h: onCurrent(toggleHighlight) }, label: 'Show or hide highlights' },

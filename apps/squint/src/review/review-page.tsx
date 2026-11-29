@@ -6,6 +6,7 @@ import { Text } from '@luke-ui/react/text';
 import type { ReactNode } from 'react';
 import { use, useState } from 'react';
 import { AppHeader } from '../app-header.js';
+import { isLocalSourceAvailable } from '../config.js';
 import type { ReportResult } from '../report/load-report.js';
 import { loadReport } from '../report/load-report.js';
 import type { ReportSource } from '../report/report-source.js';
@@ -30,15 +31,21 @@ export function ReviewPage({ source }: { source: ReportSource }) {
 				<Text color="secondary" elementType="p">
 					{unavailableReason(source, result.status)}
 				</Text>
+				{source.kind === 'pull-request' && isLocalSourceAvailable ? (
+					<Text elementType="p">
+						<Link href="?source=local">Open the local comparison</Link>
+					</Text>
+				) : null}
 			</MessagePage>
 		);
 	}
 	if (result.report.captures.length === 0) {
-		const { added, changed, removed, unchanged } = result.report.counts;
+		// With no captures to show, nothing changed, was added or was removed: only the unchanged count says anything.
+		const { unchanged } = result.report.counts;
 		return (
 			<MessagePage report={result.report} source={source} title="No visual changes">
 				<Text color="secondary" elementType="p">
-					{`${changed} changed · ${added} added · ${removed} removed · ${unchanged} unchanged`}
+					{unchangedText(unchanged)}
 				</Text>
 			</MessagePage>
 		);
@@ -96,6 +103,12 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 	);
 }
 
+function unchangedText(unchanged: number) {
+	if (unchanged === 0) return 'The report has no captures.';
+	if (unchanged === 1) return 'The one capture matches its baseline.';
+	return `All ${unchanged} captures match their baselines.`;
+}
+
 type UnavailableStatus = Exclude<ReportResult['status'], 'ready'>;
 
 function unavailableTitle(source: ReportSource) {
@@ -106,8 +119,8 @@ function unavailableReason(source: ReportSource, status: UnavailableStatus) {
 	if (status === 'invalid') return 'The report was found but could not be read.';
 	if (status === 'unconfigured') {
 		return source.kind === 'local'
-			? 'Local comparisons are only served by the development server.'
-			: 'This build has no pull request data source. Set VITE_VISUAL_REVIEW_DATA_URL_TEMPLATE, or open ?source=local.';
+			? 'Only the development server serves local comparisons. Run pnpm run dev:squint to open one.'
+			: 'Reports are not available in this build. Set VITE_VISUAL_REVIEW_DATA_URL_TEMPLATE to load them.';
 	}
 	return source.kind === 'local'
 		? 'Run pnpm test:visual to write a comparison to .artifacts/visual-regression.'

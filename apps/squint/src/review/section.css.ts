@@ -190,7 +190,7 @@ export const panel = style({
 
 export const stage = style({
 	color: vars.color.foreground.primary,
-	// The band above the capture holds the label of an image that is not Actual.
+	// The band above the capture holds the label of an image that is not After.
 	paddingBlock: `${vars.space[STAGE_PADDING.blockStart]} ${vars.space[STAGE_PADDING.blockEnd]}`,
 	paddingInline: vars.space[STAGE_PADDING.inline],
 	position: 'relative',
@@ -202,7 +202,7 @@ export const stage = style({
 	},
 });
 
-/** Names any image that is not Actual, over the stage's corner. */
+/** Names any image that is not After, over the stage's corner. */
 export const chip = style({
 	background: vars.color.background.surface.raised,
 	borderRadius: vars.radius.detail,
