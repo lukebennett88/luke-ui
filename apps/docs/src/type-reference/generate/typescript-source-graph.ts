@@ -48,6 +48,18 @@ export function hashTypescriptSourceGraph(entryPath: string, entryContent: strin
 	return collectTypescriptSourceGraph(entryPath, entryContent).hash;
 }
 
+/**
+ * Hash of a module's relative import graph and the lockfile. A cache keyed on it drops its entries
+ * when that code or any installed package changes, so it needs no hand-bumped version.
+ */
+export function hashModuleAndDependencies(modulePath: string, lockfilePath: string): string {
+	const hash = createHash('sha256');
+	hash.update(hashTypescriptSourceGraph(modulePath, readFileSync(modulePath, 'utf8')));
+	hash.update('\0');
+	hash.update(readFileIfPresent(lockfilePath) ?? '');
+	return hash.digest('hex');
+}
+
 function readFileIfPresent(filePath: string): string | undefined {
 	try {
 		return readFileSync(filePath, 'utf8');
