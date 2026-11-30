@@ -733,14 +733,16 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 
 test('open popover', { tags: ['visual'] }, async () => {
 	render(
-		<ComboboxField
-			defaultItems={sceneCountryItems}
-			defaultValue="ca"
-			label="Country"
-			name="country"
-		>
-			{renderCountryItem}
-		</ComboboxField>,
+		<Stack>
+			<ComboboxField
+				defaultItems={sceneCountryItems}
+				defaultValue="ca"
+				label="Country"
+				name="country"
+			>
+				{renderCountryItem}
+			</ComboboxField>
+		</Stack>,
 	);
 
 	await userEvent.click(page.getByRole('combobox', { name: 'Country' }));
