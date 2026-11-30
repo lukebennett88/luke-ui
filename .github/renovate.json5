@@ -6,6 +6,9 @@
 		':semanticCommitsDisabled',
 	],
 	labels: ['dependencies'],
+	// The `Sync vite-plus pins` workflow commits as github-actions[bot]. Without this, Renovate treats
+	// that commit as a manual edit and stops rebasing the branch.
+	gitIgnoredAuthors: ['41898282+github-actions[bot]@users.noreply.github.com'],
 
 	// pnpm refuses to resolve any release younger than `minimumReleaseAge: 4320` (3 days) in
 	// pnpm-workspace.yaml, so a PR raised for a fresher release cannot generate a lockfile.
@@ -44,22 +47,18 @@
 			groupName: 'non-major dependencies',
 		},
 		{
-			// The catalog aliases `vite` to @voidzero-dev/vite-plus-core, pins it beside `vite-plus` and
-			// `vitest` at exact versions, and `overrides` forces one copy workspace-wide. They only
-			// resolve if they move in the same commit. vite-plus-core follows Vite's version numbers, so
-			// its majors arrive alongside vite-plus minors. Keeping majors on their own branch would
-			// split the pair across two PRs that each fail to build. vite-plus also pins vitest and
-			// @vitest/* exactly, and Renovate may offer a vitest release that vite-plus has not adopted.
-			// Reset those catalog entries to vite-plus's versions.
-			matchPackageNames: [
-				'@voidzero-dev/vite-plus-core',
-				'@vitest/**',
-				'vite',
-				'vite-plus',
-				'vitest',
-			],
+			// vite-plus pins `vite` (as @voidzero-dev/vite-plus-core), `vitest`, and @vitest/* at exact
+			// versions, and the catalog has to match them. Renovate looks each package up on its own and
+			// offers releases vite-plus has not adopted, so it moves only vite-plus. The `Sync vite-plus
+			// pins` workflow then copies vite-plus's pins into the catalog on this branch. Keep majors on
+			// the same branch, because that workflow only watches this one.
+			matchPackageNames: ['vite-plus'],
 			groupName: 'vite-plus toolchain',
 			separateMajorMinor: false,
+		},
+		{
+			matchPackageNames: ['@voidzero-dev/vite-plus-core', '@vitest/**', 'vite', 'vitest'],
+			enabled: false,
 		},
 		{
 			// @types/react has to land with the react major it describes, so it stays out of the
@@ -120,7 +119,8 @@
 		{
 			// Workflows pin actions at the major tag, so the only update Renovate can offer is a major tag
 			// move. Read the changelog before merging one. The visual review workflows hold deploy
-			// secrets, so they pin cloudflare/wrangler-action to a commit SHA with a version comment.
+			// secrets, so they pin cloudflare/wrangler-action to a commit SHA with a version comment. The
+			// `Sync vite-plus pins` workflow pushes with an App token, so it pins every action that way.
 			matchManagers: ['github-actions'],
 			groupName: 'github actions',
 			automerge: false,

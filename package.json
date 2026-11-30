@@ -37,6 +37,7 @@
 		"release": "turbo run build --filter=docs^... && changeset publish",
 		"scaffold:component": "pnpm --filter=@luke-ui/scaffolding run scaffold:component",
 		"scaffold:primitive": "pnpm --filter=@luke-ui/scaffolding run scaffold:primitive",
+		"sync:vite-plus": "node .github/scripts/sync-vite-plus-pins.ts",
 		"test": "pnpm run test:code && pnpm run test:visual",
 		"test:browser": "turbo run test:browser:run --filter=@luke-ui/react",
 		"test:code": "turbo run test test:consumer:run --concurrency=1",

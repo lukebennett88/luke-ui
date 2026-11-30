@@ -120,3 +120,12 @@ not help. Silence in this log is not evidence.
   requires reading that guide.
 - Problem: Agent-authored pure validation cases initially used the browser suite despite the
   required test-type guidance. Correcting the tests does not establish that the workflow applies it.
+
+## Local visual runner stops before installing dependencies
+
+- Seen: 2026-11-30 (PR #1124). The local runner command in the pinned Playwright image failed with
+  `corepack: command not found` while reproducing `combobox-field/open`.
+- Where: `.github/scripts/visual-local.ts` and `.github/visual-playwright/Dockerfile`.
+  `docs/VISUAL_TESTING.md` documents the Docker runner under Run locally.
+- Problem: The runner assumes the pinned image supplies Corepack, so a fresh container exits before
+  installing dependencies or capturing screenshots.

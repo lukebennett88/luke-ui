@@ -7,9 +7,14 @@ manifests, so Renovate moves a shared dependency once.
 
 Two dependencies have coupled versions:
 
-- `vite` is an alias for `@voidzero-dev/vite-plus-core`, pinned to the same version as `vite-plus`.
-  `overrides` forces one copy of `vite` and `vitest` across the workspace, so they only resolve if
-  they move together. Renovate groups them.
+- `vite-plus` pins `vite` (as an alias for `@voidzero-dev/vite-plus-core`), `vitest`, and
+  `@vitest/*` at exact versions, and `overrides` forces one copy of `vite` and `vitest` across the
+  workspace. The catalog entries for those packages must equal vite-plus's pins. Renovate updates
+  only `vite-plus`, and the `Sync vite-plus pins` workflow then runs `pnpm sync:vite-plus` on
+  Renovate's branch to copy the pins into the catalog and regenerate the lockfile. Run the same
+  command after changing `vite-plus` by hand. The workflow pushes with a GitHub App that can write
+  repository contents, configured as the `TOOLCHAIN_SYNC_APP_CLIENT_ID` variable and the
+  `TOOLCHAIN_SYNC_APP_PRIVATE_KEY` secret.
 - `playwright` is pinned to the exact version in the
   [visual test image](VISUAL_TESTING.md#baseline). Renovate groups the npm package and Docker image
   updates in one pull request.
