@@ -1144,7 +1144,7 @@ export function packageJsonIsInfrastructure(base: FileContent, head: FileContent
  * scripts around another script. Names that only start with `pre` or `post`, such as `preview`,
  * count too.
  */
-const ROOT_HOOK_SCRIPT = /^(?:pre|post|pnpm:)|^(?:dependencies|install|prepare)$/;
+const ROOT_HOOK_SCRIPT_PATTERN = /^(?:pre|post|pnpm:)|^(?:dependencies|install|prepare)$/;
 
 /**
  * Whether a change to the root `package.json` is infrastructure. It follows
@@ -1162,7 +1162,8 @@ export function rootPackageJsonIsInfrastructure(base: FileContent, head: FileCon
 	if (!isRecord(beforeScripts) || !isRecord(afterScripts)) return true;
 	for (const [name, script] of Object.entries(afterScripts)) {
 		const existing = Object.hasOwn(beforeScripts, name);
-		if (existing ? beforeScripts[name] !== script : ROOT_HOOK_SCRIPT.test(name)) return true;
+		if (existing ? beforeScripts[name] !== script : ROOT_HOOK_SCRIPT_PATTERN.test(name))
+			return true;
 	}
 	for (const name of Object.keys(beforeScripts)) {
 		if (!Object.hasOwn(afterScripts, name)) return true;
