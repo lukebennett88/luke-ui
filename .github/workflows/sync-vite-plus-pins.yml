@@ -1,0 +1,80 @@
+name: Sync vite-plus pins
+
+# Renovate moves only `vite-plus`. vite-plus pins `vite`, `vitest`, and `@vitest/*` at exact
+# versions, and the catalog has to match them. Renovate's hosted app cannot run a command after an
+# update, so this workflow runs `pnpm sync:vite-plus` on Renovate's branch and pushes the result.
+#
+# The push uses a GitHub App token, because a push made with GITHUB_TOKEN starts no workflows and
+# would leave the pull request without checks. The commit is authored as github-actions[bot], which
+# `gitIgnoredAuthors` in `.github/renovate.json5` lists so Renovate keeps managing the branch.
+
+on:
+  push:
+    branches:
+      - renovate/vite-plus-toolchain
+
+concurrency:
+  group: sync-vite-plus-pins
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: sync
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup tooling
+        uses: pnpm/setup@v3
+        with:
+          install: false
+
+      # Runs no dependency code: the script fetches one manifest from npm and regenerates the
+      # lockfile with `--lockfile-only --ignore-scripts`. The App token is created after this step.
+      - name: Copy vite-plus's pins into the catalog
+        run: pnpm run sync:vite-plus
+
+      - name: Detect changes
+        id: diff
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require the sync App
+        if: steps.diff.outputs.changed == 'true' && vars.TOOLCHAIN_SYNC_APP_CLIENT_ID == ''
+        run: |
+          echo "::error::Set TOOLCHAIN_SYNC_APP_CLIENT_ID and TOOLCHAIN_SYNC_APP_PRIVATE_KEY, or run pnpm sync:vite-plus on this branch and push."
+          exit 1
+
+      # The token can write repository contents and nothing else.
+      - name: Create a sync App token
+        id: app-token
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.TOOLCHAIN_SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TOOLCHAIN_SYNC_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      # A plain push fails if Renovate moved the branch meanwhile. Its push starts a new run.
+      - name: Commit and push
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          BRANCH: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+          TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --all --message 'Sync vite, vitest, and @vitest/* with vite-plus'
+          git push "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"

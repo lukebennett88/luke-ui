@@ -13,8 +13,8 @@ test('vitest and @vitest/* resolve to one version each', async () => {
 	expect(versions.get('vitest')?.size).toBe(1);
 
 	// vite-plus pins vitest and @vitest/* at exact versions. A catalog entry ahead of those pins
-	// installs a second copy, and browser matchers then reject locators made by the other copy. Set
-	// the catalog's vitest and @vitest/* entries to the versions vite-plus declares.
+	// installs a second copy, and browser matchers then reject locators made by the other copy. Run
+	// `pnpm sync:vite-plus` to set the catalog's vitest and @vitest/* entries to vite-plus's pins.
 	expect(duplicatedPackages(versions)).toEqual([]);
 });
 

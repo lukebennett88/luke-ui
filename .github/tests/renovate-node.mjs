@@ -182,18 +182,42 @@ for (const { filename, workflow: workflowFile } of workflowContents) {
 	}
 }
 assert.ok(setupNodeCount > 0);
-// vite-plus-core majors arrive alongside vite-plus minors. Separate branches would each fail CI.
+// Renovate moves only vite-plus, always on the branch the sync workflow watches. The sync workflow
+// sets the entries vite-plus pins.
 const catalogDeps = (await extractPnpmWorkspaceFile(workspace, 'pnpm-workspace.yaml')).deps;
-const catalogBranchName = async (name, updateType, newMajor) => {
+const catalogUpdate = async (name, updateType, newMajor) => {
 	const dep = catalogDeps.find((entry) => entry.depName === name);
 	assert.ok(dep, `Expected ${name} in the pnpm catalog`);
 	const branch = { ...getConfig(), ...(await apply(dep, 'npm', updateType)), updateType, newMajor };
 	generateBranchName(branch);
-	return branch.branchName;
+	return branch;
 };
-assert.equal(
-	await catalogBranchName('vite', 'major', 9),
-	await catalogBranchName('vite-plus', 'minor', 1),
+const syncWorkflow = workflowContents.find(
+	(entry) => entry.workflow.name === 'Sync vite-plus pins',
+);
+assert.ok(syncWorkflow, 'Expected the Sync vite-plus pins workflow');
+const vitePlusUpdates = await Promise.all([
+	catalogUpdate('vite-plus', 'minor', 1),
+	catalogUpdate('vite-plus', 'major', 2),
+]);
+for (const update of vitePlusUpdates) {
+	assert.notEqual(update.enabled, false);
+	assert.deepEqual(syncWorkflow.workflow.on.push.branches, [update.branchName]);
+}
+const pinnedNames = [
+	'vite',
+	'vitest',
+	'@vitest/browser-playwright',
+	'@vitest/coverage-v8',
+	'@vitest/ui',
+];
+const pinnedUpdates = await Promise.all(pinnedNames.map((name) => catalogUpdate(name, 'patch', 5)));
+for (const [index, update] of pinnedUpdates.entries()) {
+	assert.equal(update.enabled, false, pinnedNames[index]);
+}
+assert.ok(
+	config.gitIgnoredAuthors.includes('41898282+github-actions[bot]@users.noreply.github.com'),
+	'Renovate must ignore the sync commit',
 );
 
 process.stdout.write('Renovate Node extraction and update checks passed\n');
