@@ -3,8 +3,7 @@
  * `theme-prefs-script.ts` both import from here so the store and the pre-paint head script keep
  * one implementation. This module must keep importing nothing else: `theme-prefs-script.ts` is
  * compiled to a standalone IIFE by `vp pack`, and an import here would join that inline script.
- * `theme-identity-class-names.test.ts` checks `THEME_IDENTITY_CLASS_NAMES` against the theme
- * packages' `themeClassName`.
+ * Keep `THEME_IDENTITY_CLASS_NAMES` equal to the theme packages' `themeClassName`.
  */
 
 export type ThemeIdentity = 'paper' | 'tactile';

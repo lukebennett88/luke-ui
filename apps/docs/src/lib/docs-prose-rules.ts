@@ -9,7 +9,7 @@ interface ProseRule {
 	readonly pattern: RegExp;
 }
 
-export const PROSE_RULES: ReadonlyArray<ProseRule> = [
+const PROSE_RULES: ReadonlyArray<ProseRule> = [
 	{ label: 'prose semicolon', pattern: /;/ },
 	{ label: '"assistive technologies"', pattern: /\bassistive\s+technologies\b/i },
 	{ label: 'unspaced em dash', pattern: /[^ \n]—|—[^ \n]/ },

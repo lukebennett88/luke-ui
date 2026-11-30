@@ -15,7 +15,7 @@ const VISUAL_VIEWPORT_WIDTH = DESKTOP_SCREEN_WIDTH;
 const VISUAL_VIEWPORT_HEIGHT = 800;
 
 /** Coordinates outside the viewport so `:hover` / React Aria `data-hovered` cannot stick. */
-export function parkedPointerCoordinates() {
+function parkedPointerCoordinates() {
 	return { x: -50, y: -50 };
 }
 
@@ -212,7 +212,7 @@ function waitAnimationFrames(frames = 2): Promise<void> {
 }
 
 // Reduced motion prevents entering overlays from capturing at opacity 0.
-export async function freezeMotionForCapture(): Promise<() => Promise<void>> {
+async function freezeMotionForCapture(): Promise<() => Promise<void>> {
 	// Mount-time transitions (Link underline colour, control chrome) often start a frame after
 	// paint. Wait, finish them, then freeze so reduced-motion cannot cancel mid-flight.
 	await waitAnimationFrames();

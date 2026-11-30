@@ -1,20 +1,40 @@
 # Testing
 
+## Scope
+
+The suite is deliberately small. It protects the `@luke-ui/react` contracts whose failure would
+break consumers:
+
+- Component tests for Button and the form fields: Checkbox field, Combobox field, Radio group,
+  Select field, Switch field, and Text input field.
+- Visual captures for every visually meaningful component. See
+  [Visual regression](#visual-regression).
+- Unit tests for theme generation and contrast validation, and for responsive values.
+- The cascade layer order in `core/styles/layer-order.browser.test.ts`.
+- Each theme package's input test, and the packed-consumer harness for React and the theme packages.
+
+Visual coverage is separate from behavioural coverage. A component can have a capture-only test file
+with no behaviour or axe tests.
+
+The docs site, the reference app, Squint, the playground, scaffolding, and workflow scripts have no
+tests. Type checks, lint, Knip, and the build cover them. Add a test only when a contract on this
+list, or a new one of the same weight, needs it. Do not add tests for coverage.
+
 ## Test types
 
 Choose the smallest test that proves the contract:
 
 - **Pure logic**, including validation cases and return values: a Node unit test (`*.test.ts`). Keep
   it out of browser tests, even when the code serves a component.
-- **Component behaviour and axe**: a component test (`*.browser.test.tsx`) in Chromium. Each
-  component has one file for behaviour, axe, and visual captures.
+- **Component behaviour and axe**: a component test (`*.browser.test.tsx`) in Chromium. A component
+  keeps its behaviour, axe, and visual captures in one file.
 - **Meaningful appearance**: a `visual`-tagged component test. See
   [Visual regression](#visual-regression).
 - **Public type contract** that can regress while compilation succeeds, such as a union widening: a
   unit test. See [Type contracts](#type-contracts).
 
-The [packed-consumer harness](#package-consumption) and the [theme build test](#theme-build) are the
-only other test types. Do not add another.
+The [packed-consumer harness](#package-consumption) and the [theme input tests](#theme-packages) are
+the only other test types. Do not add another.
 
 For a bug fix, add a regression test when the intention needs protection.
 
@@ -68,9 +88,6 @@ concrete elements and values.
   property a stable name in source, as `core/styles/surface.ts` does for
   `--luke-internal-foreground-*`. Import helpers from a plain `.ts` module, because a `.css.ts`
   module that exports a function fails to load.
-- **Cascade:** Put contracts that need a real third-party stylesheet beside
-  `layer-order.browser.test.ts`. `tailwind-integration.browser.test.tsx`, the Tailwind v4 consumer
-  fixture, runs in its own Vitest project without the default suite's global stylesheet.
 
 ## Timing and synchronisation
 
@@ -99,34 +116,19 @@ assertions for contracts it cannot express. For text over a gradient or a transl
 the control finish, axe can return `incomplete`. Measure the pixels behind it with
 `lowestRenderedTextContrast`.
 
-## Material contrast
-
-`defineTheme` does not see `controlFinish`, so `core/styles/material-contrast.browser.test.tsx`
-measures rendered text contrast from Chromium screenshots. Each solid role specimen and Button state
-must reach 4.5:1 in every fixture appearance. A pass guarantees only what it measures. It excludes
-disabled and inactive UI, forced colours, and arbitrary composition.
-
-To check a custom theme, add its `ThemeInput` to `fixtureThemes` in `test-utils/fixture-themes.ts`,
-add its name to `appearances` in the test, then run:
-
-```sh
-pnpm run build
-pnpm --filter @luke-ui/react exec vp test run --project=browser --tagsFilter='!visual' \
-  src/core/styles/material-contrast.browser.test.tsx
-```
-
 ## Visual regression
 
 Capture each visually meaningful component in its representative fixture across Tactile light,
-Tactile dark, Paper light, and Paper dark. Add a capture only for a materially different state. To
-prove states stay distinct without materials, capture `flatAppearances` outside that matrix.
+Tactile dark, Paper light, and Paper dark. Keep one representative capture per component. Add
+another only for a materially different appearance that the first cannot show. To prove states stay
+distinct without materials, capture `flatAppearances` outside that matrix.
 
 Comparison is per-pixel with no mismatch allowance. Remove nondeterminism instead of adding one.
 
 `render()` uses React-owned copies of the theme inputs in `src/theme/__fixtures__/`. Only their
-solid fills, on-solid text, and control finish must match the published packages, and the
-packed-consumer harness checks that. [`VISUAL_TESTING.md`](./VISUAL_TESTING.md) owns the rendering
-environment, baseline, and review workflow.
+solid fills, on-solid text, and control finish must match the published packages. No test checks
+that. [`VISUAL_TESTING.md`](./VISUAL_TESTING.md) owns the rendering environment, baseline, and
+review workflow.
 
 ## Type contracts
 
@@ -145,6 +147,10 @@ Keep it to the package boundary: tarball contents, dependencies, peers, assets, 
 client builds, hydration, types, published samples, and what small imports bundle. Component
 behaviour belongs in component tests.
 
+`theme-packages.test.ts` is a smoke test for each packed theme package. It checks the tarball,
+export resolution with valid peers, the stylesheet's theme class, and that a Vite build keeps the
+stylesheet and its fonts. Keep it to those checks.
+
 - **Floors:** One consumer installs the lowest version each peer range allows and the first release
   of `MINIMUM_TYPESCRIPT`. Change a peer range or `MINIMUM_TYPESCRIPT` only when the harness passes
   with the new floor.
@@ -154,10 +160,7 @@ behaviour belongs in component tests.
 - **Registry runs:** Set `LUKE_UI_REACT_SPEC` to a published version or dist-tag to test React from
   the registry. That run skips the theme package checks.
 
-## Theme build
-
-`packages/@luke-ui/theme-build/theme-package.test.ts` runs `vp pack --watch` on a theme package and
-checks each rebuild. Run it with `pnpm test:integration`.
+## Theme packages
 
 Each theme package's `src/input.test.ts` compiles its published input with `defineTheme`, so a
 contract or gate change that rejects Paper or Tactile fails there, not only against the React

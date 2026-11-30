@@ -10,7 +10,7 @@ export type EmulatedMediaFeatures = {
 let currentFeatures: EmulatedMediaFeatures = {};
 
 /** Pure merge: `undefined` removes the feature; otherwise sets it. */
-export function mergeEmulatedMediaFeature(
+function mergeEmulatedMediaFeature(
 	current: EmulatedMediaFeatures,
 	name: EmulatedMediaFeatureName,
 	value: string | undefined,
@@ -44,9 +44,4 @@ export function updateEmulatedMediaFeature(
 ): EmulatedMediaFeatures {
 	currentFeatures = mergeEmulatedMediaFeature(currentFeatures, name, value);
 	return peekEmulatedMediaFeatures();
-}
-
-/** Test-only: clear module state between cases. */
-export function resetEmulatedMediaFeatures() {
-	currentFeatures = {};
 }

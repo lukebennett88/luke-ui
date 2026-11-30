@@ -68,7 +68,7 @@ export function extractValue(block: string, varName: string): string {
 }
 
 /** Inter, the body font of the theme fixtures. 2048 units per em. */
-export const interFont: ThemeFont = {
+const interFont: ThemeFont = {
 	family: "'Inter', system-ui, sans-serif",
 	metrics: interMetrics,
 };

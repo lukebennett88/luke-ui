@@ -21,7 +21,7 @@ const LAST_SEGMENT_PATTERN = /\/([^/]*)$/;
  * client named it explicitly. Parameters other than `q` are ignored, and a
  * range with an invalid q is skipped.
  */
-export function prefersMarkdown(accept: string | null): boolean {
+function prefersMarkdown(accept: string | null): boolean {
 	if (!accept) return false;
 
 	const ranges = parseAcceptHeader(accept);
@@ -32,7 +32,7 @@ export function prefersMarkdown(accept: string | null): boolean {
 }
 
 /** Maps a request pathname to its Markdown twin. `/` becomes `/index.md`. */
-export function markdownPathFor(pathname: string): string {
+function markdownPathFor(pathname: string): string {
 	if (pathname === '/') return '/index.md';
 	const withoutTrailingSlash = pathname.replace(TRAILING_SLASH_PATTERN, '');
 	return `${withoutTrailingSlash}.md`;

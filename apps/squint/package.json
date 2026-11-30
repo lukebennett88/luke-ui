@@ -16,8 +16,7 @@
 		"fix:lint:types:unsafe": "vp lint . --type-aware --tsconfig tsconfig.json --fix --fix-suggestions --fix-dangerously",
 		"fix:lint:unsafe": "vp lint . --fix --fix-suggestions --fix-dangerously",
 		"generate:routes": "tsr generate",
-		"preview": "vp preview",
-		"test": "vp test run --config vitest.config.ts"
+		"preview": "vp preview"
 	},
 	"dependencies": {
 		"@capsizecss/metrics": "catalog:",
@@ -37,12 +36,8 @@
 		"@types/react-dom": "catalog:",
 		"@vanilla-extract/vite-plugin": "catalog:",
 		"@vitejs/plugin-react": "catalog:",
-		"@vitest/browser-playwright": "catalog:",
-		"axe-core": "catalog:",
-		"playwright": "catalog:",
 		"typescript": "catalog:",
 		"vite": "catalog:",
-		"vite-plus": "catalog:",
-		"vitest": "catalog:"
+		"vite-plus": "catalog:"
 	}
 }

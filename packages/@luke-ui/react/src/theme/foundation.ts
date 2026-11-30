@@ -170,30 +170,6 @@ export const defaultFontWeights = { body: 400, emphasis: 700, heading: 600, labe
 export const defaultRadius = { control: 8, detail: 4, overlay: 16, surface: 12 } as const;
 
 /**
- * Derives a concentric outer corner from an inner radius and the gap between the two edges.
- * Pass variable references such as `vars.radius.control` and `vars.space['8']` so the result follows
- * the active theme.
- */
-export function deriveConcentricRadius<InnerRadius extends string, Gap extends string>(
-	innerRadius: InnerRadius,
-	gap: Gap,
-) {
-	return `calc(${innerRadius} + ${gap})` as const;
-}
-
-/**
- * Derives a concentric inner corner from an outer radius and the gap between the two edges,
- * clamped at zero so a large gap never produces a negative radius. Pass variable references such as
- * `vars.radius.surface` and `vars.space['12']` so the result follows the active theme.
- */
-export function deriveNestedRadius<OuterRadius extends string, Gap extends string>(
-	outerRadius: OuterRadius,
-	gap: Gap,
-) {
-	return `max(0px, calc(${outerRadius} - ${gap}))` as const;
-}
-
-/**
  * Mode-aware defaults for the optional source colours: info blue, success green, warning amber,
  * danger red, and focus blue, chosen to pass the build-time contrast gates on near-white and
  * near-black canvases.

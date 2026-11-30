@@ -4,13 +4,12 @@ Standalone commands for creating component and primitive scaffolds in the Luke U
 
 ## Generators
 
-- `component`: Scaffolds a component, recipe, browser test, and hosted docs.
-- `primitive`: Scaffolds a primitive, recipe, browser test, and public export.
+- `component`: Scaffolds a component, recipe, and hosted docs.
+- `primitive`: Scaffolds a primitive, recipe, and public export.
 
 Omit `--args` and the values to answer interactive prompts. Add `--dry-run` after the arguments to
 list planned files without writing them. See
-[Component creation](../../docs/COMPONENTS.md#component-creation) for arguments and scaffold rules,
-and [TESTING.md](../../docs/TESTING.md) for generated test contracts.
+[Component creation](../../docs/COMPONENTS.md#component-creation) for arguments and scaffold rules.
 
 ## Structure
 

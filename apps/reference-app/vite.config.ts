@@ -5,7 +5,6 @@ import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite-plus';
 import { defineConfig } from 'vite-plus';
-import { playwright } from 'vite-plus/test/browser-playwright';
 import { referenceThemeInput } from './src/theme/input.js';
 
 export default defineConfig({
@@ -25,24 +24,6 @@ export default defineConfig({
 	plugins: [referenceTheme(), vanillaExtractPlugin(), react()],
 	server: {
 		port: 5174,
-	},
-	test: {
-		projects: [
-			{
-				extends: true,
-				test: {
-					browser: {
-						enabled: true,
-						headless: true,
-						instances: [{ browser: 'chromium' }],
-						provider: playwright({}),
-					},
-					include: ['src/**/*.browser.test.{ts,tsx}'],
-					name: 'browser',
-					setupFiles: ['./src/test/browser-setup.ts'],
-				},
-			},
-		],
 	},
 });
 

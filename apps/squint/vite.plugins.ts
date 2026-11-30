@@ -5,10 +5,7 @@ import { fileURLToPath } from 'node:url';
 import type * as ThemeCompiler from '@luke-ui/react/theme/compiler';
 import { readFile, stat } from 'node:fs/promises';
 import type { Plugin } from 'vite-plus';
-import { fixtureReportFiles } from './src/test/fixture-report.js';
 import { visualReviewThemeInput } from './src/theme/input.js';
-
-// Plugins shared by the app build in `vite.config.ts` and the tests in `vitest.config.ts`.
 
 const LOCAL_REPORT_ROUTE = '/__local-report';
 const LOCAL_REPORT_FILE_PATTERN =
@@ -20,8 +17,6 @@ const LOCAL_REPORT_FILE_PATTERN =
  * builds have no local source: pull requests publish their own data.
  */
 export function localReport(): Plugin {
-	// Browser tests always review the small report drawn in `src/test`, through the same route.
-	const fixture = process.env.VITEST ? fixtureReportFiles() : undefined;
 	const directory = path.resolve(
 		process.env.VISUAL_REVIEW_LOCAL_DIR ??
 			fileURLToPath(new URL('../../.artifacts/visual-regression', import.meta.url)),
@@ -38,13 +33,6 @@ export function localReport(): Plugin {
 				}
 				const contentType = pathname.endsWith('.json') ? 'application/json' : 'image/png';
 				response.setHeader('Cache-Control', 'no-store');
-				if (fixture) {
-					const body = fixture.get(pathname);
-					response.statusCode = body ? 200 : 404;
-					if (body) response.setHeader('Content-Type', contentType);
-					response.end(body);
-					return;
-				}
 				if (pathname === '/summary.json') {
 					withFingerprints(directory)
 						.then((body) => {

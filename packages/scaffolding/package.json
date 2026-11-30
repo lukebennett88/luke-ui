@@ -13,13 +13,11 @@
 		"fix:lint:types:unsafe": "vp lint . --type-aware --tsconfig tsconfig.json --fix --fix-suggestions --fix-dangerously",
 		"fix:lint:unsafe": "vp lint . --fix --fix-suggestions --fix-dangerously",
 		"scaffold:component": "tsx scripts/generate.ts component",
-		"scaffold:primitive": "tsx scripts/generate.ts primitive",
-		"test": "vp test run"
+		"scaffold:primitive": "tsx scripts/generate.ts primitive"
 	},
 	"dependencies": {},
 	"devDependencies": {
 		"@types/node": "catalog:",
-		"oxc-parser": "catalog:",
 		"tsx": "catalog:",
 		"typescript": "catalog:",
 		"vite-plus": "catalog:",

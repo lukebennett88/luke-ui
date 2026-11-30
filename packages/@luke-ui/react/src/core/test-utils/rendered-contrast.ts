@@ -17,16 +17,14 @@ export async function lowestRenderedTextContrast(element: HTMLElement): Promise<
 }
 
 /** Where the lowest contrast was measured, in CSS pixels from `element`'s top-left corner. */
-export interface LowestTextContrast {
+interface LowestTextContrast {
 	contrast: number;
 	x: number;
 	y: number;
 }
 
 /** `lowestRenderedTextContrast`, with the pixel where the lowest ratio occurred. */
-export async function lowestRenderedTextContrastAt(
-	element: HTMLElement,
-): Promise<LowestTextContrast> {
+async function lowestRenderedTextContrastAt(element: HTMLElement): Promise<LowestTextContrast> {
 	const texts = visibleTextElements(element).filter((text) => text instanceof HTMLElement);
 	if (texts.length === 0) throw new Error('No descendant of the element holds visible text.');
 	const visibilities = texts.map((text) => text.style.visibility);

@@ -1,4 +1,4 @@
-export const PROP_GROUP_ORDER = [
+const PROP_GROUP_ORDER = [
 	'Component props',
 	'Events',
 	'Styling',
@@ -99,7 +99,7 @@ export function groupPropNames(names: ReadonlyArray<string>): ReadonlyArray<{
 }
 
 /** Classifies a visible prop name into one shared documentation group. */
-export function classifyPropGroup(name: string): PropGroupName {
+function classifyPropGroup(name: string): PropGroupName {
 	if (EVENT_PROP.test(name)) return 'Events';
 	if (STYLING_PROPS.has(name)) return 'Styling';
 	if (FORM_PROPS.has(name)) return 'Forms';

@@ -1,8 +1,4 @@
-import interMetrics from '@capsizecss/metrics/inter';
 import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-
-/** Inter's cap height as a fraction of its font size, from its published metrics. */
-export const INTER_CAP_HEIGHT_EM = interMetrics.capHeight / interMetrics.unitsPerEm;
 
 let interPromise: Promise<void> | undefined;
 
@@ -15,13 +11,6 @@ let interPromise: Promise<void> | undefined;
 export async function loadInter(): Promise<void> {
 	interPromise ??= loadInterOnce();
 	await interPromise;
-}
-
-/**
- * Clears the memo so a test can exercise a fresh load. Production code must not call this.
- */
-export function resetLoadInterMemoForTests(): void {
-	interPromise = undefined;
 }
 
 async function loadInterOnce(): Promise<void> {

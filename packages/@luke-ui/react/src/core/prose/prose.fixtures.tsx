@@ -1,12 +1,9 @@
 import { Blockquote } from '@luke-ui/react/blockquote';
-import { Code, codeRecipe } from '@luke-ui/react/code';
-import { Kbd, kbdRecipe } from '@luke-ui/react/kbd';
-import { Link, linkRecipe } from '@luke-ui/react/link';
+import { Code } from '@luke-ui/react/code';
 import { Prose } from '@luke-ui/react/prose';
 import { Text } from '@luke-ui/react/text';
-import { Stack } from '../test-utils/visual.js';
 
-export const swatch =
+const swatch =
 	"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='64'%3E%3Crect width='320' height='64' fill='%23888'/%3E%3C/svg%3E";
 
 export function KitchenSinkDocument() {
@@ -149,78 +146,5 @@ export function KitchenSinkDocument() {
 				</figcaption>
 			</figure>
 		</Prose>
-	);
-}
-
-export function NativeElementsScene() {
-	return (
-		<Stack width="20rem">
-			<Prose>
-				<p>
-					Native: <a href="#native">Read the guide</a>, <code>npm run build</code>, <kbd>⌘</kbd>{' '}
-					<kbd>K</kbd>.
-				</p>
-				<p>
-					Components: <Link href="#component">Read the guide</Link>, <Code>npm run build</Code>,{' '}
-					<Kbd>⌘</Kbd> <Kbd>K</Kbd>.
-				</p>
-				<blockquote>
-					<p>Keep the next step clear.</p>
-				</blockquote>
-				<Blockquote>Keep the next step clear.</Blockquote>
-				<p>
-					Wrapping: <code>{'unbrokenModuleName'.repeat(5)}</code>.
-				</p>
-				<pre>
-					<code>{'const moduleName = "unbrokenModuleName";'.repeat(3)}</code>
-				</pre>
-				<p>
-					Overrides:{' '}
-					<Link href="#override" prominence="low">
-						Read more
-					</Link>
-					,{' '}
-					<a className={linkRecipe({ prominence: 'standard' })} href="#recipe">
-						Recipe link
-					</a>
-					, <code className={codeRecipe()}>one line</code>, <kbd className={kbdRecipe()}>Esc</kbd>.
-				</p>
-				<p>
-					<Link appearance="button" href="#button" prominence="high">
-						Open project
-					</Link>
-				</p>
-				<Blockquote typography="lead">A larger quotation.</Blockquote>
-				<p>
-					Text overrides:{' '}
-					<Text elementType="code" typography="lead" color="secondary">
-						plain code
-					</Text>
-					,{' '}
-					<Text elementType="kbd" typography="body">
-						Esc
-					</Text>
-					.
-				</p>
-				<Text elementType="blockquote" typography="lead">
-					An unaccented Text quotation.
-				</Text>
-				<div className="not-prose">
-					<p>
-						Boundary: <a href="#plain">Plain link</a>, <code>plain code</code>, <kbd>Esc</kbd>.
-					</p>
-					<blockquote>Plain quotation.</blockquote>
-					<Prose>
-						<p>
-							Nested: <a href="#nested">Read the guide</a>, <code>npm run build</code>,{' '}
-							<kbd>Esc</kbd>.
-						</p>
-						<blockquote>
-							<p>Prose applies again.</p>
-						</blockquote>
-					</Prose>
-				</div>
-			</Prose>
-		</Stack>
 	);
 }

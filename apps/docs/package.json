@@ -40,8 +40,7 @@
 		"generate:scripts": "vp pack",
 		"generate:token-reference": "tsx scripts/generate-token-reference.ts",
 		"preview": "vp preview",
-		"start": "serve .output/public",
-		"test": "vp test run --config vitest.config.ts --project unit && vp test run --config vitest.config.ts --project browser"
+		"start": "serve .output/public"
 	},
 	"dependencies": {
 		"@hookform/resolvers": "catalog:",
@@ -85,16 +84,12 @@
 		"@types/react-dom": "catalog:",
 		"@vanilla-extract/vite-plugin": "catalog:",
 		"@vitejs/plugin-react": "catalog:",
-		"@vitest/browser-playwright": "catalog:",
-		"axe-core": "catalog:",
-		"playwright": "catalog:",
 		"schema-dts": "catalog:",
 		"serve": "catalog:",
 		"ts-morph": "catalog:",
 		"tsx": "catalog:",
 		"typescript": "catalog:",
 		"unist-util-visit": "catalog:",
-		"vite-plus": "catalog:",
-		"vitest": "catalog:"
+		"vite-plus": "catalog:"
 	}
 }

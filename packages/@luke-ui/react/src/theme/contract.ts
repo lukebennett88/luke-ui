@@ -217,7 +217,7 @@ export const themeContractTree = {
  * {@link themeContractTree}. This one list drives the mode-family type, {@link ModePath},
  * {@link IdentityPath}, and stylesheet partitioning.
  */
-export const modeFamilies = [
+const modeFamilies = [
 	'color',
 	'controlFinish',
 	'shadow',

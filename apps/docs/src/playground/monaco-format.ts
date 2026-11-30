@@ -12,7 +12,7 @@ import { formatDocsPlaygroundSource } from './playground-format.js';
 const FORMAT_DOCUMENT_ACTION_ID = 'editor.action.formatDocument';
 const FORMAT_SHORTCUT_ACTION_ID = 'luke-ui.playground.formatDocumentShortcut';
 
-export function documentFormattingEdits(
+function documentFormattingEdits(
 	original: string,
 	formatted: string | null,
 	fullRange: Monaco.IRange,

@@ -29,10 +29,6 @@ export async function emulateForcedColors(value: 'active' | 'none'): Promise<voi
 	await setEmulatedMediaFeature('forced-colors', value);
 }
 
-export async function emulateColorScheme(mode: 'light' | 'dark'): Promise<void> {
-	await setEmulatedMediaFeature('prefers-color-scheme', mode);
-}
-
 export async function emulateReducedMotion(reduce: boolean): Promise<void> {
 	await setEmulatedMediaFeature('prefers-reduced-motion', reduce ? 'reduce' : 'no-preference');
 }

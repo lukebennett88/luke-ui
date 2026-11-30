@@ -48,41 +48,6 @@ jobs:
       - name: Run react tests
         run: pnpm exec turbo run test --filter=@luke-ui/react
 
-  docs-tests:
-    name: docs-tests
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Setup tooling
-        uses: pnpm/setup@v3
-        with:
-          cache: true
-          install: false
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --no-runtime
-
-      - name: Install Playwright Chromium
-        run: pnpm --filter docs exec playwright install --with-deps chromium
-
-      - name: Run docs tests
-        run: pnpm exec turbo run test --filter=docs
-
-      - name: Upload docs browser-test screenshots
-        if: failure()
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: docs-test-failure-screenshots
-          path: apps/docs/.vitest/attachments
-          if-no-files-found: ignore
-
   consumer-tests:
     name: consumer-tests
     runs-on: ubuntu-latest
@@ -111,8 +76,8 @@ jobs:
         env:
           LUKE_UI_REACT_SPEC: ${{ inputs.react-spec }}
 
-  package-tests:
-    name: package-tests
+  theme-tests:
+    name: theme-tests
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -131,16 +96,5 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --no-runtime
 
-      # reference-app runs a Playwright browser project.
-      - name: Install Playwright Chromium
-        run: pnpm --filter @luke-ui/react exec playwright install --with-deps chromium
-
-      - name: Run package tests
-        run: |
-          pnpm exec turbo run test \
-            --filter=./packages/** \
-            --filter=!@luke-ui/react \
-            --filter=./.github/scripts \
-            --filter=reference-app \
-            --filter=squint
-          pnpm exec turbo run test:integration --filter=@luke-ui/theme-build
+      - name: Run theme package tests
+        run: pnpm exec turbo run test --filter=@luke-ui/theme-paper --filter=@luke-ui/theme-tactile

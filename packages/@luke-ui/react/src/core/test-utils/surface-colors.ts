@@ -35,7 +35,7 @@ export function surfaceColors(element: Element) {
 }
 
 /** The theme token each foreground slot reads on `background`. */
-export function pairedTokens(background: PairedBackground): Record<ForegroundSlot, string> {
+function pairedTokens(background: PairedBackground): Record<ForegroundSlot, string> {
 	const [group, level] = background.split('.') as [string, string];
 	if (level === 'solid') {
 		const { onSolid } = vars.color.foreground[group as SemanticRole];

@@ -6,7 +6,6 @@ import * as z from 'zod';
 import { createComponent } from '../src/apply-component-creation-plan.js';
 import { createPrimitive } from '../src/apply-primitive-creation-plan.js';
 import {
-	COMPONENT_DEFAULTS,
 	DOC_GROUPS,
 	createComponentPlan,
 	parseComponentAnswers,
@@ -110,20 +109,19 @@ async function readAnswers(
 	const positional = cleanedArgs.filter((arg) => arg !== '--dry-run');
 	if (positional.length > 0) {
 		const [name, ...options] = positional;
-		if (name === undefined || options.length !== 2) {
+		if (name === undefined || options.length !== 1) {
 			throw new Error(
 				kind === 'component'
-					? 'Usage: pnpm scaffold:component --args <name> <docs-group> <Yes|No> [--dry-run]'
-					: 'Usage: pnpm scaffold:primitive --args <name> <Yes|No> <Yes|No> [--dry-run]',
+					? 'Usage: pnpm scaffold:component --args <name> <docs-group> [--dry-run]'
+					: 'Usage: pnpm scaffold:primitive --args <name> <Yes|No> [--dry-run]',
 			);
 		}
-		const [first, second] = options;
+		const [first] = options;
 		if (kind === 'component') {
 			return {
 				answers: parseComponentAnswers({
 					docsGroup: first,
 					name,
-					visualCoverage: parseYesNo(second),
 				}),
 				dryRun,
 				kind,
@@ -133,7 +131,6 @@ async function readAnswers(
 			answers: parsePrimitiveAnswers({
 				docs: parseYesNo(first),
 				name,
-				visualCoverage: parseYesNo(second),
 			}),
 			dryRun,
 			kind,
@@ -193,21 +190,11 @@ async function promptAnswers(
 
 		if (kind === 'component') {
 			const docsGroup = await choose(ask, 'Docs group', DOC_GROUPS, DOC_GROUPS[0]);
-			const visualCoverage = await yesNo(
-				ask,
-				'Add visual coverage?',
-				COMPONENT_DEFAULTS.visualCoverage,
-			);
-			return { docsGroup, name, visualCoverage };
+			return { docsGroup, name };
 		}
 
 		const docs = await yesNo(ask, 'Add hosted docs?', PRIMITIVE_DEFAULTS.docs);
-		const visualCoverage = await yesNo(
-			ask,
-			'Add visual coverage?',
-			PRIMITIVE_DEFAULTS.visualCoverage,
-		);
-		return { docs, name, visualCoverage };
+		return { docs, name };
 	} finally {
 		terminal.close();
 	}

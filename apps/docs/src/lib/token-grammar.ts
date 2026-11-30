@@ -18,7 +18,7 @@ type AssertExhaustive<Key extends string, List extends ReadonlyArray<Key>> =
 export type Role = Exclude<keyof typeof vars.color.background, 'surface' | 'backdrop' | 'skeleton'>;
 
 /** Semantic roles under `vars.color.background` / `foreground`, in contract order. */
-export const ROLES = [
+const ROLES = [
 	'neutral',
 	'accent',
 	'info',
@@ -34,7 +34,7 @@ export type ColorFamilyId = keyof typeof vars.color;
  * Top-level branches under `vars.color`, in the order the reference page lists them. Not the
  * declaration order of `themeContractTree.color`.
  */
-export const COLOR_FAMILIES = [
+const COLOR_FAMILIES = [
 	'background',
 	'foreground',
 	'border',
@@ -164,7 +164,7 @@ export interface TokenSections {
  * more than one, or when a grammar cell has no token, because a reference that quietly omits or
  * duplicates part of the contract is worse than one that fails to build.
  */
-export function buildTokenSections(tokens: ReadonlyArray<ThemeToken> = themeTokens): TokenSections {
+function buildTokenSections(tokens: ReadonlyArray<ThemeToken> = themeTokens): TokenSections {
 	const sectionByPath = new Map<string, TokenSectionId>();
 	const unclassified: Array<string> = [];
 	const duplicated: Array<string> = [];

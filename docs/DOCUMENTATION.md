@@ -135,7 +135,7 @@ state.
 - Do not write "previously", "used to", "no longer", "an earlier pass", or "the old X". Do not use
   an issue number to narrate why a change happened.
 - Do not name another design system to justify a decision. A design system may appear as test
-  reference data, as `theme/__fixtures__/radix-scales.ts` does.
+  reference data.
 - Do not narrate what the next line does.
 - Keep an explanation that justifies a rule a reader would otherwise undo. When unsure, shorten it
   rather than delete it.

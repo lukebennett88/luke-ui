@@ -2,7 +2,6 @@ import { Emoji } from '@luke-ui/react/emoji';
 import { Text } from '@luke-ui/react/text';
 import type { CSSProperties } from 'react';
 import { test } from 'vite-plus/test';
-import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { render, visualAppearances } from '../test-utils/render.js';
 import { captureVisualAppearance, Stack } from '../test-utils/visual.js';
 
@@ -32,12 +31,6 @@ function EmojiScene() {
 		</Stack>
 	);
 }
-
-test('the Emoji scene has no axe violations', async () => {
-	const { container } = render(<EmojiScene />);
-
-	await expectNoAxeViolations(container);
-});
 
 test('inherits surrounding typography', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {

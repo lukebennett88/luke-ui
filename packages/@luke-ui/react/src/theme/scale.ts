@@ -152,12 +152,6 @@ export class ScaleGenerationError extends Error {
 // search adds (see contrast-policy.ts). Validation re-measures the emitted values at TEXT_RATIO.
 const ON_SOLID_TARGET = TEXT_RATIO + RATIO_HEADROOM;
 
-/**
- * The OKLab ΔE floor between consecutive muted-ramp rungs (steps 3-4 and 4-5). The muted ramp's
- * fixed lightness deltas clear this comfortably for every role, including near-achromatic neutrals.
- */
-export const MIN_STATE_DELTA = 0.015;
-
 // Steps 1-8 form a "muted ramp": lightness walks away from the background toward the solid by fixed
 // absolute offsets (so consecutive rungs stay distinct independent of the anchor lightness), while
 // chroma grows from a faint tint to near the solid. `offset` is an absolute OKLCH lightness delta
@@ -262,7 +256,7 @@ export function passesOnSolidGate(request: OnSolidGateRequest): boolean {
 }
 
 /** The minimum on-solid ratio {@link passesOnSolidGate} compares to the AA target plus headroom. */
-export function onSolidGateRatio(request: OnSolidGateRequest): number {
+function onSolidGateRatio(request: OnSolidGateRequest): number {
 	const { lightness, source } = request;
 	const solid = gamutMapOklch({
 		l: clampUnit(lightness),
@@ -271,15 +265,6 @@ export function onSolidGateRatio(request: OnSolidGateRequest): number {
 	});
 	// A candidate whose states cannot step apart inside the gamut cannot be a solid.
 	return planSolid(solid)?.minRatio ?? 0;
-}
-
-/**
- * Generates the 12-step OKLCH family plus its on-solid `contrast` colour for a role. Owns the
- * constrained solid-anchor search internally; throws {@link ScaleGenerationError} (carrying `role`
- * and `mode`) when the family cannot reach an accessible solid.
- */
-export function generateFamily(request: GenerateFamilyRequest): ScaleFamily {
-	return buildFamily(request).family;
 }
 
 /**
