@@ -1015,6 +1015,56 @@ test('compares an added or removed package.json against an empty object', async 
 	]);
 });
 
+const rootBase = {
+	name: 'luke-ui',
+	scripts: { 'build:packages': 'turbo run build --filter=./packages/**' },
+};
+const modifiedRoot = [{ filename: 'package.json', status: 'modified' }];
+
+async function rootInfrastructureFor(head: unknown) {
+	return infrastructureFor(
+		modifiedRoot,
+		{ 'package.json': json(rootBase) },
+		{ 'package.json': json(head) },
+	);
+}
+
+test('ignores a new root script that is not a hook', async () => {
+	const scripts = { ...rootBase.scripts, 'sync:vite-plus': 'node sync.ts' };
+
+	expect(await rootInfrastructureFor({ ...rootBase, scripts })).toEqual([]);
+});
+
+for (const name of ['postinstall', 'prepare', 'prebuild:packages', 'pnpm:devPreinstall']) {
+	test(`counts a new root ${name} script`, async () => {
+		const scripts = { ...rootBase.scripts, [name]: 'node hook.ts' };
+
+		expect(await rootInfrastructureFor({ ...rootBase, scripts })).toEqual(['package.json']);
+	});
+}
+
+for (const [name, head] of [
+	['a changed script', { ...rootBase, scripts: { 'build:packages': 'true' } }],
+	['a removed script', { ...rootBase, scripts: {} }],
+	['a pnpm field', { ...rootBase, pnpm: { overrides: { react: '1.0.0' } } }],
+] as const) {
+	test(`counts a root package.json with ${name}`, async () => {
+		expect(await rootInfrastructureFor(head)).toEqual(['package.json']);
+	});
+}
+
+test('counts a new script in a workspace package, where Turbo can run it by name', async () => {
+	const scripts = { ...packageBase.scripts, build: 'node build.ts' };
+
+	expect(
+		await infrastructureFor(
+			modifiedPackage,
+			{ [packageFile]: json(packageBase) },
+			{ [packageFile]: json({ ...packageBase, scripts }) },
+		),
+	).toEqual([packageFile]);
+});
+
 test('counts a package.json the pull request lists but the API cannot read', async () => {
 	// Modified means it exists at both sides. A missing head must not compare as `{}`.
 	expect(await infrastructureFor(modifiedPackage)).toEqual([packageFile]);
