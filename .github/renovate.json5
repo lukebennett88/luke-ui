@@ -119,7 +119,8 @@
 		{
 			// Workflows pin actions at the major tag, so the only update Renovate can offer is a major tag
 			// move. Read the changelog before merging one. The visual review workflows hold deploy
-			// secrets, so they pin cloudflare/wrangler-action to a commit SHA with a version comment.
+			// secrets, so they pin cloudflare/wrangler-action to a commit SHA with a version comment. The
+			// `Sync vite-plus pins` workflow pushes with an App token, so it pins every action that way.
 			matchManagers: ['github-actions'],
 			groupName: 'github actions',
 			automerge: false,

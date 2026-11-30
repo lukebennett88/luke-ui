@@ -1,9 +1,16 @@
 import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { expect, test } from 'vite-plus/test';
 import type { VitePlusManifest } from './sync-vite-plus-pins.js';
-import { catalogEntry, setCatalogEntries, vitePlusPins } from './sync-vite-plus-pins.js';
+import {
+	catalogEntry,
+	setCatalogEntries,
+	syncVitePlusPins,
+	vitePlusPins,
+} from './sync-vite-plus-pins.js';
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 const require = createRequire(import.meta.url);
@@ -70,4 +77,38 @@ test('rewrites quoted and unquoted catalog entries and nothing else', () => {
 			.replace('vitest: 5.1.0', 'vitest: 5.1.1'),
 	);
 	expect(() => setCatalogEntries(workspace, new Map([['vite', '8']]))).toThrow('vite');
+});
+
+test('regenerates the lockfile on the run after a failed regeneration', async () => {
+	const root = await mkdtemp(path.join(tmpdir(), 'sync-vite-plus-'));
+	const workspacePath = path.join(root, 'pnpm-workspace.yaml');
+	await writeFile(
+		workspacePath,
+		[
+			'catalog:',
+			"  '@vitest/browser-playwright': 5.1.0",
+			"  '@vitest/coverage-v8': 5.1.0",
+			"  '@vitest/ui': 5.1.0",
+			'  vite: npm:@voidzero-dev/vite-plus-core@8.3.8000',
+			'  vite-plus: 1.8.0',
+			'  vitest: 5.1.0',
+			'',
+		].join('\n'),
+	);
+	const options = { workspacePath, fetchManifest: async () => manifest, log: () => {} };
+
+	const failure = new Error('pnpm install failed');
+	await expect(
+		syncVitePlusPins({
+			...options,
+			regenerateLockfile: () => {
+				throw failure;
+			},
+		}),
+	).rejects.toBe(failure);
+
+	let regenerations = 0;
+	await syncVitePlusPins({ ...options, regenerateLockfile: () => (regenerations += 1) });
+	expect(regenerations).toBe(1);
+	expect(catalogEntry(await readFile(workspacePath, 'utf8'), 'vitest')).toBe('5.1.1');
 });

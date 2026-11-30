@@ -86,30 +86,55 @@ function isExact(version: string) {
 	return EXACT_VERSION.test(version);
 }
 
-async function main() {
-	const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-	const workspacePath = path.join(root, 'pnpm-workspace.yaml');
+export interface SyncOptions {
+	/** Path to the pnpm-workspace.yaml whose catalog to update. */
+	workspacePath: string;
+	fetchManifest: (version: string) => Promise<VitePlusManifest>;
+	regenerateLockfile: () => void;
+	log: (message: string) => void;
+}
+
+/** Sets the catalog to the pins of its vite-plus release, then regenerates the lockfile. */
+export async function syncVitePlusPins(options: SyncOptions) {
+	const { workspacePath, fetchManifest, regenerateLockfile, log } = options;
 	const workspace = readFileSync(workspacePath, 'utf8');
 	const version = catalogEntry(workspace, 'vite-plus') ?? '';
 	if (!isExact(version)) throw new Error(`Pin vite-plus at an exact version, not "${version}"`);
 
-	const response = await fetch(`https://registry.npmjs.org/vite-plus/${version}`);
-	if (!response.ok) throw new Error(`npm returned ${response.status} for vite-plus@${version}`);
-	const pins = vitePlusPins((await response.json()) as VitePlusManifest);
-
+	const pins = vitePlusPins(await fetchManifest(version));
 	const updated = setCatalogEntries(workspace, pins);
 	if (updated === workspace) {
-		process.stdout.write(`The catalog already matches vite-plus@${version}\n`);
-		return;
+		log(`The catalog already matches vite-plus@${version}`);
+	} else {
+		writeFileSync(workspacePath, updated);
+		for (const [name, value] of pins) {
+			const previous = catalogEntry(workspace, name);
+			if (previous !== value) log(`${name}: ${previous} -> ${value}`);
+		}
 	}
-	writeFileSync(workspacePath, updated);
-	for (const [name, value] of pins) {
-		const previous = catalogEntry(workspace, name);
-		if (previous !== value) process.stdout.write(`${name}: ${previous} -> ${value}\n`);
-	}
-	execFileSync('pnpm', ['install', '--lockfile-only', '--ignore-scripts', '--no-runtime'], {
-		cwd: root,
-		stdio: 'inherit',
+	// Regenerate even when the catalog already matches. A run whose regeneration failed has written
+	// the catalog, so the next run sees no catalog change but still has a stale lockfile.
+	regenerateLockfile();
+}
+
+async function main() {
+	const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+	await syncVitePlusPins({
+		workspacePath: path.join(root, 'pnpm-workspace.yaml'),
+		async fetchManifest(version) {
+			const response = await fetch(`https://registry.npmjs.org/vite-plus/${version}`);
+			if (!response.ok) throw new Error(`npm returned ${response.status} for vite-plus@${version}`);
+			return (await response.json()) as VitePlusManifest;
+		},
+		regenerateLockfile() {
+			execFileSync('pnpm', ['install', '--lockfile-only', '--ignore-scripts', '--no-runtime'], {
+				cwd: root,
+				stdio: 'inherit',
+			});
+		},
+		log(message) {
+			process.stdout.write(`${message}\n`);
+		},
 	});
 }
 
