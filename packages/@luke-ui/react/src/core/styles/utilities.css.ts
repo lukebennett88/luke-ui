@@ -366,7 +366,7 @@ type SprinklesPropsShape = {
 };
 
 /** Placement props that only `GridItem` passes to `createSprinkles`. */
-export type GridPlacementSprinklesProps = {
+type GridPlacementSprinklesProps = {
 	[Property in GridPlacementProperty]?: ResponsiveValue<ScaleValue<Property, true>>;
 };
 

@@ -10,9 +10,8 @@ Playwright container, so Chromium, OS libraries, and system fonts match. GitHub-
 `ubuntu-latest` alone is not stable enough for pixel screenshots.
 `.github/visual-playwright/Dockerfile` declares the image once, because its digest pin cannot be
 derived from `package.json`. Renovate raises the image and the `playwright` catalog entry in
-`pnpm-workspace.yaml` in one `playwright` pull request, and `.github/scripts/visual-local.test.ts`
-fails if their versions differ. Turbo's visual tasks pass `PLAYWRIGHT_BROWSERS_PATH` through so
-tests use the browsers baked into the image.
+`pnpm-workspace.yaml` in one `playwright` pull request. Keep their versions equal. Turbo's visual
+tasks pass `PLAYWRIGHT_BROWSERS_PATH` through so tests use the browsers baked into the image.
 
 `Visual baseline` renders `main` and uploads the `visual-baseline` artefact. A pull request compares
 its branch against the artefact of the newest `main` run, downloaded by id. That run must have

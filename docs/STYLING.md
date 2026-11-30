@@ -25,8 +25,8 @@ properties ignore source order.
 `@luke-ui/react/theme/compiler` is the only theme-authoring entry. Its `defineTheme(input)` is pure
 and Node-compatible, and throws on invalid input, missed WCAG 2.2 AA contrast, or unsolvable
 interaction tints. `ThemeFoundation` and `buildTheme` are internal. Keep the runtime entry,
-`@luke-ui/react/theme`, free of theme generation, colour solving, Capsize, and Node-only code.
-`package-exports.test.ts` and the packed-consumer harness check its import graph. See
+`@luke-ui/react/theme`, free of theme generation, colour solving, Capsize, and Node-only code. The
+packed-consumer harness checks its import graph. See
 [Theme colour generation](../packages/@luke-ui/react/src/theme/README.md) for the colour pipeline.
 
 No generated value references another token, so `font.family.display` is a literal copy of a family,

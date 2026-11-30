@@ -2,7 +2,6 @@ import type { StyleRule } from '@vanilla-extract/css';
 import { createVar, keyframes } from '@vanilla-extract/css';
 import { vars } from '../../theme/contract.css.js';
 import { style } from '../styles/layered-style.css.js';
-import type { RecipeSelection } from '../styles/recipe-types.js';
 import { recipe } from '../styles/recipe.js';
 
 /**
@@ -119,9 +118,6 @@ export const scrollFadeRecipe = recipe({
 		},
 	},
 });
-
-/** Variant type for the public `ScrollFade` recipe. */
-export type ScrollFadeRecipeVariants = RecipeSelection<typeof scrollFadeRecipe>;
 
 /** Resting fade amounts before scroll timelines resolve (logical start of the scrollport). */
 const overflowingFadeVars = {

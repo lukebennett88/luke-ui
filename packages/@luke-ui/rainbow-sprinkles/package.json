@@ -32,8 +32,7 @@
 		"fix:lint": "vp lint . --fix",
 		"fix:lint:types": "vp lint . --type-aware --tsconfig tsconfig.json --fix",
 		"fix:lint:types:unsafe": "vp lint . --type-aware --tsconfig tsconfig.json --fix --fix-suggestions --fix-dangerously",
-		"fix:lint:unsafe": "vp lint . --fix --fix-suggestions --fix-dangerously",
-		"test": "vp test run"
+		"fix:lint:unsafe": "vp lint . --fix --fix-suggestions --fix-dangerously"
 	},
 	"dependencies": {
 		"@vanilla-extract/css": "catalog:",

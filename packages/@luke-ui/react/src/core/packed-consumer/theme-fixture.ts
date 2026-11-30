@@ -10,7 +10,7 @@ import type { ConsumerFixture, PackedPackage } from './environment.js';
 import { readManifest, repoRoot } from './environment.js';
 
 /** Lora's metrics, as the display fixture theme authors them. */
-export const LORA_METRICS = {
+const LORA_METRICS = {
 	ascent: 1006,
 	capHeight: 700,
 	descent: -274,
@@ -19,7 +19,7 @@ export const LORA_METRICS = {
 };
 
 /** Stylesheets the consumer compiles with `defineTheme`, keyed by theme name. */
-export const COMPILED_THEMES = {
+const COMPILED_THEMES = {
 	'display-fixture': 'generated/display.css',
 	product: 'generated/product.css',
 	reference: 'generated/reference.css',
@@ -28,7 +28,7 @@ export const COMPILED_THEMES = {
 const require = createRequire(import.meta.url);
 
 /** The consumer entry, below `entries/`, that imports one theme package's root entry. */
-export function themeRootEntry(name: string): string {
+function themeRootEntry(name: string): string {
 	return `${name.slice('@luke-ui/'.length)}-themeClassName`;
 }
 

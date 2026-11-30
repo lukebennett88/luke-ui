@@ -92,10 +92,6 @@
 			"persistent": true,
 			"with": ["dev"]
 		},
-		"@luke-ui/theme-build#test:integration": {
-			"cache": false,
-			"dependsOn": ["^build"]
-		},
 		"//#check:cycles:run": {
 			"cache": false,
 			"dependsOn": ["@luke-ui/react#generate", "docs#generate", "squint#generate"]

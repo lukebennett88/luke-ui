@@ -71,7 +71,7 @@ export const VISIBILITY_MARGIN = 0.003;
  * The canonical semantic roles, in contract order. Every role publishes the same visual slots —
  * background, foreground, on-solid, and border — so this one list drives family generation
  * (`scale.ts`), the semantic mapping (`semantic-map.ts`), the validation matrix
- * (`contrast-validation.ts`) and diagnostics (`build-theme.ts`), and the token-board tooling. A
+ * (`contrast-validation.ts`) and diagnostics (`build-theme.ts`). A
  * role's meaning never decides what it can style, so there is nothing left to split the list on:
  * restating a subset anywhere would reintroduce the asymmetry this module exists to prevent.
  * `FamilyRole` in `scale.ts` is derived from this, so the type cannot drift from the list either.

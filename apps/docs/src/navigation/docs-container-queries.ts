@@ -26,10 +26,7 @@ export const DOCS_SHELL_CONTAINER = 'docs-shell';
 export const SITE_HEADER_ID = 'site-header';
 export const DOCS_SHELL_ID = 'docs-shell';
 
-/**
- * The desktop header row measures about 37rem at its widest. `docs-shell.browser.test.tsx` fails if
- * this drops below the row's width.
- */
+/** The desktop header row measures about 37rem at its widest. Keep this above the row's width. */
 const SITE_HEADER_DESKTOP_MIN: InlineSizeThreshold = { unit: 'rem', value: 40 };
 
 /** In `rem` because the sidebar is, so a larger text size drops to the drawer sooner. */
@@ -124,16 +121,6 @@ function getContentInlineSize(element: HTMLElement) {
 function toPixels({ unit, value }: InlineSizeThreshold) {
 	if (unit === 'px') return value;
 	return value * parseFloat(getComputedStyle(document.documentElement).fontSize);
-}
-
-/** For tests. */
-export function getDocsSidebarMinPixels() {
-	return toPixels(DOCS_SIDEBAR_MIN);
-}
-
-/** For tests. */
-export function getSiteHeaderDesktopMinPixels() {
-	return toPixels(SITE_HEADER_DESKTOP_MIN);
 }
 
 export const useIsDocsSidebarLayout = createInlineSizeAtLeastHook(

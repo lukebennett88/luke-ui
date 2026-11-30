@@ -50,7 +50,7 @@
 			// its majors arrive alongside vite-plus minors. Keeping majors on their own branch would
 			// split the pair across two PRs that each fail to build. vite-plus also pins vitest and
 			// @vitest/* exactly, and Renovate may offer a vitest release that vite-plus has not adopted.
-			// Reset those catalog entries to vite-plus's versions. `vitest-pins.test.ts` fails until then.
+			// Reset those catalog entries to vite-plus's versions.
 			matchPackageNames: [
 				'@voidzero-dev/vite-plus-core',
 				'@vitest/**',

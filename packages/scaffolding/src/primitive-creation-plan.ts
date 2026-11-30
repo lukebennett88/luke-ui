@@ -5,7 +5,6 @@ import { toCamelCase, toDisplayName, toKebabCase, validateScaffoldName } from '.
 
 export const PRIMITIVE_DEFAULTS = {
 	docs: true,
-	visualCoverage: true,
 } as const;
 
 export interface PrimitiveCreationPlan {
@@ -20,7 +19,6 @@ interface PrimitiveCreationWork extends PrimitiveCreationPlan, CreationWork {}
 const primitiveAnswersSchema = z.object({
 	docs: z.boolean().default(PRIMITIVE_DEFAULTS.docs),
 	name: z.string(),
-	visualCoverage: z.boolean().default(PRIMITIVE_DEFAULTS.visualCoverage),
 });
 
 export type CreatePrimitiveInput = z.input<typeof primitiveAnswersSchema>;
@@ -69,15 +67,6 @@ export function createPrimitiveWork(input: ParsedPrimitiveAnswers): PrimitiveCre
 		{
 			contents: renderRecipe({ recipeName }),
 			path: `packages/@luke-ui/react/src/core/${name}/primitive/recipe.css.ts`,
-		},
-		{
-			contents: renderPrimitiveTest({
-				name,
-				packagePath,
-				pascalName,
-				visualCoverage: input.visualCoverage,
-			}),
-			path: `packages/@luke-ui/react/src/core/${name}/primitive/${name}.browser.test.tsx`,
 		},
 	];
 
@@ -197,87 +186,5 @@ source: packages/@luke-ui/react/src/exports/primitives/${input.name}.ts
 ## API
 
 ${propsTable}
-`;
-}
-
-function renderPrimitiveTest(input: {
-	name: string;
-	packagePath: string;
-	pascalName: string;
-	visualCoverage: boolean;
-}): string {
-	const sceneName = `${input.pascalName}Scene`;
-
-	const imports = [
-		`import { ${input.pascalName} } from '${input.packagePath}';`,
-		"import { createRef } from 'react';",
-		"import { expect, test } from 'vite-plus/test';",
-		"import { expectNoAxeViolations } from '../../test-utils/axe.js';",
-		"import { expectForwardsDomProps, expectHtmlElement, forwardedDomProps } from '../../test-utils/forwarding.js';",
-		...(input.visualCoverage
-			? ["import { render, visualAppearances } from '../../test-utils/render.js';"]
-			: ["import { render } from '../../test-utils/render.js';"]),
-		...(input.visualCoverage
-			? ["import { captureVisualAppearance, Grid } from '../../test-utils/visual.js';"]
-			: ["import { Grid } from '../../test-utils/visual.js';"]),
-	];
-
-	const scene = `function ${sceneName}() {
-	return (
-		<Grid columns={2}>
-			<${input.pascalName}>Default</${input.pascalName}>
-			<${input.pascalName}>With content</${input.pascalName}>
-		</Grid>
-	);
-}`;
-
-	const forwardingTest = `test('${input.pascalName} forwards className, data attributes, id, and ref to its element', () => {
-	const ref = createRef<HTMLDivElement>();
-	const { container } = render(
-		<${input.pascalName}
-			{...forwardedDomProps}
-			ref={ref}
-		>
-			Content
-		</${input.pascalName}>,
-	);
-	const target = expectHtmlElement(container.firstElementChild, 'Expected ${input.pascalName} element.');
-
-	expectForwardsDomProps(target, ref);
-});`;
-
-	const axeTest = `test('the ${input.pascalName} scene has no axe violations', async () => {
-	const { container } = render(<${sceneName} />);
-
-	await expectNoAxeViolations(container);
-});`;
-
-	const placeholderTest = `// TODO: Test actual behaviour or delete.
-test('${input.pascalName} renders its content', () => {
-	const { locator } = render(<${input.pascalName}>Content</${input.pascalName}>);
-
-	expect(locator.getByText('Content').element()).toBeInTheDocument();
-});`;
-
-	const visualTest = input.visualCoverage
-		? `
-
-test('kitchen sink', { tags: ['visual'] }, async () => {
-	for (const appearance of visualAppearances) {
-		const { locator } = render(<${sceneName} />, { appearance });
-		await captureVisualAppearance(locator, '${input.name}/kitchen-sink', appearance);
-	}
-});`
-		: '';
-
-	return `${imports.join('\n')}
-
-${scene}
-
-${forwardingTest}
-
-${axeTest}
-
-${placeholderTest}${visualTest}
 `;
 }

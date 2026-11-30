@@ -28,8 +28,7 @@ or directory after `--` to run it alone:
 ```sh
 pnpm exec turbo run build --filter=@luke-ui/react
 pnpm exec turbo run check:types --filter=docs
-pnpm exec turbo run test:browser:run --filter=@luke-ui/react -- src/core/visually-hidden
-pnpm exec turbo run test --filter=docs -- src/components/search.browser.test.tsx
+pnpm exec turbo run test:browser:run --filter=@luke-ui/react -- src/core/button
 ```
 
 ## Hooks, fixers, and cleanup

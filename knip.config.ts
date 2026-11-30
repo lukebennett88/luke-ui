@@ -15,8 +15,6 @@ export default {
 				// Compiled to an inline-able IIFE by the `pack` config in vite.config.ts.
 				'src/playground/editor-skeleton-script.ts',
 				'src/lib/theme-prefs-script.ts',
-				// Read by path, not imported: the prop analysis loads source files through ts-morph.
-				'src/type-reference/generate/__fixtures__/**/*.ts',
 				'src/routes/**/*.ts',
 				'src/routes/**/*.tsx',
 				'src/examples/**/*',
@@ -27,12 +25,11 @@ export default {
 			project: ['src/**/*.{ts,tsx}', 'content/**/*.mdx'],
 		},
 		'apps/reference-app': {
-			entry: ['src/**/*.browser.test.tsx'],
 			project: ['src/**/*.{ts,tsx}'],
 		},
 		'apps/squint': {
 			// `vite.worker.config.ts` builds the worker entry into `dist/client/_worker.js`.
-			entry: ['src/**/*.browser.test.tsx', 'src/routes/**/*.tsx', 'src/worker/index.ts'],
+			entry: ['src/routes/**/*.tsx', 'src/worker/index.ts'],
 			project: ['src/**/*.{ts,tsx}', 'vite.plugins.ts'],
 		},
 		'packages/@luke-ui/playground-core': {
@@ -55,11 +52,9 @@ export default {
 				'src/exports/**/*.ts',
 				'src/core/stylesheet.css.ts',
 				'src/core/styles/index.css.ts',
-				// Tailwind v4 consumer fixtures (`@import 'tailwindcss'`).
-				'src/core/styles/tailwind-fixtures/**/*.css',
 				'scripts/**/*.ts',
 			],
-			project: ['src/**/*.{ts,tsx,css}'],
+			project: ['src/**/*.{ts,tsx}'],
 		},
 		'packages/@luke-ui/theme-build': {
 			// Pack loads it for `publint: true` in the shared config, which knip does not trace.

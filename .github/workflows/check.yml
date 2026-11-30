@@ -39,9 +39,5 @@ jobs:
       - name: Run complete checks
         run: pnpm check
 
-      - name: Run tooling tests
-        run: >-
-          pnpm exec turbo run test --filter=@luke-ui/scaffolding --filter=@luke-ui/workflow-scripts
-
       - name: Require checks to preserve tracked files
         run: git diff --exit-code

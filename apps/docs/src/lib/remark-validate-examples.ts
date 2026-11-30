@@ -1,12 +1,6 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { extname, relative, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { visit } from 'unist-util-visit';
-import { findMdxFiles } from './docs-mdx-files.js';
-import { exampleBlockSources } from './example-block-sources.js';
-
-const IMPORT_PATTERN = /\bfrom\s+["']((?:\.[^"']+|#docs))["']/g;
-
-const JS_EXTENSION_PATTERN = /\.js$/;
 
 interface Position {
 	start: { line: number; column: number };
@@ -23,11 +17,6 @@ interface MdxJsxFlowElement {
 	name: string;
 	position?: Position;
 	type: string;
-}
-
-interface FindOrphanedExamplesOptions {
-	docsDir: string;
-	examplesDir: string;
 }
 
 export function remarkValidateExamples() {
@@ -59,76 +48,4 @@ export function remarkValidateExamples() {
 			}
 		});
 	};
-}
-
-export function findOrphanedExamples({
-	docsDir,
-	examplesDir,
-}: FindOrphanedExamplesOptions): Array<string> {
-	const resolvedDocsDir = resolve(docsDir);
-	const resolvedExamplesDir = resolve(examplesDir);
-	const reachableExamples = findDocumentedExamples(resolvedDocsDir, resolvedExamplesDir);
-	const pendingExamples = [...reachableExamples];
-
-	for (const examplePath of pendingExamples) {
-		for (const importedExample of findImportedExamples(examplePath, resolvedExamplesDir)) {
-			if (reachableExamples.has(importedExample)) continue;
-
-			reachableExamples.add(importedExample);
-			pendingExamples.push(importedExample);
-		}
-	}
-
-	return findExampleFiles(resolvedExamplesDir)
-		.flatMap((examplePath) => {
-			if (reachableExamples.has(examplePath)) return [];
-
-			return [relative(resolvedExamplesDir, examplePath)];
-		})
-		.toSorted();
-}
-
-function findExampleFiles(directory: string): Array<string> {
-	return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-		const path = resolve(directory, entry.name);
-
-		if (entry.isDirectory()) return findExampleFiles(path);
-		return extname(entry.name) === '.tsx' ? [path] : [];
-	});
-}
-
-function findDocumentedExamples(docsDir: string, examplesDir: string): Set<string> {
-	const documentedExamples = new Set<string>();
-
-	for (const file of findMdxFiles(docsDir)) {
-		for (const src of exampleBlockSources(readFileSync(file, 'utf8'))) {
-			documentedExamples.add(resolve(examplesDir, `${src}.tsx`));
-		}
-	}
-
-	return documentedExamples;
-}
-
-function findImportedExamples(examplePath: string, examplesDir: string): Array<string> {
-	const importedExamples: Array<string> = [];
-	const contents = readFileSync(examplePath, 'utf8');
-
-	for (const match of contents.matchAll(IMPORT_PATTERN)) {
-		const importPath = match[1];
-		if (!importPath) continue;
-
-		const resolvedImportPath =
-			importPath === '#docs'
-				? resolve(examplesDir, 'docs')
-				: resolve(examplePath, '..', importPath);
-		const importedPath = extname(resolvedImportPath)
-			? resolvedImportPath.replace(JS_EXTENSION_PATTERN, '.tsx')
-			: `${resolvedImportPath}.tsx`;
-
-		if (importedPath.startsWith(`${examplesDir}/`) && existsSync(importedPath)) {
-			importedExamples.push(importedPath);
-		}
-	}
-
-	return importedExamples;
 }

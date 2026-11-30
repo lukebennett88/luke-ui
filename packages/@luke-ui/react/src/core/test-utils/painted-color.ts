@@ -23,8 +23,3 @@ export function relativeLuminance(rgb: Rgb): number {
 export function contrastRatio(first: number, second: number): number {
 	return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
-
-/** The WCAG contrast ratio between two painted colours. */
-export function contrast(first: Rgb, second: Rgb): number {
-	return contrastRatio(relativeLuminance(first), relativeLuminance(second));
-}

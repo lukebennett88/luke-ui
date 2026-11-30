@@ -74,7 +74,5 @@ restriction only for a specific independence or dependency-direction contract, s
 file or import. Put it in an existing lint, check, or test task, with a fixture it rejects. Never
 ban a directory by name alone.
 
-The root `pnpm run check` runs Knip, Oxlint boundaries, and Unbarrelify. The React
-`module-boundaries.test.ts` and docs `type-definitions-client-boundary.test.ts` run only in
-`pnpm run test:code`. A green graph check proves its configured invariants, not that every module
-has the right owner.
+The root `pnpm run check` runs Knip, Oxlint boundaries, and Unbarrelify. A green graph check proves
+its configured invariants, not that every module has the right owner.

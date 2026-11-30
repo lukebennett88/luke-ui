@@ -23,16 +23,16 @@ Create normal component entrypoints and `@luke-ui/react/primitives/*` entrypoint
 generators:
 
 ```sh
-pnpm run scaffold:component --args <name> <docs-group> <Yes|No>
+pnpm run scaffold:component --args <name> <docs-group>
 ```
 
 ```sh
-pnpm run scaffold:primitive --args <name> <Yes|No> <Yes|No>
+pnpm run scaffold:primitive --args <name> <Yes|No>
 ```
 
-The final component argument chooses visual coverage. The primitive arguments choose hosted docs,
-then visual coverage. Pass the literal `Yes` or `No` for each to avoid interactive prompts. Add
-`--dry-run` after the arguments to list planned files without writing them.
+The primitive argument chooses hosted docs. Pass the literal `Yes` or `No` to avoid interactive
+prompts. Scaffolds include no tests. Add `--dry-run` after the arguments to list planned files
+without writing them.
 
 Keep validation, defaults, and scaffold rules in
 `packages/scaffolding/src/component-creation-plan.ts` and `primitive-creation-plan.ts`, not in
@@ -53,9 +53,9 @@ Implementation lives under `src/core/`.
 
 A component directory contains `<component>.tsx`, `recipe.css.ts` for its public recipe,
 `styles.css.ts` when private styling is needed, and `<component>.browser.test.tsx` for behaviour,
-axe, and visual captures. Multi-part primitives keep a file per part. New primitive scaffolds live
-in `src/core/<family>/primitive/`, alongside any composed control. Existing families may still use
-`src/core/primitives/`.
+axe, and visual captures when [Testing](./TESTING.md#scope) calls for one. Multi-part primitives
+keep a file per part. New primitive scaffolds live in `src/core/<family>/primitive/`, alongside any
+composed control. Existing families may still use `src/core/primitives/`.
 
 ### Generated exports
 
