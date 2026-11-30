@@ -147,7 +147,7 @@
 			automerge: false,
 		},
 		{
-			// Major type updates belong with the runtime. CI checks that their majors agree.
+			// Major type updates belong with the runtime. Keep their majors equal.
 			matchPackageNames: ['@types/node'],
 			matchUpdateTypes: ['major'],
 			groupName: 'node',

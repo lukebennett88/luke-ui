@@ -119,7 +119,6 @@
 		"@arethetypeswrong/core": "catalog:",
 		"@capsizecss/metrics": "catalog:",
 		"@fontsource-variable/inter": "catalog:",
-		"@fontsource/lora": "catalog:",
 		"@rolldown/pluginutils": "catalog:",
 		"@types/node": "catalog:",
 		"@types/pngjs": "catalog:",

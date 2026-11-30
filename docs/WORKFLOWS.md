@@ -12,7 +12,7 @@ Root scripts in `package.json` are the public interface. These need more than th
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | `pnpm check`        | The full read-only check. It may refresh ignored generated files and caches but runs no fixers. CI then checks for tracked-file changes |
 | `pnpm lint:changed` | Lints JS/TS files changed since `origin/main`. It skips untracked files, so run `git add` on new files first                            |
-| `pnpm test`         | Every suite, including packed consumers, theme integration, and the Docker visual comparison                                            |
+| `pnpm test`         | Every suite, including packed consumers and the Docker visual comparison                                                                |
 | `pnpm test:code`    | The same suites without the visual comparison, so it needs no Docker                                                                    |
 | `pnpm dev:squint`   | Visual review app, serving the local comparison at `?source=local`                                                                      |
 
