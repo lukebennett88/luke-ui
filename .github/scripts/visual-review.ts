@@ -1133,13 +1133,46 @@ export function infrastructureChanges(files: ReadonlyArray<string>): Array<strin
  * file compares as `{}`. A file that is too large or not a JSON object is infrastructure.
  */
 export function packageJsonIsInfrastructure(base: FileContent, head: FileContent): boolean {
-	const before = comparablePackageJson(base);
-	const after = comparablePackageJson(head);
-	return before === undefined || after === undefined || before !== after;
+	const before = readPackageJson(base);
+	const after = readPackageJson(head);
+	if (before === undefined || after === undefined) return true;
+	return comparablePackageJson(before) !== comparablePackageJson(after);
 }
 
-function comparablePackageJson(content: FileContent): string | undefined {
-	if (content.kind === 'missing') return '{}';
+/**
+ * Root scripts that run without a command naming them: pnpm's install hooks, and `pre` and `post`
+ * scripts around another script. Names that only start with `pre` or `post`, such as `preview`,
+ * count too.
+ */
+const ROOT_HOOK_SCRIPT = /^(?:pre|post|pnpm:)|^(?:dependencies|install|prepare)$/;
+
+/**
+ * Whether a change to the root `package.json` is infrastructure. It follows
+ * `packageJsonIsInfrastructure`, except that adding a root script is not infrastructure unless it
+ * is a hook. A new root script runs only when something names it, and the workflows, the existing
+ * scripts, and `turbo.json` (which has to register a root task as `//#name`) can only name it by
+ * changing, which counts on its own. Changing or removing an existing root script still counts.
+ */
+export function rootPackageJsonIsInfrastructure(base: FileContent, head: FileContent): boolean {
+	const before = readPackageJson(base);
+	const after = readPackageJson(head);
+	if (before === undefined || after === undefined) return true;
+	const beforeScripts = before.scripts ?? {};
+	const afterScripts = after.scripts ?? {};
+	if (!isRecord(beforeScripts) || !isRecord(afterScripts)) return true;
+	for (const [name, script] of Object.entries(afterScripts)) {
+		const existing = Object.hasOwn(beforeScripts, name);
+		if (existing ? beforeScripts[name] !== script : ROOT_HOOK_SCRIPT.test(name)) return true;
+	}
+	for (const name of Object.keys(beforeScripts)) {
+		if (!Object.hasOwn(afterScripts, name)) return true;
+	}
+	return comparablePackageJson(before, 'scripts') !== comparablePackageJson(after, 'scripts');
+}
+
+/** A `package.json` as an object. A missing file reads as `{}`, and an unreadable one as `undefined`. */
+function readPackageJson(content: FileContent): Record<string, unknown> | undefined {
+	if (content.kind === 'missing') return {};
 	if (content.kind === 'too-large') return undefined;
 	if (Buffer.byteLength(content.text) > MAX_COMPARED_FILE_BYTES) return undefined;
 	let data: unknown;
@@ -1148,9 +1181,15 @@ function comparablePackageJson(content: FileContent): string | undefined {
 	} catch {
 		return undefined;
 	}
-	if (!isRecord(data)) return undefined;
+	return isRecord(data) ? data : undefined;
+}
+
+/** The fields that can change the comparison, as canonical JSON. `ignored` names one more to skip. */
+function comparablePackageJson(data: Record<string, unknown>, ignored?: string): string {
 	const rest = Object.fromEntries(
-		Object.entries(data).filter(([key]) => !PACKAGE_JSON_DEPENDENCY_FIELDS.has(key)),
+		Object.entries(data).filter(
+			([key]) => !PACKAGE_JSON_DEPENDENCY_FIELDS.has(key) && key !== ignored,
+		),
 	);
 	return canonicalJson(rest);
 }
@@ -1249,7 +1288,10 @@ export async function findInfrastructureChanges(options: {
 	const checks = reads
 		.filter(({ path: file }) => !found.has(file))
 		.map(async (expected) => {
-			const compare = COMPARED_FILES[expected.path.slice(expected.path.lastIndexOf('/') + 1)];
+			const compare =
+				expected.path === 'package.json'
+					? rootPackageJsonIsInfrastructure
+					: COMPARED_FILES[expected.path.slice(expected.path.lastIndexOf('/') + 1)];
 			if (compare === undefined) return;
 			const [base, head] = await Promise.all([
 				read(expected.path, 'base'),
