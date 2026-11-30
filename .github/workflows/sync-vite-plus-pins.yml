@@ -1,0 +1,93 @@
+name: Sync vite-plus pins
+
+# Renovate moves only `vite-plus`. vite-plus pins `vite`, `vitest`, and `@vitest/*` at exact
+# versions, and the catalog has to match them. Renovate's hosted app cannot run a command after an
+# update, so this workflow runs `pnpm sync:vite-plus` on Renovate's branch and pushes the result.
+#
+# The push uses a GitHub App token, because a push made with GITHUB_TOKEN starts no workflows and
+# would leave the pull request without checks. The commit is authored as github-actions[bot], which
+# `gitIgnoredAuthors` in `.github/renovate.json5` lists so Renovate keeps managing the branch.
+
+on:
+  push:
+    branches:
+      - renovate/vite-plus-toolchain
+
+concurrency:
+  group: sync-vite-plus-pins
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: sync
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup tooling
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+
+      # Runs no dependency code: the script fetches one manifest from npm and regenerates the
+      # lockfile with `--lockfile-only --ignore-scripts`. The App token is created after this step.
+      - name: Copy vite-plus's pins into the catalog
+        run: pnpm run sync:vite-plus
+
+      # The sync may change only the catalog and the lockfile. Anything else, including an untracked
+      # file, stops the run before the App token exists.
+      - name: Detect changes
+        id: diff
+        run: |
+          changed="$(git status --porcelain --untracked-files=all)"
+          if [ -z "$changed" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          unexpected="$(git status --porcelain --untracked-files=all -- . ':!pnpm-workspace.yaml' ':!pnpm-lock.yaml')"
+          if [ -n "$unexpected" ]; then
+            echo "::error::The sync changed files other than pnpm-workspace.yaml and pnpm-lock.yaml:"
+            echo "$unexpected"
+            exit 1
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Require the sync App
+        if: steps.diff.outputs.changed == 'true' && vars.TOOLCHAIN_SYNC_APP_CLIENT_ID == ''
+        run: |
+          echo "::error::Set TOOLCHAIN_SYNC_APP_CLIENT_ID and TOOLCHAIN_SYNC_APP_PRIVATE_KEY, or run pnpm sync:vite-plus on this branch and push."
+          exit 1
+
+      # The token can write repository contents and nothing else.
+      - name: Create a sync App token
+        id: app-token
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.TOOLCHAIN_SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TOOLCHAIN_SYNC_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+
+      # The lease pushes only while the branch still points at the commit this run synced. It fails
+      # if Renovate moved the branch, whose push starts a new run, or deleted it, which a plain push
+      # would recreate.
+      - name: Commit and push
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          BRANCH: ${{ github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+          TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git add -- pnpm-workspace.yaml pnpm-lock.yaml
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --message 'Sync vite, vitest, and @vitest/* with vite-plus'
+          git push --force-with-lease="refs/heads/${BRANCH}:${GITHUB_SHA}" \
+            "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
