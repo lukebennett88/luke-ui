@@ -9,7 +9,7 @@ import { Text } from '../text/text.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { DocumentedPressProps } from '../types/documented-rac-props.js';
 import type { Prettify } from '../types/prettify.js';
-import type { PressAction } from '../use-press-action/use-press-action.js';
+import type { PressAction, UsePressActionResult } from '../use-press-action/use-press-action.js';
 import { usePressAction } from '../use-press-action/use-press-action.js';
 import { buttonContent, buttonLabel } from './styles.css.js';
 
@@ -63,14 +63,32 @@ export type ButtonProps = Prettify<_ButtonProps & ButtonPresentationProps & Butt
  * spinner when pending.
  */
 export function Button(props: ButtonProps): JSX.Element {
+	const { isPending = false, onPress, pressAction, ...viewProps } = props;
+	const pressState = usePressAction({ isPending, onPress, pressAction });
+
+	return <ButtonView {...viewProps} pressState={pressState} />;
+}
+
+/** Props for `ButtonView`: `Button` props with pending state already resolved. */
+export type ButtonViewProps = DistributiveOmit<
+	ButtonProps,
+	'isPending' | 'onPress' | 'pressAction'
+> & {
+	/** Pending state and press handler from `usePressAction`. */
+	pressState: UsePressActionResult;
+};
+
+/**
+ * Renders a `Button` whose caller owns its `usePressAction` state, so a composed component can read
+ * the pending state of an Action it runs through the button.
+ */
+export function ButtonView(props: ButtonViewProps): JSX.Element {
 	const {
 		appearance = 'button',
 		children,
 		endContent,
 		inlineSize: _inlineSize,
-		isPending = false,
-		onPress,
-		pressAction,
+		pressState,
 		prominence: _prominence,
 		size: _size,
 		startContent,
@@ -78,11 +96,7 @@ export function Button(props: ButtonProps): JSX.Element {
 		...restProps
 	} = props;
 	const presentationProps = getPrimitivePresentationProps(props);
-	const {
-		isPendingState,
-		onPress: handlePress,
-		showSpinner,
-	} = usePressAction({ isPending, onPress, pressAction });
+	const { isPendingState, onPress: handlePress, showSpinner } = pressState;
 
 	if (appearance === 'text') {
 		return (

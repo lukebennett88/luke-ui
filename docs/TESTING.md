@@ -5,8 +5,9 @@
 The suite is deliberately small. It protects the `@luke-ui/react` contracts whose failure would
 break consumers:
 
-- Component tests for Button and the form fields: Checkbox field, Combobox field, Radio group,
-  Select field, Switch field, and Text input field.
+- Component tests for Button, the form fields, and the dialogs. The form fields are Checkbox field,
+  Combobox field, Radio group, Select field, Switch field, and Text input field. The dialogs are
+  Dialog, its primitives, and Alert dialog, which own focus, dismissal, and pending behaviour.
 - Visual captures for every visually meaningful component. See
   [Visual regression](#visual-regression).
 - Unit tests for theme generation and contrast validation, and for responsive values.
