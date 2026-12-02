@@ -42,14 +42,9 @@ export const dialogOverlay = style(
 
 const raisedSurface = surfaceStyle('surface.raised');
 
-// The content padding. The surface sets it so its radius can follow it. The dialog portals to
-// `<body>`, so the unnamed query measures the root container.
+// The content padding, which widens with the root container. The dialog portals to `<body>`, so the
+// unnamed query measures the root container.
 const dialogPadding = createVar('dialog-padding');
-
-// The surface radius is the control radius plus the padding and the border, so a control at the
-// content's edge, such as a full-width action, has corners concentric with the surface's. The `min`
-// keeps the surface square when controls are square: `0 * 999` wins over the sum.
-const dialogRadius = `min(calc(${vars.radius.control} * 999), calc(${vars.radius.control} + ${dialogPadding} + ${vars.borderWidth.thin}))`;
 
 export const dialogSurface = style(
 	overlayMotion({
@@ -58,7 +53,7 @@ export const dialogSurface = style(
 		rule: {
 			...raisedSurface,
 			borderColor: vars.color.border.decorative,
-			borderRadius: dialogRadius,
+			borderRadius: vars.radius.overlay,
 			borderStyle: 'solid',
 			borderWidth: vars.borderWidth.thin,
 			boxShadow: vars.shadow.overlay,
@@ -70,7 +65,9 @@ export const dialogSurface = style(
 			overflowY: 'auto',
 			overscrollBehavior: 'contain',
 			translate: 'none',
-			vars: { [dialogPadding]: vars.space['16'] },
+			// Merge, not replace: the surface pairing's variables give a low Button the surface's own
+			// fill and reset the foreground context.
+			vars: { ...raisedSurface.vars, [dialogPadding]: vars.space['16'] },
 			'@container': {
 				[`(inline-size >= ${breakpoints.bp640}px)`]: {
 					vars: { [dialogPadding]: vars.space['24'] },
