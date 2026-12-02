@@ -70,32 +70,6 @@ not help. Silence in this log is not evidence.
   the rule, so pointing to it again is not a remedy. Correcting the implementation does not
   establish that test authoring applies that rule.
 
-## Agent-authored comments narrate history
-
-- Seen: 2026-10-21 (PR #903, #880). Review of `748dc121` found a keyboard-navigation comment
-  describing prior browser round trips and a 15.7-second investigation timing. Seen again:
-  2026-10-22 (PR #911, #899 Part 5). Review of `ecf1ea9` found a Link test comment opening "#899
-  asks text Links to stay underlined", citing the issue to justify the rule. Seen again: 2026-10-28
-  (#965). Review found new packed-consumer type-test comments describing renamed token paths. Seen
-  again: 2026-11-05 (#1022). Self-review before commit found a new focus-ring visual test comment
-  opening "Tactile dark on `info.solid` is where #1022 found the ring matching the panel". Seen
-  again: 2026-11-10 (#817). A draft Icon RTL test comment read "Neither the mask nor the old `<use>`
-  mirrors a glyph", describing the replaced implementation, until the author's pre-commit check.
-  Seen again: 2026-11-10 (PR #1049, #1051). Self-review found the public `Icon` JSDoc saying it
-  "needs no provider or extra asset", which describes the removed spritesheet design.
-- Where: `apps/docs/src/components/search.browser.test.tsx`,
-  `packages/@luke-ui/react/src/core/link/link.browser.test.tsx`, and
-  `packages/@luke-ui/react/src/core/packed-consumer/react-fixture.ts`, and
-  `packages/@luke-ui/react/src/core/styles/focus-ring-contrast.browser.test.tsx`, and
-  `packages/@luke-ui/react/src/core/icon/icon.browser.test.tsx`, and
-  `packages/@luke-ui/react/src/core/icon/icon.tsx`. `docs/DOCUMENTATION.md`, Comments and JSDoc,
-  requires comments to explain code without its history. The review-pr workflow requires consulting
-  the applicable repository guides.
-- Problem: Agent-authored comments narrated history despite the required guidance. review-pr's
-  easy-to-miss list and work-on-issue's pre-commit step already name the rule, so pointing to it
-  again is not a remedy. Correcting the comments does not establish that comment authoring applies
-  the rule.
-
 ## Browser tests use DOM selectors for named controls
 
 - Seen: 2026-10-27 (#929). The newly authored `field-surfaces.browser.test.tsx` used
@@ -124,8 +98,38 @@ not help. Silence in this log is not evidence.
 ## Local visual runner stops before installing dependencies
 
 - Seen: 2026-11-30 (PR #1124). The local runner command in the pinned Playwright image failed with
-  `corepack: command not found` while reproducing `combobox-field/open`.
+  `corepack: command not found` while reproducing `combobox-field/open`. 2026-11-30 (PR #1087).
+  `pnpm test:visual` failed the same way before capturing the Dialog and AlertDialog cases.
 - Where: `.github/scripts/visual-local.ts` and `.github/visual-playwright/Dockerfile`.
   `docs/VISUAL_TESTING.md` documents the Docker runner under Run locally.
 - Problem: The runner assumes the pinned image supplies Corepack, so a fresh container exits before
   installing dependencies or capturing screenshots.
+
+## Agent-authored docs state one rule in two places
+
+- Seen: 2026-11-14 (PR #1087, #799). Independent review of `fa6577d` found the Dialog guide's Forms
+  section and the Dialog primitives page's Size section stating the same control-size rule, and the
+  Dialog guide's Accessibility section repeating the focus-return sentences from its Open state
+  section.
+- Where: `apps/docs/content/docs/components/overlays/dialog.mdx` and
+  `apps/docs/content/docs/components/primitives/dialog.mdx`. `docs/DOCUMENTATION.md`, Writing style,
+  says to explain a rule on the page that owns it and link to it from the others. The write-docs
+  workflow requires consulting that guide.
+- Problem: Agent-authored documentation repeated rules despite the required guidance. Correcting the
+  pages does not establish that the workflow applies the rule.
+
+## Agent-authored docs describe behaviour the code does not have
+
+- Seen: 2026-12-02 (PR #1087, #799). Review of `3e069e63` found three errors. The
+  `isCloseButtonDisabled` JSDoc stated `@default false` beside a comment explaining why the prop has
+  no default. The Alert dialog guide told developers to set `isPending` "instead" of the required
+  `confirmAction`. The Dialog primitives page said a description with its own `id` is not linked,
+  but a browser probe showed it is linked once focus has moved into the dialog.
+- Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
+  `apps/docs/content/docs/components/overlays/alert-dialog.mdx`, and
+  `apps/docs/content/docs/components/primitives/dialog.mdx`. `docs/DOCUMENTATION.md`, Review, asks
+  whether the docs match the code, and Comments and JSDoc limits `@default` to destructured
+  defaults. The write-docs workflow requires checking the page against Review.
+- Problem: Agent-authored documentation and JSDoc stated defaults and behaviour that the code
+  contradicts despite the required guidance. Correcting the pages does not establish that the
+  workflow checks docs against the code.

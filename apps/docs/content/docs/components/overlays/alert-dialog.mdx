@@ -1,0 +1,69 @@
+---
+title: Alert Dialog
+description: A modal confirmation that needs a response, with a cancel and a confirm action.
+source: packages/@luke-ui/react/src/exports/alert-dialog.ts
+reactAria: https://react-spectrum.adobe.com/react-aria/Modal.html
+---
+
+Use `AlertDialog` to confirm an action before it happens, such as deleting something that cannot be
+restored. It renders a title, a description, a cancel button, and a confirm button. Place it inside
+a `DialogTrigger` after the `Button` that opens it. For any other task, use
+[`Dialog`](/components/overlays/dialog).
+
+<ExampleBlock src="alert-dialog/basic" layout="centered" title="Alert Dialog: Basic" />
+
+## Best practices
+
+| Guidance | Practices                                                                                       |
+| -------- | ----------------------------------------------------------------------------------------------- |
+| Do       | Write a title that asks the question, such as "Delete item?".                                   |
+| Do       | Write a `confirmLabel` that names the action, such as "Delete", rather than "OK" or "Yes".      |
+| Do       | Set `confirmTone="neutral"` for a confirmation that does not destroy or remove anything.        |
+| Don't    | Use an alert dialog for a message that needs no decision. Show it in the page or in a `Dialog`. |
+
+## Open state
+
+Inside a `DialogTrigger`, the trigger owns the open state and returns focus to its `Button` when the
+dialog closes. To control the dialog, pass `isOpen` and `onOpenChange` to the trigger, or to the
+`AlertDialog` itself when no trigger `Button` opens it. The
+[Dialog guide](/components/overlays/dialog#open-state) shows a controlled dialog.
+
+## Confirming
+
+Pass the confirmation to `confirmAction`. The confirm button runs it as a React Action and passes it
+`close`. The dialog does not close when the action finishes. Call `close` when it succeeds.
+
+While the action is pending, the confirm button shows a spinner and ignores further presses, and
+neither Cancel nor Escape closes the dialog. Handle an expected failure inside the action and pass
+the error message to `children`, which renders it between the description and the actions. The
+dialog stays open so someone can try again. An unexpected error reaches the nearest error boundary.
+
+<ExampleBlock src="alert-dialog/async" layout="centered" title="Alert Dialog: Async confirmation" />
+
+When a mutation library tracks whether the confirmation is pending, start the mutation in
+`confirmAction`, pass the library's pending state to `isPending`, and call `close` when the mutation
+succeeds. The confirm button then shows a spinner immediately.
+
+## Accessibility
+
+The dialog has the `alertdialog` role. The `title` names it and the `description` describes it, so
+assistive technology announces the message when it opens. Cancel receives focus when the dialog
+opens, so an accidental Enter does not confirm. Escape and Cancel close the dialog. A press outside
+it does not, because the dialog needs an explicit response. The actions follow the
+[Dialog action layout](/components/overlays/dialog#actions), with Cancel first.
+
+## API
+
+### AlertDialogProps
+
+<component-props-table
+	path="packages/@luke-ui/react/src/core/alert-dialog/alert-dialog.tsx"
+	name="AlertDialogProps"
+/>
+
+### DialogTriggerProps
+
+<component-props-table
+	path="packages/@luke-ui/react/src/core/dialog/primitive/trigger.tsx"
+	name="DialogTriggerProps"
+/>
