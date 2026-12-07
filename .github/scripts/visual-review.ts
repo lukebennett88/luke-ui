@@ -257,7 +257,10 @@ export const MAX_SUMMARY_CHARS = 60_000;
  */
 export const INFRASTRUCTURE_PATHS: ReadonlyArray<string> = [
 	'.github/scripts/package.json',
-	'.github/scripts/visual-',
+	'.github/scripts/visual-ci.ts',
+	'.github/scripts/visual-gate.sh',
+	'.github/scripts/visual-impact.ts',
+	'.github/scripts/visual-local.ts',
 	'.github/visual-playwright/',
 	'.github/workflows/visual-baseline.yml',
 	'.github/workflows/visual-image.yml',
