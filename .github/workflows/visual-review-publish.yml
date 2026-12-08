@@ -44,6 +44,8 @@ jobs:
     # The Cloudflare secrets live in this environment, restricted to `main`, so a workflow edited
     # in a pull request cannot read them.
     environment: visual-review
+    env:
+      APP_URL: ${{ vars.VISUAL_REVIEW_APP_URL || 'https://squint.lukebennett.dev' }}
     permissions:
       actions: read
       contents: read
@@ -150,9 +152,6 @@ jobs:
         env:
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           APP_TOKEN: ${{ steps.app-token.outputs.token }}
-          APP_URL: >-
-            ${{ vars.VISUAL_REVIEW_APP_URL || format('https://{0}.pages.dev',
-            vars.VISUAL_REVIEW_PAGES_PROJECT) }}
           GITHUB_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ steps.pr.outputs.sha }}
           OUTCOME: ${{ steps.pr.outputs.outcome }}
@@ -172,9 +171,6 @@ jobs:
         env:
           APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
           APP_TOKEN: ${{ steps.app-token.outputs.token }}
-          APP_URL: >-
-            ${{ vars.VISUAL_REVIEW_APP_URL || format('https://{0}.pages.dev',
-            vars.VISUAL_REVIEW_PAGES_PROJECT) }}
           GITHUB_TOKEN: ${{ github.token }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_REPOSITORY: ${{ github.event.workflow_run.head_repository.full_name }}

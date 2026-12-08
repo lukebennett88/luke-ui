@@ -2,6 +2,7 @@ import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { Cluster } from '@luke-ui/react/cluster';
 import { Heading } from '@luke-ui/react/heading';
+import { Icon } from '@luke-ui/react/icon';
 import { Link } from '@luke-ui/react/link';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
@@ -100,7 +101,7 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 	})();
 	const statusDescription = (() => {
 		if (isComparing) return 'The latest report is still being prepared.';
-		if (isComparisonFailed) return 'Open the GitHub check for details.';
+		if (isComparisonFailed) return undefined;
 		if (isComparisonSkipped) return 'This pull request did not require a screenshot comparison.';
 		if (isPreviousReport && meta.headSha !== loadedReview.headSha) {
 			return 'The pull request has a newer commit.';
@@ -108,6 +109,17 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 		if (isPreviousReport) return 'The comparison was run again.';
 		return undefined;
 	})();
+	const checkAction = checkUrl ? (
+		<Link
+			appearance="button"
+			endContent={<Icon name="externalLink" size="xsmall" />}
+			href={checkUrl}
+			prominence={isComparisonFailed ? 'high' : 'low'}
+			target="_blank"
+		>
+			Check on GitHub
+		</Link>
+	) : null;
 	return (
 		<div className={styles.app}>
 			<title>{`${sourceLabel(source)} · Squint`}</title>
@@ -136,7 +148,7 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 									{statusDescription}
 								</Text>
 							) : null}
-							{!statusDescription && !isOutdated ? children : null}
+							{!statusDescription && !isOutdated && !isComparisonFailed ? children : null}
 							{isPreviousReport && report ? (
 								<Text color="secondary" elementType="p" typography="label">
 									{previousComparisonText(report.counts.unchanged)}
@@ -145,14 +157,16 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 						</Stack>
 						{shouldReload || checkUrl ? (
 							<Cluster gap="space.12">
+								{isComparisonFailed ? checkAction : null}
 								{shouldReload ? (
-									<Button onPress={() => window.location.reload()}>Reload report</Button>
+									<Button
+										onPress={() => window.location.reload()}
+										prominence={isComparisonFailed ? 'low' : undefined}
+									>
+										Reload report
+									</Button>
 								) : null}
-								{checkUrl ? (
-									<Link appearance="button" href={checkUrl} prominence="low" target="_blank">
-										Check on GitHub
-									</Link>
-								) : null}
+								{isComparisonFailed ? null : checkAction}
 							</Cluster>
 						) : null}
 						{!shouldReload && !checkUrl && review && liveReview?.kind === 'review' ? (
