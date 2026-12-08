@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import {
 	VISUAL_BASELINE_DIR,
 	VISUAL_CAPTURE_DIR_ENV,
@@ -31,6 +31,7 @@ const currentDir = resolveDir(process.env.VISUAL_CAPTURE_DIR, VISUAL_CURRENT_DIR
 const diffDir = path.join(repoRoot, ...VISUAL_DIFF_DIR.split('/'));
 const summaryFile = path.join(repoRoot, ...VISUAL_SUMMARY_FILE.split('/'));
 
+await assertSeparateDirectories(baselineDir, currentDir);
 if (!(await hasPngs(baselineDir))) throw new Error(BASELINE_MISSING);
 
 await captureCurrent();
@@ -68,6 +69,37 @@ async function captureCurrent() {
 function resolveDir(configured: string | undefined, fallback: string) {
 	const trimmed = configured?.trim();
 	return trimmed ? path.resolve(trimmed) : path.join(repoRoot, ...fallback.split('/'));
+}
+
+async function assertSeparateDirectories(baseline: string, current: string) {
+	const [realBaseline, realCurrent] = await Promise.all([
+		resolveDirectoryPath(baseline),
+		resolveDirectoryPath(current),
+	]);
+	if (
+		containsPath(baseline, current) ||
+		containsPath(current, baseline) ||
+		containsPath(realBaseline, realCurrent) ||
+		containsPath(realCurrent, realBaseline)
+	) {
+		throw new Error('VISUAL_BASELINE_DIR and VISUAL_CAPTURE_DIR must not overlap.');
+	}
+}
+
+function containsPath(parent: string, child: string): boolean {
+	const relative = path.relative(parent, child);
+	return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+}
+
+async function resolveDirectoryPath(directory: string): Promise<string> {
+	try {
+		return await realpath(directory);
+	} catch (error) {
+		const parent = path.dirname(directory);
+		if ((error as NodeJS.ErrnoException).code !== 'ENOENT' || parent === directory) throw error;
+		// The capture directory may not exist yet. Resolve any symlinks in its ancestors.
+		return path.join(await resolveDirectoryPath(parent), path.basename(directory));
+	}
 }
 
 async function hasPngs(directory: string): Promise<boolean> {

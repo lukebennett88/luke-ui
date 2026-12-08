@@ -79,11 +79,10 @@ run. The header comments of the `visual-review-*` workflows and the functions in
 
 ### Review check
 
-Only a verified, successful comparison against the newest `Visual baseline` run passes
-`visual-review`. Differences, or a change to the visual testing infrastructure as
-`findInfrastructureChanges` defines it, need approval. A new commit, a re-run, or a replaced
-baseline resets the check, so approval never carries over. Re-run the comparison to record a new
-result.
+A verified, successful comparison against the newest `Visual baseline` run passes `visual-review`
+automatically when every capture matches, including when the pull request changes visual testing
+infrastructure. Screenshot differences need approval. A new commit, a re-run, or a replaced baseline
+resets the check, so approval never carries over. Re-run the comparison to record a new result.
 
 Branch protection requires `visual-regression` and `visual-review`, with the visual review App as
 the source of `visual-review`, and requires branches to be up to date.
