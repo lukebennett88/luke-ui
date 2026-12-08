@@ -18,6 +18,7 @@ const JSON_MEDIA_TYPE_PATTERN = /^application\/json\b/i;
  * change without breaking it, and anything else the backend adds is dropped.
  */
 const reviewReadSchema = reviewSchema.pick({
+	baselineRunId: true,
 	checkUrl: true,
 	decidedBy: true,
 	headSha: true,

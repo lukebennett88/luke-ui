@@ -10,7 +10,7 @@ type PullReviewState =
 	/** The backend answered with an error, or with a response the app could not read. */
 	| { kind: 'failed' }
 	/** `review` is `null` when the head commit has no review check run. */
-	| { kind: 'loaded'; review: Review | null };
+	| ({ kind: 'loaded' } & PullReview);
 
 /** The visitor's session, or `loading` until the backend answers. */
 type SessionState = ApiResult<Session> | { kind: 'loading' };
@@ -54,9 +54,7 @@ export function usePullRequestReview(number: number | undefined): PullRequestRev
 	return {
 		number,
 		onReview: (review) => {
-			setPullReview((current) =>
-				current.kind === 'loaded' ? { kind: 'loaded', review } : current,
-			);
+			setPullReview((current) => (current.kind === 'loaded' ? { ...current, review } : current));
 		},
 		pullReview,
 		refreshSession: () => {
@@ -69,7 +67,7 @@ export function usePullRequestReview(number: number | undefined): PullRequestRev
 function pullReviewState(result: ApiResult<PullReview>): PullReviewState {
 	switch (result.kind) {
 		case 'ok':
-			return { kind: 'loaded', review: result.data.review };
+			return { kind: 'loaded', ...result.data };
 		case 'unavailable':
 			return { kind: 'unavailable' };
 		case 'error':
