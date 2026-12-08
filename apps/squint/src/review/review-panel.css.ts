@@ -1,11 +1,25 @@
 import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
+import { appVars } from '../styles/app-tokens.css.js';
 import { focusRing, PHONE } from '../styles/style-rules.js';
+
+export const panel = style({
+	borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.control.rest}`,
+	maxInlineSize: '42rem',
+	minInlineSize: 0,
+	paddingBlock: vars.space['24'],
+	scrollMarginBlockStart: `calc(${appVars.topBarHeight} + ${vars.space['16']})`,
+});
 
 export const statusLine = style({
 	color: vars.color.foreground.secondary,
 	margin: 0,
 });
+
+export const announcement = style([
+	statusLine,
+	{ selectors: { '&:empty': { position: 'absolute' } } },
+]);
 
 export const note = style({
 	display: 'grid',
@@ -14,6 +28,7 @@ export const note = style({
 
 export const noteLabel = style({
 	display: 'flex',
+	flexWrap: 'wrap',
 	fontWeight: vars.font.weight.label,
 	gap: vars.space['8'],
 	justifyContent: 'space-between',
@@ -39,9 +54,6 @@ export const textArea = style({
 	paddingInline: vars.space['12'],
 	resize: 'vertical',
 	selectors: {
-		'&::placeholder': {
-			color: vars.color.foreground.secondary,
-		},
 		'&[data-hovered]': {
 			borderColor: vars.color.border.control.hover,
 		},

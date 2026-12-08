@@ -3,7 +3,6 @@ import { createVar, keyframes, style } from '@vanilla-extract/css';
 import { REDUCED_MOTION } from '../styles/style-rules.js';
 
 const fadeIn = keyframes({ from: { opacity: 0 } });
-const rise = keyframes({ from: { opacity: 0, translate: '0 24px' } });
 const drawerOffset = createVar();
 const easeOut = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
@@ -35,10 +34,6 @@ export const popover = style({
 	},
 });
 
-export const reviewPopover = style({
-	inlineSize: '380px',
-});
-
 export const shortcutsPopover = style({
 	inlineSize: '300px',
 });
@@ -59,29 +54,7 @@ export const dialogTitle = style({
 	margin: 0,
 });
 
-/* ----------------------------------------------------------------- sheets */
-
-export const modalOverlay = style({
-	alignItems: 'flex-end',
-	background: vars.color.background.backdrop,
-	display: 'flex',
-	inset: 0,
-	justifyContent: 'center',
-	position: 'fixed',
-	zIndex: 60,
-	selectors: {
-		'&[data-entering]': {
-			animation: `${fadeIn} 160ms ease-out`,
-		},
-	},
-	'@media': {
-		[REDUCED_MOTION]: {
-			selectors: {
-				'&[data-entering]': { animation: 'none' },
-			},
-		},
-	},
-});
+/* ----------------------------------------------------------------- drawer */
 
 export const drawerOverlay = style({
 	backgroundColor: vars.color.background.backdrop,
@@ -96,45 +69,6 @@ export const drawerOverlay = style({
 			transition: `background-color ${vars.motion.exit.duration} ${vars.motion.exit.easing}`,
 		},
 	},
-});
-
-/** A phone sheet that rises from the bottom. */
-export const sheet = style({
-	background: vars.color.background.surface.raised,
-	borderStartEndRadius: vars.radius.overlay,
-	borderStartStartRadius: vars.radius.overlay,
-	boxShadow: vars.shadow.overlay,
-	fontFamily: vars.font.label.fontFamily,
-	fontSize: vars.font.label.fontSize,
-	inlineSize: '100%',
-	lineHeight: vars.font.label.lineHeight,
-	maxBlockSize: '88dvh',
-	outline: 'none',
-	overflow: 'auto',
-	paddingBlockEnd: 'env(safe-area-inset-bottom)',
-	selectors: {
-		'&[data-entering]': {
-			animation: `${rise} 220ms ${easeOut}`,
-		},
-	},
-	'@media': {
-		[REDUCED_MOTION]: {
-			selectors: {
-				'&[data-entering]': { animation: `${fadeIn} 160ms ease-out` },
-			},
-		},
-	},
-});
-
-export const sheetFull = style({
-	blockSize: '100dvh',
-	borderRadius: 0,
-	maxBlockSize: 'none',
-});
-
-export const sheetHead = style({
-	marginBlock: '-6px -4px',
-	marginInlineEnd: '-8px',
 });
 
 export const drawer = style({

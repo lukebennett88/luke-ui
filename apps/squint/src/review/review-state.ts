@@ -15,7 +15,7 @@ export type ReviewState = {
 	announcement: string;
 	/** The example the top bar acts on, as last scrolled to or chosen. */
 	current: string | undefined;
-	/** The Review decisions dialog, or the list of keyboard shortcuts. */
+	/** The keyboard shortcuts dialog. */
 	dialog: ReviewDialog | undefined;
 	/** Examples opened or folded by hand. The rest stay open until every theme is viewed. */
 	expanded: Readonly<Record<string, boolean>>;
@@ -31,7 +31,7 @@ export type ReviewState = {
 	views: Readonly<Record<string, CaptureView>>;
 };
 
-export type ReviewDialog = 'review' | 'shortcuts';
+export type ReviewDialog = 'shortcuts';
 
 export type RevealTarget =
 	/**

@@ -19,12 +19,13 @@ import { exampleLabel, findFrom, groupExamples, themeLabel } from './examples.js
 import { useContentWidth, useIsCompact, useIsDrawer, useViewportHeight } from './layout-hooks.js';
 import * as overlayStyles from './overlays.css.js';
 import { ReportTitle, sourceLabel } from './report-title.js';
-import { ReviewTrigger } from './review-panel.js';
+import { REVIEW_SECTION_ID, ReviewPanel } from './review-panel.js';
 import type { ReviewParams, StatusFilter, Zoom } from './review-params.js';
 import { filterCaptures, parseReviewParams, reviewParamValues, stepZoom } from './review-params.js';
 import type { ReviewDialog, RevealTarget } from './review-state.js';
 import { DEFAULT_VIEW, initialReviewState, reviewReducer } from './review-state.js';
 import * as styles from './review.css.js';
+import { scrollToSection } from './scroll-position.js';
 import { useSeen } from './seen-store.js';
 import { ShortcutsTrigger } from './shortcuts.js';
 import { Sidebar, SIDEBAR_ID } from './sidebar.js';
@@ -428,17 +429,6 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 	const title = <ReportTitle report={report} source={source} />;
 	const progress = { total, viewed: viewedCount };
 
-	const review = pullRequestReview ? (
-		<ReviewTrigger
-			isCompact={isCompact}
-			isOpen={dialog === 'review'}
-			onOpenChange={(isNowOpen) => setDialogOpen('review', isNowOpen)}
-			progress={progress}
-			report={report}
-			review={pullRequestReview}
-		/>
-	) : null;
-
 	const contents = (
 		<Contents
 			changedCount={changedCount}
@@ -499,7 +489,19 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 							/>
 						)}
 						<Progress isCompact={isCompact} total={total} viewed={viewedCount} />
-						{review}
+						{pullRequestReview ? (
+							<Button
+								className={styles.touchTarget}
+								onPress={() => {
+									const section = document.getElementById(REVIEW_SECTION_ID);
+									if (!section) return;
+									section.focus({ preventScroll: true });
+									scrollToSection(section);
+								}}
+							>
+								Review
+							</Button>
+						) : null}
 					</Box>
 				}
 				reportTitle={
@@ -594,6 +596,16 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 								);
 							})
 						: null}
+					{pullRequestReview ? (
+						<Box paddingBlockStart="space.24" paddingInline={{ initial: 'space.16', bp768: '0' }}>
+							<ReviewPanel
+								isCompact={isCompact}
+								progress={progress}
+								report={report}
+								review={pullRequestReview}
+							/>
+						</Box>
+					) : null}
 					{hasContents ? null : (
 						<Box elementType="footer" paddingBlockStart="space.16">
 							<Link href={window.location.pathname}>All open pull requests</Link>

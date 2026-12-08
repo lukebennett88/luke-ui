@@ -6,7 +6,7 @@ import { Link } from '@luke-ui/react/link';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import type { ReactNode } from 'react';
-import { use, useState } from 'react';
+import { use } from 'react';
 import { AppHeader } from '../app-header.js';
 import { isLocalSourceAvailable } from '../config.js';
 import type { ReportResult } from '../report/load-report.js';
@@ -15,7 +15,7 @@ import type { ReportSource } from '../report/report-source.js';
 import type { Report } from '../report/schema.js';
 import { useIsCompact } from './layout-hooks.js';
 import { ReportTitle, sourceLabel } from './report-title.js';
-import { ReviewTrigger } from './review-panel.js';
+import { ReviewPanel } from './review-panel.js';
 import { isReportCurrent } from './review-status.js';
 import * as styles from './review.css.js';
 import { Review } from './review.js';
@@ -65,7 +65,6 @@ type MessagePageProps = {
 
 function MessagePage({ children, report, source, title }: MessagePageProps) {
 	const isCompact = useIsCompact();
-	const [isReviewOpen, setIsReviewOpen] = useState(false);
 	const review = usePullRequestReview(source.kind === 'pull-request' ? source.number : undefined);
 	const loadedReview = review?.pullReview.kind === 'loaded' ? review.pullReview : undefined;
 	const liveReview = loadedReview?.review ?? null;
@@ -121,10 +120,15 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 				}
 			/>
 			<Box backgroundColor="surface.base" className={styles.messagePanel} elementType="main">
-				<Box className={styles.message}>
-					<Stack gap="space.16">
+				<Stack
+					className={styles.message}
+					gap={{ initial: 'space.32', bp768: 'space.40' }}
+					paddingBlock={{ initial: 'space.40', bp768: 'space.64' }}
+					paddingInline={{ initial: 'space.12', bp768: 'space.24' }}
+				>
+					<Stack gap="space.24" paddingInline="space.4">
 						<Stack gap="space.12" role="status">
-							<Heading level={1} typography="heading3">
+							<Heading level={1} typography="heading2">
 								{statusTitle}
 							</Heading>
 							{statusDescription ? (
@@ -152,23 +156,15 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 							</Cluster>
 						) : null}
 						{!shouldReload && !checkUrl && review && liveReview?.kind === 'review' ? (
-							<Cluster gap="space.12">
-								<ReviewTrigger
-									isCompact={isCompact}
-									isInline
-									isOpen={isReviewOpen}
-									onOpenChange={setIsReviewOpen}
-									progress={undefined}
-									report={report}
-									review={review}
-								/>
-							</Cluster>
+							<ReviewPanel isCompact={isCompact} report={report} review={review} />
 						) : null}
+					</Stack>
+					<Box paddingInline="space.4">
 						<Text elementType="p">
 							<Link href={window.location.pathname}>All open pull requests</Link>
 						</Text>
-					</Stack>
-				</Box>
+					</Box>
+				</Stack>
 			</Box>
 		</div>
 	);
