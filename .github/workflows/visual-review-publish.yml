@@ -137,7 +137,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: ${{ runner.temp }}/visual-review-deploy
           packageManager: npm
-          wranglerVersion: '4.168.0'
+          wranglerVersion: '4.171.0'
           command: >-
             pages deploy site --project-name=${{ vars.VISUAL_REVIEW_PAGES_PROJECT }} --branch=pr-${{
             steps.pr.outputs.number }} --commit-hash=${{ steps.pr.outputs.sha }} --commit-dirty=true
