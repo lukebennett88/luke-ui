@@ -1,0 +1,106 @@
+---
+title: Dialog primitives
+description: Lower-level parts for composing a modal dialog.
+source: packages/@luke-ui/react/src/exports/primitives/dialog.ts
+reactAria: https://react-spectrum.adobe.com/react-aria/Modal.html
+---
+
+Use these primitives when [`Dialog`](/components/overlays/dialog) and
+[`AlertDialog`](/components/overlays/alert-dialog) do not fit. Choose them for custom anatomy, such
+as a different header layout, or for custom surface styling. Both components already work with
+`DialogTrigger`, so a trigger alone is no reason to leave them.
+
+<ExampleBlock src="dialog-primitive/basic" layout="centered" title="Dialog primitives: Basic" />
+
+## Anatomy
+
+`DialogTrigger` connects a pressable trigger, such as a `Button`, to the `DialogOverlay` after it.
+It renders no element and returns focus to the trigger when the dialog closes. `DialogOverlay`
+portals the dialog to `<body>`, paints the backdrop, and owns dismissal. `DialogSurface` is the
+raised panel inside it. `DialogContent` is the semantic dialog inside the surface.
+
+Inside `DialogContent`, `DialogHeader` renders the title, an optional description, and an optional
+close button, with the same layout as `Dialog`. `DialogActions` lays out the dialog's buttons, and a
+`Button` with `slot="close"` closes it. For a custom header, name the dialog with a `Heading` that
+has `slot="title"`.
+
+## Open state
+
+`DialogTrigger` is uncontrolled by default. Pass `defaultOpen`, or control it with `isOpen` and
+`onOpenChange`.
+
+Without a `DialogTrigger`, a `DialogOverlay` takes `isOpen` and `onOpenChange` itself.
+
+## Dismissal
+
+Escape closes the dialog. Set `isDismissable` on `DialogOverlay` to close it with a press outside
+the surface, and `isKeyboardDismissDisabled` to stop Escape from closing it. Neither prop affects a
+`Button` with `slot="close"`, so set `isDisabled` on that button, or `isCloseButtonDisabled` on
+`DialogHeader`, to stop it closing the dialog, such as while an action is pending.
+
+## Alert dialog
+
+Set `role="alertdialog"` on `DialogContent` for an urgent confirmation that needs a response.
+
+## Description
+
+Pass a short sentence to the `description` of `DialogHeader`. For a custom header, a `Text` with
+`slot="description"` describes the dialog. The
+[Dialog guide](/components/overlays/dialog#description) covers what belongs in a description.
+
+The description slot sets the `id` of its `Text`. `DialogContent` looks for the description when the
+dialog opens and when its `children` change. It links a description with its own `id` only after
+focus has moved into the dialog, so assistive technology does not announce that description when the
+dialog opens. It does not link a description that a child component adds or removes on its own. Pass
+the `id` of either to `aria-describedby` on `DialogContent` instead. An explicit `aria-labelledby`
+or `aria-describedby` wins over the slots.
+
+## Size
+
+Controls inside the primitives inherit the surrounding control size, such as the `controlSize` of a
+`Form` around the dialog. Unlike [`Dialog`](/components/overlays/dialog#forms), they do not reset
+it.
+
+## API
+
+### DialogActionsProps
+
+<component-props-table
+	path="packages/@luke-ui/react/src/core/dialog/primitive/actions.tsx"
+	name="DialogActionsProps"
+/>
+
+### DialogTriggerProps
+
+<component-props-table
+	path="packages/@luke-ui/react/src/core/dialog/primitive/trigger.tsx"
+	name="DialogTriggerProps"
+/>
+
+### DialogOverlayProps
+
+<component-props-table
+	path="packages/@luke-ui/react/src/core/dialog/primitive/overlay.tsx"
+	name="DialogOverlayProps"
+/>
+
+### DialogSurfaceProps
+
+<component-props-table
+	path="packages/@luke-ui/react/src/core/dialog/primitive/surface.tsx"
+	name="DialogSurfaceProps"
+/>
+
+### DialogContentProps
+
+<component-props-table
+	path="packages/@luke-ui/react/src/core/dialog/primitive/content.tsx"
+	name="DialogContentProps"
+/>
+
+### DialogHeaderProps
+
+<component-props-table
+	path="packages/@luke-ui/react/src/core/dialog/primitive/header.tsx"
+	name="DialogHeaderProps"
+/>

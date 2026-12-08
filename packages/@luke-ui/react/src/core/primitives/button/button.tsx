@@ -28,7 +28,6 @@ export function Button(props: ButtonProps): JSX.Element {
 		prominence = 'standard',
 		children,
 		inlineSize = 'auto',
-		isDisabled = false,
 		isPending = false,
 		size: sizeProp,
 		...restProps
@@ -48,7 +47,6 @@ export function Button(props: ButtonProps): JSX.Element {
 					tone,
 				});
 			})}
-			isDisabled={isDisabled}
 			isPending={isPending}
 		>
 			{children}
