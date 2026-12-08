@@ -1,32 +1,20 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
+import { Cluster } from '@luke-ui/react/cluster';
+import { Heading } from '@luke-ui/react/heading';
 import { Icon } from '@luke-ui/react/icon';
-import { IconButton } from '@luke-ui/react/icon-button';
 import { Link } from '@luke-ui/react/link';
 import { LoadingSpinner } from '@luke-ui/react/loading-spinner';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
-import { cx } from '@luke-ui/react/utils';
 import type { SubmitEvent } from 'react';
-import { useEffect, useReducer, useRef } from 'react';
-import {
-	Dialog,
-	DialogTrigger,
-	Heading as AriaHeading,
-	Label,
-	Modal,
-	ModalOverlay,
-	Popover,
-	TextArea,
-	TextField,
-} from 'react-aria-components';
-import type { ApiResult, Decision, Review, Session } from '../api/review-api.js';
+import { useReducer, useRef } from 'react';
+import { Label, TextArea, TextField } from 'react-aria-components';
+import type { Decision, Review } from '../api/review-api.js';
 import { loginHref, postDecision, postLogout } from '../api/review-api.js';
 import { pullRequestUrl } from '../config.js';
 import type { Report } from '../report/schema.js';
-import * as overlayStyles from './overlays.css.js';
 import * as styles from './review-panel.css.js';
-import { ReviewStatusLabel } from './review-status-label.js';
 import {
 	DECISION_ERROR_MESSAGES,
 	decisionErrorMessage,
@@ -41,129 +29,46 @@ import type { PullRequestReview } from './use-pull-request-review.js';
 
 const MAX_NOTE_LENGTH = 500;
 
-type ReviewTriggerProps = {
-	isCompact: boolean;
-	isInline?: boolean;
-	isOpen: boolean;
-	onOpenChange: (isOpen: boolean) => void;
-	/** Viewed and total captures, said beside the decisions. Never a condition for them. */
-	progress: { total: number; viewed: number } | undefined;
-	/** The report on screen. A decision needs it to be the review's comparison. */
-	report: Report | undefined;
-	review: PullRequestReview;
-};
-
-/**
- * The Review button and the pull request's status beside it. It opens a popover, or a full sheet on
- * a phone, with the decisions, sign-in, or the reason decisions are unavailable.
- */
-export function ReviewTrigger(props: ReviewTriggerProps) {
-	const { isCompact, isInline = false, isOpen, onOpenChange, progress, report, review } = props;
-	const panel = (
-		<ReviewPanel
-			isCompact={isCompact}
-			onClose={() => onOpenChange(false)}
-			progress={progress}
-			report={report}
-			review={review}
-		/>
-	);
-	return (
-		<>
-			<ReviewStatus isCompact={isCompact} isInline={isInline} review={review} />
-			<DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
-				<Button className={reviewStyles.touchTarget} prominence="high" size="medium">
-					Review
-				</Button>
-				{isCompact ? (
-					<ModalOverlay className={overlayStyles.modalOverlay} isDismissable>
-						<Modal className={cx(overlayStyles.sheet, overlayStyles.sheetFull)}>
-							<Dialog aria-labelledby="review-panel-title" className={overlayStyles.dialog}>
-								{panel}
-							</Dialog>
-						</Modal>
-					</ModalOverlay>
-				) : (
-					<Popover
-						className={cx(overlayStyles.popover, overlayStyles.reviewPopover)}
-						offset={8}
-						placement={isInline ? 'bottom start' : 'bottom end'}
-					>
-						<Dialog aria-labelledby="review-panel-title" className={overlayStyles.dialog}>
-							{panel}
-						</Dialog>
-					</Popover>
-				)}
-			</DialogTrigger>
-		</>
-	);
-}
-
-/** The review's status beside the trigger. Nothing while it loads. */
-function ReviewStatus({
-	isCompact,
-	isInline,
-	review,
-}: Pick<ReviewTriggerProps, 'isCompact' | 'isInline' | 'review'>) {
-	const { pullReview } = review;
-	if (pullReview.kind !== 'loaded' || !pullReview.review) return null;
-	const status = pullReview.review;
-	const label = (() => {
-		if (isCompact && !isInline) return REVIEW_STATUSES[status.state].shortLabel;
-		if (
-			isInline &&
-			status.state === 'needs-review' &&
-			status.reasons.includes('infrastructure') &&
-			!status.reasons.includes('visual')
-		) {
-			return 'Infrastructure review required';
-		}
-		return reviewStatusText(status);
-	})();
-	return <ReviewStatusLabel review={status}>{label}</ReviewStatusLabel>;
-}
+export const REVIEW_SECTION_ID = 'pull-request-review';
 
 type ReviewPanelProps = {
 	isCompact: boolean;
-	onClose: () => void;
-	progress: { total: number; viewed: number } | undefined;
+	/** Viewed and total captures. Never a condition for decisions. */
+	progress?: { total: number; viewed: number };
 	report: Report | undefined;
 	review: PullRequestReview;
 };
 
-function ReviewPanel({ isCompact, onClose, progress, report, review }: ReviewPanelProps) {
-	const { number, pullReview, session } = review;
+/** The pull request's review status, access and decisions. */
+export function ReviewPanel({ isCompact, progress, report, review }: ReviewPanelProps) {
+	const { number, pullReview } = review;
+	const currentReview = pullReview.kind === 'loaded' ? pullReview.review : null;
 	return (
-		<Box
-			alignContent="start"
-			backgroundColor="surface.raised"
-			className={overlayStyles.dialogBody}
-			display="grid"
-			gap="space.16"
+		<Stack
+			aria-labelledby="review-panel-title"
+			className={styles.panel}
+			data-review-panel
+			elementType="section"
+			gap="space.24"
+			id={REVIEW_SECTION_ID}
+			tabIndex={-1}
 		>
-			<Box
-				alignItems="center"
-				className={overlayStyles.sheetHead}
-				display="flex"
-				gap="space.8"
-				justifyContent="space-between"
-			>
-				<AriaHeading className={overlayStyles.dialogTitle} id="review-panel-title" slot="title">
-					{`Review #${number}`}
-				</AriaHeading>
-				{isCompact ? (
-					<IconButton
-						aria-label="Close review"
-						className={reviewStyles.touchTarget}
-						icon="close"
-						onPress={onClose}
-						prominence="low"
-					/>
-				) : null}
-			</Box>
-			{pullReview.kind === 'loading' || session.kind === 'loading' ? (
-				<LoadingSpinner aria-label="Loading the review" />
-			) : null}
+			<Cluster gap="space.12" justifyContent="space-between">
+				<Heading id="review-panel-title" level={2} typography="heading3">
+					Review
+				</Heading>
+				<Link
+					appearance="button"
+					endContent={<Icon name="externalLink" size="xsmall" />}
+					href={currentReview?.checkUrl ?? `${pullRequestUrl(number)}/checks`}
+					prominence="low"
+					size={isCompact ? 'medium' : 'small'}
+					target="_blank"
+				>
+					{currentReview ? 'Check on GitHub' : 'Checks on GitHub'}
+				</Link>
+			</Cluster>
+			{pullReview.kind === 'loading' ? <LoadingSpinner aria-label="Loading the review" /> : null}
 			{pullReview.kind === 'unavailable' || pullReview.kind === 'failed' ? (
 				<p className={styles.statusLine}>
 					{pullReview.kind === 'unavailable'
@@ -171,32 +76,28 @@ function ReviewPanel({ isCompact, onClose, progress, report, review }: ReviewPan
 						: 'The review status could not be loaded.'}
 				</p>
 			) : null}
-			{pullReview.kind === 'loaded' && session.kind !== 'loading' ? (
+			{pullReview.kind === 'loaded' ? (
 				<ReviewControls
-					isCompact={isCompact}
 					progress={progress}
 					report={report}
 					review={pullReview.review}
 					reviewState={review}
-					session={session}
 				/>
 			) : null}
-		</Box>
+		</Stack>
 	);
 }
 
 type ReviewControlsProps = {
-	isCompact: boolean;
 	progress: { total: number; viewed: number } | undefined;
 	report: Report | undefined;
 	review: Review | null;
 	reviewState: PullRequestReview;
-	session: ApiResult<Session>;
 };
 
 function ReviewControls(props: ReviewControlsProps) {
-	const { isCompact, progress, report, review, reviewState, session } = props;
-	const { number, onReview, refreshSession } = reviewState;
+	const { progress, report, review, reviewState } = props;
+	const { number, onReview, refreshSession, session } = reviewState;
 	const [{ announcement, note, noteError, pending, refusal }, dispatch] = useReducer(
 		controlsReducer,
 		INITIAL_CONTROLS_STATE,
@@ -215,11 +116,6 @@ function ReviewControls(props: ReviewControlsProps) {
 		(review.state === 'needs-review' ||
 			review.state === 'approved' ||
 			review.state === 'changes-requested');
-
-	// The reviewer can type straight away: opening the review is the step before deciding.
-	useEffect(() => {
-		if (canDecide) noteRef.current?.focus({ preventScroll: true });
-	}, [canDecide]);
 
 	async function decide(decision: Decision) {
 		if (!review || !canDecide || pending !== undefined) return;
@@ -273,14 +169,13 @@ function ReviewControls(props: ReviewControlsProps) {
 
 	const isBusy = pending !== undefined;
 	const returnPath = `${window.location.pathname}${window.location.search}`;
-	const size = isCompact ? 'medium' : 'small';
 	const notes = reviewNotes({ isCurrent, refusal, report, review, session }).filter(
 		(text) => text !== announcement,
 	);
 
 	return (
 		<>
-			<div>
+			<Stack alignItems="start" gap="space.8">
 				<p className={styles.statusLine}>
 					<Text
 						color={review ? REVIEW_STATUSES[review.state].tone : 'secondary'}
@@ -290,28 +185,17 @@ function ReviewControls(props: ReviewControlsProps) {
 					</Text>
 					{progress ? ` · ${progressText(progress)}` : null}
 				</p>
-				{review || number ? (
-					<Link
-						appearance="button"
-						endContent={<Icon name="externalLink" size="xsmall" />}
-						href={review ? review.checkUrl : `${pullRequestUrl(number)}/checks`}
-						prominence="low"
-						size="small"
-						target="_blank"
-					>
-						{review ? 'Check on GitHub' : 'Checks on GitHub'}
-					</Link>
+				{notes.length > 0 ? (
+					<Stack className={styles.notes} elementType="ul" gap="space.4">
+						{notes.map((text) => (
+							<li className={styles.statusLine} key={text}>
+								{text}
+							</li>
+						))}
+					</Stack>
 				) : null}
-			</div>
-			{notes.length > 0 ? (
-				<Stack className={styles.notes} elementType="ul" gap="space.4">
-					{notes.map((text) => (
-						<li className={styles.statusLine} key={text}>
-							{text}
-						</li>
-					))}
-				</Stack>
-			) : null}
+			</Stack>
+			{session.kind === 'loading' ? <LoadingSpinner aria-label="Checking sign-in status" /> : null}
 			{isReviewer ? (
 				<Box
 					display="grid"
@@ -330,11 +214,7 @@ function ReviewControls(props: ReviewControlsProps) {
 							Note
 							<span className={styles.noteHint}>required to request changes</span>
 						</Label>
-						<TextArea
-							className={styles.textArea}
-							placeholder="What should change, and in which captures?"
-							ref={noteRef}
-						/>
+						<TextArea className={styles.textArea} ref={noteRef} />
 						<Box
 							className={styles.noteMeta}
 							display="flex"
@@ -359,20 +239,20 @@ function ReviewControls(props: ReviewControlsProps) {
 							isPending={pending === 'approve'}
 							onPress={() => void decide('approve')}
 							prominence="high"
-							size={size}
+							size="medium"
 						>
 							Approve
 						</Button>
 						<Button
 							isDisabled={!canDecide || (isBusy && pending !== 'request-changes')}
 							isPending={pending === 'request-changes'}
-							size={size}
+							size="medium"
 							type="submit"
 						>
 							Request changes
 						</Button>
 						{report && !isCurrent ? (
-							<Button onPress={() => window.location.reload()} prominence="low" size={size}>
+							<Button onPress={() => window.location.reload()} prominence="low" size="medium">
 								Reload
 							</Button>
 						) : null}
@@ -396,7 +276,7 @@ function ReviewControls(props: ReviewControlsProps) {
 			{user?.user === null ? (
 				<Link href={loginHref(returnPath)}>Sign in with GitHub to review</Link>
 			) : null}
-			<p aria-live="polite" className={styles.statusLine} role="status">
+			<p aria-live="polite" className={styles.announcement} role="status">
 				{announcement}
 			</p>
 		</>
@@ -462,7 +342,7 @@ function reviewNotes({
 	refusal: FinalRefusal | undefined;
 	report: Report | undefined;
 	review: Review | null;
-	session: ApiResult<Session>;
+	session: PullRequestReview['session'];
 }): Array<string> {
 	const notes: Array<string> = [];
 	if (!review) {
@@ -491,7 +371,7 @@ function reviewNotes({
 	if (review?.kind === 'review' && session.kind === 'ok' && session.data.user) {
 		if (!session.data.canReview) notes.push('Reviewing needs write access to the repository.');
 	}
-	if (session.kind !== 'ok' && review?.kind === 'review') {
+	if (session.kind !== 'ok' && session.kind !== 'loading' && review?.kind === 'review') {
 		notes.push('Sign-in is unavailable right now.');
 	}
 	return notes;

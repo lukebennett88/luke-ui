@@ -198,7 +198,5 @@ export const messagePanel = style({
 export const message = style({
 	boxSizing: 'border-box',
 	marginInline: 'auto',
-	maxInlineSize: '40rem',
-	paddingBlock: vars.space['64'],
-	paddingInline: vars.space['16'],
+	maxInlineSize: '56rem',
 });
