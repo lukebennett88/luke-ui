@@ -43,6 +43,7 @@ const MAX_NOTE_LENGTH = 500;
 
 type ReviewTriggerProps = {
 	isCompact: boolean;
+	isInline?: boolean;
 	isOpen: boolean;
 	onOpenChange: (isOpen: boolean) => void;
 	/** Viewed and total captures, said beside the decisions. Never a condition for them. */
@@ -57,7 +58,7 @@ type ReviewTriggerProps = {
  * a phone, with the decisions, sign-in, or the reason decisions are unavailable.
  */
 export function ReviewTrigger(props: ReviewTriggerProps) {
-	const { isCompact, isOpen, onOpenChange, progress, report, review } = props;
+	const { isCompact, isInline = false, isOpen, onOpenChange, progress, report, review } = props;
 	const panel = (
 		<ReviewPanel
 			isCompact={isCompact}
@@ -69,7 +70,7 @@ export function ReviewTrigger(props: ReviewTriggerProps) {
 	);
 	return (
 		<>
-			<ReviewStatus isCompact={isCompact} review={review} />
+			<ReviewStatus isCompact={isCompact} isInline={isInline} review={review} />
 			<DialogTrigger isOpen={isOpen} onOpenChange={onOpenChange}>
 				<Button className={reviewStyles.touchTarget} prominence="high" size="medium">
 					Review
@@ -86,7 +87,7 @@ export function ReviewTrigger(props: ReviewTriggerProps) {
 					<Popover
 						className={cx(overlayStyles.popover, overlayStyles.reviewPopover)}
 						offset={8}
-						placement="bottom end"
+						placement={isInline ? 'bottom start' : 'bottom end'}
 					>
 						<Dialog aria-labelledby="review-panel-title" className={overlayStyles.dialog}>
 							{panel}
@@ -98,17 +99,28 @@ export function ReviewTrigger(props: ReviewTriggerProps) {
 	);
 }
 
-/** The review's status in the top bar, such as `Approved by @luke`. Nothing while it loads. */
-function ReviewStatus({ isCompact, review }: { isCompact: boolean; review: PullRequestReview }) {
+/** The review's status beside the trigger. Nothing while it loads. */
+function ReviewStatus({
+	isCompact,
+	isInline,
+	review,
+}: Pick<ReviewTriggerProps, 'isCompact' | 'isInline' | 'review'>) {
 	const { pullReview } = review;
 	if (pullReview.kind !== 'loaded' || !pullReview.review) return null;
-	return (
-		<ReviewStatusLabel review={pullReview.review}>
-			{isCompact
-				? REVIEW_STATUSES[pullReview.review.state].shortLabel
-				: reviewStatusText(pullReview.review)}
-		</ReviewStatusLabel>
-	);
+	const status = pullReview.review;
+	const label = (() => {
+		if (isCompact && !isInline) return REVIEW_STATUSES[status.state].shortLabel;
+		if (
+			isInline &&
+			status.state === 'needs-review' &&
+			status.reasons.includes('infrastructure') &&
+			!status.reasons.includes('visual')
+		) {
+			return 'Infrastructure review required';
+		}
+		return reviewStatusText(status);
+	})();
+	return <ReviewStatusLabel review={status}>{label}</ReviewStatusLabel>;
 }
 
 type ReviewPanelProps = {
