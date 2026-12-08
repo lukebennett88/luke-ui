@@ -1,15 +1,32 @@
 import { vars } from '@luke-ui/react/theme';
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 import { appVars } from '../styles/app-tokens.css.js';
-import { focusRing, PHONE } from '../styles/style-rules.js';
+import { focusRing, PHONE, SECTION_RADIUS } from '../styles/style-rules.js';
 
+/**
+ * The last block of the report, filled and rounded like the capture rows above it so it reads as
+ * part of the same list. Its contents keep a readable measure.
+ */
 export const panel = style({
-	borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.control.rest}`,
-	maxInlineSize: '42rem',
+	background: vars.color.background.surface.subdued,
+	borderRadius: SECTION_RADIUS,
+	boxSizing: 'border-box',
 	minInlineSize: 0,
-	paddingBlock: vars.space['24'],
+	padding: vars.space['24'],
 	scrollMarginBlockStart: `calc(${appVars.topBarHeight} + ${vars.space['16']})`,
+	'@container': {
+		[PHONE]: {
+			padding: vars.space['16'],
+		},
+	},
 });
+
+globalStyle(`${panel} > *`, { maxInlineSize: '42rem' });
+
+/** The heading row spans the block, so its action lines up with the rows' actions above. */
+export const header = style({});
+
+globalStyle(`${panel} > ${header}`, { maxInlineSize: 'none' });
 
 export const statusLine = style({
 	color: vars.color.foreground.secondary,

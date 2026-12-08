@@ -108,13 +108,13 @@ The deploy, publish, and sweep workflows skip until `VISUAL_REVIEW_PAGES_PROJECT
 publisher records no check run or comment, and the sweep skips, until `VISUAL_REVIEW_APP_CLIENT_ID`
 is set.
 
-| Setting                                            | Where                                      | Value                                                       |
-| -------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------- |
-| `VISUAL_REVIEW_PAGES_PROJECT`                      | Repository variable                        | The Pages project's name, with production branch `main`     |
-| `VISUAL_REVIEW_APP_URL`                            | Repository variable, optional              | The app's origin. Defaults to `https://<project>.pages.dev` |
-| `VISUAL_REVIEW_APP_CLIENT_ID`                      | Repository variable                        | The GitHub App's client id                                  |
-| `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` | Secrets of the `visual-review` environment | A token with Cloudflare Pages edit, and its account id      |
-| `VISUAL_REVIEW_APP_PRIVATE_KEY`                    | Secret of the `visual-review` environment  | A private key for the App                                   |
+| Setting                                            | Where                                      | Value                                                                |
+| -------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------- |
+| `VISUAL_REVIEW_PAGES_PROJECT`                      | Repository variable                        | The Pages project's name, with production branch `main`              |
+| `VISUAL_REVIEW_APP_URL`                            | Repository variable, optional              | The public link origin. Defaults to `https://squint.lukebennett.dev` |
+| `VISUAL_REVIEW_APP_CLIENT_ID`                      | Repository variable                        | The GitHub App's client id                                           |
+| `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` | Secrets of the `visual-review` environment | A token with Cloudflare Pages edit, and its account id               |
+| `VISUAL_REVIEW_APP_PRIVATE_KEY`                    | Secret of the `visual-review` environment  | A private key for the App                                            |
 
 Restrict the `visual-review` environment's deployment branches to `main`, so a workflow edited in a
 pull request cannot read its secrets. Renovate does not update the pinned `wranglerVersion`, so
@@ -133,4 +133,9 @@ preview deployments answer `503 unconfigured`:
   `openssl pkcs8 -topk8 -nocrypt -in app.private-key.pem -out app.pkcs8.pem`.
 - `SESSION_SECRET`, at least 32 random bytes. Changing it signs every reviewer out.
 - `GITHUB_REPOSITORY`, such as `lukebennett88/luke-ui`.
-- `APP_ORIGIN`, such as `https://luke-ui-visual-review.pages.dev`.
+- `APP_ORIGIN`, such as `https://squint.lukebennett.dev`.
+
+Before switching the public links to a new origin, add `<new origin>/api/auth/callback` to the
+GitHub App's callback URLs, then set `APP_ORIGIN` to the new origin. Sessions do not carry across
+origins, so reviewers sign in again. The publisher uses the new origin the next time it writes a
+check or sticky comment. Existing links stay as published until the publisher updates them.
