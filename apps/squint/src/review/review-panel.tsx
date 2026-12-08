@@ -53,7 +53,7 @@ export function ReviewPanel({ isCompact, progress, report, review }: ReviewPanel
 			id={REVIEW_SECTION_ID}
 			tabIndex={-1}
 		>
-			<Cluster gap="space.12" justifyContent="space-between">
+			<Cluster className={styles.header} gap="space.12" justifyContent="space-between">
 				<Heading id="review-panel-title" level={2} typography="heading3">
 					Review
 				</Heading>
@@ -274,7 +274,14 @@ function ReviewControls(props: ReviewControlsProps) {
 				</p>
 			) : null}
 			{user?.user === null ? (
-				<Link href={loginHref(returnPath)}>Sign in with GitHub to review</Link>
+				<Stack alignItems="start" gap="space.12">
+					<Link appearance="button" href={loginHref(returnPath)} prominence="high" size="medium">
+						Sign in with GitHub to review
+					</Link>
+					<Text color="secondary" elementType="p" typography="label">
+						Approving or requesting changes needs write access to the repository.
+					</Text>
+				</Stack>
 			) : null}
 			<p aria-live="polite" className={styles.announcement} role="status">
 				{announcement}

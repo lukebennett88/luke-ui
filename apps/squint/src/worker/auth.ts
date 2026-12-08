@@ -38,11 +38,20 @@ function callbackUrl(context: Context): string {
 	return `${context.config.appOrigin}/api/auth/callback`;
 }
 
-/** `GET /api/auth/login`: starts GitHub's web flow with PKCE and a `state`. */
+/**
+ * `GET /api/auth/login`: starts GitHub's web flow with PKCE and a `state`. The sign-in cookie must
+ * be set on the origin GitHub returns to, so a request on any other host that serves the app, such
+ * as the Pages domain beside a custom domain, restarts on the app's origin.
+ */
 export async function login(context: Context): Promise<Response> {
 	const returnPath = parseReturnPath(context.url.searchParams.get('return'));
 	if (!returnPath)
 		throw new ApiError(400, 'invalid', 'The return path must be a path on this site.');
+	if (context.url.origin !== context.config.appOrigin) {
+		const restart = new URL('/api/auth/login', context.config.appOrigin);
+		restart.searchParams.set('return', returnPath);
+		return redirect(restart.toString(), []);
+	}
 	const state = randomToken();
 	const verifier = randomToken();
 	const cookie = await signToken(context.config.sessionSecret, LOGIN_COOKIE, {

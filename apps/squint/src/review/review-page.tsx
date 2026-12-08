@@ -170,7 +170,9 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 							</Cluster>
 						) : null}
 						{!shouldReload && !checkUrl && review && liveReview?.kind === 'review' ? (
-							<ReviewPanel isCompact={isCompact} report={report} review={review} />
+							<Box paddingBlockStart="space.8">
+								<ReviewPanel isCompact={isCompact} report={report} review={review} />
+							</Box>
 						) : null}
 					</Stack>
 					<Box paddingInline="space.4">
