@@ -252,7 +252,7 @@ export const MAX_SUMMARY_CHARS = 60_000;
 
 /**
  * Files that decide how screenshots are captured and compared. A pull request that changes one of
- * them could change its own comparison, so it needs a visual review even when nothing differs.
+ * them needs a comparison. List the changes alongside any screenshot differences.
  * Each entry is a path prefix.
  */
 export const INFRASTRUCTURE_PATHS: ReadonlyArray<string> = [
@@ -1344,10 +1344,10 @@ export function decideReview(options: {
 			if (!options.baselineCurrent) {
 				return { failure: 'outdated-baseline', kind: 'failed', reasons: [] };
 			}
-			const reasons: Array<ReviewReason> = [];
-			if (options.differing > 0) reasons.push('visual');
+			if (options.differing === 0) return { kind: 'clean', reasons: [] };
+			const reasons: Array<ReviewReason> = ['visual'];
 			if (options.infrastructureFiles.length > 0) reasons.push('infrastructure');
-			return { kind: reasons.length > 0 ? 'review' : 'clean', reasons };
+			return { kind: 'review', reasons };
 		}
 	}
 }
@@ -1499,10 +1499,10 @@ export function checkRunPayload(options: {
 	lines.push(
 		`Comparison run [${state.runId}](${runUrl}) (attempt ${state.runAttempt}) against ${baseline}.`,
 	);
-	if (infrastructureFiles.length > 0) {
+	if (state.kind !== 'clean' && infrastructureFiles.length > 0) {
 		lines.push(
 			'',
-			'This pull request changes the visual testing infrastructure, so it needs a review even when nothing differs:',
+			'This pull request changes the visual testing infrastructure.',
 			'',
 			...infrastructureList(infrastructureFiles),
 		);
@@ -1564,11 +1564,8 @@ export function commentMarkdown(options: {
 	if (summary !== undefined && summary.results.length > 0) {
 		lines.push(...countsTable(summary.counts), '');
 	}
-	if (options.infrastructureFiles.length > 0) {
-		lines.push(
-			'This pull request changes the visual testing infrastructure, so it needs a review even when nothing differs.',
-			'',
-		);
+	if (kind !== 'clean' && options.infrastructureFiles.length > 0) {
+		lines.push('This pull request changes the visual testing infrastructure.', '');
 	}
 	if (kind !== 'failed') {
 		lines.push(`**[Review in the visual review app](${appUrl}/?pr=${options.pullRequest})**`, '');
@@ -2303,8 +2300,8 @@ async function review() {
 		}
 	}
 
-	// Only a comparison that may pass reads the changed files. Every other outcome fails or stays
-	// pending whatever they hold, so it makes no request that could stop it being recorded.
+	// Verify the pull request head before publishing a report or recording a skip.
+	const differing = summary?.results.length ?? 0;
 	const infrastructureFiles =
 		pullRequest !== undefined && (outcome === 'report' || outcome === 'skipped')
 			? await pullInfrastructureChanges({ headSha, pullRequest, repository, token: githubToken })
@@ -2324,7 +2321,7 @@ async function review() {
 	const { failure, kind, reasons } = decideReview({
 		baselineCurrent,
 		baselineSha,
-		differing: summary?.results.length ?? 0,
+		differing,
 		infrastructureFiles,
 		outcome,
 	});
