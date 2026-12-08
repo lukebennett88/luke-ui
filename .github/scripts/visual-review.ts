@@ -257,7 +257,10 @@ export const MAX_SUMMARY_CHARS = 60_000;
  */
 export const INFRASTRUCTURE_PATHS: ReadonlyArray<string> = [
 	'.github/scripts/package.json',
-	'.github/scripts/visual-',
+	'.github/scripts/visual-ci.ts',
+	'.github/scripts/visual-gate.sh',
+	'.github/scripts/visual-impact.ts',
+	'.github/scripts/visual-local.ts',
 	'.github/visual-playwright/',
 	'.github/workflows/visual-baseline.yml',
 	'.github/workflows/visual-image.yml',
@@ -333,8 +336,6 @@ const BASELINE_BRANCH = 'main';
 const BASELINE_EVENTS: ReadonlySet<string> = new Set(['push', 'workflow_dispatch']);
 const COMPARISON_WORKFLOW_FILE = 'visual-regression.yml';
 const COMPARE_JOB_NAME = 'compare';
-/** Enough successful `main` runs to find the newest one that passes verification. */
-const BASELINE_RUN_PAGE_SIZE = 20;
 const MAX_FILE_PAGES = MAX_LISTED_PULL_FILES / 100;
 const MAX_LISTED_INFRASTRUCTURE_FILES = 20;
 const MAX_TITLE_LENGTH = 100;
@@ -1033,14 +1034,15 @@ export function isSupersededFailure(options: {
 }
 
 /**
- * The newest successful `Visual baseline` run of this repository's `main`, from a list of
- * successful `main` runs, newest first. Runs that fail {@link verifiedBaselineSha} are skipped.
+ * The latest `Visual baseline` run, if it passes {@link verifiedBaselineSha}.
  */
 export function newestBaselineRun(
 	runs: ReadonlyArray<BaselineRun>,
 	repository: string,
 ): BaselineRun | undefined {
-	return runs.find((run) => verifiedBaselineSha(run, repository) !== null);
+	const run = runs[0];
+	if (run === undefined || verifiedBaselineSha(run, repository) === null) return undefined;
+	return run;
 }
 
 /**
@@ -1069,7 +1071,7 @@ export function isCurrentBaseline(
  * - verified: the run is a successful `Visual baseline` run of `main`
  * - exact: the run is still at the recorded attempt, so no re-run replaced it, and its one unexpired
  *   baseline artefact is the one the comparison downloaded
- * - current: that run and attempt is the newest successful baseline
+ * - current: that run and attempt is the latest baseline
  */
 export function checkRecordedBaseline(options: {
 	recorded: RecordedBaseline | null;
@@ -1316,7 +1318,7 @@ export function decideReview(options: {
 	infrastructureFiles: ReadonlyArray<string>;
 	/** The verified baseline commit, or `null` when the report's baseline is missing or unverified. */
 	baselineSha: string | null;
-	/** Whether the verified baseline is still the newest successful `Visual baseline` run. */
+	/** Whether the verified baseline matches the latest `Visual baseline` run and attempt. */
 	baselineCurrent: boolean;
 }): ReviewDecision {
 	const { outcome } = options;
@@ -2160,16 +2162,15 @@ async function readRecordedBaseline(token: string, repository: string, runId: nu
 }
 
 /**
- * The newest successful `Visual baseline` run of `main`, by the same filter as the review backend.
- * Pushes and dispatches both count, so `event` is not filtered by the API.
+ * The latest `Visual baseline` run of `main`, if successful. GitHub's status filter can omit
+ * the latest run.
  */
 async function fetchNewestBaseline(token: string, repository: string) {
 	const url = new URL(
 		`https://api.github.com/repos/${repository}/actions/workflows/visual-baseline.yml/runs`,
 	);
 	url.searchParams.set('branch', BASELINE_BRANCH);
-	url.searchParams.set('status', 'success');
-	url.searchParams.set('per_page', String(BASELINE_RUN_PAGE_SIZE));
+	url.searchParams.set('per_page', '1');
 	const { workflow_runs: runs } = await githubRequest<{ workflow_runs: Array<BaselineRun> }>({
 		token,
 		url,

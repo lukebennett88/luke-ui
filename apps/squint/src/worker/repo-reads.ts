@@ -117,15 +117,11 @@ export async function latestComparison(
 }
 
 /**
- * The newest successful `Visual baseline` run on `main`, from a push or a manual dispatch in this
- * repository. A fork's branch can also be called `main`, so the head repository must match.
+ * The latest `Visual baseline` run on `main`, if it succeeded after a push or a manual dispatch
+ * in this repository. GitHub's status filter can omit the latest run.
  */
 export async function latestBaseline(context: Context): Promise<WorkflowRun | undefined> {
-	const query = new URLSearchParams({
-		branch: BASELINE_BRANCH,
-		per_page: '100',
-		status: 'success',
-	});
+	const query = new URLSearchParams({ branch: BASELINE_BRANCH, per_page: '1' });
 	const { workflow_runs: runs } = await readGitHubJson(
 		await installationFetch(
 			context,
@@ -134,17 +130,18 @@ export async function latestBaseline(context: Context): Promise<WorkflowRun | un
 		workflowRunsSchema,
 		'baseline run list',
 	);
-	return newest(
-		runs.filter(
-			(run) =>
-				BASELINE_EVENTS.has(run.event) &&
-				run.head_branch === BASELINE_BRANCH &&
-				run.head_repository?.full_name === context.config.repository &&
-				run.status === 'completed' &&
-				run.conclusion === 'success',
-		),
-		(run) => run.id,
-	);
+	const run = runs[0];
+	if (
+		run === undefined ||
+		!BASELINE_EVENTS.has(run.event) ||
+		run.head_branch !== BASELINE_BRANCH ||
+		run.head_repository?.full_name !== context.config.repository ||
+		run.status !== 'completed' ||
+		run.conclusion !== 'success'
+	) {
+		return undefined;
+	}
+	return run;
 }
 
 /** Whether a workflow run is the comparison run and attempt an external id records. */
