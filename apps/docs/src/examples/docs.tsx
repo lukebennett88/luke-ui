@@ -5,17 +5,11 @@ import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
-import { Children, createContext, useContext } from 'react';
+import { Children } from 'react';
 import type { PropsWithChildren } from 'react';
-
-const ComparisonAlignContext = createContext<'center' | 'start'>('center');
+import * as styles from './docs.css.js';
 
 type ComparisonProps = PropsWithChildren<{
-	/**
-	 * The alignment of each specimen and its caption.
-	 * @default 'center'
-	 */
-	align?: 'center' | 'start';
 	/**
 	 * Lay variants out in a wrapping row, or stack them in a column.
 	 * @default 'horizontal'
@@ -27,34 +21,29 @@ type ComparisonItemProps = PropsWithChildren<{
 	label: string;
 }>;
 
-/** Variants side by side in a wrapping row, each with a caption beneath it. */
-export function Comparison({
-	align = 'center',
-	children,
-	direction = 'horizontal',
-}: ComparisonProps) {
-	return (
-		<ComparisonAlignContext.Provider value={align}>
-			{direction === 'vertical' ? (
-				<Stack gap="space.32">{children}</Stack>
-			) : (
-				<Cluster alignItems="start" gap="space.32">
-					{children}
-				</Cluster>
-			)}
-		</ComparisonAlignContext.Provider>
+/**
+ * Variants side by side in a wrapping row, each with a caption above it. Items align to the start,
+ * so every caption sits on one line whatever the specimens' heights. A narrow stage stacks them in
+ * a column.
+ */
+export function Comparison({ children, direction = 'horizontal' }: ComparisonProps) {
+	return direction === 'vertical' ? (
+		<Stack gap="space.32">{children}</Stack>
+	) : (
+		<Cluster alignItems="start" className={styles.comparisonRow} gap="space.32">
+			{children}
+		</Cluster>
 	);
 }
 
+/** A caption, quieter than its specimen, left-aligned to the specimen's start edge. */
 export function ComparisonItem({ children, label }: ComparisonItemProps) {
-	const align = useContext(ComparisonAlignContext);
-
 	return (
-		<Stack alignItems={align === 'center' ? 'center' : 'stretch'} gap="space.12">
-			{children}
-			<Text color="secondary" textAlign={align} typography="label">
+		<Stack alignItems="start" gap="space.8">
+			<Text color="secondary" typography="label">
 				{label}
 			</Text>
+			{children}
 		</Stack>
 	);
 }

@@ -134,10 +134,15 @@ export const previewSeparator = style({
 	},
 });
 
+/**
+ * The grip's resting edge is `border.control.rest`, the theme's guaranteed 3:1 boundary against its
+ * surfaces, so the grip reads against the stage in every theme and colour mode. The hairline stays
+ * decorative.
+ */
 export const previewGripState = style({
 	'@layer': {
 		components: {
-			borderColor: vars.color.border.decorative,
+			borderColor: vars.color.border.control.rest,
 			boxShadow: vars.shadow.resting,
 			color: vars.color.foreground.secondary,
 			pointerEvents: 'none',

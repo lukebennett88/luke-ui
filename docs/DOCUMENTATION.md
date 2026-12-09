@@ -159,9 +159,9 @@ Readers look for the code first, so an example carries most of the explanation.
 - In a comparison, put a specimen label such as "Small" in a caption beside the control, not in the
   control's own label. Use `Comparison` and `ComparisonItem` from `#docs` when repeated caption and
   layout markup would hide the component JSX. Keep each component and its prop values visible.
-  `Comparison` lays variants out in a wrapping row with the caption under each. For a reference grid
-  of two props, such as tone by prominence, use `ComparisonTable` with one `ComparisonRow` per tone
-  and one child per column.
+  `Comparison` lays variants out in a wrapping row with the caption above each, left-aligned to its
+  specimen. For a reference grid of two props, such as tone by prominence, use `ComparisonTable`
+  with one `ComparisonRow` per tone and one child per column.
 - Show one approach, not several interchangeable ones.
 - To compare one prop, show all its values and give every other prop the same value. Combine two
   props only to show a combination that changes the result. Do not show combinations for coverage.

@@ -1,16 +1,13 @@
 import { Box } from '@luke-ui/react/box';
 import { Icon } from '@luke-ui/react/icon';
-import { IconButton } from '@luke-ui/react/icon-button';
 import { LoadingSpinner } from '@luke-ui/react/loading-spinner';
 import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
-import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { Suspense, use } from 'react';
 import type { ComponentProps, ComponentType, JSX, ReactNode } from 'react';
 import type { HighlightedSource } from '../lib/highlighted-source.js';
 import { StoryWrapper } from '../lib/story-wrapper.js';
 import type { PreviewWidth } from '../lib/story-wrapper.js';
-import { useCopyButton } from '../lib/use-copy-button.js';
 import { DocsLink } from './docs-link.js';
 import * as styles from './example-block.css.js';
 import { ExampleCodePreview } from './example-code-preview.js';
@@ -81,10 +78,9 @@ function ExampleContent({ layout, previewWidth, src, title }: ExampleBlockProps)
 	return (
 		<ExampleFrame
 			actions={
-				<ExampleActions
-					playgroundHash={highlightedSource.playgroundHash}
-					source={highlightedSource.source}
-				/>
+				highlightedSource.playgroundHash != null ? (
+					<PlaygroundLink playgroundHash={highlightedSource.playgroundHash} />
+				) : null
 			}
 			ariaLabel={title}
 			role="group"
@@ -113,8 +109,9 @@ type ExampleFrameProps = {
 };
 
 /**
- * A slim header names the example and holds its actions on the page surface, above the stage. The
- * label keeps its context when the example is reached by a link or scrolled past its heading.
+ * A slim header names the example and holds its playground link on the page surface, above the
+ * stage. The label keeps its context when the example is reached by a link or scrolled past its
+ * heading. Copy lives with the code, in its top-right corner.
  */
 function ExampleFrame({ actions, ariaLabel, children, role, title }: ExampleFrameProps) {
 	return (
@@ -132,57 +129,27 @@ function ExampleFrame({ actions, ariaLabel, children, role, title }: ExampleFram
 				<Text className={styles.title} color="secondary" elementType="div" typography="label">
 					{title}
 				</Text>
-				{actions}
+				{actions != null ? <div className={styles.actions}>{actions}</div> : null}
 			</div>
 			{children}
 		</Box>
 	);
 }
 
-/**
- * Both actions take the example elsewhere: into the playground, or onto the clipboard. They share
- * the header, on the page surface they are contrast-checked against, so neither covers the specimen
- * or the code. Copy always copies the full source.
- */
-function ExampleActions({
-	playgroundHash,
-	source,
-}: {
-	playgroundHash: string | null;
-	source: string;
-}) {
-	const [status, onCopy] = useCopyButton(async () => {
-		await navigator.clipboard.writeText(source);
-	});
-	const copyLabel = { idle: 'Copy code', copied: 'Copied', error: 'Could not copy code' }[status];
-
+/** The one action in the header: take the example into the playground. */
+function PlaygroundLink({ playgroundHash }: { playgroundHash: string }) {
 	return (
-		<div aria-label="Example actions" className={styles.actions} role="group">
-			{playgroundHash != null ? (
-				<DocsLink
-					appearance="button"
-					hash={playgroundHash}
-					prominence="low"
-					size="small"
-					startContent={<Icon name="externalLink" />}
-					target="_blank"
-					to="/playground"
-				>
-					Open in playground
-				</DocsLink>
-			) : null}
-			<IconButton
-				aria-label={copyLabel}
-				icon={status === 'copied' ? 'check' : 'copy'}
-				onPress={onCopy}
-				prominence="low"
-				size="small"
-				tone="neutral"
-			/>
-			<VisuallyHidden aria-live="polite" role="status">
-				{status === 'idle' ? '' : copyLabel}
-			</VisuallyHidden>
-		</div>
+		<DocsLink
+			appearance="button"
+			hash={playgroundHash}
+			prominence="low"
+			size="small"
+			startContent={<Icon name="externalLink" />}
+			target="_blank"
+			to="/playground"
+		>
+			Open in playground
+		</DocsLink>
 	);
 }
 

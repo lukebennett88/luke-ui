@@ -1,8 +1,11 @@
 import { Button } from '@luke-ui/react/button';
 import { Icon } from '@luke-ui/react/icon';
+import { IconButton } from '@luke-ui/react/icon-button';
 import { cx } from '@luke-ui/react/utils';
-import { useMemo, useState } from 'react';
+import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
+import { useId, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { useCopyButton } from '../lib/use-copy-button.js';
 import { CodeBlock } from './code-block/code-block.js';
 import * as styles from './example-code-preview.css.js';
 
@@ -69,6 +72,14 @@ export function ExampleCodePreview({
 	title: string;
 }) {
 	const [isExpanded, setIsExpanded] = useState(false);
+	const codeId = useId();
+	const [copyStatus, onCopy] = useCopyButton(async () => {
+		// The full source, imports included, whatever the collapsed view shows.
+		await navigator.clipboard.writeText(source);
+	});
+	const copyLabel = { idle: 'Copy code', copied: 'Copied', error: 'Could not copy code' }[
+		copyStatus
+	];
 	const preambleCount = useMemo(() => countPreambleLines(source), [source]);
 	const isUnwrapped = useMemo(
 		() => preambleCount > 0 && isFunctionUnwrapped(source, preambleCount),
@@ -91,18 +102,16 @@ export function ExampleCodePreview({
 			{/* Shiki escapes the source before the Vite plugin generates this HTML. */}
 			<CodeBlock
 				allowCopy={false}
-				className={
-					canExpand
-						? cx(
-								styles.collapsible,
-								clipsBody && styles.fadesAtEnd,
-								isUnwrapped && styles.dedented,
-								isExpanded && styles.expanded,
-							)
-						: undefined
-				}
+				className={cx(
+					styles.code,
+					canExpand && styles.collapsible,
+					canExpand && clipsBody && styles.fadesAtEnd,
+					canExpand && isUnwrapped && styles.dedented,
+					canExpand && isExpanded && styles.expanded,
+				)}
 				flush
 				html={markedHtml}
+				id={codeId}
 				style={
 					canExpand
 						? ({
@@ -112,6 +121,18 @@ export function ExampleCodePreview({
 				}
 				viewportLabel={`${title} code`}
 			/>
+			{/* The code's own gutter keeps every line, expanded or not, clear of this button. */}
+			<div className={styles.copyAnchor}>
+				<IconButton
+					aria-label={copyLabel}
+					icon={copyStatus === 'copied' ? 'check' : 'copy'}
+					onPress={onCopy}
+					tone="neutral"
+				/>
+			</div>
+			<VisuallyHidden aria-live="polite" role="status">
+				{copyStatus === 'idle' ? '' : copyLabel}
+			</VisuallyHidden>
 			{canExpand ? (
 				<div className={styles.toggleAnchor}>
 					<Button
@@ -121,11 +142,12 @@ export function ExampleCodePreview({
 								name="chevronDown"
 							/>
 						}
+						aria-controls={codeId}
 						aria-expanded={isExpanded}
 						onPress={() => setIsExpanded((prev) => !prev)}
 						size="small"
 					>
-						{isExpanded ? 'Show less code' : 'Show full code'}
+						{isExpanded ? 'Hide code' : 'Show full code'}
 					</Button>
 				</div>
 			) : null}

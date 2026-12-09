@@ -6,11 +6,44 @@ export const collapsedLineCount = 6;
 /** Set inline: how many lines the collapsed view shows. A short body shows all of itself. */
 export const collapsedLinesVar = '--example-collapsed-lines';
 
+/** The copy button's inset from the panel's top and end edges: equal on both. */
+const COPY_INSET = vars.space['8'];
+/** The IconButton's normal size, the default `medium`. */
+const COPY_SIZE = vars.controlSize['40'];
+const COPY_GUTTER = `calc(${COPY_INSET} + ${COPY_SIZE} + ${COPY_INSET})`;
+
 export const root = style({
 	'@layer': {
 		components: {
 			backgroundColor: vars.color.background.surface.base,
+			// A one-line example still holds the copy button and its insets.
+			minBlockSize: COPY_GUTTER,
 			position: 'relative',
+		},
+	},
+});
+
+/** The code figure. Always applied, so the gutter below reaches short, uncollapsible code too. */
+export const code = style({});
+
+// A margin, not padding, so scrolled text never sits beneath the copy button. The scrollport ends
+// where the button's column begins, and the panel's surface continues behind it.
+globalStyle(`${code} > div`, {
+	'@layer': {
+		components: {
+			marginInlineEnd: COPY_GUTTER,
+		},
+	},
+});
+
+/** Top-right corner of the code panel, the same distance from the top edge as from the end edge. */
+export const copyAnchor = style({
+	'@layer': {
+		components: {
+			insetBlockStart: COPY_INSET,
+			insetInlineEnd: COPY_INSET,
+			position: 'absolute',
+			zIndex: 1,
 		},
 	},
 });
