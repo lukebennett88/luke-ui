@@ -85,8 +85,8 @@ export const previewOutsideFill = style({
 });
 
 /**
- * A hit area with no visible rail. The grip is the only mark, and it appears when the stage is
- * hovered or the handle has focus.
+ * A hit area with no visible rail. The grip is the only mark: it shows at rest, and sharpens when
+ * the handle is hovered, pressed, or focused.
  */
 export const previewSeparator = style({
 	'@layer': {
@@ -123,33 +123,37 @@ export const previewGripState = style({
 			borderColor: vars.color.border.decorative,
 			boxShadow: vars.shadow.resting,
 			color: vars.color.foreground.secondary,
-			opacity: 0,
 			pointerEvents: 'none',
 			// Inside the canvas edge, so the grip never needs a gutter of its own.
 			transform: 'translate(calc(-100% - 4px), -50%)',
 			transitionDuration: vars.motion.feedback.duration,
-			transitionProperty: 'box-shadow, border-color, opacity',
+			transitionProperty: 'box-shadow, border-color, color',
 			transitionTimingFunction: vars.motion.feedback.easing,
 			selectors: {
-				[`${previewGroup}:hover &`]: {
-					opacity: 0.7,
-				},
 				[`${previewSeparator}[data-separator=hover] &`]: {
-					borderColor: `color-mix(in oklab, ${vars.color.foreground.secondary} 80%, transparent)`,
-					opacity: 1,
+					borderColor: vars.color.foreground.secondary,
+					color: vars.color.foreground.primary,
 				},
 				[`${previewSeparator}[data-separator=active] &`]: {
-					borderColor: vars.color.foreground.secondary,
-					opacity: 1,
+					borderColor: vars.color.foreground.primary,
+					color: vars.color.foreground.primary,
 				},
-				[`${previewSeparator}[data-separator=focus] &`]: {
-					boxShadow: `0 0 0 2px ${vars.color.focus}`,
-					opacity: 1,
+				// An outline, not a shadow: it follows the grip's radius and survives forced colours.
+				[`${previewSeparator}:focus-visible &, ${previewSeparator}[data-separator=focus] &`]: {
+					borderColor: vars.color.foreground.primary,
+					color: vars.color.foreground.primary,
+					outline: `2px solid ${vars.color.focus}`,
+					outlineOffset: '1px',
 				},
 			},
 			'@media': {
 				'(prefers-reduced-motion: reduce)': {
 					transition: 'none',
+				},
+				// Forced colours drop shadows and backgrounds, so the border carries the grip.
+				'(forced-colors: active)': {
+					borderColor: 'ButtonBorder',
+					color: 'ButtonText',
 				},
 			},
 		},

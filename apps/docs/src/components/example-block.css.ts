@@ -17,11 +17,42 @@ export const frame = style({
 	},
 });
 
-/** The stage holds the specimen and the toolbar that floats over its corner. */
-export const stage = style({
+/** The header names the example. Its end padding matches the small buttons' own inset. */
+export const header = style({
 	'@layer': {
 		components: {
-			position: 'relative',
+			alignItems: 'center',
+			backgroundColor: vars.color.background.surface.base,
+			columnGap: vars.space['8'],
+			display: 'flex',
+			minBlockSize: vars.controlSize['40'],
+			paddingBlock: vars.space['4'],
+			paddingInlineEnd: vars.space['8'],
+			paddingInlineStart: vars.space['16'],
+		},
+	},
+});
+
+/** Long titles truncate before they push the actions off a narrow header. */
+export const title = style({
+	'@layer': {
+		components: {
+			flex: '1 1 auto',
+			minInlineSize: 0,
+			overflow: 'hidden',
+			textOverflow: 'ellipsis',
+			whiteSpace: 'nowrap',
+		},
+	},
+});
+
+export const actions = style({
+	'@layer': {
+		components: {
+			alignItems: 'center',
+			columnGap: vars.space['8'],
+			display: 'flex',
+			flexShrink: 0,
 		},
 	},
 });
@@ -31,21 +62,6 @@ export const stageLoading = style({
 	'@layer': {
 		components: {
 			...specimenSurface,
-		},
-	},
-});
-
-export const toolbar = style({
-	'@layer': {
-		components: {
-			alignItems: 'center',
-			display: 'flex',
-			gap: vars.space['4'],
-			insetBlockStart: vars.space['8'],
-			insetInlineEnd: vars.space['8'],
-			position: 'absolute',
-			// Above the resize grip, below overlays.
-			zIndex: 11,
 		},
 	},
 });

@@ -108,8 +108,8 @@ const GripIcon = createIcon({
 	),
 });
 
-const GRIP_BLOCK_SIZE = '3.75rem';
-const GRIP_INLINE_SIZE = '0.75rem';
+const GRIP_BLOCK_SIZE = '2rem';
+const GRIP_INLINE_SIZE = '1rem';
 
 function ExamplePreviewResizeGrip() {
 	return (
@@ -134,7 +134,8 @@ function ExamplePreviewResizeGrip() {
 				insetInlineStart: '50%',
 			}}
 		>
-			<GripIcon style={{ blockSize: '100%', inlineSize: '100%' }} />
+			{/* The dots fill the middle third of the icon's width, so the 1.5rem icon is cropped to the pill. */}
+			<GripIcon style={{ blockSize: '1.5rem', flexShrink: 0, inlineSize: '1.5rem' }} />
 		</Box>
 	);
 }

@@ -1,3 +1,4 @@
+import { Button } from '@luke-ui/react/button';
 import { Icon } from '@luke-ui/react/icon';
 import { cx } from '@luke-ui/react/utils';
 import { useMemo, useState } from 'react';
@@ -86,7 +87,7 @@ export function ExampleCodePreview({
 	const clipsBody = bodyLines > styles.collapsedLineCount;
 
 	return (
-		<div className={styles.root}>
+		<div className={cx(styles.root, canExpand && styles.rootWithToggle)}>
 			{/* Shiki escapes the source before the Vite plugin generates this HTML. */}
 			<CodeBlock
 				allowCopy={false}
@@ -112,19 +113,21 @@ export function ExampleCodePreview({
 				viewportLabel={`${title} code`}
 			/>
 			{canExpand ? (
-				<button
-					aria-expanded={isExpanded}
-					className={styles.toggle}
-					onClick={() => setIsExpanded((prev) => !prev)}
-					type="button"
-				>
-					{isExpanded ? 'Show less code' : 'Show full code'}
-					<Icon
-						className={cx(styles.toggleIcon, isExpanded && styles.toggleIconExpanded)}
-						name="chevronDown"
+				<div className={styles.toggleAnchor}>
+					<Button
+						endContent={
+							<Icon
+								className={cx(styles.toggleIcon, isExpanded && styles.toggleIconExpanded)}
+								name="chevronDown"
+							/>
+						}
+						aria-expanded={isExpanded}
+						onPress={() => setIsExpanded((prev) => !prev)}
 						size="small"
-					/>
-				</button>
+					>
+						{isExpanded ? 'Show less code' : 'Show full code'}
+					</Button>
+				</div>
 			) : null}
 		</div>
 	);

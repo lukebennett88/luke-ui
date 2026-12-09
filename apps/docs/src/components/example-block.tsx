@@ -37,8 +37,8 @@ function ExampleLoadingState({ layout, title }: Pick<ExampleBlockProps, 'layout'
 	const isFullBleed = layout === 'full-bleed';
 
 	return (
-		<ExampleFrame ariaLabel={loadingLabel} role="region">
-			<div className={cx(styles.stage, styles.stageLoading)}>
+		<ExampleFrame ariaLabel={loadingLabel} role="region" title={title}>
+			<div className={styles.stageLoading}>
 				<StoryWrapper layout={layout} stage>
 					<Box
 						alignItems="center"
@@ -79,16 +79,20 @@ function ExampleContent({ layout, previewWidth, src, title }: ExampleBlockProps)
 	const [PreviewComponent, highlightedSource] = result.data;
 
 	return (
-		<ExampleFrame ariaLabel={title} role="group">
-			<div className={styles.stage}>
-				<ExamplePreview layout={layout} previewWidth={previewWidth} title={title}>
-					<PreviewComponent />
-				</ExamplePreview>
-				<ExampleToolbar
+		<ExampleFrame
+			actions={
+				<ExampleActions
 					playgroundHash={highlightedSource.playgroundHash}
 					source={highlightedSource.source}
 				/>
-			</div>
+			}
+			ariaLabel={title}
+			role="group"
+			title={title}
+		>
+			<ExamplePreview layout={layout} previewWidth={previewWidth} title={title}>
+				<PreviewComponent />
+			</ExamplePreview>
 			{/* Remount when the source changes so expand state resets without an effect. */}
 			<ExampleCodePreview
 				html={highlightedSource.html}
@@ -101,16 +105,18 @@ function ExampleContent({ layout, previewWidth, src, title }: ExampleBlockProps)
 }
 
 type ExampleFrameProps = {
+	actions?: ReactNode;
 	ariaLabel: string;
 	children: ReactNode;
 	role: 'group' | 'region';
+	title: string;
 };
 
 /**
- * The frame names itself for assistive technology and draws no title: the heading above the example
- * already says what it shows.
+ * A slim header names the example and holds its actions on the page surface, above the stage. The
+ * label keeps its context when the example is reached by a link or scrolled past its heading.
  */
-function ExampleFrame({ ariaLabel, children, role }: ExampleFrameProps) {
+function ExampleFrame({ actions, ariaLabel, children, role, title }: ExampleFrameProps) {
 	return (
 		<Box
 			aria-label={ariaLabel}
@@ -122,13 +128,23 @@ function ExampleFrame({ ariaLabel, children, role }: ExampleFrameProps) {
 			data-example-frame
 			role={role}
 		>
+			<div className={styles.header}>
+				<Text className={styles.title} color="secondary" elementType="div" typography="label">
+					{title}
+				</Text>
+				{actions}
+			</div>
 			{children}
 		</Box>
 	);
 }
 
-/** Floats at the stage's top inline-end corner. Copy always copies the full source. */
-function ExampleToolbar({
+/**
+ * Both actions take the example elsewhere: into the playground, or onto the clipboard. They share
+ * the header, on the page surface they are contrast-checked against, so neither covers the specimen
+ * or the code. Copy always copies the full source.
+ */
+function ExampleActions({
 	playgroundHash,
 	source,
 }: {
@@ -141,7 +157,7 @@ function ExampleToolbar({
 	const copyLabel = { idle: 'Copy code', copied: 'Copied', error: 'Could not copy code' }[status];
 
 	return (
-		<div aria-label="Example actions" className={styles.toolbar} role="group">
+		<div aria-label="Example actions" className={styles.actions} role="group">
 			{playgroundHash != null ? (
 				<DocsLink
 					appearance="button"

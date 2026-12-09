@@ -1,10 +1,5 @@
 import { vars } from '@luke-ui/react/theme';
-import { interactionState } from '@luke-ui/react/utils';
 import { globalStyle, style } from '@vanilla-extract/css';
-import {
-	interactionStateBackgroundImage,
-	interactionStateTransitionProperty,
-} from './interaction-state';
 
 export const collapsedLineCount = 6;
 
@@ -15,6 +10,7 @@ export const root = style({
 	'@layer': {
 		components: {
 			backgroundColor: vars.color.background.surface.base,
+			position: 'relative',
 		},
 	},
 });
@@ -100,48 +96,38 @@ globalStyle(`${fadesAtEnd}:not(${expanded}) pre`, {
 	},
 });
 
-/** A full-width row under the code, in the page's quiet text colour. */
-export const toggle = style({
+/**
+ * Room under the code for the toggle, as the old "Expand code" button had. It floats over this
+ * strip and the faded last lines above it, with no bar or border of its own.
+ */
+export const rootWithToggle = style({
 	'@layer': {
 		components: {
-			alignItems: 'center',
-			appearance: 'none',
-			backgroundColor: 'transparent',
-			backgroundImage: interactionStateBackgroundImage,
-			borderBlockEnd: 0,
-			borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-			borderInline: 0,
-			color: vars.color.foreground.secondary,
-			columnGap: vars.space['4'],
-			cursor: 'pointer',
+			paddingBlockEnd: vars.space['48'],
+		},
+	},
+});
+
+/** Centred on the code's inline axis, a fixed distance above the block end. */
+export const toggleAnchor = style({
+	'@layer': {
+		components: {
 			display: 'flex',
-			fontFamily: vars.font.family.body,
-			fontSize: vars.font.label.fontSize,
-			fontWeight: vars.font.weight.label,
-			inlineSize: '100%',
+			insetBlockEnd: vars.space['8'],
+			insetInline: 0,
 			justifyContent: 'center',
-			lineHeight: vars.font.label.lineHeight,
-			minBlockSize: vars.controlSize['40'],
-			paddingBlock: vars.space['8'],
-			transition: `${interactionStateTransitionProperty} ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}, color ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
-			selectors: {
-				'&:hover': {
-					...interactionState('hover'),
-					color: vars.color.foreground.primary,
-				},
-				'&:active': {
-					...interactionState('pressed'),
-				},
-				'&:focus-visible': {
-					outline: `2px solid ${vars.color.focus}`,
-					outlineOffset: '-2px',
-				},
-			},
-			'@media': {
-				'(prefers-reduced-motion: reduce)': {
-					transition: 'none',
-				},
-			},
+			// Let the code's text selection and scrolling through the empty sides.
+			pointerEvents: 'none',
+			position: 'absolute',
+			zIndex: 1,
+		},
+	},
+});
+
+globalStyle(`${toggleAnchor} > *`, {
+	'@layer': {
+		components: {
+			pointerEvents: 'auto',
 		},
 	},
 });
