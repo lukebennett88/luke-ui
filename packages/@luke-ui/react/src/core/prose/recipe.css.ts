@@ -60,27 +60,39 @@ proseStyle(
 	'p, h1, h2, h3, h4, h5, h6, ul, ol, li, dl, dt, dd, blockquote, pre, hr, figure, figcaption, table, img, picture, video',
 	{ margin: 0 },
 );
-proseStyle('* + p, * + ul, * + ol, * + dl', { marginBlockStart: vars.space['24'] });
-proseStyle('* + h1', { marginBlockStart: vars.space['32'] });
-proseStyle('* + h2, * + hr', { marginBlockStart: vars.space['48'] });
-proseStyle('* + h3', { marginBlockStart: vars.space['32'] });
+
+// Trimmed text puts the gap between the baseline above and the cap height below, so a space token
+// is the visible white space, not the space an untrimmed line box would add on top of its leading.
+// A browser default paragraph gap shows about 28px at 16px type. These gaps are tuned to match or
+// beat it, because a gap measured as if the text were untrimmed reads as cramped.
+//
+// Body blocks are one rhythm. A heading is closer to what it introduces than to what it follows,
+// and the heading gaps grow with the heading's size, so sections separate before subsections do.
+proseStyle('* + p, * + ul, * + ol, * + dl', { marginBlockStart: vars.space['32'] });
+proseStyle('* + h1', { marginBlockStart: vars.space['64'] });
+proseStyle('* + h2', { marginBlockStart: vars.space['64'] });
+proseStyle('* + hr', { marginBlockStart: vars.space['64'] });
+proseStyle('* + h3', { marginBlockStart: vars.space['48'] });
 proseStyle('* + blockquote, * + table, * + figure, * + img, * + picture, * + video', {
-	marginBlockStart: vars.space['24'],
+	marginBlockStart: vars.space['40'],
 });
-proseStyle('* + h4, * + h5, * + h6, * + pre', { marginBlockStart: vars.space['24'] });
+proseStyle('* + h4, * + h5, * + h6', { marginBlockStart: vars.space['40'] });
+proseStyle('* + pre', { marginBlockStart: vars.space['32'] });
+// A list item is not trimmed, so its line box adds half-leading above and below. A 12px gap shows
+// about 25px between items, which already separates them from the lines inside one.
 proseStyle('* + li, * + dd', { marginBlockStart: vars.space['12'] });
-proseStyle('* + dt', { marginBlockStart: vars.space['24'] });
+proseStyle('* + dt', { marginBlockStart: vars.space['32'] });
 proseStyle('* + figcaption, li > ul, li > ol, li > p + p', {
 	marginBlockStart: vars.space['16'],
 });
 
 proseStyle('h1 + *', { marginBlockStart: vars.space['32'] });
-proseStyle('h1 + h2, h1 + hr', { marginBlockStart: vars.space['48'] });
+proseStyle('h1 + h2, h1 + hr', { marginBlockStart: vars.space['64'] });
 proseStyle('h2 + *', { marginBlockStart: vars.space['24'] });
 proseStyle('h3 + *', { marginBlockStart: vars.space['16'] });
 proseStyle('h4 + *, h5 + *, h6 + *', { marginBlockStart: vars.space['12'] });
 // A rule is a section break on both sides.
-proseStyle('hr + *', { marginBlockStart: vars.space['48'] });
+proseStyle('hr + *', { marginBlockStart: vars.space['64'] });
 
 proseStyle('img, picture, video', { display: 'block' });
 proseStyle('img, video', { blockSize: 'auto', maxInlineSize: '100%' });
@@ -194,6 +206,11 @@ proseStyle('tbody tr + tr, tfoot', {
 	borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 });
 
+// Body copy wraps so its last line is never a lone word. A heading balances its lines instead.
+// Both are hints, and a browser without them keeps its default wrapping.
+proseStyle('p, li, dd, dt, figcaption, blockquote', { textWrap: 'pretty' });
+proseStyle('h1, h2, h3, h4, h5, h6', { textWrap: 'balance' });
+
 // Plain headings and paragraphs get the type style `Heading` and `Text` give them, trim included.
 // `Heading` and `Text` carry `textElementClassName` and are excluded, so they keep their own props.
 // The level map, the weight roles, and the font and trim declarations belong to `Heading` and
@@ -246,6 +263,16 @@ for (const [weightRole, elements] of groupElementsBy((entry) => entry.weightRole
 	proseStyle(plain(elements), { fontWeight: vars.font.weight[weightRole] });
 }
 
+// A quotation sets its paragraphs at lead size. This follows the rules above so the same-strength
+// selector wins on order, and it swaps the trims along with the size so the gaps stay exact.
+{
+	const lead = typeStyleTrimVars('lead');
+	proseStyle(`blockquote:not(.${textElementClassName}) > ${plain(['p'])}`, {
+		...typeStyleFontDeclarations('lead'),
+		vars: { [baselineTrim]: lead.baselineTrim, [capHeightTrim]: lead.capHeightTrim },
+	});
+}
+
 // A list marker and a cell baseline align to the first box, and the trim box comes first, so a
 // paragraph directly in `li`, `td`, or `th` skips the trim.
 const trimmedElements = `${plain(plainElements.map(({ element }) => element))}:not(:is(li, td, th) > *)`;
@@ -264,4 +291,4 @@ proseBoundaryGapStyle(['h1'], vars.space['32']);
 proseBoundaryGapStyle(['h2'], vars.space['24']);
 proseBoundaryGapStyle(['h3'], vars.space['16']);
 proseBoundaryGapStyle(['h4', 'h5', 'h6'], vars.space['12']);
-proseBoundaryGapStyle(['hr'], vars.space['48']);
+proseBoundaryGapStyle(['hr'], vars.space['64']);

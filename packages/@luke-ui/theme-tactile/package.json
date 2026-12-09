@@ -45,6 +45,8 @@
 	},
 	"devDependencies": {
 		"@capsizecss/metrics": "catalog:",
+		"@fontsource-variable/instrument-sans": "catalog:",
+		"@fontsource-variable/jetbrains-mono": "catalog:",
 		"@luke-ui/react": "workspace:*",
 		"@luke-ui/theme-build": "workspace:*",
 		"@types/node": "catalog:",

@@ -121,7 +121,11 @@
 	"devDependencies": {
 		"@arethetypeswrong/core": "catalog:",
 		"@capsizecss/metrics": "catalog:",
-		"@fontsource-variable/inter": "catalog:",
+		"@fontsource-variable/ibm-plex-sans": "catalog:",
+		"@fontsource-variable/instrument-sans": "catalog:",
+		"@fontsource-variable/jetbrains-mono": "catalog:",
+		"@fontsource/ibm-plex-mono": "catalog:",
+		"@fontsource/ibm-plex-serif": "catalog:",
 		"@rolldown/pluginutils": "catalog:",
 		"@types/node": "catalog:",
 		"@types/pngjs": "catalog:",

@@ -62,10 +62,21 @@ export default {
 		},
 		'packages/@luke-ui/theme-paper': {
 			entry: ['src/index.ts', 'src/input.ts'],
+			// The build copies their font files by module specifier from `vite.config.ts`.
+			ignoreDependencies: [
+				'@fontsource-variable/ibm-plex-sans',
+				'@fontsource/ibm-plex-mono',
+				'@fontsource/ibm-plex-serif',
+			],
 			project: ['src/**/*.ts'],
 		},
 		'packages/@luke-ui/theme-tactile': {
 			entry: ['src/index.ts', 'src/input.ts'],
+			// The build copies their font files by module specifier from `vite.config.ts`.
+			ignoreDependencies: [
+				'@fontsource-variable/instrument-sans',
+				'@fontsource-variable/jetbrains-mono',
+			],
 			project: ['src/**/*.ts'],
 		},
 		'packages/scaffolding': {

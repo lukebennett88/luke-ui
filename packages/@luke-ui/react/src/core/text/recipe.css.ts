@@ -68,9 +68,22 @@ const weightVariants = {
 	label: { fontWeight: vars.font.weight.label },
 } satisfies Record<FontWeightRole, { fontWeight: string }>;
 
+// A heading balances its lines. Every other style keeps the base's `pretty`.
+const balancedTypography: ReadonlySet<TypeStyle> = new Set([
+	'display',
+	'heading1',
+	'heading2',
+	'heading3',
+	'heading4',
+]);
+
 function typographyVariant(typography: TypeStyle) {
 	const declarations = typeStyleFontDeclarations(typography);
-	return { ...declarations, vars: { [textLineHeight]: declarations.lineHeight } };
+	return {
+		...declarations,
+		...(balancedTypography.has(typography) && { textWrap: 'balance' }),
+		vars: { [textLineHeight]: declarations.lineHeight },
+	};
 }
 
 const typographyVariants = {
@@ -90,6 +103,7 @@ const typographyVariants = {
 		fontSize: string;
 		letterSpacing: string;
 		lineHeight: string;
+		textWrap?: string;
 		vars: { [textLineHeight]: string };
 	}
 >;
@@ -154,6 +168,9 @@ export const textRecipe = recipe({
 			fontVariantNumeric: 'normal',
 			minInlineSize: 0,
 			overflowWrap: 'break-word',
+			// Avoids a lone last word. The `typography` variant swaps in `balance` for headings, and the
+			// `textWrap` and `lineClamp` variants below override both.
+			textWrap: 'pretty',
 			textTransform: 'none',
 		},
 	],
@@ -171,6 +188,8 @@ export const textRecipe = recipe({
 		typography: 'body',
 	},
 	variants: {
+		// Keep `typography` before `textWrap` and `lineClamp`, so a heading's `balance` is only a default.
+		typography: typographyVariants,
 		textWrap: {
 			balance: { textWrap: 'balance' },
 			pretty: { textWrap: 'pretty' },
@@ -193,7 +212,6 @@ export const textRecipe = recipe({
 			none: { textDecoration: 'none' },
 			underline: { textDecoration: 'underline' },
 		},
-		typography: typographyVariants,
 		shouldInheritFont: {
 			false: {},
 			true: {

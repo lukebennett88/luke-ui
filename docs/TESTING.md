@@ -81,9 +81,10 @@ concrete elements and values.
 - **Screen width:** Vitest's 414px iframe would make `useIsMobileDevice` report a phone, so
   `@luke-ui/react` browser setup pins a desktop `screen.width`. Call `mockScreenWidth` for tray or
   mobile-modal cases. The docs app setup does not pin it.
-- **Fonts:** Setup loads the shipped Inter. Do not override component font styles in the harness.
-  For layout that depends on font metrics, `await loadInter()` and compare with
-  `INTER_CAP_HEIGHT_EM` and measured baselines, not the CSS under test.
+- **Fonts:** Setup loads the fonts the theme packages ship: IBM Plex for the Paper fixture and
+  Instrument Sans with JetBrains Mono for Tactile. Do not override component font styles in the
+  harness. For layout that depends on font metrics, `await loadFixtureFonts()` and compare with the
+  family's Capsize cap height and measured baselines, not the CSS under test.
 - **Private custom properties:** Tests use the built stylesheet, but their own `.css.ts` imports
   compile with debug identifiers, so an imported `createVar` names a different property. Give the
   property a stable name in source, as `core/styles/surface.ts` does for

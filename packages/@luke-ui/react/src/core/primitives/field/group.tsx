@@ -5,6 +5,7 @@ import type { FieldErrorProps } from './error.js';
 import { fieldGroupRecipe } from './group-recipe.css.js';
 import { FieldLabel } from './label.js';
 import type { NecessityIndicator } from './necessity-context.js';
+import { fieldRecipe } from './recipe.css.js';
 
 interface FieldGroupLayoutProps {
 	children: ReactNode;
@@ -32,7 +33,12 @@ export function FieldGroupLayout(props: FieldGroupLayoutProps): JSX.Element {
 	return (
 		<div className={slots.root()}>
 			{label != null ? (
-				<FieldLabel isRequired={isRequired} necessityIndicator={necessityIndicator} slot="label">
+				<FieldLabel
+					className={fieldRecipe().groupLabel()}
+					isRequired={isRequired}
+					necessityIndicator={necessityIndicator}
+					slot="label"
+				>
 					{label}
 				</FieldLabel>
 			) : null}

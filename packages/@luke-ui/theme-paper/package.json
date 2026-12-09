@@ -45,6 +45,9 @@
 	},
 	"devDependencies": {
 		"@capsizecss/metrics": "catalog:",
+		"@fontsource-variable/ibm-plex-sans": "catalog:",
+		"@fontsource/ibm-plex-mono": "catalog:",
+		"@fontsource/ibm-plex-serif": "catalog:",
 		"@luke-ui/react": "workspace:*",
 		"@luke-ui/theme-build": "workspace:*",
 		"@types/node": "catalog:",

@@ -16,7 +16,7 @@ const SIDEBAR_INLINE_SIZE = '17rem';
 const SIDEBAR_MOTION = '300ms ease-in-out';
 const sidebarOffset = createVar();
 
-/** The reading column: `ARTICLE_MAX_INLINE_SIZE` plus the article's inline padding at wide sizes. */
+/** The article track: `ARTICLE_MAX_INLINE_SIZE` plus the article's inline padding at wide sizes. */
 const ARTICLE_TRACK_INLINE_SIZE = `calc(${ARTICLE_MAX_INLINE_SIZE} + ${vars.space['32']} * 2)`;
 const TOC_INLINE_SIZE = '16rem';
 

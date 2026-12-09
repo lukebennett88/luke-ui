@@ -2,6 +2,7 @@ import { vars } from '@luke-ui/react/theme';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { docsTocMinInlineSize } from '../../navigation/docs-container-queries.js';
 import { SITE_HEADER_BLOCK_SIZE } from '../../navigation/site-header-size.js';
+import { ARTICLE_MEASURE_INLINE_SIZE } from './article-size.js';
 import { TOC_BAR_BLOCK_SIZE } from './docs-article.css.js';
 
 // WCAG 2.5.8 minimum target size: 24 CSS pixels, whatever the root font size.
@@ -10,6 +11,22 @@ const MIN_TARGET_SIZE = 'max(1.5rem, 24px)';
 // Prose spaces a block from the block before it with an element selector at `:where()` strength.
 // Wrappers that stand in for a prose element repeat that spacing here. The `h2 + &` style selectors
 // out-rank Prose's `h2 + *` rule, so the heading gap stays the same however the cascade orders them.
+
+// The article is as wide as its widest content, and text holds a narrower reading column centred in
+// it, with the page header. Everything else in the prose, such as examples, tables, code blocks, and
+// images, keeps the full width. The article's `Prose` is the only `div` directly inside the
+// `article`.
+globalStyle(
+	'article > header, article > div > :is(p, ul, ol, dl, blockquote, hr, h1, h2, h3, h4, h5, h6)',
+	{
+		'@layer': {
+			components: {
+				marginInline: 'auto',
+				maxInlineSize: ARTICLE_MEASURE_INLINE_SIZE,
+			},
+		},
+	},
+);
 
 export const heading = style({
 	'@layer': {

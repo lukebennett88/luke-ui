@@ -7,7 +7,8 @@
 @import '@luke-ui/react/stylesheet.css';
 @import '@luke-ui/theme-paper/stylesheet.css';
 @import '@luke-ui/theme-tactile/stylesheet.css';
-/* Paper and Tactile declare the same Inter face. Load it once for both. */
+/* Each theme declares its own families, and the browser fetches a face only when a theme uses it. */
+@import '@luke-ui/theme-paper/fonts.css';
 @import '@luke-ui/theme-tactile/fonts.css';
 
 code > * {
