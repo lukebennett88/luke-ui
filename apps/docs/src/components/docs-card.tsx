@@ -96,18 +96,35 @@ function DocsPreviewCard({ description, href, preview, title }: Required<DocsCar
 
 	return (
 		<Box
+			backgroundColor="surface.base"
 			blockSize="100%"
 			borderColor="decorative"
 			borderRadius="surface"
 			borderStyle="solid"
 			borderWidth="thin"
 			className={styles.previewCard}
+			display="flex"
+			flexDirection="column"
 			minInlineSize="0"
+			position="relative"
 		>
-			<div aria-hidden className={styles.preview} inert>
+			<Box
+				alignItems="center"
+				aria-hidden
+				backgroundColor="surface.subdued"
+				boxShadow="inset"
+				className={styles.preview}
+				display="flex"
+				flexGrow="0"
+				flexShrink="0"
+				inert
+				justifyContent="center"
+				overflow="hidden"
+				padding="space.16"
+			>
 				{preview}
-			</div>
-			<Stack className={styles.previewText} gap="space.12">
+			</Box>
+			<Stack flexGrow="1" gap="space.12" padding="space.16">
 				<Heading fontWeight="label" typography="label">
 					<DocsLink appearance="text" className={styles.stretchedLink} hash={hash} to={path}>
 						{title}

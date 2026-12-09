@@ -1,4 +1,5 @@
 import { AspectRatio } from '@luke-ui/react/aspect-ratio';
+import { Bleed } from '@luke-ui/react/bleed';
 import { Blockquote } from '@luke-ui/react/blockquote';
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
@@ -9,6 +10,7 @@ import { Code } from '@luke-ui/react/code';
 import { ComboboxField, ComboboxItem } from '@luke-ui/react/combobox-field';
 import { Em } from '@luke-ui/react/em';
 import { Emoji } from '@luke-ui/react/emoji';
+import { Form } from '@luke-ui/react/form';
 import { Grid } from '@luke-ui/react/grid';
 import { Heading } from '@luke-ui/react/heading';
 import { Icon } from '@luke-ui/react/icon';
@@ -20,396 +22,512 @@ import { LoadingSkeleton } from '@luke-ui/react/loading-skeleton';
 import { LoadingSpinner } from '@luke-ui/react/loading-spinner';
 import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
 import { Numeral } from '@luke-ui/react/numeral';
+import { Button as ButtonPrimitive } from '@luke-ui/react/primitives/button';
+import {
+	CheckboxControl,
+	CheckboxIndicator,
+	CheckboxLabel,
+	CheckboxRoot,
+} from '@luke-ui/react/primitives/checkbox';
+import {
+	ComboboxControl,
+	ComboboxInput,
+	ComboboxRoot,
+	ComboboxTrigger,
+} from '@luke-ui/react/primitives/combobox';
+import { Field, InlineField } from '@luke-ui/react/primitives/field';
+import {
+	RadioControl,
+	RadioGroupRoot,
+	RadioIndicator,
+	RadioLabel,
+	RadioRoot,
+} from '@luke-ui/react/primitives/radio';
+import {
+	SelectIndicator,
+	SelectItem as SelectPrimitiveItem,
+	SelectListBox,
+	SelectPopover,
+	SelectRoot,
+	SelectTrigger,
+	SelectValue,
+} from '@luke-ui/react/primitives/select';
+import {
+	SwitchControl,
+	SwitchLabel,
+	SwitchRoot,
+	SwitchThumb,
+} from '@luke-ui/react/primitives/switch';
+import {
+	TextInput,
+	TextInputControl,
+	TextInputPrefix,
+	TextInputRoot,
+	TextInputSuffix,
+} from '@luke-ui/react/primitives/text-input';
+import { Prose } from '@luke-ui/react/prose';
 import { Quote } from '@luke-ui/react/quote';
 import { RadioField, RadioGroup } from '@luke-ui/react/radio-group';
+import { ScrollFade } from '@luke-ui/react/scroll-fade';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
 import { Stack } from '@luke-ui/react/stack';
 import { Strong } from '@luke-ui/react/strong';
 import { SwitchField } from '@luke-ui/react/switch-field';
 import { Text } from '@luke-ui/react/text';
 import { TextInputField } from '@luke-ui/react/text-input-field';
-import { vars } from '@luke-ui/react/theme';
-import type { CSSProperties, ReactNode } from 'react';
+import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
+import type { ReactNode } from 'react';
 
 /**
- * Hand-built miniatures for the components index. Each is a real Luke UI component at its own
- * size, composed to read at a glance in a small tile. They render inert and hidden from assistive
- * technology, because the card around them is the single link and names the component.
+ * Hand-built miniatures for the components index. Each is the real Luke UI component its card
+ * names, at its own default size and with its own built-in spacing, so a card shows one field for a
+ * field and a short group for a group. They render inert and hidden from assistive technology,
+ * because the card around them is the single link and names the component.
+ *
+ * The narrowest card stage (a three-column grid at a 1024px viewport) leaves 11.5rem of inline
+ * space, so every specimen that fills a column shares one width and fits inside it.
  */
 
-const FIELD_WIDTH = '11rem';
+/** One shared width for field-like and layout specimens, so their edges line up across cards. */
+const COLUMN_WIDTH = '11rem';
 
-const surfaceStyle = {
-	backgroundColor: vars.color.background.surface.raised,
-	border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-	borderRadius: vars.radius.surface,
-	boxShadow: vars.shadow.floating,
-} as const satisfies CSSProperties;
+/** Fixes a specimen to the shared column. Only `style` can set a one-off fixed `rem` width. */
+function Column({ children }: { children: ReactNode }) {
+	return <Box style={{ inlineSize: COLUMN_WIDTH }}>{children}</Box>;
+}
 
-const outlineStyle = {
-	backgroundColor: vars.color.background.surface.base,
-	border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-	borderRadius: vars.radius.detail,
-} as const satisfies CSSProperties;
+/** A placeholder item for the layout specimens, drawn with the same props on every card. */
+function Tile({ inlineSize }: { inlineSize?: string }) {
+	return (
+		<Box
+			backgroundColor="surface.base"
+			borderColor="decorative"
+			borderRadius="detail"
+			borderStyle="solid"
+			borderWidth="thin"
+			flexShrink="0"
+			paddingBlock="space.12"
+			style={inlineSize ? { inlineSize } : undefined}
+		/>
+	);
+}
 
-function Block({ children, style }: { children?: ReactNode; style?: CSSProperties }) {
-	return <div style={{ ...outlineStyle, blockSize: '1.75rem', ...style }}>{children}</div>;
+/**
+ * The raised panel a dialog sits on, built from Box props because the modal's own surface needs an
+ * overlay. Its content is a Stack, so the dialog parts get the spacing the real ones do.
+ */
+function DialogPanel({ children }: { children: ReactNode }) {
+	return (
+		<Box
+			backgroundColor="surface.raised"
+			borderColor="decorative"
+			borderRadius="overlay"
+			borderStyle="solid"
+			borderWidth="thin"
+			boxShadow="overlay"
+			padding="space.16"
+			style={{ inlineSize: COLUMN_WIDTH }}
+		>
+			<Stack gap="space.12">{children}</Stack>
+		</Box>
+	);
+}
+
+/** The panel's title. The dialog's own heading is too large for a miniature, so this uses `label`. */
+function DialogTitle({ children }: { children: ReactNode }) {
+	return (
+		<Heading level={2} typography="label">
+			{children}
+		</Heading>
+	);
 }
 
 const fruits = [{ id: 'apple', label: 'Apple' }];
 const themes = [{ id: 'system', label: 'System' }];
 
-const ButtonSpecimen = (
-	<Cluster gap="space.8" justifyContent="center">
-		<Button>Cancel</Button>
-		<Button prominence="high">Save</Button>
-	</Cluster>
-);
-
-const CheckboxSpecimen = (
-	<Stack gap="space.8">
-		<CheckboxField defaultSelected label="Email me" />
-		<CheckboxField label="Text me" />
-	</Stack>
-);
-
-const RadioSpecimen = (
-	<RadioGroup aria-label="Plan" defaultValue="b">
-		<RadioField label="Monthly" value="a" />
-		<RadioField label="Yearly" value="b" />
-	</RadioGroup>
-);
-
-const TextInputSpecimen = (
-	<div style={{ inlineSize: FIELD_WIDTH }}>
-		<TextInputField defaultValue="Luke" label="Name" name="name" />
-	</div>
-);
-
-const SelectSpecimen = (
-	<div style={{ inlineSize: FIELD_WIDTH }}>
-		<SelectField defaultValue="system" items={themes} label="Theme" name="theme">
-			{(item) => <SelectItem>{item.label}</SelectItem>}
-		</SelectField>
-	</div>
-);
-
-const ComboboxSpecimen = (
-	<div style={{ inlineSize: FIELD_WIDTH }}>
-		<ComboboxField defaultItems={fruits} defaultValue="apple" label="Fruit" name="fruit">
-			{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
-		</ComboboxField>
-	</div>
-);
-
-const SwitchSpecimen = (
-	<Stack gap="space.12">
-		<SwitchField defaultSelected label="Wi-Fi" />
-		<SwitchField label="Bluetooth" />
-	</Stack>
-);
-
-const DialogSpecimen = (
-	<div
-		style={{
-			...surfaceStyle,
-			display: 'grid',
-			gap: '0.75rem',
-			padding: '1rem',
-			inlineSize: '12.5rem',
-		}}
-	>
-		<Heading level={4} typography="label">
-			Delete item?
-		</Heading>
-		<Text color="secondary" typography="caption">
-			This cannot be undone.
-		</Text>
-		<Cluster gap="space.8" justifyContent="flex-end">
-			<Button prominence="low" size="small">
-				Cancel
-			</Button>
-			<Button size="small" tone="danger">
-				Delete
-			</Button>
-		</Cluster>
-	</div>
-);
-
 const thumbnails: Record<string, ReactNode> = {
-	'actions/button': ButtonSpecimen,
-	'actions/icon-button': (
-		<Cluster gap="space.8">
-			<IconButton aria-label="Add" icon="add" tone="neutral" />
-			<IconButton aria-label="Edit" icon="edit" prominence="high" tone="neutral" />
-			<IconButton aria-label="Delete" icon="delete" tone="danger" />
-		</Cluster>
-	),
-	'actions/icon-link': (
-		<Cluster gap="space.8">
-			<IconLink aria-label="Search" href="#" icon="search" />
-			<IconLink aria-label="Docs" href="#" icon="bookOpen" prominence="high" />
-			<IconLink aria-label="Next" href="#" icon="arrowRight" />
-		</Cluster>
-	),
-	'actions/link': (
-		<Stack alignItems="center" gap="space.12">
-			<Text>
-				Read the <Link href="#">guide</Link>
-			</Text>
-			<Link appearance="button" href="#" prominence="high" size="small">
-				Get started
-			</Link>
-		</Stack>
-	),
+	'actions/button': <Button prominence="high">Save</Button>,
+	'actions/icon-button': <IconButton aria-label="Edit" icon="edit" />,
+	'actions/icon-link': <IconLink aria-label="Docs" href="#" icon="bookOpen" />,
+	'actions/link': <Link href="#">Read the guide</Link>,
 	'feedback/loading-skeleton': (
-		<Stack gap="space.8" style={{ inlineSize: FIELD_WIDTH }}>
+		<Column>
 			<Text>
-				<LoadingSkeleton>This line is still loading</LoadingSkeleton>
+				<LoadingSkeleton>Loading your inbox</LoadingSkeleton>
 			</Text>
-			<Text>
-				<LoadingSkeleton>A second, shorter line</LoadingSkeleton>
-			</Text>
-		</Stack>
+		</Column>
 	),
 	'feedback/loading-spinner': <LoadingSpinner aria-label="Loading" size="large" />,
-	'forms/checkbox-field': CheckboxSpecimen,
+	'forms/checkbox-field': (
+		<Column>
+			<CheckboxField defaultSelected label="Email me" />
+		</Column>
+	),
 	'forms/checkbox-group': (
-		<CheckboxGroup aria-label="Days" defaultValue={['mon']}>
-			<CheckboxField label="Monday" value="mon" />
-			<CheckboxField label="Tuesday" value="tue" />
-		</CheckboxGroup>
+		<Column>
+			<CheckboxGroup defaultValue={['email']} label="Notify me by">
+				<CheckboxField label="Email" value="email" />
+				<CheckboxField label="SMS" value="sms" />
+			</CheckboxGroup>
+		</Column>
 	),
-	'forms/combobox-field': ComboboxSpecimen,
+	'forms/combobox-field': (
+		<Column>
+			<ComboboxField defaultItems={fruits} defaultValue="apple" label="Fruit" name="fruit">
+				{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
+			</ComboboxField>
+		</Column>
+	),
 	'forms/form': (
-		<Stack gap="space.12" style={{ inlineSize: FIELD_WIDTH }}>
-			<TextInputField label="Email" name="email" />
-			<Button prominence="high" size="small">
-				Save
-			</Button>
-		</Stack>
+		<Column>
+			<Form>
+				<Stack gap="space.16">
+					<TextInputField isRequired label="Email" name="email" />
+					<Button prominence="high" type="submit">
+						Subscribe
+					</Button>
+				</Stack>
+			</Form>
+		</Column>
 	),
-	'forms/radio-group': RadioSpecimen,
-	'forms/select-field': SelectSpecimen,
-	'forms/switch-field': SwitchSpecimen,
-	'forms/text-input-field': TextInputSpecimen,
+	'forms/radio-group': (
+		<Column>
+			<RadioGroup defaultValue="yearly" label="Billing">
+				<RadioField label="Monthly" value="monthly" />
+				<RadioField label="Yearly" value="yearly" />
+			</RadioGroup>
+		</Column>
+	),
+	'forms/select-field': (
+		<Column>
+			<SelectField defaultValue="system" items={themes} label="Theme" name="theme">
+				{(item) => <SelectItem>{item.label}</SelectItem>}
+			</SelectField>
+		</Column>
+	),
+	'forms/switch-field': (
+		<Column>
+			<SwitchField defaultSelected label="Wi-Fi" />
+		</Column>
+	),
+	'forms/text-input-field': (
+		<Column>
+			<TextInputField defaultValue="Jordan Lee" label="Name" name="name" />
+		</Column>
+	),
 	'layout/aspect-ratio': (
-		<div style={{ inlineSize: '9rem' }}>
+		<Column>
 			<AspectRatio ratio="16 / 9">
-				<div
-					style={{
-						...outlineStyle,
-						alignItems: 'center',
-						blockSize: '100%',
-						display: 'flex',
-						inlineSize: '100%',
-						justifyContent: 'center',
-					}}
+				<Box
+					alignItems="center"
+					backgroundColor="surface.base"
+					blockSize="100%"
+					borderColor="decorative"
+					borderRadius="detail"
+					borderStyle="solid"
+					borderWidth="thin"
+					display="flex"
+					inlineSize="100%"
+					justifyContent="center"
 				>
 					<Text color="secondary" typography="caption">
 						16 / 9
 					</Text>
-				</div>
+				</Box>
 			</AspectRatio>
-		</div>
+		</Column>
 	),
 	'layout/bleed': (
-		<div
-			style={{
-				...outlineStyle,
-				display: 'grid',
-				gap: '0.5rem',
-				inlineSize: '11rem',
-				padding: '0.75rem',
-			}}
-		>
-			<Block />
-			<div style={{ marginInline: '-0.75rem' }}>
-				<Block style={{ borderRadius: 0, borderInline: 0 }} />
-			</div>
-		</div>
+		<Column>
+			<Box
+				backgroundColor="surface.base"
+				borderColor="decorative"
+				borderRadius="detail"
+				borderStyle="solid"
+				borderWidth="thin"
+				padding="space.12"
+			>
+				<Stack gap="space.8">
+					<Tile />
+					<Bleed inline="space.12">
+						<Box
+							backgroundColor="surface.raised"
+							borderBlockEndWidth="thin"
+							borderBlockStartWidth="thin"
+							borderColor="decorative"
+							borderStyle="solid"
+							paddingBlock="space.12"
+						/>
+					</Bleed>
+				</Stack>
+			</Box>
+		</Column>
 	),
 	'layout/box': (
-		<Box display="flex" gap="space.8">
-			<Block style={{ inlineSize: '3rem' }} />
-			<Block style={{ inlineSize: '3rem' }} />
-			<Block style={{ inlineSize: '3rem' }} />
-		</Box>
+		<Column>
+			<Box
+				backgroundColor="surface.raised"
+				borderColor="decorative"
+				borderRadius="surface"
+				borderStyle="solid"
+				borderWidth="thin"
+				boxShadow="raised"
+				padding="space.16"
+			>
+				<Text>Padded content</Text>
+			</Box>
+		</Column>
 	),
 	'layout/cluster': (
-		<Cluster gap="space.8" justifyContent="center" style={{ inlineSize: '10rem' }}>
-			{[2.5, 3.5, 2, 4, 2.5].map((width, index) => (
-				<Block key={index} style={{ inlineSize: `${width}rem` }} />
-			))}
-		</Cluster>
+		<Column>
+			<Cluster gap="space.8">
+				<Tile inlineSize="3rem" />
+				<Tile inlineSize="4.5rem" />
+				<Tile inlineSize="2.5rem" />
+				<Tile inlineSize="4rem" />
+				<Tile inlineSize="3rem" />
+			</Cluster>
+		</Column>
 	),
 	'layout/container': (
-		<div
-			style={{
-				...outlineStyle,
-				alignItems: 'center',
-				borderStyle: 'dashed',
-				display: 'flex',
-				inlineSize: '13rem',
-				justifyContent: 'center',
-				padding: '0.75rem',
-			}}
-		>
-			<Block style={{ inlineSize: '8rem' }} />
-		</div>
+		<Column>
+			<Box
+				borderColor="decorative"
+				borderStyle="dashed"
+				borderWidth="thin"
+				borderRadius="detail"
+				padding="space.12"
+			>
+				<Tile />
+			</Box>
+		</Column>
 	),
 	'layout/grid': (
-		<Grid columns={2} gap="space.8" style={{ inlineSize: '9rem' }}>
-			<Block />
-			<Block />
-			<Block />
-			<Block />
-		</Grid>
+		<Column>
+			<Grid columns={2} gap="space.8">
+				<Tile />
+				<Tile />
+				<Tile />
+				<Tile />
+			</Grid>
+		</Column>
 	),
 	'layout/lockup': (
-		<Lockup gap="space.8" style={{ inlineSize: '12rem' }}>
-			<LockupRail>
-				<Icon name="exclamationTriangle" />
-			</LockupRail>
-			<LockupBody>Saved, with one warning to check.</LockupBody>
-		</Lockup>
+		<Column>
+			<Lockup gap="space.8">
+				<LockupRail>
+					<Icon name="checkCircle" />
+				</LockupRail>
+				<LockupBody>Changes saved</LockupBody>
+			</Lockup>
+		</Column>
 	),
 	'layout/scroll-fade': (
-		<div
-			style={{
-				inlineSize: '11rem',
-				maskImage: 'linear-gradient(to right, #000 55%, transparent)',
-				overflow: 'hidden',
-			}}
-		>
-			<Cluster flexWrap="nowrap" gap="space.8">
-				{['One', 'Two', 'Three', 'Four'].map((item) => (
-					<Block key={item} style={{ flex: 'none', paddingInline: '0.75rem' }}>
-						<Text typography="caption">{item}</Text>
-					</Block>
-				))}
-			</Cluster>
-		</div>
+		<Column>
+			<ScrollFade aria-label="Sections">
+				<Cluster flexWrap="nowrap" gap="space.8">
+					{['Overview', 'Usage', 'Props', 'Examples'].map((label) => (
+						<Box flexShrink="0" key={label}>
+							<Button>{label}</Button>
+						</Box>
+					))}
+				</Cluster>
+			</ScrollFade>
+		</Column>
 	),
 	'layout/stack': (
-		<Stack gap="space.8" style={{ inlineSize: '8rem' }}>
-			<Block />
-			<Block />
-			<Block />
-		</Stack>
+		<Column>
+			<Stack gap="space.8">
+				<Tile />
+				<Tile />
+				<Tile />
+			</Stack>
+		</Column>
 	),
 	'layout/visually-hidden': (
 		<Text>
-			<span aria-hidden>★★★★☆</span>
+			Total <VisuallyHidden>including GST </VisuallyHidden>
+			<Strong>$24.00</Strong>
 		</Text>
 	),
-	'overlays/alert-dialog': DialogSpecimen,
+	'overlays/alert-dialog': (
+		<DialogPanel>
+			<DialogTitle>Delete file?</DialogTitle>
+			<Text color="secondary" typography="caption">
+				This cannot be undone.
+			</Text>
+			<Cluster gap="space.8" justifyContent="flex-end">
+				<Button size="small">Cancel</Button>
+				<Button prominence="high" size="small" tone="danger">
+					Delete
+				</Button>
+			</Cluster>
+		</DialogPanel>
+	),
 	'overlays/dialog': (
-		<div
-			style={{
-				...surfaceStyle,
-				display: 'grid',
-				gap: '0.75rem',
-				inlineSize: '12.5rem',
-				padding: '1rem',
-			}}
-		>
-			<Heading level={4} typography="label">
-				Edit profile
-			</Heading>
-			<Block style={{ blockSize: '1.5rem' }} />
+		<DialogPanel>
+			<DialogTitle>Edit profile</DialogTitle>
+			<Text color="secondary" typography="caption">
+				Update your details.
+			</Text>
 			<Cluster justifyContent="flex-end">
 				<Button prominence="high" size="small">
 					Done
 				</Button>
 			</Cluster>
-		</div>
+		</DialogPanel>
 	),
-	'primitives/button': ButtonSpecimen,
-	'primitives/checkbox': CheckboxSpecimen,
-	'primitives/combobox': ComboboxSpecimen,
-	'primitives/dialog': DialogSpecimen,
-	'primitives/field': TextInputSpecimen,
-	'primitives/radio': RadioSpecimen,
-	'primitives/select': SelectSpecimen,
-	'primitives/switch': SwitchSpecimen,
-	'primitives/text-input': TextInputSpecimen,
-	'typography/blockquote': (
-		<div style={{ inlineSize: '11rem' }}>
-			<Blockquote>A passage from another source, set apart.</Blockquote>
-		</div>
+	'primitives/button': <ButtonPrimitive>Continue</ButtonPrimitive>,
+	'primitives/checkbox': (
+		<Column>
+			<CheckboxRoot defaultSelected>
+				<InlineField description="Only about your account.">
+					<CheckboxLabel>
+						<CheckboxControl>
+							<CheckboxIndicator />
+						</CheckboxControl>
+						Email me
+					</CheckboxLabel>
+				</InlineField>
+			</CheckboxRoot>
+		</Column>
 	),
+	'primitives/combobox': (
+		<Column>
+			<ComboboxRoot aria-label="Fruit" defaultInputValue="Apple">
+				<ComboboxControl>
+					<ComboboxInput />
+					<ComboboxTrigger aria-label="Show options">
+						<Icon name="chevronDown" />
+					</ComboboxTrigger>
+				</ComboboxControl>
+			</ComboboxRoot>
+		</Column>
+	),
+	'primitives/dialog': (
+		<DialogPanel>
+			<Lockup gap="space.8">
+				<LockupBody>
+					<DialogTitle>Settings</DialogTitle>
+				</LockupBody>
+				<LockupRail>
+					<IconButton aria-label="Close" icon="close" prominence="low" size="small" />
+				</LockupRail>
+			</Lockup>
+			<Cluster justifyContent="flex-end">
+				<Button prominence="high" size="small">
+					Done
+				</Button>
+			</Cluster>
+		</DialogPanel>
+	),
+	'primitives/field': (
+		<Column>
+			<TextInputRoot name="email">
+				<Field description="Use your work email." label="Email">
+					<TextInput />
+				</Field>
+			</TextInputRoot>
+		</Column>
+	),
+	'primitives/radio': (
+		<Column>
+			<RadioGroupRoot aria-label="Billing" defaultValue="monthly">
+				<RadioRoot value="monthly">
+					<RadioLabel>
+						<RadioControl>
+							<RadioIndicator />
+						</RadioControl>
+						Monthly
+					</RadioLabel>
+				</RadioRoot>
+			</RadioGroupRoot>
+		</Column>
+	),
+	'primitives/select': (
+		<Column>
+			<SelectRoot aria-label="Theme" defaultValue="system">
+				<SelectTrigger>
+					<SelectValue />
+					<SelectIndicator />
+				</SelectTrigger>
+				<SelectPopover>
+					<SelectListBox>
+						<SelectPrimitiveItem id="system">System</SelectPrimitiveItem>
+					</SelectListBox>
+				</SelectPopover>
+			</SelectRoot>
+		</Column>
+	),
+	'primitives/switch': (
+		<Column>
+			<SwitchRoot defaultSelected>
+				<InlineField description="Joins known networks.">
+					<SwitchLabel>
+						<SwitchControl>
+							<SwitchThumb />
+						</SwitchControl>
+						Wi-Fi
+					</SwitchLabel>
+				</InlineField>
+			</SwitchRoot>
+		</Column>
+	),
+	'primitives/text-input': (
+		<Column>
+			<TextInputControl>
+				<TextInputPrefix>$</TextInputPrefix>
+				<TextInput aria-label="Amount" defaultValue="24.00" inputMode="decimal" />
+				<TextInputSuffix>AUD</TextInputSuffix>
+			</TextInputControl>
+		</Column>
+	),
+	'typography/blockquote': <Blockquote>Less, but better.</Blockquote>,
 	'typography/code': (
 		<Text>
-			Run <Code>pnpm install</Code>
+			Run <Code>pnpm dev</Code>
 		</Text>
 	),
 	'typography/em': (
-		<Text typography="lead">
+		<Text>
 			Read it <Em>twice</Em>.
 		</Text>
 	),
 	'typography/emoji': (
-		<Text typography="lead">
-			Done <Emoji emoji="✅" label="Complete" />
+		<Text>
+			Shipped <Emoji emoji="🚀" label="Rocket" />
 		</Text>
 	),
-	'typography/heading': (
-		<Stack gap="space.8">
-			<Heading level={2}>Heading</Heading>
-			<Text color="secondary">Supporting copy</Text>
-		</Stack>
-	),
+	'typography/heading': <Heading level={3}>Overview</Heading>,
 	'typography/kbd': (
-		<Text typography="lead">
-			<Kbd>⌘</Kbd> <Kbd>K</Kbd>
+		<Text>
+			Press <Kbd>⌘</Kbd> <Kbd>K</Kbd>
 		</Text>
 	),
 	'typography/numeral': <Numeral value={12_345.67} />,
 	'typography/prose': (
-		<Stack gap="space.8" style={{ inlineSize: '10rem' }}>
-			<Heading level={4} typography="label">
-				Why structure matters
-			</Heading>
-			<Block
-				style={{ blockSize: '0.5rem', border: 0, backgroundColor: vars.color.background.skeleton }}
-			/>
-			<Block
-				style={{
-					blockSize: '0.5rem',
-					border: 0,
-					backgroundColor: vars.color.background.skeleton,
-					inlineSize: '70%',
-				}}
-			/>
-		</Stack>
+		<Column>
+			<Prose>
+				<h3>Contents</h3>
+				<ul>
+					<li>Overview</li>
+					<li>Setup</li>
+				</ul>
+			</Prose>
+		</Column>
 	),
 	'typography/quote': (
 		<Text>
-			A <Quote>short phrase</Quote> inline.
+			She said <Quote>maybe</Quote>.
 		</Text>
 	),
 	'typography/strong': (
-		<Text typography="lead">
+		<Text>
 			Mind the <Strong>gap</Strong>.
 		</Text>
 	),
-	'typography/text': (
-		<Stack alignItems="center" gap="space.4">
-			<Text typography="lead">Lead text</Text>
-			<Text>Body text</Text>
-			<Text color="secondary" typography="caption">
-				Caption text
-			</Text>
-		</Stack>
-	),
-	'visuals/icon': (
-		<Cluster gap="space.12">
-			<Icon name="search" size="large" />
-			<Icon name="bookOpen" size="large" />
-			<Icon name="checkCircle" size="large" />
-		</Cluster>
-	),
+	'typography/text': <Text>Body text</Text>,
+	'visuals/icon': <Icon name="search" size="large" />,
 };
 
 /** The miniature for a component guide URL such as `/components/actions/button`, if one exists. */

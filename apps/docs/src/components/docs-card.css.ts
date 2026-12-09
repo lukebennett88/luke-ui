@@ -5,7 +5,6 @@ import {
 	interactionStateBackgroundImage,
 	interactionStateTransitionProperty,
 } from './interaction-state';
-import { specimenSurface } from './specimen-surface.js';
 
 /**
  * Soft bordered surface link. Background states live here (not on Box sprinkles) so hover/pressed
@@ -88,36 +87,20 @@ export const previewCard = style({
 	},
 });
 
-/** The specimen tile: the same surface as an example stage, ruled off from the text below. */
+/**
+ * The specimen tile's own rules, for what Box props cannot say: the rule under the tile, its fixed
+ * height, rounded top corners, and no pointer events. Its fill, inset shadow, centring, and padding
+ * are Box props on the element.
+ */
 export const preview = style({
 	'@layer': {
 		components: {
-			alignItems: 'center',
-			...specimenSurface,
 			borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-			boxShadow: vars.shadow.inset,
-			boxSizing: 'border-box',
-			display: 'flex',
 			// One fixed height, so every title in a row starts at the same level.
 			blockSize: '10rem',
 			borderStartEndRadius: `calc(${vars.radius.surface} - ${vars.borderWidth.thin})`,
 			borderStartStartRadius: `calc(${vars.radius.surface} - ${vars.borderWidth.thin})`,
-			flexGrow: 0,
-			flexShrink: 0,
-			justifyContent: 'center',
-			overflow: 'hidden',
-			padding: vars.space['16'],
 			pointerEvents: 'none',
-		},
-	},
-});
-
-export const previewText = style({
-	'@layer': {
-		components: {
-			// Fills the card below the preview, so cards of different text length end evenly.
-			flexGrow: 1,
-			padding: vars.space['16'],
 		},
 	},
 });
