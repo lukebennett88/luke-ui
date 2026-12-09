@@ -1,7 +1,7 @@
 import { vars } from '@luke-ui/react/theme';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { docsTabletMinWidthMedia } from '../navigation/docs-container-queries.js';
-import { specimenSurface } from './specimen-surface.js';
+import { specimenStage } from './specimen-surface.js';
 
 export const MIN_RESIZABLE_CARD_WIDTH = 640;
 const OUTSIDE_STRIP_WIDTH = vars.space['12'];
@@ -10,13 +10,13 @@ const PREVIEW_CARD_CONTAINER = 'example-preview-card';
 const previewCardResizable = `${PREVIEW_CARD_CONTAINER} (inline-size >= ${MIN_RESIZABLE_CARD_WIDTH}px)`;
 
 /**
- * The specimen stage: a quiet tint with the theme's own recess (see `specimenSurface`). Name the
- * card container so shell queries keep measuring the root.
+ * The specimen stage: a flat quiet tint between hairlines (see `specimenStage`). Name the card
+ * container so shell queries keep measuring the root.
  */
 export const previewGroup = style({
 	'@layer': {
 		components: {
-			...specimenSurface,
+			...specimenStage,
 			containerName: PREVIEW_CARD_CONTAINER,
 			containerType: 'inline-size',
 			display: 'flex',
@@ -70,7 +70,6 @@ export const previewOutsideFill = style({
 	'@layer': {
 		components: {
 			backgroundColor: vars.color.background.surface.base,
-			borderInlineStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 			display: 'none',
 			insetBlock: 0,
 			insetInline: 0,
@@ -85,26 +84,44 @@ export const previewOutsideFill = style({
 });
 
 /**
- * A hit area with no visible rail. The grip is the only mark: it shows at rest, and sharpens when
- * the handle is hovered, pressed, or focused.
+ * The resizable edge: a full-height hairline between the previewed width and the space beyond it,
+ * with the grip centred on it. The grip shows at rest. The line and grip both sharpen when the
+ * handle is hovered, pressed, or focused.
  */
 export const previewSeparator = style({
 	'@layer': {
 		components: {
-			backgroundColor: 'transparent',
+			backgroundColor: vars.color.border.decorative,
 			cursor: 'col-resize',
 			display: 'none',
 			flexShrink: 0,
 			inlineSize: '1px',
 			position: 'relative',
 			zIndex: 10,
-			// The grip draws the focus ring, so the one-pixel handle draws none of its own.
+			transitionDuration: vars.motion.feedback.duration,
+			transitionProperty: 'background-color',
+			transitionTimingFunction: vars.motion.feedback.easing,
 			selectors: {
+				'&[data-separator=hover]': {
+					backgroundColor: vars.color.foreground.secondary,
+				},
+				'&[data-separator=active], &[data-separator=focus]': {
+					backgroundColor: vars.color.foreground.primary,
+				},
+				// The grip draws the focus ring, so the one-pixel line draws none of its own.
 				'&:focus-visible': {
+					backgroundColor: vars.color.foreground.primary,
 					outline: 'none',
 				},
 			},
 			'@media': {
+				'(prefers-reduced-motion: reduce)': {
+					transition: 'none',
+				},
+				// Forced colours replace authored colours, so the line names a system colour.
+				'(forced-colors: active)': {
+					backgroundColor: 'ButtonBorder',
+				},
 				[docsTabletMinWidthMedia]: {
 					'@container': {
 						[previewCardResizable]: {
@@ -124,8 +141,8 @@ export const previewGripState = style({
 			boxShadow: vars.shadow.resting,
 			color: vars.color.foreground.secondary,
 			pointerEvents: 'none',
-			// Inside the canvas edge, so the grip never needs a gutter of its own.
-			transform: 'translate(calc(-100% - 4px), -50%)',
+			// Centred on the line it moves.
+			transform: 'translate(-50%, -50%)',
 			transitionDuration: vars.motion.feedback.duration,
 			transitionProperty: 'box-shadow, border-color, color',
 			transitionTimingFunction: vars.motion.feedback.easing,

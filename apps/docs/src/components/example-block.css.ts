@@ -1,6 +1,6 @@
 import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
-import { specimenSurface } from './specimen-surface.js';
+import { specimenStage } from './specimen-surface.js';
 
 /**
  * The frame owns the example's vertical rhythm: 32px from the paragraph above and 48px to the next
@@ -17,7 +17,10 @@ export const frame = style({
 	},
 });
 
-/** The header names the example. Its end padding matches the small buttons' own inset. */
+/**
+ * The header names the example. The small buttons sit 8px from the header's top, bottom, and end
+ * edges, so their focus rings clear the frame's rounded corner.
+ */
 export const header = style({
 	'@layer': {
 		components: {
@@ -25,8 +28,7 @@ export const header = style({
 			backgroundColor: vars.color.background.surface.base,
 			columnGap: vars.space['8'],
 			display: 'flex',
-			minBlockSize: vars.controlSize['40'],
-			paddingBlock: vars.space['4'],
+			paddingBlock: vars.space['8'],
 			paddingInlineEnd: vars.space['8'],
 			paddingInlineStart: vars.space['16'],
 		},
@@ -57,11 +59,11 @@ export const actions = style({
 	},
 });
 
-/** The loading state paints the specimen surface itself, as the loaded preview does. */
+/** The loading state paints the stage itself, as the loaded preview does. */
 export const stageLoading = style({
 	'@layer': {
 		components: {
-			...specimenSurface,
+			...specimenStage,
 		},
 	},
 });
