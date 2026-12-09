@@ -89,8 +89,9 @@ export const previewCard = style({
 
 /**
  * The specimen tile's own rules, for what Box props cannot say: the rule under the tile, its fixed
- * height, rounded top corners, and no pointer events. Its fill, inset shadow, centring, and padding
- * are Box props on the element.
+ * height, rounded top corners, and no pointer events. Its flat fill, centring, padding, and
+ * positioning context are Box props on the element. It has no inset shadow, like the example
+ * stages.
  */
 export const preview = style({
 	'@layer': {

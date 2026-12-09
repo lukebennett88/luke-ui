@@ -35,6 +35,7 @@ import {
 	ComboboxRoot,
 	ComboboxTrigger,
 } from '@luke-ui/react/primitives/combobox';
+import { DialogActions, DialogContent, DialogHeader } from '@luke-ui/react/primitives/dialog';
 import { Field, InlineField } from '@luke-ui/react/primitives/field';
 import {
 	RadioControl,
@@ -77,12 +78,16 @@ import { Text } from '@luke-ui/react/text';
 import { TextInputField } from '@luke-ui/react/text-input-field';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import type { ReactNode } from 'react';
+import * as styles from './component-thumbnails.css.js';
 
 /**
  * Hand-built miniatures for the components index. Each is the real Luke UI component its card
  * names, at its own default size and with its own built-in spacing, so a card shows one field for a
  * field and a short group for a group. They render inert and hidden from assistive technology,
  * because the card around them is the single link and names the component.
+ *
+ * The dialog cards are the one exception to "default size": a real dialog is 28rem wide, so they
+ * render the real dialog parts inline and scale them down as a unit.
  *
  * The narrowest card stage (a three-column grid at a 1024px viewport) leaves 11.5rem of inline
  * space, so every specimen that fills a column shares one width and fits inside it.
@@ -113,32 +118,30 @@ function Tile({ inlineSize }: { inlineSize?: string }) {
 }
 
 /**
- * The raised panel a dialog sits on, built from Box props because the modal's own surface needs an
- * overlay. Its content is a Stack, so the dialog parts get the spacing the real ones do.
+ * A real dialog, drawn inline at its true size and shrunk as a unit. `DialogSurface` needs a
+ * `DialogOverlay`, which portals to `<body>` and traps focus, so the surface is a Box with the same
+ * fill, border, radius, and shadow tokens as the dialog recipe. `DialogContent` and the parts inside
+ * it are the real ones. `DialogContent` takes its padding from a variable the surface sets, so the
+ * surface carries the padding instead.
  */
-function DialogPanel({ children }: { children: ReactNode }) {
+function DialogSpecimen({ children, role }: { children: ReactNode; role?: 'alertdialog' }) {
 	return (
-		<Box
-			backgroundColor="surface.raised"
-			borderColor="decorative"
-			borderRadius="overlay"
-			borderStyle="solid"
-			borderWidth="thin"
-			boxShadow="overlay"
-			padding="space.16"
-			style={{ inlineSize: COLUMN_WIDTH }}
-		>
-			<Stack gap="space.12">{children}</Stack>
+		<Box className={styles.dialogSpecimen}>
+			<Box
+				backgroundColor="surface.raised"
+				borderColor="decorative"
+				borderRadius="overlay"
+				borderStyle="solid"
+				borderWidth="thin"
+				boxShadow="overlay"
+				className={styles.dialogSpecimenSurface}
+				padding="space.24"
+			>
+				<DialogContent role={role}>
+					<Stack gap="space.24">{children}</Stack>
+				</DialogContent>
+			</Box>
 		</Box>
-	);
-}
-
-/** The panel's title. The dialog's own heading is too large for a miniature, so this uses `label`. */
-function DialogTitle({ children }: { children: ReactNode }) {
-	return (
-		<Heading level={2} typography="label">
-			{children}
-		</Heading>
 	);
 }
 
@@ -351,31 +354,28 @@ const thumbnails: Record<string, ReactNode> = {
 		</Text>
 	),
 	'overlays/alert-dialog': (
-		<DialogPanel>
-			<DialogTitle>Delete file?</DialogTitle>
-			<Text color="secondary" typography="caption">
-				This cannot be undone.
-			</Text>
-			<Cluster gap="space.8" justifyContent="flex-end">
-				<Button size="small">Cancel</Button>
-				<Button prominence="high" size="small" tone="danger">
-					Delete
+		<DialogSpecimen role="alertdialog">
+			<DialogHeader description="This cannot be undone." title="Delete file?" />
+			<DialogActions>
+				<Button prominence="low" slot="close">
+					Cancel
 				</Button>
-			</Cluster>
-		</DialogPanel>
+				<Button prominence="high" tone="danger">
+					Delete file
+				</Button>
+			</DialogActions>
+		</DialogSpecimen>
 	),
 	'overlays/dialog': (
-		<DialogPanel>
-			<DialogTitle>Edit profile</DialogTitle>
-			<Text color="secondary" typography="caption">
-				Update your details.
-			</Text>
-			<Cluster justifyContent="flex-end">
-				<Button prominence="high" size="small">
-					Done
+		<DialogSpecimen>
+			<DialogHeader description="Update your details." title="Edit profile" />
+			<DialogActions>
+				<Button prominence="low" slot="close">
+					Cancel
 				</Button>
-			</Cluster>
-		</DialogPanel>
+				<Button prominence="high">Save</Button>
+			</DialogActions>
+		</DialogSpecimen>
 	),
 	'primitives/button': <ButtonPrimitive>Continue</ButtonPrimitive>,
 	'primitives/checkbox': (
@@ -405,21 +405,14 @@ const thumbnails: Record<string, ReactNode> = {
 		</Column>
 	),
 	'primitives/dialog': (
-		<DialogPanel>
-			<Lockup gap="space.8">
-				<LockupBody>
-					<DialogTitle>Settings</DialogTitle>
-				</LockupBody>
-				<LockupRail>
-					<IconButton aria-label="Close" icon="close" prominence="low" size="small" />
-				</LockupRail>
-			</Lockup>
-			<Cluster justifyContent="flex-end">
-				<Button prominence="high" size="small">
+		<DialogSpecimen>
+			<DialogHeader description="Choose how updates arrive." showCloseButton title="Settings" />
+			<DialogActions>
+				<Button prominence="high" slot="close">
 					Done
 				</Button>
-			</Cluster>
-		</DialogPanel>
+			</DialogActions>
+		</DialogSpecimen>
 	),
 	'primitives/field': (
 		<Column>

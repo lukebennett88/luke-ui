@@ -112,7 +112,6 @@ function DocsPreviewCard({ description, href, preview, title }: Required<DocsCar
 				alignItems="center"
 				aria-hidden
 				backgroundColor="surface.subdued"
-				boxShadow="inset"
 				className={styles.preview}
 				display="flex"
 				flexGrow="0"
@@ -121,6 +120,7 @@ function DocsPreviewCard({ description, href, preview, title }: Required<DocsCar
 				justifyContent="center"
 				overflow="hidden"
 				padding="space.16"
+				position="relative"
 			>
 				{preview}
 			</Box>
