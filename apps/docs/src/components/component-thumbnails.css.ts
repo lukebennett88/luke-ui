@@ -5,7 +5,7 @@ import { style } from '@vanilla-extract/css';
  * the same size of dialog. At 0.5 the 22rem surface fills the narrowest stage (11rem) and the
  * body text still lands near 8px.
  */
-export const DIALOG_SPECIMEN_SCALE = 0.6;
+const DIALOG_SPECIMEN_SCALE = 0.6;
 
 /**
  * Centres a scaled dialog in the stage without taking part in its layout, so the stage's flex
