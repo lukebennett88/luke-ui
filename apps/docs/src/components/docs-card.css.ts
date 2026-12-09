@@ -56,7 +56,7 @@ export const previewCard = style({
 			backgroundImage: interactionStateBackgroundImage,
 			display: 'flex',
 			flexDirection: 'column',
-			overflow: 'hidden',
+			// No `overflow: hidden`: it would clip the focus ring. The preview rounds its own corners.
 			position: 'relative',
 			transition: `${interactionStateTransitionProperty} ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 			selectors: {
@@ -72,6 +72,14 @@ export const previewCard = style({
 				},
 			},
 			'@media': {
+				'(forced-colors: active)': {
+					selectors: {
+						'&:hover, &:has(:focus-visible)': {
+							outline: '2px solid Highlight',
+							outlineOffset: '2px',
+						},
+					},
+				},
 				'(prefers-reduced-motion: reduce)': {
 					transition: 'none',
 				},
@@ -90,11 +98,13 @@ export const preview = style({
 			boxShadow: vars.shadow.inset,
 			boxSizing: 'border-box',
 			display: 'flex',
-			// Takes the row's spare height, so text sits at the same level across a row of cards.
-			flexGrow: 1,
+			// One fixed height, so every title in a row starts at the same level.
+			blockSize: '10rem',
+			borderStartEndRadius: `calc(${vars.radius.surface} - ${vars.borderWidth.thin})`,
+			borderStartStartRadius: `calc(${vars.radius.surface} - ${vars.borderWidth.thin})`,
+			flexGrow: 0,
 			flexShrink: 0,
 			justifyContent: 'center',
-			minBlockSize: '10rem',
 			overflow: 'hidden',
 			padding: vars.space['16'],
 			pointerEvents: 'none',
@@ -105,6 +115,8 @@ export const preview = style({
 export const previewText = style({
 	'@layer': {
 		components: {
+			// Fills the card below the preview, so cards of different text length end evenly.
+			flexGrow: 1,
 			padding: vars.space['16'],
 		},
 	},
@@ -114,6 +126,9 @@ export const stretchedLink = style({
 	'@layer': {
 		components: {
 			color: vars.color.foreground.primary,
+			// Link positions itself, which would shrink the stretched area to the title. Let the card
+			// be the containing block.
+			position: 'static',
 			textDecoration: 'none',
 			selectors: {
 				'&::after': {

@@ -1,3 +1,4 @@
+import { iconSizeVars } from '@luke-ui/react/icon';
 import { vars } from '@luke-ui/react/theme';
 import { interactionState } from '@luke-ui/react/utils';
 import { style } from '@vanilla-extract/css';
@@ -30,7 +31,7 @@ export const popover = style({
 					border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 					borderRadius: vars.radius.surface,
 					boxShadow: vars.shadow.floating,
-					minInlineSize: '14rem',
+					minInlineSize: '12rem',
 					padding: vars.space['4'],
 					translate: 'none',
 					zIndex: 50,
@@ -57,15 +58,18 @@ export const item = style({
 			alignItems: 'center',
 			borderRadius: vars.radius.control,
 			color: vars.color.foreground.primary,
-			columnGap: vars.space['12'],
+			columnGap: vars.space['8'],
 			cursor: 'pointer',
 			display: 'flex',
-			fontSize: vars.font.label.fontSize,
-			lineHeight: vars.font.label.lineHeight,
-			minBlockSize: vars.controlSize['40'],
+			// The type of the small "Page" trigger, so the trigger and its menu read as one control.
+			...vars.font.caption,
+			fontWeight: vars.font.weight.label,
+			minBlockSize: vars.controlSize['32'],
 			outline: 'none',
-			paddingInline: vars.space['12'],
+			paddingInline: vars.space['8'],
 			textDecoration: 'none',
+			// Icons take the text's small size instead of the 24px default.
+			vars: iconSizeVars('xsmall'),
 			selectors: {
 				'&[data-hovered], &[data-focused]': {
 					...interactionState('hover'),
