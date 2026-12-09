@@ -3,8 +3,8 @@ import { vars } from '../../../theme/contract.css.js';
 import { CHOICE_SIZES } from '../../sizing/choice-sizing.js';
 import { focusRing } from '../../styles/focus-ring.js';
 import type { RecipeSelection } from '../../styles/recipe-types.js';
-import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { recipe } from '../../styles/recipe.js';
+import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { textLineHeight } from '../../text/recipe.css.js';
 import { inlineControlGap, inlineFieldIndent } from '../field/recipe.css.js';
 

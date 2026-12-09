@@ -4,8 +4,8 @@ import { vanillaExtractPlugin } from '@vanilla-extract/rollup-plugin';
 import react from '@vitejs/plugin-react';
 import { transformSync } from 'oxc-transform-react';
 import type { Severity } from 'oxc-transform-react';
-import type { Plugin } from 'vite-plus';
 import { defineConfig } from 'vite-plus';
+import type { Plugin } from 'vite-plus';
 import packageJson from './package.json' with { type: 'json' };
 import { cascadeLayerOrder } from './src/core/styles/layer-names.js';
 

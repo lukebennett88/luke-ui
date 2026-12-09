@@ -1,15 +1,15 @@
-import type { JSX } from 'react';
 import { createContext, use } from 'react';
+import type { JSX } from 'react';
 import { Box, omitUnsupportedSprinklesProps } from '../box/box.js';
-import type { LayoutProps } from '../styles/layout-props.js';
 import { layoutProperties } from '../styles/layout-props.js';
+import type { LayoutProps } from '../styles/layout-props.js';
 import type { RequiredInitialResponsive } from '../styles/responsive.js';
 import type { SprinklesProps } from '../styles/utilities.css.js';
 import type { BoxLikeElementProps, BoxLikeRenderProps } from '../types/box-like-props.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
-import type { LockupRecipeVariants } from './recipe.css.js';
 import { lockupRecipe } from './recipe.css.js';
+import type { LockupRecipeVariants } from './recipe.css.js';
 
 /** Props for `Lockup`. */
 export type LockupProps = Prettify<_LockupElementProps | _LockupRenderProps>;

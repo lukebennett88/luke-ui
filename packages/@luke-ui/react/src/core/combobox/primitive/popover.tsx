@@ -1,9 +1,9 @@
 import { mergeRefs } from '@react-aria/utils';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
-import type { JSX, Ref } from 'react';
 import { use } from 'react';
-import type { PopoverProps as RacPopoverProps } from 'react-aria-components/ComboBox';
+import type { JSX, Ref } from 'react';
 import { ComboBoxStateContext, Popover as RacPopover } from 'react-aria-components/ComboBox';
+import type { PopoverProps as RacPopoverProps } from 'react-aria-components/ComboBox';
 import { PopoverContext } from 'react-aria-components/Popover';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useSlottedContext } from 'react-aria-components/slots';

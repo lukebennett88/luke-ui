@@ -1,6 +1,6 @@
 import type { RecipeSelection } from '../styles/recipe-types.js';
-import type { SlottedConfigInput } from '../styles/recipe.js';
 import { recipe } from '../styles/recipe.js';
+import type { SlottedConfigInput } from '../styles/recipe.js';
 
 /**
  * Raw slotted config for `Lockup`.

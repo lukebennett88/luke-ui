@@ -3,8 +3,8 @@ import { fileURLToPath } from 'node:url';
 import type * as ThemeCompiler from '@luke-ui/react/theme/compiler';
 import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin';
 import react from '@vitejs/plugin-react';
-import type { Plugin } from 'vite-plus';
 import { defineConfig } from 'vite-plus';
+import type { Plugin } from 'vite-plus';
 import { referenceThemeInput } from './src/theme/input.js';
 
 export default defineConfig({

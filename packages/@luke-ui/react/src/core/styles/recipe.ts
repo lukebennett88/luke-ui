@@ -1,16 +1,16 @@
-import type { ComplexStyleRule, StyleRule } from '@vanilla-extract/css';
 import { style as vanillaStyle } from '@vanilla-extract/css';
+import type { ComplexStyleRule, StyleRule } from '@vanilla-extract/css';
 import { addFunctionSerializer } from '@vanilla-extract/css/functionSerializer';
 import { recipe as vanillaRecipe } from '@vanilla-extract/recipes';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import { cascadeLayers } from './layer-names.js';
-import type { BuiltRecipe, SlotFn, SlottedRecipeDescriptor } from './recipe-engine.js';
 import {
 	withDefaultVariants as applyDefaultVariants,
 	createRecipe,
 	createSingleRecipe,
 	pickGroups,
 } from './recipe-engine.js';
+import type { BuiltRecipe, SlotFn, SlottedRecipeDescriptor } from './recipe-engine.js';
 import type { RecipeComposition } from './recipe-types.js';
 
 /**

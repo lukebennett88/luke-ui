@@ -1,5 +1,5 @@
-import type { Oklch } from './color.js';
 import { clampUnit, gamutMapOklch } from './color.js';
+import type { Oklch } from './color.js';
 import type { SurfaceRole, ThemeSurfaceSources } from './foundation.js';
 
 /** The colour mode a set of surfaces is generated for. */

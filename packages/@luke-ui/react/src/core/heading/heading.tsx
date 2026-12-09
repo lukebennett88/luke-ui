@@ -1,9 +1,9 @@
-import type { TextElementProps, TextRenderRootProps } from '../text/text.js';
 import { Text, TextRoot } from '../text/text.js';
+import type { TextElementProps, TextRenderRootProps } from '../text/text.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
-import type { HeadingLevel } from './heading-context.js';
 import { HeadingPresenceProvider, useHeadingLevel } from './heading-context.js';
+import type { HeadingLevel } from './heading-context.js';
 import { headingDefaultFontWeight, headingTypographyByLevel } from './heading-typography.js';
 
 export type { HeadingLevel } from './heading-context.js';

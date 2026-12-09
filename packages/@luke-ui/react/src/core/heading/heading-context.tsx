@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
 import { createContext, useContext } from 'react';
+import type { ReactNode } from 'react';
 
 /** Allowed heading levels for Luke UI headings. */
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;

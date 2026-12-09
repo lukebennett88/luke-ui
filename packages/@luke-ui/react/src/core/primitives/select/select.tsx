@@ -1,17 +1,9 @@
 import { mergeRefs } from '@react-aria/utils';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
-import type { ComponentProps, JSX, ReactNode, Ref } from 'react';
 import { createContext, use, useId } from 'react';
+import type { ComponentProps, JSX, ReactNode, Ref } from 'react';
 import { ButtonContext } from 'react-aria-components/Button';
 import { PopoverContext } from 'react-aria-components/Popover';
-import type {
-	Key,
-	ButtonProps as RacButtonProps,
-	ListBoxProps as RacListBoxProps,
-	PopoverProps as RacPopoverProps,
-	SelectProps as RacSelectProps,
-	SelectValueProps as RacSelectValueProps,
-} from 'react-aria-components/Select';
 import {
 	Button as RacButton,
 	ListBox as RacListBox,
@@ -21,12 +13,20 @@ import {
 	SelectStateContext as RacSelectStateContext,
 	SelectValue as RacSelectValue,
 } from 'react-aria-components/Select';
+import type {
+	Key,
+	ButtonProps as RacButtonProps,
+	ListBoxProps as RacListBoxProps,
+	PopoverProps as RacPopoverProps,
+	SelectProps as RacSelectProps,
+	SelectValueProps as RacSelectValueProps,
+} from 'react-aria-components/Select';
 import { TextContext as RacTextContext } from 'react-aria-components/Text';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useSlottedContext } from 'react-aria-components/slots';
 import { cx } from '../../../shared/utils/utils.js';
-import type { ComboboxItemProps } from '../../combobox/primitive/item.js';
 import { ComboboxItem } from '../../combobox/primitive/item.js';
+import type { ComboboxItemProps } from '../../combobox/primitive/item.js';
 import {
 	comboboxRecipe,
 	popoverAvailableInlineSizeVar,
@@ -43,8 +43,8 @@ import type { Prettify } from '../../types/prettify.js';
 import { buttonRecipeInternal, expandedButtonClassName } from '../button/recipe.css.js';
 import { FieldStateContext } from '../field/label.js';
 import { rootIdProps } from '../root-id.js';
-import type { SelectSize } from './styles.css.js';
 import { selectRecipe } from './styles.css.js';
+import type { SelectSize } from './styles.css.js';
 
 /** Size set by `SelectRoot`, which owns the size of every part inside it. */
 const SelectSizeContext = createContext<SelectSize | null>(null);

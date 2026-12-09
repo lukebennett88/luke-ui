@@ -1,5 +1,5 @@
-import type { FormEvent, JSX, RefObject } from 'react';
 import { useContext, useEffect, useRef } from 'react';
+import type { FormEvent, JSX, RefObject } from 'react';
 import { ComboBoxStateContext } from 'react-aria-components/ComboBox';
 import { FormContext } from 'react-aria-components/Form';
 import { useSlottedContext } from 'react-aria-components/slots';

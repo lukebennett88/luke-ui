@@ -1,5 +1,5 @@
-import type { StyleRule } from '@vanilla-extract/css';
 import { createVar } from '@vanilla-extract/css';
+import type { StyleRule } from '@vanilla-extract/css';
 import { iconMaskUrls } from '../../../../.generated/icon-mask-data.js';
 import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
@@ -28,8 +28,8 @@ import { INTERACTION_STATE_LAYER_PROPERTY } from '../../styles/interaction-state
 import { globalStyleInLayer, style } from '../../styles/layered-style.css.js';
 import { overlayMotion } from '../../styles/overlay-motion.js';
 import { pressFeedback } from '../../styles/press-feedback.js';
-import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { recipe } from '../../styles/recipe.js';
+import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { interactionStateLayer } from '../../styles/state-layer.css.js';
 import { adaptiveStateLayer } from '../../styles/state-layer.js';
 import { surfaceStyle } from '../../styles/surface.js';

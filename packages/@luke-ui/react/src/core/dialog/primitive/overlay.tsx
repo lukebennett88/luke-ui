@@ -1,6 +1,6 @@
 import type { JSX, Ref } from 'react';
-import type { ModalOverlayProps as RacModalOverlayProps } from 'react-aria-components/Modal';
 import { ModalOverlay as RacModalOverlay } from 'react-aria-components/Modal';
+import type { ModalOverlayProps as RacModalOverlayProps } from 'react-aria-components/Modal';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { cx } from '../../../shared/utils/utils.js';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';

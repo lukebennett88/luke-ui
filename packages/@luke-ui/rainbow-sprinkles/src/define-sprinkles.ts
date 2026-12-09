@@ -1,6 +1,6 @@
 import { addFunctionSerializer } from '@vanilla-extract/css/functionSerializer';
-import type { SprinklesFn } from './create-runtime-fn.js';
 import { createRuntimeFn } from './create-runtime-fn.js';
+import type { SprinklesFn } from './create-runtime-fn.js';
 import type { DefinePropertiesReturn } from './types.js';
 
 export function defineSprinkles<Configs extends ReadonlyArray<DefinePropertiesReturn>>(

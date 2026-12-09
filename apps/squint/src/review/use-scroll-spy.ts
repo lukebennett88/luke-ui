@@ -1,5 +1,5 @@
-import type { Dispatch, RefObject } from 'react';
 import { useEffect, useEffectEvent } from 'react';
+import type { Dispatch, RefObject } from 'react';
 import type { ExampleSectionHandle } from './example-section.js';
 import type { ReviewAction } from './review-state.js';
 import { readingLine } from './scroll-position.js';

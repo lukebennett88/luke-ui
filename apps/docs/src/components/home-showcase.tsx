@@ -5,8 +5,8 @@ import { Kbd } from '@luke-ui/react/kbd';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { TextInputField } from '@luke-ui/react/text-input-field';
-import type { SubmitEvent } from 'react';
 import { useSyncExternalStore, useTransition } from 'react';
+import type { SubmitEvent } from 'react';
 import { ThemeControls } from '../appearance/theme-controls.js';
 import { getIsMacKeyboardPlatformSnapshot } from './search.js';
 

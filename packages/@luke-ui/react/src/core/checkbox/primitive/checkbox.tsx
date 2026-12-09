@@ -1,13 +1,13 @@
-import type { ComponentProps, JSX, Ref } from 'react';
 import { useId } from 'react';
+import type { ComponentProps, JSX, Ref } from 'react';
 import { CheckboxFieldContext } from 'react-aria-components';
-import type {
-	CheckboxButtonProps as RacCheckboxButtonProps,
-	CheckboxFieldProps as RacCheckboxFieldProps,
-} from 'react-aria-components/Checkbox';
 import {
 	CheckboxButton as RacCheckboxButton,
 	CheckboxField as RacCheckboxField,
+} from 'react-aria-components/Checkbox';
+import type {
+	CheckboxButtonProps as RacCheckboxButtonProps,
+	CheckboxFieldProps as RacCheckboxFieldProps,
 } from 'react-aria-components/Checkbox';
 import { LabelContext } from 'react-aria-components/Label';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
@@ -18,8 +18,8 @@ import { rootIdProps } from '../../primitives/root-id.js';
 import { useControlSize } from '../../sizing/control-size-context.js';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
-import type { CheckboxRecipeVariants } from './styles.css.js';
 import { checkboxRecipe } from './styles.css.js';
+import type { CheckboxRecipeVariants } from './styles.css.js';
 
 type _CheckboxRootOmit = DistributiveOmit<
 	RacCheckboxFieldProps,

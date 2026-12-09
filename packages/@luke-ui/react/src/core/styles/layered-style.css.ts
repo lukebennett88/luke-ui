@@ -1,8 +1,8 @@
-import type { GlobalStyleRule, StyleRule } from '@vanilla-extract/css';
 import { globalStyle as vanillaGlobalStyle, style as vanillaStyle } from '@vanilla-extract/css';
+import type { GlobalStyleRule, StyleRule } from '@vanilla-extract/css';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
-import type { LayerName } from './layers.css.js';
 import { layers } from './layers.css.js';
+import type { LayerName } from './layers.css.js';
 
 type LayeredStyleRule = DistributiveOmit<StyleRule, '@layer'>;
 type LayeredGlobalStyleRule = DistributiveOmit<GlobalStyleRule, '@layer'>;

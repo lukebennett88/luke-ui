@@ -1,7 +1,7 @@
 import type { JSX, ReactNode } from 'react';
 import { Collection } from 'react-aria-components/Collection';
-import type { ListBoxProps as RacListBoxProps } from 'react-aria-components/ComboBox';
 import { ListBox as RacListBox } from 'react-aria-components/ComboBox';
+import type { ListBoxProps as RacListBoxProps } from 'react-aria-components/ComboBox';
 import { ListBoxContext } from 'react-aria-components/ListBox';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useSlottedContext } from 'react-aria-components/slots';

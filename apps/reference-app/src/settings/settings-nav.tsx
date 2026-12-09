@@ -1,5 +1,5 @@
-import type { IconName } from '@luke-ui/react/icon';
 import { Icon } from '@luke-ui/react/icon';
+import type { IconName } from '@luke-ui/react/icon';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { TextInputField } from '@luke-ui/react/text-input-field';

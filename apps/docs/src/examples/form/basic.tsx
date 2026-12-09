@@ -4,8 +4,8 @@ import { Form } from '@luke-ui/react/form';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { TextInputField } from '@luke-ui/react/text-input-field';
-import type { SubmitEvent } from 'react';
 import { useState } from 'react';
+import type { SubmitEvent } from 'react';
 
 export default () => {
 	const [submitted, setSubmitted] = useState('');

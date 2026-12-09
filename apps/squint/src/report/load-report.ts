@@ -1,7 +1,7 @@
-import type { ReportSource } from './report-source.js';
 import { reportBaseUrl, reportSourceKey } from './report-source.js';
-import type { Report } from './schema.js';
+import type { ReportSource } from './report-source.js';
 import { parseReport } from './schema.js';
+import type { Report } from './schema.js';
 
 export type ReportResult =
 	| { baseUrl: string; report: Report; status: 'ready' }

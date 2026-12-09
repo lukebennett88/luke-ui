@@ -9,8 +9,8 @@ import { containerMaxInlineSizeTokens } from './container-tokens.js';
 import { layers } from './layers.css.js';
 import { responsiveConditions } from './responsive-conditions.js';
 import { spaceTokens } from './space-tokens.js';
-import type { SurfaceBackground } from './surface.js';
 import { surfaceStyle } from './surface.js';
+import type { SurfaceBackground } from './surface.js';
 
 // Every token-backed scale below derives from the public `vars` contract, so a token removed from
 // the contract removes its Box value too.

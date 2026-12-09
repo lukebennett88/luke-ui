@@ -1,8 +1,8 @@
 import { canRunInPlayground } from '@luke-ui/playground-core/specifiers';
 import { readFile } from 'node:fs/promises';
+import { createHighlighterCore } from 'shiki/core';
 // These Shiki entry points load only the core, TSX grammar, and selected themes.
 import type { HighlighterCore } from 'shiki/core';
-import { createHighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import tsx from 'shiki/langs/tsx.mjs';
 import type { Plugin } from 'vite-plus';

@@ -1,8 +1,8 @@
 import { Box } from '@luke-ui/react/box';
 import { SwitchField } from '@luke-ui/react/switch-field';
 import { Text } from '@luke-ui/react/text';
-import type { CSSProperties, ReactNode } from 'react';
 import { useState, useSyncExternalStore } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { ThemeToken } from '../generated/token-reference.generated.js';
 import { tokenSections } from '../lib/token-grammar.js';
 import { useTokenValue } from '../lib/use-token-value.js';

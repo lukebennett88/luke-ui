@@ -11,8 +11,8 @@ import {
 	DialogTrigger,
 } from '@luke-ui/react/primitives/dialog';
 import { Text } from '@luke-ui/react/text';
-import type { ComponentProps } from 'react';
 import { createRef, useState } from 'react';
+import type { ComponentProps } from 'react';
 import { afterEach, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
 import { expectNoAxeViolations } from '../test-utils/axe.js';

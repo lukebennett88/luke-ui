@@ -1,5 +1,5 @@
-import type { RefObject } from 'react';
 import { createContext, use } from 'react';
+import type { RefObject } from 'react';
 
 /**
  * The combobox's input group: the `ComboboxControl` outside any tray. A tray reads the colour-mode

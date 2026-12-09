@@ -1,10 +1,10 @@
 import { createPlaygroundCompiler } from '@luke-ui/playground-core/compiler';
 import { decodeCodeHash } from '@luke-ui/playground-core/hash';
-import type { PlaygroundPreviewMessage } from '@luke-ui/playground-core/protocol';
 import { isPlaygroundCodeMessage, isTrustedMessageSource } from '@luke-ui/playground-core/protocol';
+import type { PlaygroundPreviewMessage } from '@luke-ui/playground-core/protocol';
 import { Stack } from '@luke-ui/react/stack';
-import type { ComponentType } from 'react';
 import { useEffect, useState } from 'react';
+import type { ComponentType } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { previewThemePrefs } from '../appearance/theme-prefs.js';
 import { playgroundScope } from '../generated/playground-scope.generated';

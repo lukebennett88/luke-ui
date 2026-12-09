@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { GeneratedDoc } from 'fumadocs-typescript';
-import type { ts } from 'ts-morph';
 import { Project } from 'ts-morph';
+import type { ts } from 'ts-morph';
 import { collectTypescriptSourceGraph } from './typescript-source-graph.js';
 
 export interface PropProject {

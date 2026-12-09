@@ -1,13 +1,12 @@
 import type { JSX, ReactNode, Ref } from 'react';
 import type { InputProps as RacInputProps } from 'react-aria-components/Input';
-import type { FieldAccessibleNameProps } from '../primitives/field/field.js';
 import { Field } from '../primitives/field/field.js';
+import type { FieldAccessibleNameProps } from '../primitives/field/field.js';
 import {
 	isInvalidFromErrorMessage,
 	normalizeErrorMessage,
 } from '../primitives/field/is-invalid-from-error-message.js';
 import type { TextInputSize } from '../primitives/text-input/recipe.css.js';
-import type { TextInputRootProps } from '../primitives/text-input/text-input.js';
 import {
 	TextInput,
 	TextInputControl,
@@ -15,6 +14,7 @@ import {
 	TextInputRoot,
 	TextInputSuffix,
 } from '../primitives/text-input/text-input.js';
+import type { TextInputRootProps } from '../primitives/text-input/text-input.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { DocumentedInputProps } from '../types/documented-rac-props.js';
 import type { Prettify } from '../types/prettify.js';

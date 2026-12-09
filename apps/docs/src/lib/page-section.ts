@@ -1,5 +1,5 @@
-import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
 import { findPath } from 'fumadocs-core/page-tree';
+import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
 
 const TRAILING_SLASH_PATTERN = /\/+$/;
 

@@ -1,7 +1,7 @@
 import type { GeneratedDoc } from 'fumadocs-typescript';
 import * as z from 'zod';
-import type { TypeTokens } from './type-tokens.js';
 import { TYPE_TOKEN_KINDS } from './type-tokens.js';
+import type { TypeTokens } from './type-tokens.js';
 
 const tokenKindSchema = z.enum(TYPE_TOKEN_KINDS);
 

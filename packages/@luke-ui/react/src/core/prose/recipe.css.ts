@@ -1,7 +1,7 @@
 import { createVar } from '@vanilla-extract/css';
 import { vars } from '../../theme/contract.css.js';
-import type { FontWeightRole, TypeStyle } from '../../theme/type-styles.js';
 import { typeStyleWeightRole } from '../../theme/type-styles.js';
+import type { FontWeightRole, TypeStyle } from '../../theme/type-styles.js';
 import { blockquoteAppearance } from '../blockquote/appearance.js';
 import { blockquoteElementClassName } from '../blockquote/recipe.css.js';
 import { codeAppearance } from '../code/appearance.js';

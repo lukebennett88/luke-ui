@@ -1,5 +1,5 @@
-import type { StyleRule } from '@vanilla-extract/css';
 import { createVar, keyframes } from '@vanilla-extract/css';
+import type { StyleRule } from '@vanilla-extract/css';
 import { vars } from '../../theme/contract.css.js';
 import { style } from '../styles/layered-style.css.js';
 import { recipe } from '../styles/recipe.js';

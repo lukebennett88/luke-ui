@@ -1,6 +1,6 @@
 import type { JSX } from 'react';
-import type { FieldErrorProps as RacFieldErrorProps } from 'react-aria-components/FieldError';
 import { FieldError as RacFieldError } from 'react-aria-components/FieldError';
+import type { FieldErrorProps as RacFieldErrorProps } from 'react-aria-components/FieldError';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { lockupRecipe } from '../../lockup/recipe.css.js';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';

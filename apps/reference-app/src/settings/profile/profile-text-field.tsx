@@ -7,8 +7,8 @@ import { settingsApi, settingsMutationErrorMessage } from '../settings-api.js';
 import { settingsQueryKey } from '../settings-query.js';
 import { SettingsRowControl, SettingsRowShell } from '../settings-section.js';
 import * as styles from '../settings.css.js';
-import type { ProfileUpdate } from './schema.js';
 import { profileSchema } from './schema.js';
+import type { ProfileUpdate } from './schema.js';
 
 type ProfileField = 'displayName' | 'title' | 'username';
 

@@ -1,5 +1,5 @@
-import type { JSX } from 'react';
 import { useContext } from 'react';
+import type { JSX } from 'react';
 import { ComboBoxStateContext } from 'react-aria-components/ComboBox';
 import { isTextFormValue, useComboboxValidation } from './validation-context.js';
 

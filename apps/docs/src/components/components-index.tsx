@@ -3,8 +3,8 @@ import { Heading, HeadingLevels } from '@luke-ui/react/heading';
 import { Stack } from '@luke-ui/react/stack';
 import { vars } from '@luke-ui/react/theme';
 import type { CSSProperties, JSX } from 'react';
-import type { ComponentIndexGroup } from '../generated/components-index.generated.js';
 import { componentIndexGroups } from '../generated/components-index.generated.js';
+import type { ComponentIndexGroup } from '../generated/components-index.generated.js';
 import { DocsCard } from './docs-card.js';
 
 const subsequentGroupStyle = {

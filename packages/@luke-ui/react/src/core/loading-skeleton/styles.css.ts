@@ -1,5 +1,5 @@
-import type { StyleRule } from '@vanilla-extract/css';
 import { createVar, fallbackVar, keyframes } from '@vanilla-extract/css';
+import type { StyleRule } from '@vanilla-extract/css';
 import { vars } from '../../theme/contract.css.js';
 import { iconMask } from '../icon/styles.css.js';
 import { globalStyleInLayer, style } from '../styles/layered-style.css.js';

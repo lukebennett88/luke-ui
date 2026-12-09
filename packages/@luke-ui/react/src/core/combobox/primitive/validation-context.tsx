@@ -1,5 +1,5 @@
-import type { JSX, ReactNode } from 'react';
 import { createContext, use } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 interface ComboboxValidationContextValue {
 	/** Whether a value that matches no item is allowed. */

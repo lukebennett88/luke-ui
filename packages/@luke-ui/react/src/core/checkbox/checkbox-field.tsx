@@ -8,13 +8,13 @@ import {
 import type { NecessityIndicator } from '../primitives/field/necessity-context.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
-import type { CheckboxRootProps } from './primitive/checkbox.js';
 import {
 	CheckboxControl,
 	CheckboxIndicator,
 	CheckboxLabel,
 	CheckboxRoot,
 } from './primitive/checkbox.js';
+import type { CheckboxRootProps } from './primitive/checkbox.js';
 
 type _CheckboxFieldOmit = DistributiveOmit<
 	CheckboxRootProps,

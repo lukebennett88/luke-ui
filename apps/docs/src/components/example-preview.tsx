@@ -1,11 +1,11 @@
 import { Box } from '@luke-ui/react/box';
 import { createIcon } from '@luke-ui/react/icon';
-import type { ComponentProps, ReactNode } from 'react';
 import { useEffect, useId, useRef, useState } from 'react';
-import type { GroupImperativeHandle } from 'react-resizable-panels';
+import type { ComponentProps, ReactNode } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
-import type { PreviewWidth } from '../lib/story-wrapper.js';
+import type { GroupImperativeHandle } from 'react-resizable-panels';
 import { StoryWrapper } from '../lib/story-wrapper.js';
+import type { PreviewWidth } from '../lib/story-wrapper.js';
 import { useIsDesktop } from '../playground/use-is-desktop.js';
 import * as styles from './example-preview.css.js';
 

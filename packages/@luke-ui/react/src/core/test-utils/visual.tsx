@@ -1,7 +1,7 @@
 import type { ComponentProps, ComponentType, CSSProperties, ReactNode } from 'react';
 import { expect } from 'vite-plus/test';
-import type { Locator } from 'vite-plus/test/context';
 import { cdp, page, userEvent } from 'vite-plus/test/context';
+import type { Locator } from 'vite-plus/test/context';
 import { setEmulatedMediaFeature } from './emulate-media.js';
 import { peekEmulatedMediaFeatures } from './emulated-media.js';
 import { loadInter } from './load-inter.js';

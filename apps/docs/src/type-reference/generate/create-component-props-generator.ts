@@ -9,8 +9,8 @@ import {
 	lukeUiReactSrcDir,
 	typeForwardsDomProps,
 } from './component-prop-analysis.js';
-import type { LiveTypescriptGeneratorOptions } from './create-live-typescript-generator.js';
 import { createLiveTypescriptGenerator } from './create-live-typescript-generator.js';
+import type { LiveTypescriptGeneratorOptions } from './create-live-typescript-generator.js';
 import { enrichGeneratedDocTypes } from './enrich-generated-doc-types.js';
 import { hashTypescriptSourceGraph } from './typescript-source-graph.js';
 

@@ -1,6 +1,6 @@
 import { applyCreationPlan } from './apply-creation-plan.js';
-import type { PrimitiveCreationPlan } from './primitive-creation-plan.js';
 import { createPrimitiveWork, parsePrimitiveAnswers } from './primitive-creation-plan.js';
+import type { PrimitiveCreationPlan } from './primitive-creation-plan.js';
 
 export async function createPrimitive(
 	root: string,

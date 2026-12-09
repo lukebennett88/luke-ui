@@ -5,8 +5,8 @@ import { ComboboxField, ComboboxItem } from '@luke-ui/react/combobox-field';
 import { Form } from '@luke-ui/react/form';
 import { Stack } from '@luke-ui/react/stack';
 import { TextInputField } from '@luke-ui/react/text-input-field';
-import type { SubmitEvent } from 'react';
 import { useState } from 'react';
+import type { SubmitEvent } from 'react';
 
 const countries = [
 	{ id: 'australia', label: 'Australia' },

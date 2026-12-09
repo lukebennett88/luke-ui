@@ -1,7 +1,7 @@
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { typedEntries } from '../../shared/utils/utils.js';
-import type { ResponsiveCondition } from './responsive-conditions.js';
 import { responsiveConditions } from './responsive-conditions.js';
+import type { ResponsiveCondition } from './responsive-conditions.js';
 import type { ResponsivePropValue } from './responsive.js';
 
 type ResponsiveCssProperty = {

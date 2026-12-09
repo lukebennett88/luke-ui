@@ -1,10 +1,10 @@
 import { cdp } from 'vite-plus/test/context';
-import type { EmulatedMediaFeatureName } from './emulated-media.js';
 import {
 	peekEmulatedMediaFeatures,
 	toEmulatedMediaFeaturesPayload,
 	updateEmulatedMediaFeature,
 } from './emulated-media.js';
+import type { EmulatedMediaFeatureName } from './emulated-media.js';
 
 /**
  * The one CDP transport for emulated media. `Emulation.setEmulatedMedia` replaces the whole feature

@@ -1,6 +1,6 @@
 import type { JSX } from 'react';
-import type { DialogTriggerProps as RacDialogTriggerProps } from 'react-aria-components/Dialog';
 import { DialogTrigger as RacDialogTrigger } from 'react-aria-components/Dialog';
+import type { DialogTriggerProps as RacDialogTriggerProps } from 'react-aria-components/Dialog';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
 

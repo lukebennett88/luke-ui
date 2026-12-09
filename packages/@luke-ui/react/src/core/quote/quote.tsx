@@ -1,5 +1,5 @@
-import type { TextProps } from '../text/text.js';
 import { Text } from '../text/text.js';
+import type { TextProps } from '../text/text.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
 

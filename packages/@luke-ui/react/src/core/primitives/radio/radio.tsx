@@ -1,15 +1,15 @@
-import type { ComponentProps, JSX, Ref } from 'react';
 import { createContext, use, useId } from 'react';
-import type {
-	RadioButtonProps as RacRadioButtonProps,
-	RadioFieldProps as RacRadioFieldProps,
-	RadioGroupProps as RacRadioGroupProps,
-} from 'react-aria-components/RadioGroup';
+import type { ComponentProps, JSX, Ref } from 'react';
 import {
 	RadioButton as RacRadioButton,
 	RadioField as RacRadioField,
 	RadioGroup as RacRadioGroup,
 	RadioGroupContext,
+} from 'react-aria-components/RadioGroup';
+import type {
+	RadioButtonProps as RacRadioButtonProps,
+	RadioFieldProps as RacRadioFieldProps,
+	RadioGroupProps as RacRadioGroupProps,
 } from 'react-aria-components/RadioGroup';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useSlottedContext } from 'react-aria-components/slots';
@@ -20,8 +20,8 @@ import type { Prettify } from '../../types/prettify.js';
 import { FieldStateContext } from '../field/label.js';
 import { fieldRecipe } from '../field/recipe.css.js';
 import { rootIdProps } from '../root-id.js';
-import type { RadioRecipeVariants } from './styles.css.js';
 import { radioRecipe } from './styles.css.js';
+import type { RadioRecipeVariants } from './styles.css.js';
 
 const RadioSizeContext = createContext<ControlSize | null>(null);
 

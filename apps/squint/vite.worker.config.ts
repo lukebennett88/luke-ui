@@ -1,5 +1,5 @@
-import type { Plugin } from 'vite-plus';
 import { defineConfig } from 'vite-plus';
+import type { Plugin } from 'vite-plus';
 
 /**
  * Builds the review backend into `dist/client/_worker.js`, a Cloudflare Pages Functions worker in advanced

@@ -1,5 +1,5 @@
-import type { JSX, ReactNode } from 'react';
 import { createContext, use } from 'react';
+import type { JSX, ReactNode } from 'react';
 import { useControlSize } from '../../sizing/control-size-context.js';
 import type { ComboboxSize } from './root.js';
 

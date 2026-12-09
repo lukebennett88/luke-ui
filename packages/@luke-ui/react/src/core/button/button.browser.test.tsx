@@ -17,13 +17,13 @@ import { emulateReducedMotion } from '../test-utils/emulate-media.js';
 import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
 import { lowestRenderedTextContrast } from '../test-utils/rendered-contrast.js';
 import { renderedFill } from '../test-utils/rendered-fill.js';
-import type { PairedBackground } from '../test-utils/surface-colors.js';
 import {
 	pairedColors,
 	resolvedColor,
 	setInteractionState,
 	settledSurfaceColors,
 } from '../test-utils/surface-colors.js';
+import type { PairedBackground } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
 	captureVisualAppearance,

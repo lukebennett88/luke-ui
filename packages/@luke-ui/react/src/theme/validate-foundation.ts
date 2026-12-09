@@ -1,8 +1,8 @@
 /** Guards the internal foundation consumed directly by `buildTheme`. */
 
 import { isInvalidOklch } from './color.js';
-import type { ThemeFoundation } from './foundation.js';
 import { defaultFontWeights, SOURCE_COLOR_FIELDS, SURFACE_ROLES } from './foundation.js';
+import type { ThemeFoundation } from './foundation.js';
 import { getThemeClassName } from './theme-class-name.js';
 
 /** A low-prominence text link relies on `label` outweighing `body` as its resting cue. */

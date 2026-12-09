@@ -4,8 +4,8 @@ import { vars } from '../../../theme/contract.css.js';
 import { ICON_SIZES } from '../../icon/icon-sizing.js';
 import { iconMaskStyle } from '../../icon/mask-style.js';
 import { pressFeedback } from '../../styles/press-feedback.js';
-import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { recipe } from '../../styles/recipe.js';
+import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { contextualDisabledForeground, contextualForeground } from '../../styles/surface.js';
 
 const dataDisabledSelector = '[data-disabled="true"]';

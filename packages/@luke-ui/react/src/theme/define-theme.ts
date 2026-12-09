@@ -8,17 +8,17 @@
 
 import { typedEntries, typedFromEntries } from '../shared/utils/utils.js';
 import { buildTheme } from './build-theme.js';
-import type { Oklch } from './color.js';
 import { gamutMapOklch, parseColor } from './color.js';
+import type { Oklch } from './color.js';
 import { TEXT_RATIO } from './contrast-policy.js';
 import type { ThemeFont, ThemeFontWeights } from './font.js';
+import { defaultSourceColors } from './foundation.js';
 import type {
 	ThemeFoundation,
 	ThemeModeFoundation,
 	ThemeSourceColors,
 	ThemeSurfaceSources,
 } from './foundation.js';
-import { defaultSourceColors } from './foundation.js';
 import { lightnessCandidates } from './lightness-candidates.js';
 import { passesOnSolidGate } from './scale.js';
 import { ThemeValidationError, validateThemeInput } from './validate-input.js';

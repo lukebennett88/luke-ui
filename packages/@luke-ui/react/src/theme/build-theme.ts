@@ -1,8 +1,8 @@
 import type { Oklch } from './color.js';
 import type { ModePath } from './contract.js';
 import { SEMANTIC_ROLES } from './contrast-policy.js';
-import type { ThemeContrastFailure } from './contrast-validation.js';
 import { validateContrast } from './contrast-validation.js';
+import type { ThemeContrastFailure } from './contrast-validation.js';
 import { solveControlBorder } from './control-border.js';
 import type {
 	FamilyDiagnostics,
@@ -13,14 +13,14 @@ import type {
 import type { ThemeFoundation, ThemeModeFoundation } from './foundation.js';
 import { solveInteractionTints } from './interaction-tints.js';
 import type { InteractionTintPair } from './interaction-tints.js';
-import type { FamilyRole, ScaleFamily } from './scale.js';
 import { generateFamilyWithDiagnostics, FAMILY_RUNG, ScaleGenerationError } from './scale.js';
+import type { FamilyRole, ScaleFamily } from './scale.js';
 import { solveStrongBorder } from './semantic-border.js';
-import type { SemanticColorValues } from './semantic-map.js';
 import { mapSemanticColors } from './semantic-map.js';
+import type { SemanticColorValues } from './semantic-map.js';
 import { assembleStylesheet } from './stylesheet.js';
-import type { GeneratedSurfaces } from './surfaces.js';
 import { generateSurfaces } from './surfaces.js';
+import type { GeneratedSurfaces } from './surfaces.js';
 import { INTERACTION_VALUES } from './token-values.js';
 import { validateFoundation } from './validate-foundation.js';
 

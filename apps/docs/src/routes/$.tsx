@@ -23,8 +23,8 @@ import {
 } from '../components/docs-article/mdx-elements.js';
 import { ExampleBlock } from '../components/example-block';
 import { IconGallery } from '../components/icon-gallery';
-import type { PageActionsMode } from '../components/page-actions';
 import { PageActions } from '../components/page-actions';
+import type { PageActionsMode } from '../components/page-actions';
 import { SourceCodeBlock } from '../components/source-code-block';
 import { withBasePath } from '../lib/base-path.js';
 import { GITHUB_REPO_URL } from '../lib/github.js';

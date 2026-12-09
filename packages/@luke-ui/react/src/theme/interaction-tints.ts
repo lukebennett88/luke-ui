@@ -9,8 +9,8 @@
  * CSS.
  */
 
-import type { Oklch } from './color.js';
 import { compositeEncodedSrgb, contrastRatio, formatOklch, parseColor } from './color.js';
+import type { Oklch } from './color.js';
 import {
 	INTERACTION_HOVER_TO_PRESSED_VISIBILITY,
 	INTERACTION_HOVER_VISIBILITY,

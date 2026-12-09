@@ -2,12 +2,12 @@
  * Solves `color.border.<role>.strong`, the functional semantic boundary every role publishes.
  */
 
-import type { Oklch } from './color.js';
 import { contrastRatio, formatOklch, gamutMapOklch, parseColor } from './color.js';
+import type { Oklch } from './color.js';
 import { RATIO_HEADROOM, UI_RATIO } from './contrast-policy.js';
 import { lightnessCandidates } from './lightness-candidates.js';
-import type { ScaleFamily } from './scale.js';
 import { FAMILY_RUNG } from './scale.js';
+import type { ScaleFamily } from './scale.js';
 
 type ColorMode = 'light' | 'dark';
 

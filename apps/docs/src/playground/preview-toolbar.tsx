@@ -1,8 +1,8 @@
 import { IconButton } from '@luke-ui/react/icon-button';
 import type { Dispatch, SetStateAction } from 'react';
 import { PlaygroundPaneToolbar } from './pane-toolbar.js';
-import type { ViewportWidth } from './viewport-toggle.js';
 import { ViewportToggle } from './viewport-toggle.js';
+import type { ViewportWidth } from './viewport-toggle.js';
 
 interface PreviewToolbarProps {
 	/** Whether the preview panel currently fills the viewport. */
