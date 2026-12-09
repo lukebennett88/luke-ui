@@ -102,7 +102,9 @@ is editorial.
 **Spelling and punctuation.** Spell words in Australian English. Write headings in sentence case,
 capitalising only proper nouns and product names. Split a sentence rather than joining two ideas
 with a semicolon. Give an em dash a space on each side, as in `foo — bar`. An `<ExampleBlock title>`
-uses a colon instead, in the form `<page or component>: <qualifier>`.
+uses a colon instead, in the form `<page or component>: <qualifier>`. The block does not draw its
+title, because the heading above it says the same thing. The title names the example for assistive
+technology.
 
 **Say it once.** Cut a sentence that only restates its heading, a prop name, or the example below
 it, and any closing summary. Explain a shared rule on the page that owns the topic and link to it
@@ -157,6 +159,9 @@ Readers look for the code first, so an example carries most of the explanation.
 - In a comparison, put a specimen label such as "Small" in a caption beside the control, not in the
   control's own label. Use `Comparison` and `ComparisonItem` from `#docs` when repeated caption and
   layout markup would hide the component JSX. Keep each component and its prop values visible.
+  `Comparison` lays variants out in a wrapping row with the caption under each. For a reference grid
+  of two props, such as tone by prominence, use `ComparisonTable` with one `ComparisonRow` per tone
+  and one child per column.
 - Show one approach, not several interchangeable ones.
 - To compare one prop, show all its values and give every other prop the same value. Combine two
   props only to show a combination that changes the result. Do not show combinations for coverage.

@@ -1,15 +1,16 @@
 import { Box } from '@luke-ui/react/box';
-import { Button } from '@luke-ui/react/button';
 import { Icon } from '@luke-ui/react/icon';
-import { LoadingSkeleton } from '@luke-ui/react/loading-skeleton';
+import { IconButton } from '@luke-ui/react/icon-button';
 import { LoadingSpinner } from '@luke-ui/react/loading-spinner';
 import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
-import { Suspense, use, useId } from 'react';
+import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
+import { Suspense, use } from 'react';
 import type { ComponentProps, ComponentType, JSX, ReactNode } from 'react';
 import type { HighlightedSource } from '../lib/highlighted-source.js';
 import { StoryWrapper } from '../lib/story-wrapper.js';
 import type { PreviewWidth } from '../lib/story-wrapper.js';
+import { useCopyButton } from '../lib/use-copy-button.js';
 import { DocsLink } from './docs-link.js';
 import * as styles from './example-block.css.js';
 import { ExampleCodePreview } from './example-code-preview.js';
@@ -36,17 +37,19 @@ function ExampleLoadingState({ layout, title }: Pick<ExampleBlockProps, 'layout'
 	const isFullBleed = layout === 'full-bleed';
 
 	return (
-		<ExampleFrame actions={<ExampleLoadingActions />} ariaLabel={loadingLabel} title={title}>
-			<StoryWrapper layout={layout}>
-				<Box
-					alignItems="center"
-					display="flex"
-					justifyContent="center"
-					style={isFullBleed ? { minBlockSize: '6rem' } : undefined}
-				>
-					<LoadingSpinner aria-label={loadingLabel} />
-				</Box>
-			</StoryWrapper>
+		<ExampleFrame ariaLabel={loadingLabel} role="region">
+			<div className={cx(styles.stage, styles.stageLoading)}>
+				<StoryWrapper layout={layout} stage>
+					<Box
+						alignItems="center"
+						display="flex"
+						justifyContent="center"
+						style={isFullBleed ? { minBlockSize: '6rem' } : undefined}
+					>
+						<LoadingSpinner aria-label={loadingLabel} />
+					</Box>
+				</StoryWrapper>
+			</div>
 		</ExampleFrame>
 	);
 }
@@ -76,17 +79,16 @@ function ExampleContent({ layout, previewWidth, src, title }: ExampleBlockProps)
 	const [PreviewComponent, highlightedSource] = result.data;
 
 	return (
-		<ExampleFrame
-			actions={
-				highlightedSource.playgroundHash != null ? (
-					<OpenInPlayground hash={highlightedSource.playgroundHash} />
-				) : null
-			}
-			title={title}
-		>
-			<ExamplePreview layout={layout} previewWidth={previewWidth} title={title}>
-				<PreviewComponent />
-			</ExamplePreview>
+		<ExampleFrame ariaLabel={title} role="group">
+			<div className={styles.stage}>
+				<ExamplePreview layout={layout} previewWidth={previewWidth} title={title}>
+					<PreviewComponent />
+				</ExamplePreview>
+				<ExampleToolbar
+					playgroundHash={highlightedSource.playgroundHash}
+					source={highlightedSource.source}
+				/>
+			</div>
 			{/* Remount when the source changes so expand state resets without an effect. */}
 			<ExampleCodePreview
 				html={highlightedSource.html}
@@ -99,86 +101,72 @@ function ExampleContent({ layout, previewWidth, src, title }: ExampleBlockProps)
 }
 
 type ExampleFrameProps = {
-	actions?: ReactNode;
-	ariaLabel?: string;
+	ariaLabel: string;
 	children: ReactNode;
-	title: string;
+	role: 'group' | 'region';
 };
 
-function ExampleFrame({ actions, ariaLabel, children, title }: ExampleFrameProps) {
-	const titleId = useId();
-
+/**
+ * The frame names itself for assistive technology and draws no title: the heading above the example
+ * already says what it shows.
+ */
+function ExampleFrame({ ariaLabel, children, role }: ExampleFrameProps) {
 	return (
 		<Box
 			aria-label={ariaLabel}
-			aria-labelledby={ariaLabel ? undefined : titleId}
 			borderColor="decorative"
-			borderRadius="control"
+			borderRadius="surface"
 			borderStyle="solid"
 			borderWidth="thin"
 			className={cx(styles.frame, 'not-prose')}
 			data-example-frame
-			marginBlock="space.16"
-			role={ariaLabel ? 'region' : 'group'}
+			role={role}
 		>
-			<Box
-				alignItems="center"
-				backgroundColor="surface.base"
-				className={styles.frameHeader}
-				display="flex"
-				gap="space.8"
-				justifyContent="space-between"
-				paddingBlock="space.8"
-				paddingInline="space.16"
-			>
-				<Box flexGrow="1" minInlineSize="0">
-					<Text color="secondary" elementType="div" id={titleId} typography="label">
-						{title}
-					</Text>
-				</Box>
-				{actions != null ? (
-					<Box alignItems="center" display="flex" flexShrink="0" gap="space.4">
-						{actions}
-					</Box>
-				) : null}
-			</Box>
-			<Box className={styles.frameBody} overflow="hidden">
-				{children}
-			</Box>
+			{children}
 		</Box>
 	);
 }
 
-function OpenInPlayground({ hash }: { hash: string }) {
-	return (
-		<DocsLink
-			appearance="button"
-			hash={hash}
-			prominence="low"
-			size="small"
-			startContent={<Icon name="externalLink" />}
-			target="_blank"
-			to="/playground"
-		>
-			Open in playground
-		</DocsLink>
-	);
-}
+/** Floats at the stage's top inline-end corner. Copy always copies the full source. */
+function ExampleToolbar({
+	playgroundHash,
+	source,
+}: {
+	playgroundHash: string | null;
+	source: string;
+}) {
+	const [status, onCopy] = useCopyButton(async () => {
+		await navigator.clipboard.writeText(source);
+	});
+	const copyLabel = { idle: 'Copy code', copied: 'Copied', error: 'Could not copy code' }[status];
 
-function ExampleLoadingActions() {
 	return (
-		<Box alignItems="center" aria-hidden display="flex" flexShrink="0" gap="space.4" inert>
-			<LoadingSkeleton radius="control">
-				<Button
-					isDisabled
+		<div aria-label="Example actions" className={styles.toolbar} role="group">
+			{playgroundHash != null ? (
+				<DocsLink
+					appearance="button"
+					hash={playgroundHash}
 					prominence="low"
 					size="small"
 					startContent={<Icon name="externalLink" />}
+					target="_blank"
+					to="/playground"
 				>
 					Open in playground
-				</Button>
-			</LoadingSkeleton>
-		</Box>
+				</DocsLink>
+			) : null}
+			<IconButton
+				aria-label={copyLabel}
+				icon={status === 'copied' ? 'check' : 'copy'}
+				onPress={onCopy}
+				prominence="low"
+				size="small"
+				tone="neutral"
+			/>
+			<VisuallyHidden aria-live="polite" role="status">
+				{status === 'idle' ? '' : copyLabel}
+			</VisuallyHidden>
+		</div>
 	);
 }
 

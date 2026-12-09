@@ -1,23 +1,28 @@
 import { vars } from '@luke-ui/react/theme';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { docsTabletMinWidthMedia } from '../navigation/docs-container-queries.js';
+import { specimenSurface } from './specimen-surface.js';
 
 export const MIN_RESIZABLE_CARD_WIDTH = 640;
-const RESIZE_GUTTER_WIDTH = vars.space['24'];
 const OUTSIDE_STRIP_WIDTH = vars.space['12'];
 
 const PREVIEW_CARD_CONTAINER = 'example-preview-card';
 const previewCardResizable = `${PREVIEW_CARD_CONTAINER} (inline-size >= ${MIN_RESIZABLE_CARD_WIDTH}px)`;
 
-// Name the card container so shell queries keep measuring the root.
+/**
+ * The specimen stage: a quiet tint with the theme's own recess (see `specimenSurface`). Name the
+ * card container so shell queries keep measuring the root.
+ */
 export const previewGroup = style({
 	'@layer': {
 		components: {
+			...specimenSurface,
 			containerName: PREVIEW_CARD_CONTAINER,
 			containerType: 'inline-size',
 			display: 'flex',
 			isolation: 'isolate',
 			overflow: 'hidden',
+			position: 'relative',
 		},
 	},
 });
@@ -39,41 +44,66 @@ globalStyle(`${previewGroup} > [data-panel]:last-child`, {
 	},
 });
 
+// The canvas is a container, so examples can query the width the stage gives them.
 export const previewCanvas = style({
 	'@layer': {
 		components: {
 			containerType: 'inline-size',
-			'@media': {
-				[docsTabletMinWidthMedia]: {
-					'@container': {
-						[previewCardResizable]: {
-							paddingInlineEnd: RESIZE_GUTTER_WIDTH,
-						},
-					},
+		},
+	},
+});
+
+/**
+ * Space beyond the previewed width. It paints nothing until the strip is dragged open wider than
+ * its reserved minimum, so a stage at rest has no rail.
+ */
+export const previewOutside = style({
+	'@layer': {
+		components: {
+			containerType: 'inline-size',
+			position: 'relative',
+		},
+	},
+});
+
+export const previewOutsideFill = style({
+	'@layer': {
+		components: {
+			backgroundColor: vars.color.background.surface.base,
+			borderInlineStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
+			display: 'none',
+			insetBlock: 0,
+			insetInline: 0,
+			position: 'absolute',
+			'@container': {
+				'(inline-size > 13px)': {
+					display: 'block',
 				},
 			},
 		},
 	},
 });
 
-export const previewOutside = style({
-	'@layer': {
-		components: {
-			backgroundColor: `color-mix(in oklab, ${vars.color.background.surface.subdued} 50%, transparent)`,
-		},
-	},
-});
-
+/**
+ * A hit area with no visible rail. The grip is the only mark, and it appears when the stage is
+ * hovered or the handle has focus.
+ */
 export const previewSeparator = style({
 	'@layer': {
 		components: {
-			backgroundColor: vars.color.border.decorative,
+			backgroundColor: 'transparent',
 			cursor: 'col-resize',
 			display: 'none',
 			flexShrink: 0,
 			inlineSize: '1px',
 			position: 'relative',
 			zIndex: 10,
+			// The grip draws the focus ring, so the one-pixel handle draws none of its own.
+			selectors: {
+				'&:focus-visible': {
+					outline: 'none',
+				},
+			},
 			'@media': {
 				[docsTabletMinWidthMedia]: {
 					'@container': {
@@ -93,20 +123,28 @@ export const previewGripState = style({
 			borderColor: vars.color.border.decorative,
 			boxShadow: vars.shadow.resting,
 			color: vars.color.foreground.secondary,
+			opacity: 0,
 			pointerEvents: 'none',
-			transform: 'translate(-50%, -50%)',
+			// Inside the canvas edge, so the grip never needs a gutter of its own.
+			transform: 'translate(calc(-100% - 4px), -50%)',
 			transitionDuration: vars.motion.feedback.duration,
-			transitionProperty: 'box-shadow, border-color',
+			transitionProperty: 'box-shadow, border-color, opacity',
 			transitionTimingFunction: vars.motion.feedback.easing,
 			selectors: {
+				[`${previewGroup}:hover &`]: {
+					opacity: 0.7,
+				},
 				[`${previewSeparator}[data-separator=hover] &`]: {
 					borderColor: `color-mix(in oklab, ${vars.color.foreground.secondary} 80%, transparent)`,
+					opacity: 1,
 				},
 				[`${previewSeparator}[data-separator=active] &`]: {
 					borderColor: vars.color.foreground.secondary,
+					opacity: 1,
 				},
 				[`${previewSeparator}[data-separator=focus] &`]: {
 					boxShadow: `0 0 0 2px ${vars.color.focus}`,
+					opacity: 1,
 				},
 			},
 			'@media': {

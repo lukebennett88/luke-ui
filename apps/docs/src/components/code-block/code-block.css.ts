@@ -53,8 +53,9 @@ export const mdxFence = style({
 export const flush = style({
 	'@layer': {
 		components: {
+			backgroundColor: vars.color.background.surface.base,
 			borderInlineWidth: 0,
-			borderRadius: 'inherit',
+			borderRadius: 0,
 			borderBlockEndWidth: 0,
 			overflow: 'visible',
 		},

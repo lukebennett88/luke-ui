@@ -56,14 +56,10 @@ export function ExamplePreview({
 			orientation="horizontal"
 			resizeTargetMinimumSize={EXAMPLE_RESIZE_TARGET_MINIMUM_SIZE}
 		>
-			<Panel
-				defaultSize="100%"
-				id={previewId}
-				minSize={isResizable ? MIN_PREVIEW_WIDTH + RESIZE_GUTTER_WIDTH : 0}
-			>
-				{/* CSS sets the gutter before measurement. Examples query this canvas's width. */}
-				<Box backgroundColor="surface.base" className={styles.previewCanvas} overflow="hidden">
-					<StoryWrapper layout={layout} previewWidth={previewWidth}>
+			<Panel defaultSize="100%" id={previewId} minSize={isResizable ? MIN_PREVIEW_WIDTH : 0}>
+				{/* Examples query this canvas's width. */}
+				<Box className={styles.previewCanvas} overflow="hidden">
+					<StoryWrapper layout={layout} previewWidth={previewWidth} stage>
 						{children}
 					</StoryWrapper>
 				</Box>
@@ -86,14 +82,15 @@ export function ExamplePreview({
 				defaultSize={0}
 				id={outsideId}
 				minSize={isResizable ? OUTSIDE_STRIP_WIDTH : 0}
-			/>
+			>
+				<div className={styles.previewOutsideFill} />
+			</Panel>
 		</Group>
 	);
 }
 
 const MIN_PREVIEW_WIDTH = 320;
-// Match space.24 and space.12 in example-preview.css.ts.
-const RESIZE_GUTTER_WIDTH = 24;
+// Match space.12 in example-preview.css.ts.
 const OUTSIDE_STRIP_WIDTH = 12;
 
 const EXAMPLE_RESIZE_TARGET_MINIMUM_SIZE = { coarse: 32, fine: 32 };
