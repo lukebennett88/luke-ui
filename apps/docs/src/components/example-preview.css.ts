@@ -10,8 +10,8 @@ const PREVIEW_CARD_CONTAINER = 'example-preview-card';
 const previewCardResizable = `${PREVIEW_CARD_CONTAINER} (inline-size >= ${MIN_RESIZABLE_CARD_WIDTH}px)`;
 
 /**
- * The specimen stage: a flat quiet tint between hairlines (see `specimenStage`). Name the card
- * container so shell queries keep measuring the root.
+ * The specimen stage between hairlines (see `specimenStage`). A `Box` around it paints the managed
+ * `surface.subdued` fill. Name the card container so shell queries keep measuring the root.
  */
 export const previewGroup = style({
 	'@layer': {

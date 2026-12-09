@@ -48,44 +48,46 @@ export function ExamplePreview({
 	}, [isResizable, outsideId, previewId]);
 
 	return (
-		<Group
-			className={styles.previewGroup}
-			disabled={!isResizable}
-			elementRef={groupElement}
-			groupRef={groupHandle}
-			orientation="horizontal"
-			resizeTargetMinimumSize={EXAMPLE_RESIZE_TARGET_MINIMUM_SIZE}
-		>
-			<Panel defaultSize="100%" id={previewId} minSize={isResizable ? MIN_PREVIEW_WIDTH : 0}>
-				{/* Examples query this canvas's width. */}
-				<Box className={styles.previewCanvas} overflow="hidden">
-					<StoryWrapper layout={layout} previewWidth={previewWidth} stage>
-						{children}
-					</StoryWrapper>
-				</Box>
-			</Panel>
-			<Separator
-				aria-label={`${title} preview`}
-				className={styles.previewSeparator}
+		<Box backgroundColor="surface.subdued">
+			<Group
+				className={styles.previewGroup}
 				disabled={!isResizable}
-				onDoubleClick={() => {
-					groupHandle.current?.setLayout({
-						[previewId]: 100,
-						[outsideId]: 0,
-					});
-				}}
+				elementRef={groupElement}
+				groupRef={groupHandle}
+				orientation="horizontal"
+				resizeTargetMinimumSize={EXAMPLE_RESIZE_TARGET_MINIMUM_SIZE}
 			>
-				<ExamplePreviewResizeGrip />
-			</Separator>
-			<Panel
-				className={styles.previewOutside}
-				defaultSize={0}
-				id={outsideId}
-				minSize={isResizable ? OUTSIDE_STRIP_WIDTH : 0}
-			>
-				<div className={styles.previewOutsideFill} />
-			</Panel>
-		</Group>
+				<Panel defaultSize="100%" id={previewId} minSize={isResizable ? MIN_PREVIEW_WIDTH : 0}>
+					{/* Examples query this canvas's width. */}
+					<Box className={styles.previewCanvas} overflow="hidden">
+						<StoryWrapper layout={layout} previewWidth={previewWidth} stage>
+							{children}
+						</StoryWrapper>
+					</Box>
+				</Panel>
+				<Separator
+					aria-label={`${title} preview`}
+					className={styles.previewSeparator}
+					disabled={!isResizable}
+					onDoubleClick={() => {
+						groupHandle.current?.setLayout({
+							[previewId]: 100,
+							[outsideId]: 0,
+						});
+					}}
+				>
+					<ExamplePreviewResizeGrip />
+				</Separator>
+				<Panel
+					className={styles.previewOutside}
+					defaultSize={0}
+					id={outsideId}
+					minSize={isResizable ? OUTSIDE_STRIP_WIDTH : 0}
+				>
+					<div className={styles.previewOutsideFill} />
+				</Panel>
+			</Group>
+		</Box>
 	);
 }
 

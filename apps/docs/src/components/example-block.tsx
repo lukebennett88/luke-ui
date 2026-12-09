@@ -35,7 +35,7 @@ function ExampleLoadingState({ layout, title }: Pick<ExampleBlockProps, 'layout'
 
 	return (
 		<ExampleFrame ariaLabel={loadingLabel} role="region" title={title}>
-			<div className={styles.stageLoading}>
+			<Box backgroundColor="surface.subdued" className={styles.stageLoading}>
 				<StoryWrapper layout={layout} stage>
 					<Box
 						alignItems="center"
@@ -46,7 +46,7 @@ function ExampleLoadingState({ layout, title }: Pick<ExampleBlockProps, 'layout'
 						<LoadingSpinner aria-label={loadingLabel} />
 					</Box>
 				</StoryWrapper>
-			</div>
+			</Box>
 		</ExampleFrame>
 	);
 }
