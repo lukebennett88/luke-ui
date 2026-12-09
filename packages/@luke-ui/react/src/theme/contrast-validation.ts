@@ -44,7 +44,7 @@ type ColorPath = keyof SemanticColorValues;
  * {@link ContrastCheck}; failing hard pairs populate `failures`, which `compileTheme` throws.
  *
  * Content and controls can sit on any of the three surfaces, so every surface gate covers all three.
- * Hard at 4.5:1: primary and secondary text and each role's rest, hover, and pressed foreground
+ * Hard at 4.5:1: primary, secondary, and placeholder text and each role's rest, hover, and pressed foreground
  * against all three surfaces and every role's subtle rest fill. The on-solid colour is gated
  * against its role's solid fills.
  * Hard at 3:1: the focus ring against all three surfaces and every role's subtle fill. On a role
@@ -54,9 +54,9 @@ type ColorPath = keyof SemanticColorValues;
  * against all three surfaces and that role's subtle fill. Solid fills are solved for on-solid text,
  * independently of their contrast against surfaces.
  * Also hard at 3:1: accent on-solid against `accent.solid.rest` and `accent.solid.pressed`.
- * The active dropdown option draws a 2px inset outline in that on-solid colour on those fills, so
- * the outline's adjacent colour is the solid, not the list surface. The existing 4.5:1 on-solid
- * text gates already cover the same pairs; these 3:1 checks name the outline contract explicitly.
+ * The focus ring inside a role's solid paints that on-solid colour beside the solid, so the ring's
+ * adjacent colour is the solid, not the surface. The existing 4.5:1 on-solid text gates already
+ * cover the same pairs; these 3:1 checks name the ring contract explicitly.
  *
  * A `color.focus` failure records whether the colour was authored or the curated default, so the
  * diagnostic can say whether to change the authored value or set `ThemeInput.color.focus`. The
@@ -112,7 +112,11 @@ export function validateContrast(
 		return `color.background.${role}.subtle` as const;
 	});
 	const textBackgrounds = [...surfacePaths, ...subtleBackgrounds];
-	for (const text of ['color.foreground.primary', 'color.foreground.secondary'] as const) {
+	for (const text of [
+		'color.foreground.primary',
+		'color.foreground.secondary',
+		'color.foreground.placeholder',
+	] as const) {
 		for (const background of textBackgrounds) check(text, background, TEXT_RATIO, true);
 	}
 	for (const role of SEMANTIC_ROLES) {
@@ -142,7 +146,7 @@ export function validateContrast(
 			check(`color.border.${role}.strong`, background, UI_RATIO, true);
 		}
 	}
-	// The active dropdown option's inset outline uses accent on-solid against the solid fill.
+	// A focus ring inside an accent solid paints accent on-solid against the solid fill.
 	for (const fill of [
 		'color.background.accent.solid.rest',
 		'color.background.accent.solid.pressed',

@@ -223,6 +223,13 @@ export type ButtonRecipeVariants = RecipeSelection<typeof buttonRecipe>;
 Field-control recipes take state selectors from `core/styles/input-states.ts`. Control-specific
 selectors stay in the owning recipe.
 
+Every field control, whatever its element, draws the one well that `fieldChrome` in
+`core/styles/field-chrome.ts` defines: Text Input, Combobox, and the Select trigger. Raised is for
+acting and recessed is for entering, so a field takes the subdued surface, the recessed finish, the
+inset shadow, and the resting control border. A theme with no shadow or finish still separates a
+field through the fill and the border. A field's placeholder paints `color.foreground.placeholder`,
+never `foreground.secondary`, so it reads as a hint beside an entered value.
+
 ```ts
 import { composeInputStateSelectors, descendantDisabledSelector } from './input-states.js';
 
@@ -233,8 +240,9 @@ Every field control follows one model:
 
 - Hover paints `border.control.hover`, never while read-only or disabled.
 - Focus adds the ring and leaves the border alone.
-- Invalid comes last, so its danger border survives hover, focus, and read-only.
-- Read-only keeps the base surface and `border.control.rest` and drops the inset shadow.
+- Invalid comes last, so its danger border and inset ring survive hover, focus, and read-only.
+- Read-only comes up flush: the base surface and `border.control.rest`, with no inset shadow or
+  finish.
 
 Pass `extraStates` for a state the defaults miss, such as a bare `<input>` that is itself
 `:read-only`. Use the group's data attributes, such as `data-disabled` and `data-invalid`, rather

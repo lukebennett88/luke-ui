@@ -1,6 +1,7 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
+import { TextInputField } from '@luke-ui/react/text-input-field';
 import { act, createRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { SelectContext } from 'react-aria-components/Select';
@@ -10,7 +11,7 @@ import { page, userEvent } from 'vite-plus/test/context';
 import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { expectAccessibleNameWords } from '../test-utils/expect-accessible-name-words.js';
 import { getDescribedText } from '../test-utils/get-described-text.js';
-import { render, visualAppearances } from '../test-utils/render.js';
+import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
 import { pairedColors, surfaceColors } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
@@ -865,7 +866,7 @@ test('forced-colors states', { tags: ['visual'] }, async () => {
 });
 
 for (const appearance of visualAppearances) {
-	test(`the Select trigger pairs its Button surface on a solid fill in ${appearance.theme} ${appearance.mode}`, () => {
+	test(`the Select trigger keeps its recessed surface on a solid fill in ${appearance.theme} ${appearance.mode}`, () => {
 		render(
 			<Box backgroundColor="accent.solid" padding="space.8">
 				<SelectField items={themeItems} label="Theme">
@@ -876,6 +877,30 @@ for (const appearance of visualAppearances) {
 		);
 		const button = trigger(/Theme/);
 
-		expect(surfaceColors(button)).toEqual(pairedColors(button, 'neutral.subtle'));
+		expect(surfaceColors(button)).toEqual(pairedColors(button, 'surface.subdued'));
+	});
+}
+
+// A form mixes field types, so they have to share one well: the fill, border, radius, height,
+// and recess. The flat appearance proves the well survives without shadows or finishes.
+for (const appearance of [...visualAppearances, ...flatAppearances]) {
+	test(`the Select trigger draws the same well as a text input in ${appearance.theme} ${appearance.mode}`, () => {
+		render(
+			<>
+				<SelectField items={themeItems} label="Theme">
+					{renderThemeItem}
+				</SelectField>
+				<TextInputField label="Email" name="email" />
+			</>,
+			{ appearance },
+		);
+		const well = (element: Element) => {
+			const { backgroundColor, backgroundImage, blockSize, borderColor, borderRadius, boxShadow } =
+				getComputedStyle(element);
+			return { backgroundColor, backgroundImage, blockSize, borderColor, borderRadius, boxShadow };
+		};
+		const input = page.getByRole('textbox', { name: 'Email' }).element();
+
+		expect(well(trigger(/Theme/))).toEqual(well(input.parentElement ?? input));
 	});
 }

@@ -19,7 +19,7 @@ import {
 } from '../../primitives/text-input/styles.css.js';
 import { FIELD_CONTROL_ICON_SIZE, MIN_TARGET_SIZE } from '../../sizing/control-size.js';
 import { classSelector } from '../../styles/class-selector.js';
-import { focusRing } from '../../styles/focus-ring.js';
+import { fieldChrome } from '../../styles/field-chrome.js';
 import {
 	composeInputStateSelectors,
 	descendantDisabledSelector,
@@ -48,8 +48,17 @@ export const popoverAvailableInlineSizeVar = createVar();
 // do not need to probe descendants.
 const { disabled, focusWithin, hover, invalid, readOnly } = composeInputStateSelectors();
 
-// The well ring tracks the text input so inner actions do not paint a second ring.
+// The well ring tracks the text input so inner actions do not paint a second ring. Opening the
+// popover adds no border state of its own.
 const inputFocus = `${focusWithin}:has(input:focus)`;
+
+const chrome = fieldChrome({
+	disabled,
+	focus: inputFocus,
+	hover,
+	invalid,
+	readOnly,
+});
 
 const comboboxActionStyles = {
 	'@media': {
@@ -157,26 +166,8 @@ const comboboxConfig = {
 			minInlineSize: 0,
 		},
 		control: {
-			'@media': {
-				'(forced-colors: active)': {
-					backgroundColor: 'Field',
-					borderColor: 'FieldText',
-					boxShadow: 'none',
-					color: 'FieldText',
-					forcedColorAdjust: 'auto',
-					selectors: {
-						[disabled]: { borderColor: 'GrayText', color: 'GrayText', opacity: 1 },
-						[inputFocus]: { outlineColor: 'Highlight' },
-					},
-				},
-			},
+			...chrome,
 			alignItems: 'center',
-			...surfaceStyle('surface.base'),
-			borderColor: vars.color.border.control.rest,
-			borderRadius: vars.radius.control,
-			borderStyle: 'solid',
-			borderWidth: vars.borderWidth.thin,
-			boxShadow: vars.shadow.inset,
 			cursor: 'text',
 			display: 'inline-flex',
 			fontFamily: vars.font.family.body,
@@ -186,24 +177,6 @@ const comboboxConfig = {
 			lineHeight: FONT_METRIC_SCALE[16].lineHeight,
 			minInlineSize: 0,
 			overflow: 'visible',
-			transitionDuration: vars.motion.feedback.duration,
-			transitionProperty: 'background-color, border-color, box-shadow, color',
-			transitionTimingFunction: vars.motion.feedback.easing,
-
-			// Precedence: invalid beats read-only and hover. Focus only adds the ring, so it composes
-			// with every state. Opening the popover adds no border state of its own.
-			selectors: {
-				[disabled]: { cursor: 'not-allowed', opacity: vars.interaction.disabledOpacity },
-				[inputFocus]: focusRing(),
-				[hover]: { borderColor: vars.color.border.control.hover },
-				// Read-only drops the inset shadow. The hover selector already excludes it.
-				[readOnly]: { boxShadow: 'none' },
-				// The field's error message carries the non-colour invalid cue, so the border keeps
-				// its resting width and only takes the danger colour.
-				[invalid]: {
-					borderColor: vars.color.border.danger.strong,
-				},
-			},
 		},
 		textInput: {
 			appearance: 'none',
@@ -223,7 +196,7 @@ const comboboxConfig = {
 			paddingBlock: 0,
 
 			selectors: {
-				'&::placeholder': { color: vars.color.foreground.secondary, opacity: 1 },
+				'&::placeholder': { color: vars.color.foreground.placeholder, opacity: 1 },
 				// Same contract as a text input: an external fill must not paint over the control.
 				[`&:where(${filledInputSelectors})`]: filledInputStyle,
 				[`&${autofilledInputSelector}`]: autofilledInputStyle,
@@ -353,6 +326,7 @@ const comboboxConfig = {
 							'&[data-focused="true"][data-pressed="true"]:not([data-disabled="true"])',
 						].join(', ')]: {
 							backgroundColor: 'Highlight',
+							backgroundImage: 'none',
 							color: 'HighlightText',
 							forcedColorAdjust: 'none',
 							outline: '2px solid HighlightText',
@@ -363,10 +337,13 @@ const comboboxConfig = {
 			},
 			alignItems: 'center',
 			backgroundColor: 'transparent',
+			backgroundImage: `linear-gradient(${interactionStateLayer}, ${interactionStateLayer})`,
 			borderRadius: vars.radius.control,
 			color: vars.color.foreground.primary,
 			cursor: 'default',
 			display: 'flex',
+			fontFamily: vars.font.family.body,
+			fontWeight: vars.font.weight.body,
 			gap: vars.space['8'],
 			inlineSize: '100%',
 			minBlockSize: MIN_TARGET_SIZE,
@@ -375,12 +352,14 @@ const comboboxConfig = {
 			...pressFeedback,
 			transform: 'none',
 			transitionDuration: vars.motion.feedback.duration,
-			transitionProperty: 'background-color, color, opacity, outline-color',
+			transitionProperty: `background-color, background-image, color, opacity, outline-color, ${INTERACTION_STATE_LAYER_PROPERTY}`,
 			transitionTimingFunction: vars.motion.feedback.easing,
 
 			// React Aria moves the one active item (`data-focused`) with the pointer and the keyboard.
-			// The solid fill plus a 2px inset outline in the on-solid foreground mark focus. Selection
-			// shows only the check, and hover alone has no style. Select renders this item too.
+			// The neutral interaction tint marks it and a keyboard user also gets the focus ring, so the
+			// accent is not spent on a list. Selection shows only the check. Select renders this item
+			// too.
+			vars: { [interactionStateLayer]: 'transparent' },
 			selectors: {
 				'&[data-disabled="true"]': {
 					color: vars.color.foreground.disabled,
@@ -395,14 +374,11 @@ const comboboxConfig = {
 					flexShrink: 0,
 					marginInlineStart: 'auto',
 				},
-				'&[data-focused="true"]:not([data-disabled="true"])': {
-					...surfaceStyle('accent.solid.rest'),
-					outline: `2px solid ${vars.color.foreground.accent.onSolid}`,
-					outlineOffset: '-2px',
-				},
-				'&[data-focused="true"][data-pressed="true"]:not([data-disabled="true"])': {
-					...surfaceStyle('accent.solid.pressed'),
-					outline: `2px solid ${vars.color.foreground.accent.onSolid}`,
+				'&[data-focused="true"]:not([data-disabled="true"])': adaptiveStateLayer('hover'),
+				'&[data-focused="true"][data-pressed="true"]:not([data-disabled="true"])':
+					adaptiveStateLayer('pressed'),
+				'&[data-focus-visible="true"]:not([data-disabled="true"])': {
+					outline: `2px solid ${vars.color.focus}`,
 					outlineOffset: '-2px',
 				},
 			},
@@ -436,6 +412,10 @@ const comboboxConfig = {
 			textAlign: 'start',
 			textOverflow: 'ellipsis',
 			whiteSpace: 'nowrap',
+
+			selectors: {
+				'&[data-placeholder="true"]': { color: vars.color.foreground.placeholder },
+			},
 		},
 	},
 	defaultVariants: { presentation: 'popover', size: 'medium' },
@@ -486,8 +466,9 @@ const comboboxConfig = {
 					paddingInlineStart: vars.space['12'],
 				},
 				item: {
-					...vars.font.label,
-					fontWeight: vars.font.weight.body,
+					fontSize: FONT_METRIC_SCALE[16].fontSize,
+					letterSpacing: FONT_METRIC_SCALE[16].letterSpacing,
+					lineHeight: FONT_METRIC_SCALE[16].lineHeight,
 					minBlockSize: vars.controlSize['40'],
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.medium),
 					paddingBlock: vars.space['8'],
@@ -527,8 +508,9 @@ const comboboxConfig = {
 					paddingInlineStart: vars.space['8'],
 				},
 				item: {
-					...vars.font.label,
-					fontWeight: vars.font.weight.body,
+					fontSize: FONT_METRIC_SCALE[14].fontSize,
+					letterSpacing: FONT_METRIC_SCALE[14].letterSpacing,
+					lineHeight: FONT_METRIC_SCALE[14].lineHeight,
 					minBlockSize: vars.controlSize['32'],
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.small),
 					paddingBlock: vars.space['4'],

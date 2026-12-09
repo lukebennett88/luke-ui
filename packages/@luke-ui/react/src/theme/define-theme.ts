@@ -242,10 +242,14 @@ const defaultControlFinish: ControlFinish = {
 	resting: 'none',
 };
 
-/** Curated modal-backdrop colour applied when `backdrop` is omitted, black at a mode-aware alpha. */
+/**
+ * Curated modal-backdrop colour applied when `backdrop` is omitted, black at a mode-aware alpha. A
+ * dark page already sits near black, so dark mode takes more alpha than light to pull a dialog
+ * forward.
+ */
 export const defaultBackdrop: Record<ColorMode, string> = {
-	dark: 'oklch(0 0 0 / 0.4)',
-	light: 'oklch(0 0 0 / 0.2)',
+	dark: 'oklch(0 0 0 / 0.6)',
+	light: 'oklch(0 0 0 / 0.4)',
 };
 
 /** Compiles a standalone theme into static CSS, validating its fields and contrast. */

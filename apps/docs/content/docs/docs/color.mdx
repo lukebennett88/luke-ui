@@ -149,8 +149,10 @@ dark. Set the text colour in the same CSS and check its contrast yourself.
 Use the component's disabled or loading API when it has one. Those states account for interaction
 and accessibility as well as colour. Disabled is a state, not a palette: interactive controls fade
 with reduced opacity, and only field text recolours, through the public `foreground.disabled` role.
-On a solid fill, disabled field text uses the fill's `onSolid` instead. The public
-`background.skeleton` role is available when you build an equivalent custom element.
+A field's placeholder reads `foreground.placeholder`, the lightest neutral that still clears 4.5:1,
+so it stays distinct from a value someone has entered. On a solid fill, disabled field text uses the
+fill's `onSolid` instead. The public `background.skeleton` role is available when you build an
+equivalent custom element.
 
 ## Continue learning
 

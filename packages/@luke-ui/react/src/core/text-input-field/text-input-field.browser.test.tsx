@@ -413,7 +413,7 @@ function fieldLabel(container: HTMLElement): HTMLElement {
 for (const appearance of visualAppearances) {
 	const name = `${appearance.theme} ${appearance.mode}`;
 
-	test(`field text reads a solid fill while the control keeps its base surface in ${name}`, async () => {
+	test(`field text reads a solid fill while the control keeps its recessed surface in ${name}`, async () => {
 		const { container } = render(
 			<Box backgroundColor="accent.solid" data-testid="parent" padding="space.8">
 				<TextInputField description="Used for receipts." label="Email" name="email" />
@@ -430,8 +430,25 @@ for (const appearance of visualAppearances) {
 		expect(getComputedStyle(page.getByText('Used for receipts.').element()).color).toBe(
 			foreground.secondary,
 		);
-		expect(surfaceColors(control)).toEqual(pairedColors(control, 'surface.base'));
+		expect(surfaceColors(control)).toEqual(pairedColors(control, 'surface.subdued'));
+		// axe reads the control finish's gradient as incomplete, so clear it to expose the fill.
+		control.style.backgroundImage = 'none';
 		await expectAxeContrastPasses(container);
+	});
+
+	test(`a placeholder reads lighter than an entered value in ${name}`, () => {
+		render(<TextInputField label="Email" name="email" placeholder="you@example.com" />, {
+			appearance,
+		});
+		const input = page.getByRole('textbox', { name: 'Email' }).element();
+		// An input has no children, so resolve the colour in its control.
+		const placeholder = resolvedColor(
+			vars.color.foreground.placeholder,
+			input.parentElement ?? input,
+		);
+
+		expect(getComputedStyle(input, '::placeholder').color).toBe(placeholder);
+		expect(placeholder).not.toBe(getComputedStyle(input).color);
 	});
 
 	// On a solid fill the danger hue collapses to on-solid colour, so the icon shape, the message,
@@ -453,6 +470,8 @@ for (const appearance of visualAppearances) {
 		expect(getComputedStyle(icon).maskImage).not.toBe('none');
 		expect(input).toHaveAttribute('aria-invalid', 'true');
 		expect(input).toHaveAccessibleDescription('Enter a valid email.');
+		// axe reads the control finish's gradient as incomplete, so clear it to expose the fill.
+		input.parentElement?.style.setProperty('background-image', 'none');
 		await expectAxeContrastPasses(container);
 	});
 

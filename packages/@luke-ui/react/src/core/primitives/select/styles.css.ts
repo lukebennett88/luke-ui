@@ -2,13 +2,22 @@ import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
 import { iconSizeVars } from '../../icon/icon-sizing.js';
 import { FIELD_CONTROL_ICON_SIZE } from '../../sizing/control-size.js';
-import { focusRing } from '../../styles/focus-ring.js';
+import { fieldChrome } from '../../styles/field-chrome.js';
 import { descendantDisabledSelector } from '../../styles/input-states.js';
+import { pressFeedback } from '../../styles/press-feedback.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
 
 const notDisabled = ':not([data-disabled="true"])';
-const rootInvalid = `[data-invalid="true"] &${notDisabled}`;
+
+// The trigger is a button, so React Aria's data attributes carry its state. Invalid is on the root.
+// An open trigger keeps the hover border while the popover covers the pointer.
+const chrome = fieldChrome({
+	disabled: '&[data-disabled="true"]',
+	focus: `&[data-focus-visible="true"]${notDisabled}`,
+	hover: `&:is([data-hovered="true"], [aria-expanded="true"])${notDisabled}`,
+	invalid: `[data-invalid="true"] &${notDisabled}`,
+});
 
 /**
  * Raw slotted config for the Select primitives.
@@ -17,7 +26,7 @@ const rootInvalid = `[data-invalid="true"] &${notDisabled}`;
  * `value` (the selected value or placeholder), and `indicator` (the chevron). The listbox, item,
  * and popover surfaces come from the combobox recipe.
  *
- * The trigger uses the standard button appearance; these styles supply Select's layout and states.
+ * The trigger draws the same well as a text input, `fieldChrome`, so a form's fields share one look.
  */
 const selectConfig = {
 	slots: {
@@ -25,16 +34,7 @@ const selectConfig = {
 			minInlineSize: 0,
 		},
 		trigger: {
-			'@media': {
-				'(forced-colors: active)': {
-					selectors: {
-						'&[data-focus-visible="true"]': { outlineColor: 'Highlight' },
-						// System colours have no danger hue, so the ring would only repeat the border. Like the
-						// fields, the trigger leaves the invalid cue to FieldError here.
-						[`${rootInvalid}::after`]: { display: 'none' },
-					},
-				},
-			},
+			...chrome,
 			alignItems: 'center',
 			display: 'inline-flex',
 			fontFamily: vars.font.family.body,
@@ -46,29 +46,12 @@ const selectConfig = {
 			lineHeight: FONT_METRIC_SCALE[16].lineHeight,
 			margin: 0,
 			minInlineSize: 0,
-			// The ring follows React Aria's focus-visible signal below, so the native ring cannot draw
-			// a second one where the two disagree.
+			// The ring follows React Aria's focus-visible signal, so the native ring cannot draw a
+			// second one where the two disagree.
 			outline: 'none',
 			paddingBlock: 0,
 			textAlign: 'start',
-
-			selectors: {
-				'&[data-disabled="true"]': {
-					cursor: 'not-allowed',
-					opacity: vars.interaction.disabledOpacity,
-				},
-				// Focus only adds the ring, so it composes with every state.
-				[`&[data-focus-visible="true"]${notDisabled}`]: focusRing(),
-				// FieldError carries the non-colour cue. Keep the ring over every button finish.
-				[`${rootInvalid}::after`]: {
-					borderRadius: 'inherit',
-					boxShadow: `inset 0 0 0 2px ${vars.color.border.danger.strong}`,
-					content: '""',
-					inset: 0,
-					pointerEvents: 'none',
-					position: 'absolute',
-				},
-			},
+			...pressFeedback,
 		},
 		value: {
 			color: vars.color.foreground.primary,
@@ -79,7 +62,7 @@ const selectConfig = {
 			whiteSpace: 'nowrap',
 
 			selectors: {
-				'&[data-placeholder="true"]': { color: vars.color.foreground.secondary },
+				'&[data-placeholder="true"]': { color: vars.color.foreground.placeholder },
 				[descendantDisabledSelector]: { color: vars.color.foreground.disabled },
 			},
 		},

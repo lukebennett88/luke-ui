@@ -140,8 +140,8 @@ describe('buildTheme contrast failures', () => {
 	});
 
 	it('accepts pale and deep accents whose solids may fail 3:1 against raised', () => {
-		// The active option's focus chrome is an inset outline on the solid fill, gated against that
-		// fill (and already covered at 4.5:1 by the on-solid text gates), not against the list surface.
+		// A focus ring inside the solid paints on-solid beside the solid fill, gated against that fill
+		// (and already covered at 4.5:1 by the on-solid text gates), not against the surface.
 		for (const [name, accent] of [
 			['pale-accent', resolvedColor('#fde68a')],
 			['deep-accent', resolvedColor('oklch(0.48 0.11 250)')],
@@ -314,7 +314,11 @@ describe('contrast validation matrix', () => {
 		const subtleBackgrounds = SEMANTIC_ROLES.map((role) => {
 			return `color.background.${role}.subtle`;
 		});
-		for (const text of ['color.foreground.primary', 'color.foreground.secondary'] as const) {
+		for (const text of [
+			'color.foreground.primary',
+			'color.foreground.secondary',
+			'color.foreground.placeholder',
+		] as const) {
 			for (const surface of [...SURFACES, ...subtleBackgrounds]) {
 				hard.push({ background: surface, foreground: text, required: TEXT_RATIO });
 			}
@@ -424,6 +428,26 @@ describe('contrast validation matrix', () => {
 				expect([...actualAdvisory].map(pairKey).toSorted()).toEqual(
 					[...expected.advisory].map(pairKey).toSorted(),
 				);
+			}
+		});
+	}
+});
+
+describe('placeholder foreground', () => {
+	for (const foundation of [tactileFoundation, paperFoundation]) {
+		it(`reads as a hint, between secondary text and the surface, for ${foundation.name}`, () => {
+			const blocks = splitBlocks(compileTheme(foundation).css);
+			const variableNames = new Map<string, string>(flattenThemeContract());
+			const lightness = (block: string, path: string) => {
+				return parseColor(extractValue(block, variableNames.get(path)!)).l;
+			};
+			for (const block of [blocks.baseLight, blocks.mediaDark]) {
+				const secondary = lightness(block, 'color.foreground.secondary');
+				const placeholder = lightness(block, 'color.foreground.placeholder');
+				const surface = lightness(block, 'color.background.surface.base');
+				// Light text sits above its surface and dark text sits below it, so a hint is the one
+				// nearer the surface.
+				expect(Math.abs(placeholder - surface)).toBeLessThan(Math.abs(secondary - surface));
 			}
 		});
 	}
@@ -590,7 +614,7 @@ describe('on-solid contrast gates', () => {
 				colors[`color.foreground.${role}.onSolid`] = colors[`color.background.${role}.solid.rest`];
 			}
 			const { failures } = validateContrast(mode, colors);
-			// Accent on-solid is also gated at 3:1 for the dropdown inset outline.
+			// Accent on-solid is also gated at 3:1 for a focus ring inside the solid.
 			expect(failures).toHaveLength(SEMANTIC_ROLES.length * solidStates.length + 2);
 			for (const role of SEMANTIC_ROLES) {
 				for (const state of solidStates) {
