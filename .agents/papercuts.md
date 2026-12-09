@@ -100,6 +100,8 @@ not help. Silence in this log is not evidence.
 - Seen: 2026-11-30 (PR #1124). The local runner command in the pinned Playwright image failed with
   `corepack: command not found` while reproducing `combobox-field/open`. 2026-11-30 (PR #1087).
   `pnpm test:visual` failed the same way before capturing the Dialog and AlertDialog cases.
+  2026-12-09 (`luke/visual-fields-overlays`). `pnpm test:visual` failed the same way on the current
+  pinned image (Node v26.14.0 ships `npm` but no `corepack`).
 - Where: `.github/scripts/visual-local.ts` and `.github/visual-playwright/Dockerfile`.
   `docs/VISUAL_TESTING.md` documents the Docker runner under Run locally.
 - Problem: The runner assumes the pinned image supplies Corepack, so a fresh container exits before
