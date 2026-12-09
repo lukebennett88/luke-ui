@@ -1,17 +1,17 @@
 import { vars } from '@luke-ui/react/theme';
 import { globalStyle, keyframes, style } from '@vanilla-extract/css';
-import { overlayMotion } from '../lib/overlay-motion.js';
 import { ROUTE_VIEW_TRANSITION_TYPE } from '../lib/route-view-transition.js';
 import {
 	docsSidebarMinInlineSize,
 	SITE_HEADER_CONTAINER,
 	siteHeaderDesktopMinInlineSize,
+	siteHeaderWideMinInlineSize,
 } from './docs-container-queries.js';
 import { siteDestinations } from './site-destinations.js';
 import { SITE_HEADER_BLOCK_SIZE } from './site-header-size.js';
 
 /** The header row's inline padding. Panels below it align to the same gutter. */
-export const siteGutter = {
+const siteGutter = {
 	compact: vars.space['16'],
 	desktop: vars.space['24'],
 } as const;
@@ -19,10 +19,12 @@ export const siteGutter = {
 /** Wider than the links' own gap, so the wordmark does not read as a fourth destination. */
 const START_GAP = vars.space['24'];
 
-// A container measures its content box, so the padding lives on the inner row.
+// A container measures its content box, so the padding lives on the inner row. A hairline, not a
+// surface step, separates the header from the page, so it reads the same in every theme and mode.
 export const header = style({
 	'@layer': {
 		components: {
+			borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 			containerName: SITE_HEADER_CONTAINER,
 			containerType: 'inline-size',
 			flexShrink: 0,
@@ -198,6 +200,32 @@ export const desktopOnly = style({
 	},
 });
 
+// The search field shows when the header is wide, and the icon button stands in below that.
+export const searchPill = style({
+	'@layer': {
+		components: {
+			display: 'none',
+			'@container': {
+				[siteHeaderWideMinInlineSize]: {
+					display: 'inline-flex',
+				},
+			},
+		},
+	},
+});
+
+export const searchIcon = style({
+	'@layer': {
+		components: {
+			'@container': {
+				[siteHeaderWideMinInlineSize]: {
+					display: 'none',
+				},
+			},
+		},
+	},
+});
+
 export const menuTrigger = style({
 	'@layer': {
 		components: {
@@ -219,26 +247,6 @@ export const menuTriggerWithSidebar = style({
 					display: 'none',
 				},
 			},
-		},
-	},
-});
-
-export const appearancePopover = style({
-	'@layer': {
-		components: {
-			...overlayMotion({
-				hidden: { opacity: 0, translate: '0 -4px' },
-				properties: ['opacity', 'translate'],
-				rule: {
-					backgroundColor: vars.color.background.surface.raised,
-					border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-					borderRadius: vars.radius.surface,
-					boxShadow: vars.shadow.floating,
-					maxInlineSize: 'calc(100vw - 2rem)',
-					translate: 'none',
-					zIndex: 50,
-				},
-			}),
 		},
 	},
 });
@@ -273,6 +281,7 @@ export const transitionItem = {
 	github: transitionName('github'),
 	menu: transitionName('menu'),
 	search: transitionName('search'),
+	searchIcon: transitionName('search-icon'),
 	sidebarToggle: transitionName('sidebar-toggle', TOGGLE_CLASS),
 	theme: transitionName('theme'),
 	wordmark: transitionName('wordmark'),

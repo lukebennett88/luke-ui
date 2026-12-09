@@ -1,20 +1,21 @@
 import { vars } from '@luke-ui/react/theme';
 import { interactionState } from '@luke-ui/react/utils';
-import { createVar, style } from '@vanilla-extract/css';
+import { createVar, keyframes, style } from '@vanilla-extract/css';
 import { ARTICLE_MAX_INLINE_SIZE } from '../components/docs-article/article-size.js';
 import {
 	DOCS_SHELL_CONTAINER,
 	docsSidebarMinInlineSize,
 	docsTocMinInlineSize,
 } from './docs-container-queries.js';
-import { SIDEBAR_COLLAPSED_SELECTOR } from './sidebar-prefs-shared.js';
+import { SIDEBAR_COLLAPSED_SELECTOR, SIDEBAR_MOTION_ATTRIBUTE } from './sidebar-prefs-shared.js';
 import { SITE_HEADER_BLOCK_SIZE } from './site-header-size.js';
-import { siteGutter } from './site-header.css.js';
 
 /** Narrow like a docs index. */
 const SIDEBAR_INLINE_SIZE = '17rem';
 const SIDEBAR_MOTION = '300ms ease-in-out';
 const sidebarOffset = createVar();
+/** The distance the panel's edge travels when the sidebar toggles. `translate` is physical. */
+const panelShift = createVar();
 
 /** The reading column: `ARTICLE_MAX_INLINE_SIZE` plus the article's inline padding at wide sizes. */
 const ARTICLE_TRACK_INLINE_SIZE = `calc(${ARTICLE_MAX_INLINE_SIZE} + ${vars.space['32']} * 2)`;
@@ -22,17 +23,21 @@ const TOC_INLINE_SIZE = '16rem';
 
 const whenCollapsed = `${SIDEBAR_COLLAPSED_SELECTOR} &`;
 
-// A container cannot query itself, so the grid is its child.
+// A container cannot query itself, so the grid is its child. `clip` hides the panel while it slides
+// in from beyond the viewport edge, without making a scroll container, so sticky descendants still
+// stick to the viewport.
 export const shellContainer = style({
 	'@layer': {
 		components: {
 			containerName: DOCS_SHELL_CONTAINER,
 			containerType: 'inline-size',
+			overflowX: 'clip',
 		},
 	},
 });
 
-// A collapsed sidebar leaves the header's gutter, so the panel lines up with the wordmark.
+// Collapsing the sidebar changes the grid's tracks at once. The motion is the sidebar sliding out
+// and the panel sliding into its new place, both `translate`, so neither animates layout.
 export const shell = style({
 	'@layer': {
 		components: {
@@ -46,14 +51,10 @@ export const shell = style({
 				[docsSidebarMinInlineSize]: {
 					gridTemplateAreas: '"header header" "sidebar panel"',
 					gridTemplateColumns: `${SIDEBAR_INLINE_SIZE} minmax(0, 1fr)`,
-					transition: `grid-template-columns ${SIDEBAR_MOTION}`,
 					selectors: {
 						[whenCollapsed]: {
-							gridTemplateColumns: `${siteGutter.desktop} minmax(0, 1fr)`,
+							gridTemplateColumns: `0 minmax(0, 1fr)`,
 						},
-					},
-					'@media': {
-						'(prefers-reduced-motion: reduce)': { transition: 'none' },
 					},
 				},
 			},
@@ -61,13 +62,22 @@ export const shell = style({
 	},
 });
 
-// `clip` trims the table of contents bar to the corners without making a scroll container, so
-// sticky descendants still stick to the viewport.
+// On a toggle the panel's edge jumps by the sidebar's width, and this animation starts the panel
+// back where it was and slides it into place. `data-docs-sidebar-motion` is set only for a toggle
+// the reader made, so loading the page with the sidebar collapsed does not animate.
+const panelSlideFrom = keyframes({
+	from: { translate: `${panelShift} 0` },
+	to: { translate: '0 0' },
+});
+
+const MOTION_ATTRIBUTE = `html[${SIDEBAR_MOTION_ATTRIBUTE}]`;
+const MOTION_COLLAPSED = `${MOTION_ATTRIBUTE}[data-docs-sidebar="collapsed"]`;
+const MOTION_EXPANDED = `${MOTION_ATTRIBUTE}:not([data-docs-sidebar="collapsed"])`;
+const NEGATIVE_SIDEBAR_INLINE_SIZE = `calc(${SIDEBAR_INLINE_SIZE} * -1)`;
+
 export const panel = style({
 	'@layer': {
 		components: {
-			borderStartEndRadius: vars.radius.surface,
-			borderStartStartRadius: vars.radius.surface,
 			display: 'grid',
 			gridArea: 'panel',
 			gridTemplateAreas: '"main"',
@@ -76,8 +86,23 @@ export const panel = style({
 			overflow: 'clip',
 			'@container': {
 				[docsSidebarMinInlineSize]: {
-					borderEndStartRadius: vars.radius.surface,
-					borderStartEndRadius: 0,
+					selectors: {
+						// Collapsing moves the panel's edge left, so it starts to the right of where it ends.
+						// Expanding is the reverse, and the inline direction flips both.
+						[`${MOTION_COLLAPSED} &`]: { vars: { [panelShift]: SIDEBAR_INLINE_SIZE } },
+						[`${MOTION_EXPANDED} &`]: { vars: { [panelShift]: NEGATIVE_SIDEBAR_INLINE_SIZE } },
+						[`${MOTION_COLLAPSED}:dir(rtl) &`]: {
+							vars: { [panelShift]: NEGATIVE_SIDEBAR_INLINE_SIZE },
+						},
+						[`${MOTION_EXPANDED}:dir(rtl) &`]: { vars: { [panelShift]: SIDEBAR_INLINE_SIZE } },
+					},
+					'@media': {
+						'(prefers-reduced-motion: no-preference)': {
+							selectors: {
+								[`${MOTION_ATTRIBUTE} &`]: { animation: `${panelSlideFrom} ${SIDEBAR_MOTION}` },
+							},
+						},
+					},
 				},
 				// Fixed tracks, centred together, keep the contents a set gap after the article.
 				[docsTocMinInlineSize]: {
@@ -98,16 +123,21 @@ export const header = style({
 	},
 });
 
+// A hairline, not only a tone step, divides the sidebar from the article, so the edge reads the same
+// in every theme and mode.
 export const sidebar = style({
 	'@layer': {
 		components: {
 			alignSelf: 'start',
 			blockSize: `calc(100dvh - ${SITE_HEADER_BLOCK_SIZE})`,
+			borderInlineEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 			display: 'none',
 			flexDirection: 'column',
 			gridArea: 'sidebar',
 			insetBlockStart: SITE_HEADER_BLOCK_SIZE,
 			position: 'sticky',
+			// Over the panel, so a sidebar sliding past it is never painted under it.
+			zIndex: 1,
 			'@container': {
 				[docsSidebarMinInlineSize]: {
 					display: 'flex',
@@ -158,7 +188,10 @@ export const sidebarNav = style({
 /** Nav link minimum block size. The drawer raises it to touch-target size. */
 export const navLinkMinBlockSize = createVar();
 
-/** Hover, current, and focus styles for docs nav links. Layout lives on Box. */
+/**
+ * Hover, current, and focus styles for docs nav links. The current page is a quiet neutral tint and
+ * a heavier weight, so it is a place marker and not the loudest thing beside the article.
+ */
 export const navLink = style({
 	'@layer': {
 		components: {
@@ -175,11 +208,10 @@ export const navLink = style({
 				'&:focus-visible': {
 					outlineOffset: '-2px',
 				},
-				// The current page uses the same accent language as the table of contents: accent text on
-				// the subtle accent surface. Hover still layers its tint on top.
 				'&[aria-current="page"]': {
-					backgroundColor: vars.color.background.accent.subtle,
-					color: vars.color.foreground.accent.rest,
+					backgroundColor: vars.color.background.neutral.subtle,
+					color: vars.color.foreground.primary,
+					fontWeight: vars.font.weight.emphasis,
 					'@media': {
 						// Forced colours drop the fill, so underline marks the current page instead.
 						'(forced-colors: active)': {

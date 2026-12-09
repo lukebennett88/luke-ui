@@ -3,7 +3,17 @@
 /** The homepage lead sentence, also used as the `/llms.txt` summary. */
 export const HOME_INTRO = 'Luke UI is a React design system built on React Aria Components.';
 
+/** The line after the intro, which says what the two bundled themes are for. */
+export const HOME_THEMES_NOTE =
+	'Its two themes, Tactile and Paper, restyle every component in light and dark without changing how any of them behave.';
+
 export const INSTALL_COMMAND = 'pnpm add @luke-ui/react react-aria-components';
+
+/** Where the hero sends a reader first. */
+export const HOME_LINKS: { components: string; start: string } = {
+	components: '/components',
+	start: '/docs/installation',
+};
 
 interface HomeSection {
 	description: string;
@@ -15,7 +25,7 @@ interface HomeSection {
 export const HOME_SECTIONS: ReadonlyArray<HomeSection> = [
 	{
 		description: 'Install Luke UI and a theme, and render a component.',
-		href: '/docs/installation',
+		href: HOME_LINKS.start,
 		title: 'Installation',
 	},
 	{
@@ -35,7 +45,7 @@ export const HOME_SECTIONS: ReadonlyArray<HomeSection> = [
 	},
 	{
 		description: 'Composed components, layout utilities, and the primitives beneath them.',
-		href: '/components',
+		href: HOME_LINKS.components,
 		title: 'Components',
 	},
 	{
@@ -51,6 +61,8 @@ export function homeMarkdown(): string {
 		'# Luke UI',
 		'',
 		HOME_INTRO,
+		'',
+		HOME_THEMES_NOTE,
 		'',
 		'```sh',
 		INSTALL_COMMAND,

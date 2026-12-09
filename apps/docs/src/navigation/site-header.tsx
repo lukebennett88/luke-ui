@@ -1,17 +1,14 @@
 import { Box } from '@luke-ui/react/box';
-import { Button } from '@luke-ui/react/button';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { IconLink } from '@luke-ui/react/icon-link';
 import { cx } from '@luke-ui/react/utils';
 import { useLinkProps, useRouterState } from '@tanstack/react-router';
 import type { Root } from 'fumadocs-core/page-tree';
 import { useSyncExternalStore } from 'react';
-import { Dialog, DialogTrigger } from 'react-aria-components/Dialog';
-import { Popover } from 'react-aria-components/Popover';
-import { ThemeControls } from '../appearance/theme-controls.js';
+import { AppearancePopover } from '../appearance/appearance-popover.js';
 import { DocsLink } from '../components/docs-link.js';
 import { GithubMark } from '../components/github-mark.js';
-import { DocsSearchTrigger } from '../components/search.js';
+import { DocsSearchPill, DocsSearchTrigger } from '../components/search.js';
 import { GITHUB_REPO_URL } from '../lib/github.js';
 import { SITE_HEADER_ID } from './docs-container-queries.js';
 import { SidebarIcon } from './sidebar-icon.js';
@@ -40,7 +37,7 @@ interface SiteHeaderProps {
 export function SiteHeader({ className, hideActiveDestination = false, tree }: SiteHeaderProps) {
 	return (
 		<Box
-			backgroundColor="surface.subdued"
+			backgroundColor="surface.base"
 			className={cx(styles.header, className)}
 			elementType="header"
 			id={SITE_HEADER_ID}
@@ -48,12 +45,14 @@ export function SiteHeader({ className, hideActiveDestination = false, tree }: S
 			<div className={styles.row} data-site-header-row="">
 				<div className={styles.start}>
 					<SiteWordmark />
-					{tree ? <SidebarToggle /> : null}
 					<SiteDestinations hideActiveDestination={hideActiveDestination} />
 				</div>
+				{/* The sidebar toggle leads the actions, not the start, so adding it never moves the nav. */}
 				<div className={styles.actions}>
-					<DocsSearchTrigger className={styles.transitionItem.search} />
-					<AppearancePopover />
+					{tree ? <SidebarToggle /> : null}
+					<DocsSearchPill className={cx(styles.searchPill, styles.transitionItem.search)} />
+					<DocsSearchTrigger className={cx(styles.searchIcon, styles.transitionItem.searchIcon)} />
+					<AppearancePopover className={styles.transitionItem.theme} />
 					<IconLink
 						aria-label="GitHub repository"
 						className={cx(styles.desktopOnly, styles.transitionItem.github)}
@@ -156,23 +155,5 @@ function SidebarToggle() {
 			prominence="low"
 			size="medium"
 		/>
-	);
-}
-
-function AppearancePopover() {
-	return (
-		<DialogTrigger>
-			<Button className={styles.transitionItem.theme} prominence="low" size="medium">
-				Theme
-			</Button>
-			<Popover className={styles.appearancePopover} placement="bottom end">
-				<Dialog aria-label="Appearance">
-					{/* The Box sets the raised surface the toggles paint against. */}
-					<Box backgroundColor="surface.raised" borderRadius="surface" padding="space.8">
-						<ThemeControls />
-					</Box>
-				</Dialog>
-			</Popover>
-		</DialogTrigger>
 	);
 }

@@ -1,5 +1,4 @@
 import { vars } from '@luke-ui/react/theme';
-import { interactionState } from '@luke-ui/react/utils';
 import { globalStyle, style } from '@vanilla-extract/css';
 import type { ComplexStyleRule } from '@vanilla-extract/css';
 import { overlayMotion } from '../lib/overlay-motion.js';
@@ -87,9 +86,9 @@ export const panelFieldShell = style({
 export const panelResultsRegion = style({
 	'@layer': {
 		components: {
-			borderColor: vars.color.border.decorative,
-			borderStyle: 'solid',
-			borderWidth: '1px',
+			borderBlockStartColor: vars.color.border.decorative,
+			borderBlockStartStyle: 'solid',
+			borderBlockStartWidth: '1px',
 			display: 'flex',
 			flexDirection: 'column',
 			maxBlockSize: 'min(calc(70dvh - 3rem), 36rem)',
@@ -156,13 +155,18 @@ export const inputRow = style({
 	'@layer': {
 		components: {
 			alignItems: 'center',
-			backgroundColor: vars.color.background.surface.raised,
-			borderRadius: vars.radius.surface,
+			columnGap: vars.space['12'],
 			display: 'flex',
 			flexShrink: 0,
-			// Leaves room for the field's outset focus ring inside the panel's `overflow: hidden`.
-			paddingBlock: vars.space['12'],
-			paddingInline: vars.space['12'],
+			paddingBlock: vars.space['8'],
+			paddingInline: vars.space['16'],
+			selectors: {
+				// One focus indicator, drawn on the row's lower edge: a ring around a field inside a ring
+				// around the panel reads as two.
+				'&:has(input:focus-visible)': {
+					boxShadow: `inset 0 -2px 0 0 ${vars.color.focus}`,
+				},
+			},
 		},
 	},
 });
@@ -170,8 +174,21 @@ export const inputRow = style({
 export const field = style({
 	'@layer': {
 		components: {
-			inlineSize: '100%',
+			alignItems: 'center',
+			columnGap: vars.space['12'],
+			display: 'flex',
+			flex: 1,
+			minBlockSize: vars.controlSize['40'],
 			minInlineSize: 0,
+		},
+	},
+});
+
+export const searchIcon = style({
+	'@layer': {
+		components: {
+			color: vars.color.foreground.secondary,
+			flexShrink: 0,
 		},
 	},
 });
@@ -179,14 +196,22 @@ export const field = style({
 export const input = style({
 	'@layer': {
 		components: {
-			'@media': {
-				// iOS Safari zooms the page when a focused input is under 16px. Raise it on touch only.
-				'(pointer: coarse)': {
-					fontSize: vars.font.body.fontSize,
-				},
-			},
-			// Hide the native WebKit clear button so the ESC keycap is the only close control.
+			appearance: 'none',
+			backgroundColor: 'transparent',
+			border: 'none',
+			color: vars.color.foreground.primary,
+			flex: 1,
+			fontFamily: 'inherit',
+			// 16px also keeps iOS Safari from zooming the page into a focused input.
+			fontSize: vars.font.body.fontSize,
+			minInlineSize: 0,
+			outline: 'none',
+			padding: 0,
 			selectors: {
+				'&::placeholder': {
+					color: vars.color.foreground.secondary,
+				},
+				// Hide the native WebKit clear button so the ESC keycap is the only close control.
 				'&::-webkit-search-cancel-button': {
 					appearance: 'none',
 				},
@@ -206,7 +231,10 @@ export const close = style({
 export const results = style({
 	'@layer': {
 		components: {
+			display: 'flex',
 			flex: 1,
+			flexDirection: 'column',
+			gap: vars.space['4'],
 			minBlockSize: 0,
 			overflowY: 'auto',
 			padding: vars.space['8'],
@@ -220,11 +248,19 @@ export const results = style({
 	},
 });
 
-export const resultSummary = style({
+// The status line is a live region. With results showing, the list says everything, so only
+// assistive technology reads the count.
+export const statusHidden = style({
 	'@layer': {
 		components: {
-			paddingBlock: vars.space['12'],
-			paddingInline: vars.space['16'],
+			blockSize: '1px',
+			clipPath: 'inset(50%)',
+			inlineSize: '1px',
+			margin: '-1px',
+			overflow: 'hidden',
+			padding: 0,
+			position: 'absolute',
+			whiteSpace: 'nowrap',
 		},
 	},
 });
@@ -232,12 +268,20 @@ export const resultSummary = style({
 export const result = style({
 	'@layer': {
 		components: {
-			':hover': {
-				...interactionState('hover'),
-			},
+			alignItems: 'baseline',
+			borderRadius: vars.radius.control,
+			color: vars.color.foreground.primary,
+			columnGap: vars.space['8'],
+			display: 'flex',
+			fontSize: vars.font.label.fontSize,
+			lineHeight: vars.font.label.lineHeight,
+			outline: 'none',
+			paddingBlock: vars.space['8'],
+			paddingInline: vars.space['12'],
+			textDecoration: 'none',
 			selectors: {
-				'&[data-focused]': {
-					backgroundColor: vars.color.background.accent.subtle,
+				'&[data-hovered], &[data-focused]': {
+					backgroundColor: vars.color.background.neutral.subtle,
 				},
 				'&[data-focus-visible]': {
 					outlineColor: vars.color.focus,
@@ -246,25 +290,31 @@ export const result = style({
 					outlineWidth: '2px',
 				},
 			},
-			borderRadius: vars.radius.control,
-			color: vars.color.foreground.primary,
-			display: 'flex',
-			flexDirection: 'column',
-			fontSize: vars.font.label.fontSize,
-			gap: vars.space['4'],
-			lineHeight: vars.font.label.lineHeight,
-			paddingBlock: vars.space['12'],
-			paddingInline: vars.space['8'],
-			textDecoration: 'none',
 		},
 	},
 });
 
-// Nested rows move their block padding inside the rule so it runs unbroken between rows.
-export const nestedItem = style({
+// A page's rows sit together, with a gap above each page after the first.
+export const pageResult = style({
 	'@layer': {
 		components: {
-			paddingBlock: 0,
+			justifyContent: 'space-between',
+			marginBlockStart: vars.space['8'],
+			selectors: {
+				'&:first-child': {
+					marginBlockStart: 0,
+				},
+			},
+		},
+	},
+});
+
+export const hitResult = style({
+	'@layer': {
+		components: {
+			color: vars.color.foreground.secondary,
+			// Lines the hit's text up under the page title, past the row padding.
+			paddingInlineStart: vars.space['24'],
 		},
 	},
 });
@@ -273,6 +323,7 @@ export const pageTitle = style({
 	'@layer': {
 		components: {
 			fontWeight: vars.font.weight.emphasis,
+			minInlineSize: 0,
 		},
 	},
 });
@@ -282,8 +333,21 @@ export const breadcrumbs = style({
 		components: {
 			alignItems: 'center',
 			color: vars.color.foreground.secondary,
+			columnGap: vars.space['4'],
 			display: 'inline-flex',
-			gap: vars.space['4'],
+			flexShrink: 0,
+			fontSize: vars.font.caption.fontSize,
+			lineHeight: vars.font.caption.lineHeight,
+		},
+	},
+});
+
+export const breadcrumb = style({
+	'@layer': {
+		components: {
+			alignItems: 'center',
+			columnGap: vars.space['4'],
+			display: 'inline-flex',
 		},
 	},
 });
@@ -297,38 +361,53 @@ export const breadcrumbChevron = style({
 	},
 });
 
-export const nestedResult = style({
-	'@layer': {
-		components: {
-			borderInlineStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-			marginInlineStart: vars.space['8'],
-			paddingBlock: vars.space['8'],
-			paddingInlineStart: vars.space['12'],
-		},
-	},
-});
-
 export const headingHash = style({
 	'@layer': {
 		components: {
 			color: vars.color.foreground.secondary,
+			flexShrink: 0,
 			fontWeight: vars.font.weight.emphasis,
 		},
 	},
 });
 
-export const headingContent = style({
+export const hitTitle = style({
 	'@layer': {
 		components: {
-			fontWeight: vars.font.weight.emphasis,
+			minInlineSize: 0,
 		},
 	},
 });
 
-export const textContent = style({
+export const hitText = style({
 	'@layer': {
 		components: {
-			color: vars.color.foreground.secondary,
+			display: 'flex',
+			flexDirection: 'column',
+			gap: vars.space['4'],
+			minInlineSize: 0,
+		},
+	},
+});
+
+export const hitSection = style({
+	'@layer': {
+		components: {
+			color: vars.color.foreground.primary,
+			fontWeight: vars.font.weight.label,
+		},
+	},
+});
+
+// Two lines at most, so a long paragraph is a snippet, not a block.
+export const snippet = style({
+	'@layer': {
+		components: {
+			WebkitBoxOrient: 'vertical',
+			WebkitLineClamp: 2,
+			display: '-webkit-box',
+			overflow: 'hidden',
+			overflowWrap: 'anywhere',
 		},
 	},
 });
@@ -336,10 +415,10 @@ export const textContent = style({
 export const highlight = style({
 	'@layer': {
 		components: {
-			backgroundColor: 'transparent',
+			backgroundColor: vars.color.background.accent.subtle,
+			borderRadius: vars.radius.detail,
 			color: vars.color.foreground.primary,
-			textDecoration: 'underline',
-			textUnderlineOffset: '0.15em',
+			fontWeight: vars.font.weight.emphasis,
 		},
 	},
 });
@@ -350,6 +429,51 @@ export const empty = style({
 			paddingBlock: vars.space['24'],
 			paddingInline: vars.space['16'],
 			textAlign: 'center',
+		},
+	},
+});
+
+// The header's field-shaped trigger. It is a button that looks like the field it opens, with the
+// shortcut at its end.
+export const pill = style({
+	'@layer': {
+		components: {
+			alignItems: 'center',
+			backgroundColor: vars.color.background.surface.subdued,
+			border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
+			borderRadius: vars.radius.control,
+			color: vars.color.foreground.secondary,
+			columnGap: vars.space['8'],
+			cursor: 'default',
+			display: 'inline-flex',
+			fontSize: vars.font.label.fontSize,
+			inlineSize: '15rem',
+			lineHeight: vars.font.label.lineHeight,
+			minBlockSize: vars.controlSize['32'],
+			paddingInline: vars.space['12'],
+			selectors: {
+				'&[data-hovered]': {
+					borderColor: vars.color.border.control.hover,
+					color: vars.color.foreground.primary,
+				},
+			},
+		},
+	},
+});
+
+export const pillLabel = style({
+	'@layer': {
+		components: {
+			flex: 1,
+			textAlign: 'start',
+		},
+	},
+});
+
+export const pillKeys = style({
+	'@layer': {
+		components: {
+			flexShrink: 0,
 		},
 	},
 });

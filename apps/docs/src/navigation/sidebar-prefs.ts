@@ -1,8 +1,13 @@
 import {
 	applySidebarCollapsed,
 	parseIsSidebarCollapsed,
+	SIDEBAR_MOTION_ATTRIBUTE,
 	SIDEBAR_STORAGE_KEY,
 } from './sidebar-prefs-shared.js';
+
+/** A little longer than the shell's slide, so the attribute outlasts the animation. */
+const SIDEBAR_MOTION_MS = 400;
+let motionTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
  * Reads whether the docs sidebar is collapsed from `<html>`, where the head script applied the
@@ -24,6 +29,12 @@ export function writeIsSidebarCollapsed(isCollapsed: boolean) {
 	} catch {
 		// Storage can be unavailable, for example in some private windows.
 	}
+	// The attribute goes on in the same frame as the state it animates into.
+	document.documentElement.setAttribute(SIDEBAR_MOTION_ATTRIBUTE, '');
+	clearTimeout(motionTimer);
+	motionTimer = setTimeout(() => {
+		document.documentElement.removeAttribute(SIDEBAR_MOTION_ATTRIBUTE);
+	}, SIDEBAR_MOTION_MS);
 	applySidebarCollapsed(document.documentElement, isCollapsed);
 	emitChange();
 }

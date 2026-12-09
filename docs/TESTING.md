@@ -17,9 +17,11 @@ break consumers:
 Visual coverage is separate from behavioural coverage. A component can have a capture-only test file
 with no behaviour or axe tests.
 
-The docs site, the reference app, Squint, the playground, scaffolding, and workflow scripts have no
-tests. Type checks, lint, Knip, and the build cover them. Add a test only when a contract on this
-list, or a new one of the same weight, needs it. Do not add tests for coverage.
+The docs site's search logic has unit tests, because ranking and MDX stripping decide what a reader
+finds. The rest of the docs site, the reference app, Squint, the playground, scaffolding, and
+workflow scripts have no tests. Type checks, lint, Knip, and the build cover them. Add a test only
+when a contract on this list, or a new one of the same weight, needs it. Do not add tests for
+coverage.
 
 ## Test types
 
@@ -169,4 +171,6 @@ fixture copies.
 
 ## Docs
 
-Docs examples must type-check and build. They are not another test corpus.
+Docs examples must type-check and build. They are not another test corpus. The only docs tests are
+the Node unit tests for search in `apps/docs/src/components/search-*.test.ts`, run by
+`pnpm --filter docs test`.

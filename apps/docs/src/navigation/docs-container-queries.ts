@@ -26,8 +26,11 @@ export const DOCS_SHELL_CONTAINER = 'docs-shell';
 export const SITE_HEADER_ID = 'site-header';
 export const DOCS_SHELL_ID = 'docs-shell';
 
-/** The desktop header row measures about 37rem at its widest. Keep this above the row's width. */
+/** The desktop header row measures about 38rem at its widest. Keep this above the row's width. */
 const SITE_HEADER_DESKTOP_MIN: InlineSizeThreshold = { unit: 'rem', value: 40 };
+
+/** Room for the search field in the header, which makes the row about 52rem. */
+const SITE_HEADER_WIDE_MIN: InlineSizeThreshold = { unit: 'rem', value: 60 };
 
 /** In `rem` because the sidebar is, so a larger text size drops to the drawer sooner. */
 const DOCS_SIDEBAR_MIN: InlineSizeThreshold = { unit: 'rem', value: 64 };
@@ -55,10 +58,11 @@ export const siteHeaderDesktopMinInlineSize = namedAtLeast(
 	SITE_HEADER_DESKTOP_MIN,
 );
 
-/** The header's desktop threshold, for a container that must switch with it. */
-export function atLeastSiteHeaderDesktop(containerName: string) {
-	return namedAtLeast(containerName, SITE_HEADER_DESKTOP_MIN);
-}
+/** Wide enough for the header's search field, not just its icon. */
+export const siteHeaderWideMinInlineSize = namedAtLeast(
+	SITE_HEADER_CONTAINER,
+	SITE_HEADER_WIDE_MIN,
+);
 
 export const docsSidebarMinInlineSize = namedAtLeast(DOCS_SHELL_CONTAINER, DOCS_SIDEBAR_MIN);
 

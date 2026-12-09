@@ -40,7 +40,8 @@
 		"generate:scripts": "vp pack",
 		"generate:token-reference": "tsx scripts/generate-token-reference.ts",
 		"preview": "vp preview",
-		"start": "serve .output/public"
+		"start": "serve .output/public",
+		"test": "vp test run"
 	},
 	"dependencies": {
 		"@hookform/resolvers": "catalog:",

@@ -1,5 +1,5 @@
 import { vars } from '@luke-ui/react/theme';
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 
 export const root = style({
 	'@layer': {
@@ -16,10 +16,22 @@ export const root = style({
 export const controls = style({
 	'@layer': {
 		components: {
-			alignItems: 'center',
 			display: 'flex',
-			gap: vars.space['4'],
-			justifyContent: 'space-between',
+			flexDirection: 'column',
+			gap: vars.space['16'],
 		},
 	},
 });
+
+// Side by side when there is room. Each choice keeps a width of its own, so a narrow screen stacks.
+export const controlsInline = style({
+	'@layer': {
+		components: {
+			flexDirection: 'row',
+			flexWrap: 'wrap',
+			gap: vars.space['16'],
+		},
+	},
+});
+
+globalStyle(`${controlsInline} > *`, { flex: '1 1 14rem' });

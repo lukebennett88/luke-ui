@@ -1,62 +1,50 @@
 import { Button } from '@luke-ui/react/button';
-import { Code } from '@luke-ui/react/code';
 import { Icon } from '@luke-ui/react/icon';
 import { Kbd } from '@luke-ui/react/kbd';
-import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
 import { Text } from '@luke-ui/react/text';
-import { TextInputField } from '@luke-ui/react/text-input-field';
 import { cx } from '@luke-ui/react/utils';
 import { useRouter } from '@tanstack/react-router';
 import type { NavigateOptions } from '@tanstack/react-router';
-import type { SortedResult } from 'fumadocs-core/search';
-import { useDocsSearch } from 'fumadocs-core/search/client';
-import { staticClient } from 'fumadocs-core/search/client/orama-static';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { RouterProvider } from 'react-aria-components';
 import { Autocomplete } from 'react-aria-components/Autocomplete';
 import { Dialog } from 'react-aria-components/Dialog';
+import { Input } from 'react-aria-components/Input';
 import { Menu, MenuItem } from 'react-aria-components/Menu';
 import { Modal, ModalOverlay } from 'react-aria-components/Modal';
-import { TextContext } from 'react-aria-components/Text';
-import { create } from 'zbsearch';
-import { plainText } from './search-content.js';
+import { SearchField } from 'react-aria-components/SearchField';
+import { useDocsSearchResults } from './search-client.js';
+import { createSnippet, highlightMatches } from './search-content.js';
+import type { SnippetSegment } from './search-content.js';
+import type { SearchPageResult, SearchResultHit } from './search-ranking.js';
 import * as styles from './search.css.js';
-
-const client = staticClient({
-	initDB: () => create({ language: 'english', schema: { _: 'string' } }),
-});
 
 interface DocsSearchDialogProps {
 	isOpen: boolean;
 	onOpenChange: (isOpen: boolean) => void;
 }
 
-const MARK_OR_CODE_PATTERN = /(<mark>.*?<\/mark>|`[^`]*`)/gi;
-const MARK_PATTERN = /^<mark>(.*)<\/mark>$/i;
-const CODE_SPAN_PATTERN = /^`([^`]*)`$/;
 const EXTERNAL_URL_PATTERN = /^https?:\/\//;
 
 export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps) {
-	const { search, setSearch, query } = useDocsSearch({ client });
+	const [search, setSearch] = useState('');
+	const { results, status } = useDocsSearchResults(search);
 	const router = useRouter();
-	const results: Array<SortedResult> = (() => {
-		if (!search || query.isLoading || query.error || query.data === 'empty') return [];
-		return query.data ?? [];
-	})();
 	const hasResults = results.length > 0;
+	const rows = toRows(results);
 	const statusMessage: string = (() => {
-		if (query.error) return 'Search is unavailable.';
-		if (query.isLoading) return 'Searching…';
-		if (!search) return 'Type to search documentation.';
+		if (status === 'error') return 'Search is unavailable.';
+		if (status === 'loading') return 'Searching…';
+		if (status === 'idle') return 'Type to search the docs.';
 		if (!hasResults) return 'No results found.';
-		return `${results.length} ${results.length === 1 ? 'result' : 'results'}`;
+		return `${results.length} ${results.length === 1 ? 'page' : 'pages'}`;
 	})();
 
 	const close = useCallback(() => {
 		onOpenChange(false);
 		setSearch('');
-	}, [onOpenChange, setSearch]);
+	}, [onOpenChange]);
 
 	// A native `type="search"` input clears its own value on Escape before the dialog sees the key,
 	// so a capture listener is what closes the dialog in one press.
@@ -76,38 +64,32 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 		<div className={styles.panelFieldShell}>
 			<div className={styles.autocomplete}>
 				<Autocomplete inputValue={search} onInputChange={setSearch}>
-					<Lockup className={styles.inputRow} gap="space.12" railAlignment="center">
-						<LockupBody>
-							<TextInputField
-								aria-label="Search documentation"
-								autoComplete="off"
-								// Focus the search field when the modal opens.
-								// oxlint-disable-next-line jsx-a11y/no-autofocus
-								autoFocus
-								className={styles.field}
-								inputClassName={styles.input}
-								placeholder="Search documentation"
-								prefix={<Icon name="search" />}
-								size="small"
-								type="search"
-							/>
-						</LockupBody>
-						<LockupRail>
-							<Button
-								aria-label="Close search"
-								className={styles.close}
-								onPress={close}
-								prominence="low"
-								size="small"
-							>
-								<Kbd>Esc</Kbd>
-							</Button>
-						</LockupRail>
-					</Lockup>
+					<div className={styles.inputRow}>
+						<SearchField
+							aria-label="Search documentation"
+							autoComplete="off"
+							// Focus the search field when the modal opens.
+							// oxlint-disable-next-line jsx-a11y/no-autofocus
+							autoFocus
+							className={styles.field}
+						>
+							<Icon className={styles.searchIcon} name="search" />
+							<Input className={styles.input} placeholder="Search the docs" />
+						</SearchField>
+						<Button
+							aria-label="Close search"
+							className={styles.close}
+							onPress={close}
+							prominence="low"
+							size="small"
+						>
+							<Kbd>Esc</Kbd>
+						</Button>
+					</div>
 					<div className={styles.panelResultsRegion}>
 						{/* Static empty copy: embedding the query would re-announce on every keystroke. */}
 						<Text
-							className={hasResults ? styles.resultSummary : styles.empty}
+							className={hasResults ? styles.statusHidden : styles.empty}
 							color="secondary"
 							elementType="p"
 							role="status"
@@ -116,22 +98,22 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 							{statusMessage}
 						</Text>
 						<Menu aria-label="Search results" className={styles.results} onAction={close}>
-							{results.map((result) => (
+							{rows.map((row) => (
 								<MenuItem
-									className={
-										result.type === 'page' ? styles.result : cx(styles.result, styles.nestedItem)
-									}
-									href={result.url}
-									id={result.id}
-									key={result.id}
-									rel={isExternalUrl(result.url) ? 'noopener noreferrer' : undefined}
-									target={isExternalUrl(result.url) ? '_blank' : undefined}
-									textValue={plainText(result.content)}
+									className={cx(
+										styles.result,
+										row.kind === 'page' ? styles.pageResult : styles.hitResult,
+									)}
+									href={row.url}
+									id={row.id}
+									key={row.id}
+									textValue={row.textValue}
 								>
-									{/* Luke UI `Code` renders `Text`, which would claim MenuItem's label slot. */}
-									<TextContext value={null}>
-										<ResultBody result={result} />
-									</TextContext>
+									{row.kind === 'page' ? (
+										<PageResultBody page={row.page} query={search} />
+									) : (
+										<HitResultBody hit={row.hit} query={search} />
+									)}
 								</MenuItem>
 							))}
 						</Menu>
@@ -169,68 +151,78 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 	);
 }
 
-/**
- * Renders search-result content as safe React nodes. Search results are Markdown-ish strings that
- * may contain `<mark>` spans (highlighted matches) and backtick code spans, which can themselves
- * contain a `<mark>` span. Never uses `dangerouslySetInnerHTML`.
- */
-function renderContent(value: string): Array<ReactNode> {
-	return value.split(MARK_OR_CODE_PATTERN).flatMap((part, index): Array<ReactNode> => {
-		if (part === undefined) return [];
-		const markMatch = MARK_PATTERN.exec(part);
-		if (markMatch) {
-			return [
-				<mark className={styles.highlight} key={index}>
-					{plainText(markMatch[1] ?? '')}
-				</mark>,
-			];
+type ResultRow =
+	| { id: string; kind: 'page'; page: SearchPageResult; textValue: string; url: string }
+	| { hit: SearchResultHit; id: string; kind: 'hit'; textValue: string; url: string };
+
+/** Flattens pages and their hits into the menu's rows, each page followed by its hits. */
+function toRows(pages: ReadonlyArray<SearchPageResult>): Array<ResultRow> {
+	const rows: Array<ResultRow> = [];
+	for (const page of pages) {
+		rows.push({ id: page.id, kind: 'page', page, textValue: page.title, url: page.url });
+		for (const hit of page.hits) {
+			rows.push({ hit, id: hit.url + hit.text, kind: 'hit', textValue: hit.text, url: hit.url });
 		}
-		const codeMatch = CODE_SPAN_PATTERN.exec(part);
-		if (codeMatch) {
-			return [<Code key={index}>{renderContent(codeMatch[1] ?? '')}</Code>];
-		}
-		const text = plainText(part);
-		return text ? [text] : [];
-	});
+	}
+	return rows;
 }
 
-/** Renders one result's body, mirroring Fumadocs UI's page/heading/text layout and indentation. */
-function ResultBody({ result }: { result: SortedResult }) {
-	if (result.type === 'page') {
+/** Renders text segments, wrapping each match in a `<mark>`. Never uses `dangerouslySetInnerHTML`. */
+function renderSegments(segments: ReadonlyArray<SnippetSegment>): Array<ReactNode> {
+	return segments.map((segment, index) =>
+		segment.isMatch ? (
+			<mark className={styles.highlight} key={index}>
+				{segment.text}
+			</mark>
+		) : (
+			segment.text
+		),
+	);
+}
+
+/** A page: its title with the match highlighted, and where it sits in the docs. */
+function PageResultBody({ page, query }: { page: SearchPageResult; query: string }) {
+	return (
+		<>
+			<span className={styles.pageTitle}>
+				{renderSegments(highlightMatches(page.title, query))}
+			</span>
+			{page.breadcrumbs.length > 0 ? (
+				<span className={styles.breadcrumbs}>
+					{page.breadcrumbs.map((part, index) => (
+						<span className={styles.breadcrumb} key={part}>
+							{index > 0 ? (
+								<Icon className={styles.breadcrumbChevron} name="chevronRight" size="xsmall" />
+							) : null}
+							{part}
+						</span>
+					))}
+				</span>
+			) : null}
+		</>
+	);
+}
+
+/**
+ * A heading hit shows its text. A body hit shows the section it sits under and a short snippet
+ * around the match.
+ */
+function HitResultBody({ hit, query }: { hit: SearchResultHit; query: string }) {
+	if (hit.kind === 'heading') {
 		return (
 			<>
-				{result.breadcrumbs?.length ? (
-					<span className={styles.breadcrumbs}>
-						{result.breadcrumbs.map((part, index) => (
-							<span key={index}>
-								{index > 0 ? (
-									<Icon className={styles.breadcrumbChevron} name="chevronRight" size="xsmall" />
-								) : null}
-								{plainText(part)}
-							</span>
-						))}
-					</span>
-				) : null}
-				<Text className={styles.pageTitle} shouldInheritFont>
-					{renderContent(result.content)}
-				</Text>
+				<span aria-hidden="true" className={styles.headingHash}>
+					#
+				</span>
+				<span className={styles.hitTitle}>{renderSegments(highlightMatches(hit.text, query))}</span>
 			</>
 		);
 	}
 
 	return (
-		<span className={styles.nestedResult}>
-			{result.type === 'heading' ? (
-				<span aria-hidden="true" className={styles.headingHash}>
-					#{' '}
-				</span>
-			) : null}
-			<Text
-				className={result.type === 'heading' ? styles.headingContent : styles.textContent}
-				shouldInheritFont
-			>
-				{renderContent(result.content)}
-			</Text>
+		<span className={styles.hitText}>
+			{hit.section ? <span className={styles.hitSection}>{hit.section}</span> : null}
+			<span className={styles.snippet}>{renderSegments(createSnippet(hit.text, query))}</span>
 		</span>
 	);
 }

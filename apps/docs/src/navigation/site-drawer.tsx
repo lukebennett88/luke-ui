@@ -1,4 +1,3 @@
-import { Button } from '@luke-ui/react/button';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { useRouterState } from '@tanstack/react-router';
 import type { Root } from 'fumadocs-core/page-tree';
@@ -10,6 +9,7 @@ import { GithubMark } from '../components/github-mark.js';
 import { GITHUB_REPO_URL } from '../lib/github.js';
 import { useIsDocsSidebarLayout, useIsSiteHeaderDesktop } from './docs-container-queries.js';
 import { DocsNav, DocsNavLink } from './docs-nav.js';
+import { MenuIcon } from './menu-icon.js';
 import { getActiveSiteDestination, siteDestinations } from './site-destinations.js';
 import * as styles from './site-drawer.css.js';
 
@@ -33,9 +33,13 @@ export function SiteDrawer({ className, tree }: { className?: string; tree?: Roo
 
 	return (
 		<DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-			<Button className={className} prominence="low" size="medium">
-				Menu
-			</Button>
+			<IconButton
+				aria-label="Menu"
+				className={className}
+				icon={<MenuIcon />}
+				prominence="low"
+				size="medium"
+			/>
 			<ModalOverlay className={styles.overlay} isDismissable>
 				<Modal className={styles.modal}>
 					<Dialog aria-labelledby={titleId} className={styles.dialog}>
