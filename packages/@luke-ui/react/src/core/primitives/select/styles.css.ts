@@ -4,8 +4,8 @@ import { iconSizeVars } from '../../icon/icon-sizing.js';
 import { FIELD_CONTROL_ICON_SIZE } from '../../sizing/control-size.js';
 import { focusRing } from '../../styles/focus-ring.js';
 import { descendantDisabledSelector } from '../../styles/input-states.js';
-import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { recipe } from '../../styles/recipe.js';
+import type { SlottedConfigInput } from '../../styles/recipe.js';
 
 const notDisabled = ':not([data-disabled="true"])';
 const rootInvalid = `[data-invalid="true"] &${notDisabled}`;

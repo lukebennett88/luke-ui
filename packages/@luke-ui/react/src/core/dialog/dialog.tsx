@@ -6,8 +6,8 @@ import type { DialogOpenStateProps } from './open-state-props.js';
 import { PendingCloseSlot } from './pending-close-slot.js';
 import { DialogContent } from './primitive/content.js';
 import { DialogHeader } from './primitive/header.js';
-import type { DialogOverlayProps } from './primitive/overlay.js';
 import { DialogOverlay } from './primitive/overlay.js';
+import type { DialogOverlayProps } from './primitive/overlay.js';
 import { DialogSurface } from './primitive/surface.js';
 
 interface _DialogProps {

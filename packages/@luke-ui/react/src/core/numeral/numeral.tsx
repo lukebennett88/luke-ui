@@ -1,7 +1,7 @@
 import { useLocale } from 'react-aria-components/I18nProvider';
 import { useIsWithinHeading } from '../heading/heading-context.js';
-import type { TextElementProps, TextProps } from '../text/text.js';
 import { Text } from '../text/text.js';
+import type { TextElementProps, TextProps } from '../text/text.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
 

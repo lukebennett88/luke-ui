@@ -6,13 +6,13 @@ import {
 	normalizeErrorMessage,
 } from '../primitives/field/is-invalid-from-error-message.js';
 import type { NecessityIndicator } from '../primitives/field/necessity-context.js';
-import type { SwitchRootProps } from '../primitives/switch/switch.js';
 import {
 	SwitchControl,
 	SwitchLabel,
 	SwitchRoot,
 	SwitchThumb,
 } from '../primitives/switch/switch.js';
+import type { SwitchRootProps } from '../primitives/switch/switch.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
 

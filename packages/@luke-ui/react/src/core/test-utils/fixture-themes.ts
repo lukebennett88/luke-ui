@@ -1,6 +1,6 @@
 import { getThemeClassName } from '@luke-ui/react/theme';
-import type { ThemeInput } from '@luke-ui/react/theme/compiler';
 import { defineTheme } from '@luke-ui/react/theme/compiler';
+import type { ThemeInput } from '@luke-ui/react/theme/compiler';
 import { chromaticTheme } from '../../theme/__fixtures__/chromatic.js';
 import { paperTheme } from '../../theme/__fixtures__/paper.js';
 import { tactileTheme } from '../../theme/__fixtures__/tactile.js';

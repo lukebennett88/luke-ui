@@ -12,8 +12,8 @@ import {
 	pressed,
 } from '../../primitives/field/choice-control.css.js';
 import type { RecipeSelection } from '../../styles/recipe-types.js';
-import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { recipe } from '../../styles/recipe.js';
+import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { CHECKBOX_GLYPH_SIZE } from '../checkbox-sizing.js';
 
 const checkboxGlyphSize = createVar();

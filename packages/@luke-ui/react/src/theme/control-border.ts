@@ -2,7 +2,6 @@
  * Solves `color.border.control.{rest,hover,pressed}`, the contrast boundary for form controls.
  */
 
-import type { Oklch } from './color.js';
 import {
 	compositeEncodedSrgb,
 	contrastRatio,
@@ -10,6 +9,7 @@ import {
 	gamutMapOklch,
 	parseColor,
 } from './color.js';
+import type { Oklch } from './color.js';
 import {
 	CONTROL_BORDER_HOVER_STRENGTH,
 	CONTROL_BORDER_PRESSED_STRENGTH,
@@ -17,8 +17,8 @@ import {
 	UI_RATIO,
 } from './contrast-policy.js';
 import { lightnessCandidates } from './lightness-candidates.js';
-import type { ScaleFamily } from './scale.js';
 import { FAMILY_RUNG } from './scale.js';
+import type { ScaleFamily } from './scale.js';
 
 type ColorMode = 'light' | 'dark';
 

@@ -1,7 +1,7 @@
 import { vars } from '@luke-ui/react/theme';
 import { interactionState } from '@luke-ui/react/utils';
-import type { ComplexStyleRule } from '@vanilla-extract/css';
 import { globalStyle, style } from '@vanilla-extract/css';
+import type { ComplexStyleRule } from '@vanilla-extract/css';
 import { overlayMotion } from '../lib/overlay-motion.js';
 
 const panelResultsEnter = `max-block-size ${vars.motion.enter.duration} ${vars.motion.enter.easing}, opacity ${vars.motion.enter.duration} ${vars.motion.enter.easing}`;

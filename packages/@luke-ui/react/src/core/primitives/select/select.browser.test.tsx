@@ -1,5 +1,4 @@
 import { Field } from '@luke-ui/react/primitives/field';
-import type { SelectRootProps } from '@luke-ui/react/primitives/select';
 import {
 	SelectIndicator,
 	SelectItem,
@@ -9,6 +8,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from '@luke-ui/react/primitives/select';
+import type { SelectRootProps } from '@luke-ui/react/primitives/select';
 import type { ReactNode } from 'react';
 import { test } from 'vite-plus/test';
 import { render, visualAppearances } from '../../test-utils/render.js';

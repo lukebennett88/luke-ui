@@ -1,7 +1,7 @@
 import { Box } from '@luke-ui/react/box';
 import type { Root } from 'fumadocs-core/page-tree';
-import type { ReactNode } from 'react';
 import { useSyncExternalStore } from 'react';
+import type { ReactNode } from 'react';
 import { DOCS_SHELL_ID } from './docs-container-queries.js';
 import { DocsNav } from './docs-nav.js';
 import * as styles from './docs-shell.css.js';

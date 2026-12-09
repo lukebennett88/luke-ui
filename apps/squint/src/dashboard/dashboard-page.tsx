@@ -6,19 +6,19 @@ import { Link } from '@luke-ui/react/link';
 import { LoadingSpinner } from '@luke-ui/react/loading-spinner';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
-import type { ReactNode } from 'react';
 import { Suspense, use, useId } from 'react';
+import type { ReactNode } from 'react';
 import { AppHeader } from '../app-header.js';
 import { dataUrlTemplate, isLocalSourceAvailable, pullRequestUrl } from '../config.js';
 import { loadReport } from '../report/load-report.js';
 import { ReviewStatusLabel } from '../review/review-status-label.js';
 import { REVIEW_STATUSES } from '../review/review-status.js';
 import * as styles from './dashboard.css.js';
-import type { PullRequest, PullRequestsResult } from './open-pull-requests.js';
 import { loadOpenPullRequests } from './open-pull-requests.js';
+import type { PullRequest, PullRequestsResult } from './open-pull-requests.js';
 import { orderByReview } from './pull-status.js';
-import type { ReportState } from './report-state.js';
 import { reportState } from './report-state.js';
+import type { ReportState } from './report-state.js';
 
 const STATE_LABELS = {
 	'no-differences': 'No visual changes',

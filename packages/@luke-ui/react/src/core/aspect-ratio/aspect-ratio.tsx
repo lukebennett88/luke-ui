@@ -1,7 +1,7 @@
 import type { JSX } from 'react';
 import { Box, omitUnsupportedSprinklesProps } from '../box/box.js';
-import type { LayoutProps } from '../styles/layout-props.js';
 import { layoutProperties } from '../styles/layout-props.js';
+import type { LayoutProps } from '../styles/layout-props.js';
 import type { BoxLikeElementProps, BoxLikeRenderProps } from '../types/box-like-props.js';
 import type { Prettify } from '../types/prettify.js';
 import { aspectRatioRecipe } from './recipe.css.js';

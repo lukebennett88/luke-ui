@@ -1,11 +1,11 @@
 import type { JSX } from 'react';
-import type {
-	ListBoxItemProps as RacListBoxItemProps,
-	ListBoxLoadMoreItemProps as RacListBoxLoadMoreItemProps,
-} from 'react-aria-components/ComboBox';
 import {
 	ListBoxItem as RacListBoxItem,
 	ListBoxLoadMoreItem as RacListBoxLoadMoreItem,
+} from 'react-aria-components/ComboBox';
+import type {
+	ListBoxItemProps as RacListBoxItemProps,
+	ListBoxLoadMoreItemProps as RacListBoxLoadMoreItemProps,
 } from 'react-aria-components/ComboBox';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { cx } from '../../../shared/utils/utils.js';

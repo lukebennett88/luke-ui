@@ -1,7 +1,7 @@
-import type { JSX, Ref } from 'react';
 import { useRef } from 'react';
-import type { Key, ComboBoxProps as RacComboBoxProps } from 'react-aria-components/ComboBox';
+import type { JSX, Ref } from 'react';
 import { ComboBoxContext, ComboBox as RacComboBox } from 'react-aria-components/ComboBox';
+import type { Key, ComboBoxProps as RacComboBoxProps } from 'react-aria-components/ComboBox';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useSlottedContext } from 'react-aria-components/slots';
 import { FieldStateContext } from '../../primitives/field/label.js';
@@ -11,8 +11,8 @@ import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
 import { ComboboxInputGroupContext } from './input-group-context.js';
 import { ComboboxSizeProvider } from './size-context.js';
-import type { ComboboxSize } from './styles.css.js';
 import { comboboxRecipe } from './styles.css.js';
+import type { ComboboxSize } from './styles.css.js';
 import { ComboboxValidationProvider } from './validation-context.js';
 
 export type { ComboboxSize };

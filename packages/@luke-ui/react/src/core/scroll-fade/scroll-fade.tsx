@@ -1,10 +1,10 @@
 import { useObjectRef } from '@react-aria/utils';
-import type { JSX } from 'react';
 import { useLayoutEffect, useState } from 'react';
+import type { JSX } from 'react';
 import { cx } from '../../shared/utils/utils.js';
 import { Box, omitUnsupportedSprinklesProps } from '../box/box.js';
-import type { LayoutProps } from '../styles/layout-props.js';
 import { layoutProperties } from '../styles/layout-props.js';
+import type { LayoutProps } from '../styles/layout-props.js';
 import type { RequiredAccessibleName } from '../types/accessible-name.js';
 import type { BoxLikeElementProps } from '../types/box-like-props.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';

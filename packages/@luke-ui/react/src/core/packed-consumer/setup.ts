@@ -14,7 +14,6 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import type { TestProject } from 'vite-plus/test/node';
-import type { Consumer, ConsumerFixture, PackedPackage } from './environment.js';
 import {
 	MINIMUM_TYPESCRIPT,
 	measureBundle,
@@ -23,6 +22,7 @@ import {
 	run,
 	scopeRoot,
 } from './environment.js';
+import type { Consumer, ConsumerFixture, PackedPackage } from './environment.js';
 import { DEFINE_THEME_ENTRY, reactFixture } from './react-fixture.js';
 import { themeFixture } from './theme-fixture.js';
 

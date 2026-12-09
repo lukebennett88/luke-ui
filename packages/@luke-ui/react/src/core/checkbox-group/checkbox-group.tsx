@@ -1,6 +1,6 @@
 import type { JSX, ReactNode, Ref } from 'react';
-import type { CheckboxGroupProps as RacCheckboxGroupProps } from 'react-aria-components/CheckboxGroup';
 import { CheckboxGroup as RacCheckboxGroup } from 'react-aria-components/CheckboxGroup';
+import type { CheckboxGroupProps as RacCheckboxGroupProps } from 'react-aria-components/CheckboxGroup';
 import type { FieldAccessibleNameProps } from '../primitives/field/field.js';
 import { FieldGroupLayout } from '../primitives/field/group.js';
 import {

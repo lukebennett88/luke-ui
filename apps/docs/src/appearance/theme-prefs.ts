@@ -1,12 +1,12 @@
 import { themeClassName as paperThemeClassName } from '@luke-ui/theme-paper';
 import { themeClassName as tactileThemeClassName } from '@luke-ui/theme-tactile';
-import type { ColorModePreference, ThemeIdentity, ThemePrefs } from './theme-prefs-shared.js';
 import {
 	applyThemePrefs,
 	COLOR_MODE_STORAGE_KEY,
 	parseThemePrefs,
 	THEME_IDENTITY_STORAGE_KEY,
 } from './theme-prefs-shared.js';
+import type { ColorModePreference, ThemeIdentity, ThemePrefs } from './theme-prefs-shared.js';
 
 type ColorMode = 'light' | 'dark';
 

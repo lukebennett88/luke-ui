@@ -1,8 +1,8 @@
 import { useObjectRef } from '@react-aria/utils';
-import type { JSX, Ref } from 'react';
 import { useContext, useEffect } from 'react';
-import type { InputProps as RacInputProps } from 'react-aria-components/ComboBox';
+import type { JSX, Ref } from 'react';
 import { ComboBoxStateContext, Input as RacInput } from 'react-aria-components/ComboBox';
+import type { InputProps as RacInputProps } from 'react-aria-components/ComboBox';
 import { InputContext } from 'react-aria-components/Input';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useSlottedContext } from 'react-aria-components/slots';

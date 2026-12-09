@@ -1,6 +1,6 @@
 import type { JSX, Ref } from 'react';
-import type { ButtonProps as RacButtonProps } from 'react-aria-components/Button';
 import { Button as RacButton } from 'react-aria-components/Button';
+import type { ButtonProps as RacButtonProps } from 'react-aria-components/Button';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import type { ButtonPresentationProps } from '../../action-presentation.js';
 import { useControlSize } from '../../sizing/control-size-context.js';

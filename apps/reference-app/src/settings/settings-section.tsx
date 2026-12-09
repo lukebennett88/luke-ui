@@ -1,8 +1,8 @@
 import { Box } from '@luke-ui/react/box';
 import { Heading } from '@luke-ui/react/heading';
 import { Stack } from '@luke-ui/react/stack';
-import type { TextProps } from '@luke-ui/react/text';
 import { Text } from '@luke-ui/react/text';
+import type { TextProps } from '@luke-ui/react/text';
 import type { ReactNode } from 'react';
 import * as styles from './settings.css.js';
 

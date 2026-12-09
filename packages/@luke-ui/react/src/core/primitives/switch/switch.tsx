@@ -1,14 +1,14 @@
-import type { ComponentProps, JSX, Ref } from 'react';
 import { useId } from 'react';
+import type { ComponentProps, JSX, Ref } from 'react';
 import { SwitchFieldContext } from 'react-aria-components';
 import { LabelContext } from 'react-aria-components/Label';
-import type {
-	SwitchButtonProps as RacSwitchButtonProps,
-	SwitchFieldProps as RacSwitchFieldProps,
-} from 'react-aria-components/Switch';
 import {
 	SwitchButton as RacSwitchButton,
 	SwitchField as RacSwitchField,
+} from 'react-aria-components/Switch';
+import type {
+	SwitchButtonProps as RacSwitchButtonProps,
+	SwitchFieldProps as RacSwitchFieldProps,
 } from 'react-aria-components/Switch';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useSlottedContext } from 'react-aria-components/slots';
@@ -18,8 +18,8 @@ import type { Prettify } from '../../types/prettify.js';
 import { FieldStateContext } from '../field/label.js';
 import { fieldRecipe } from '../field/recipe.css.js';
 import { rootIdProps } from '../root-id.js';
-import type { SwitchRecipeVariants } from './styles.css.js';
 import { switchRecipe } from './styles.css.js';
+import type { SwitchRecipeVariants } from './styles.css.js';
 
 type _SwitchRootOmit = DistributiveOmit<
 	RacSwitchFieldProps,

@@ -1,6 +1,6 @@
 import { vars } from '@luke-ui/react/theme';
-import type { ThemeToken } from '../generated/token-reference.generated.js';
 import { themeTokens } from '../generated/token-reference.generated.js';
+import type { ThemeToken } from '../generated/token-reference.generated.js';
 
 /*
  * The token contract as a grammar: which names exist and how their segments combine. The token

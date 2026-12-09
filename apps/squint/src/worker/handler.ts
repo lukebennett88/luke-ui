@@ -1,11 +1,11 @@
 import type { Context } from './access.js';
 import { callback, login, logout, session } from './auth.js';
-import type { Env } from './config.js';
 import { readConfig } from './config.js';
+import type { Env } from './config.js';
 import { decide } from './decide.js';
 import { getReview } from './get-review.js';
-import type { Deps } from './github.js';
 import { createGitHubApp } from './github.js';
+import type { Deps } from './github.js';
 import { ApiError, errorResponse } from './http.js';
 import { listPulls, PULLS_PATH } from './list-pulls.js';
 

@@ -1,7 +1,7 @@
 import * as z from 'zod';
 import { positiveIntegerSchema } from '../api/contract.js';
-import type { Context } from './access.js';
 import { installationFetch } from './access.js';
+import type { Context } from './access.js';
 import { readGitHubJson, upstream } from './github.js';
 import { COMMENT_MARKER, rewriteCommentStatus } from './review.js';
 

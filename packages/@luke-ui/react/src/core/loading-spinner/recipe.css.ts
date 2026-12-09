@@ -1,8 +1,8 @@
 import { keyframes } from '@vanilla-extract/css';
 import { contextualIconBox, iconSizeVariants } from '../icon/recipe.css.js';
 import type { RecipeSelection } from '../styles/recipe-types.js';
-import type { SlottedConfigInput } from '../styles/recipe.js';
 import { recipe } from '../styles/recipe.js';
+import type { SlottedConfigInput } from '../styles/recipe.js';
 import { spinnerOverlayBase } from '../styles/spinner-overlay.js';
 import { contextualForeground } from '../styles/surface.js';
 

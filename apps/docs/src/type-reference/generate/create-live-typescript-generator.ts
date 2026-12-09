@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createGenerator, createProject, generateHash } from 'fumadocs-typescript';
 import type {
 	Cache,
 	GeneratedDoc,
@@ -7,7 +8,6 @@ import type {
 	GeneratorOptions,
 	Project,
 } from 'fumadocs-typescript';
-import { createGenerator, createProject, generateHash } from 'fumadocs-typescript';
 import { readFile } from 'node:fs/promises';
 import {
 	collectTypescriptSourceGraph,

@@ -11,19 +11,19 @@
  * into the mode value record `buildModeColors` produces.
  */
 
-import type { Oklch } from './color.js';
 import { formatOklch } from './color.js';
+import type { Oklch } from './color.js';
 import type { ModePath } from './contract.js';
 import { SEMANTIC_ROLES } from './contrast-policy.js';
 import type { ControlBorderStates } from './control-border.js';
 import { pathEntry, pathRecord } from './path-record.js';
-import type { FamilyRole, ScaleFamily } from './scale.js';
 import {
 	FAMILY_RUNG,
 	INTERACTION_HOVER_STRENGTH,
 	INTERACTION_PRESSED_STRENGTH,
 	mixInteractionState,
 } from './scale.js';
+import type { FamilyRole, ScaleFamily } from './scale.js';
 import type { GeneratedSurfaces } from './surfaces.js';
 
 /** Every generated colour contract leaf's CSS value, keyed by its dotted path. */

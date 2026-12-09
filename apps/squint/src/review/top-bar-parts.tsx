@@ -5,8 +5,8 @@ import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import type { DiffRegion } from './diff-regions.js';
-import type { Zoom } from './review-params.js';
 import { stepZoom } from './review-params.js';
+import type { Zoom } from './review-params.js';
 import * as styles from './review.css.js';
 
 export const SidebarIcon = createIcon({

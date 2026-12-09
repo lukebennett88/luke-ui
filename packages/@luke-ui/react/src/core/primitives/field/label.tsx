@@ -1,11 +1,11 @@
-import type { JSX } from 'react';
 import { createContext, use } from 'react';
-import type { LabelProps as RacLabelProps } from 'react-aria-components/Label';
+import type { JSX } from 'react';
 import { Label as RacLabel } from 'react-aria-components/Label';
+import type { LabelProps as RacLabelProps } from 'react-aria-components/Label';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
-import type { NecessityIndicator } from './necessity-context.js';
 import { FormNecessityContext } from './necessity-context.js';
+import type { NecessityIndicator } from './necessity-context.js';
 import { fieldRecipe } from './recipe.css.js';
 
 interface FieldState {

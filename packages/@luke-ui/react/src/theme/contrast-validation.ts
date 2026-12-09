@@ -4,8 +4,8 @@
  * which also keeps `build-theme.ts` and its own validation step from importing each other.
  */
 
-import type { Oklch } from './color.js';
 import { contrastRatio, parseColor } from './color.js';
+import type { Oklch } from './color.js';
 import { SEMANTIC_ROLES, TEXT_RATIO, UI_RATIO } from './contrast-policy.js';
 import type { ContrastCheck } from './diagnostics.js';
 import type { FocusOrigin } from './foundation.js';

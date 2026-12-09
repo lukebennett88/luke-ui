@@ -1,7 +1,7 @@
-import type { JSX, ReactNode, Ref, RefObject } from 'react';
 import { useState } from 'react';
-import type { DialogProps } from 'react-aria-components/Dialog';
+import type { JSX, ReactNode, Ref, RefObject } from 'react';
 import { Dialog, OverlayTriggerStateContext } from 'react-aria-components/Dialog';
+import type { DialogProps } from 'react-aria-components/Dialog';
 import { Modal, ModalOverlay } from 'react-aria-components/Modal';
 import { mobileDialog, mobileModal, mobileOverlay } from './mobile-overlay.css.js';
 import { copyScopeColorMode } from './scope-color-mode.js';

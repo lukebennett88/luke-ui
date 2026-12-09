@@ -1,8 +1,8 @@
-import type { ComplexStyleRule } from '@vanilla-extract/css';
 import { createVar } from '@vanilla-extract/css';
+import type { ComplexStyleRule } from '@vanilla-extract/css';
 import { vars } from '../../theme/contract.css.js';
-import type { FontWeightRole, TypeStyle } from '../../theme/type-styles.js';
 import { typeStyles } from '../../theme/type-styles.js';
+import type { FontWeightRole, TypeStyle } from '../../theme/type-styles.js';
 import { globalStyleInLayer, style } from '../styles/layered-style.css.js';
 import type { RecipeSelection } from '../styles/recipe-types.js';
 import { recipe } from '../styles/recipe.js';

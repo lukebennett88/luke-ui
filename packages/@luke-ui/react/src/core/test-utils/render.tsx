@@ -1,14 +1,14 @@
 /// <reference types="vite/client" />
 
 import '@luke-ui/react/stylesheet.css';
-import type { ReactNode } from 'react';
 import { act } from 'react';
-import type { Root } from 'react-dom/client';
+import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { Locator } from 'vite-plus/test/context';
+import type { Root } from 'react-dom/client';
 import { page, userEvent } from 'vite-plus/test/context';
-import type { FixtureThemeName } from './fixture-themes.js';
+import type { Locator } from 'vite-plus/test/context';
 import { fixtureThemeClassName } from './fixture-themes.js';
+import type { FixtureThemeName } from './fixture-themes.js';
 import {
 	getAppliedIdentityClassName,
 	setAppliedIdentityClassName,

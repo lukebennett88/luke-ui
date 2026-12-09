@@ -1,5 +1,5 @@
-import type { NavigateOptions } from '@tanstack/react-router';
 import { useRouter, useRouterState } from '@tanstack/react-router';
+import type { NavigateOptions } from '@tanstack/react-router';
 import { useCallback } from 'react';
 
 /** The current query string. Re-renders on navigation, back, and forward. */

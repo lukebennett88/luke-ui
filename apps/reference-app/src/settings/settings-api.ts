@@ -1,9 +1,9 @@
-import type { Preferences } from './preferences/schema.js';
 import { preferenceUpdateSchema } from './preferences/schema.js';
-import type { ProfileUpdate } from './profile/schema.js';
+import type { Preferences } from './preferences/schema.js';
 import { profileUpdateSchema } from './profile/schema.js';
-import type { Settings } from './schemas.js';
+import type { ProfileUpdate } from './profile/schema.js';
 import { DEFAULT_SETTINGS, settingsSchema } from './schemas.js';
+import type { Settings } from './schemas.js';
 
 const STORAGE_KEY = 'reference-app.settings';
 

@@ -1,10 +1,10 @@
 import * as z from 'zod';
 import type { Config } from './config.js';
-import type { Deps, GitHubApp } from './github.js';
 import { githubFetch, readGitHubJson } from './github.js';
+import type { Deps, GitHubApp } from './github.js';
 import { ApiError } from './http.js';
-import type { Session } from './session.js';
 import { readCookie, SESSION_COOKIE, sessionSchema, verifyToken } from './session.js';
+import type { Session } from './session.js';
 
 /** One request, with the configuration and dependencies its route needs. */
 export interface Context {

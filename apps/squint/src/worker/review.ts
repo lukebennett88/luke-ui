@@ -1,6 +1,6 @@
 import * as z from 'zod';
-import type { Decision, Review } from '../api/contract.js';
 import { positiveIntegerSchema, reviewSchema, shaSchema } from '../api/contract.js';
+import type { Decision, Review } from '../api/contract.js';
 
 /** The check run's name. One per head commit, written by the publish workflow. */
 export const CHECK_NAME = 'visual-review';

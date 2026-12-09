@@ -1,6 +1,6 @@
 import type { JSX, ReactNode, Ref } from 'react';
-import type { LinkProps as RacLinkProps } from 'react-aria-components/Link';
 import { Link as RacLink } from 'react-aria-components/Link';
+import type { LinkProps as RacLinkProps } from 'react-aria-components/Link';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { cx } from '../../shared/utils/utils.js';
 import type { LinkPresentationProps } from '../action-presentation.js';

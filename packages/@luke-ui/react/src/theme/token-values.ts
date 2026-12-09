@@ -12,8 +12,8 @@ import { FONT_METRIC_SCALE } from './font-metric-scale.js';
 import { literalScale } from './literal-scale.js';
 import { MOTION_DURATION_SCALE } from './motion.js';
 import { pathEntry, pathRecord } from './path-record.js';
-import type { TypeStyle } from './type-styles.js';
 import { typeStyleMetricStep, typeStyles } from './type-styles.js';
+import type { TypeStyle } from './type-styles.js';
 
 const controlSizeScale = literalScale('', [32, 40] as const);
 

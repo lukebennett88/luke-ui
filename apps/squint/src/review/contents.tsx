@@ -12,14 +12,14 @@ import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { TextInputField } from '@luke-ui/react/text-input-field';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
-import type { RefObject } from 'react';
 import { useEffect, useRef } from 'react';
+import type { RefObject } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import type { Capture } from '../report/schema.js';
 import * as styles from './contents.css.js';
 import type { Example } from './examples.js';
-import type { StatusFilter } from './review-params.js';
 import { STATUS_FILTERS, STATUS_LABELS } from './review-params.js';
+import type { StatusFilter } from './review-params.js';
 import { touchTarget } from './review.css.js';
 import type { SeenState } from './seen-store.js';
 

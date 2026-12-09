@@ -1,5 +1,5 @@
-import type { BoxProps } from '@luke-ui/react/box';
 import { Box } from '@luke-ui/react/box';
+import type { BoxProps } from '@luke-ui/react/box';
 import { Heading } from '@luke-ui/react/heading';
 import { Link } from '@luke-ui/react/link';
 import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
@@ -8,8 +8,8 @@ import { cx } from '@luke-ui/react/utils';
 import { useRouterState } from '@tanstack/react-router';
 import { fallbackVar } from '@vanilla-extract/css';
 import type { Folder, Node, Root, Separator } from 'fumadocs-core/page-tree';
-import type { ReactNode } from 'react';
 import { useId } from 'react';
+import type { ReactNode } from 'react';
 import { DocsLink } from '../components/docs-link.js';
 import { plainList } from '../styles/plain-list.css.js';
 import * as styles from './docs-shell.css.js';

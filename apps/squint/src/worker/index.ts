@@ -2,8 +2,8 @@
 // in advanced mode for the `/api/*` routes in `dist/_routes.json`. Everything else is static.
 import type { Env } from './config.js';
 import type { ResponseCache } from './github.js';
-import type { ExecutionContext } from './handler.js';
 import { createHandler } from './handler.js';
+import type { ExecutionContext } from './handler.js';
 
 /** Cloudflare's `caches`, which adds the zone's default cache to the standard `CacheStorage`. */
 interface CloudflareCacheStorage {

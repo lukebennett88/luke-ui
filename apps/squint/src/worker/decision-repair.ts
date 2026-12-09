@@ -1,8 +1,7 @@
-import type { Context } from './access.js';
 import { installationFetch } from './access.js';
+import type { Context } from './access.js';
 import { readGitHubJson, upstream } from './github.js';
 import { ApiError } from './http.js';
-import type { RestCheckRun } from './repo-reads.js';
 import {
 	isBaseline,
 	isComparison,
@@ -10,7 +9,7 @@ import {
 	latestComparison,
 	restCheckRunSchema,
 } from './repo-reads.js';
-import type { ExternalId } from './review.js';
+import type { RestCheckRun } from './repo-reads.js';
 import {
 	COMPARING_STATUS,
 	historyEntry,
@@ -20,6 +19,7 @@ import {
 	sameExternalId,
 	statusLine,
 } from './review.js';
+import type { ExternalId } from './review.js';
 import type { CommentStatus } from './sticky-comment.js';
 
 const NEEDS_REVIEW_STATUS = 'Needs review';

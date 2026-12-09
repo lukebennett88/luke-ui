@@ -1,7 +1,7 @@
 import { mergeRefs } from '@react-aria/utils';
 import type { JSX, Ref } from 'react';
-import type { GroupProps as RacGroupProps } from 'react-aria-components/Group';
 import { Group as RacGroup } from 'react-aria-components/Group';
+import type { GroupProps as RacGroupProps } from 'react-aria-components/Group';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';

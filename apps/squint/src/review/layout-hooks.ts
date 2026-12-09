@@ -1,6 +1,6 @@
 import { breakpoints } from '@luke-ui/react/theme';
-import type { RefObject } from 'react';
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import type { RefObject } from 'react';
 
 /** Below this width the review is the phone layout: sheets and full-bleed captures. */
 export function useIsCompact(): boolean {

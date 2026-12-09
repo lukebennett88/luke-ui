@@ -1,7 +1,7 @@
 import type { CustomIconProps } from '@luke-ui/react/icon';
 import { cx } from '@luke-ui/react/utils';
-import type { ComponentProps, ComponentType, PropsWithChildren } from 'react';
 import { useSyncExternalStore } from 'react';
+import type { ComponentProps, ComponentType, PropsWithChildren } from 'react';
 import { MoonIcon, SunIcon } from '../components/docs-icons.js';
 import {
 	IconToggleButtonGroup,

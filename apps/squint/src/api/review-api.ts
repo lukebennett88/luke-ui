@@ -1,5 +1,4 @@
 import * as z from 'zod';
-import type { DecisionRequest, ErrorCode } from './contract.js';
 import {
 	errorBodySchema,
 	errorCodeSchema,
@@ -10,6 +9,7 @@ import {
 	signedInSchema,
 	signedOutSchema,
 } from './contract.js';
+import type { DecisionRequest, ErrorCode } from './contract.js';
 
 const JSON_MEDIA_TYPE_PATTERN = /^application\/json\b/i;
 

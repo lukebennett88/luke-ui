@@ -1,5 +1,5 @@
-import type { CSSProperties, DOMAttributes } from 'react';
 import { useState } from 'react';
+import type { CSSProperties, DOMAttributes } from 'react';
 import { useFocusWithin } from 'react-aria/useFocusWithin';
 import { visuallyHiddenStyle } from './visually-hidden-style.js';
 

@@ -1,8 +1,8 @@
 import { typedEntries } from '../shared/utils/utils.js';
 import { SEMANTIC_ROLES } from './contrast-policy.js';
 import { literalScale } from './literal-scale.js';
-import type { TypeStyle } from './type-styles.js';
 import { typeStyles } from './type-styles.js';
+import type { TypeStyle } from './type-styles.js';
 
 /**
  * Gives all six semantic roles the same contract shape, so a role can never be added to one visual

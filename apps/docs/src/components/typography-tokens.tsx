@@ -6,11 +6,11 @@ import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import type { ThemeToken } from '../generated/token-reference.generated.js';
-import type { TokenSections } from '../lib/token-grammar.js';
 import { tokenSections } from '../lib/token-grammar.js';
+import type { TokenSections } from '../lib/token-grammar.js';
 import { tokenRowId } from '../lib/token-navigation.js';
-import type { ClipboardFeedbackStatus } from '../lib/use-clipboard-feedback.js';
 import { useClipboardFeedback } from '../lib/use-clipboard-feedback.js';
+import type { ClipboardFeedbackStatus } from '../lib/use-clipboard-feedback.js';
 import { useTokenValue } from '../lib/use-token-value.js';
 import { TableCell, TableColumn, TableHeaderCell } from './reference-table.js';
 import {

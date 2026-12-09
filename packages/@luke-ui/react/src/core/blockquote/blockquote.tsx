@@ -1,5 +1,5 @@
-import type { TextElementProps } from '../text/text.js';
 import { Text } from '../text/text.js';
+import type { TextElementProps } from '../text/text.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
 import { blockquoteRecipe } from './recipe.css.js';

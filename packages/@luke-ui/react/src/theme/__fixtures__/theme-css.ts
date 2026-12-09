@@ -7,8 +7,8 @@
 
 import interMetrics from '@capsizecss/metrics/inter';
 import loraMetrics from '@capsizecss/metrics/lora';
-import type { Oklch } from '../color.js';
 import { gamutMapOklch, parseColor } from '../color.js';
+import type { Oklch } from '../color.js';
 import { normalizeTheme } from '../define-theme.js';
 import type { ThemeFont } from '../font.js';
 import { paperTheme } from './paper.js';

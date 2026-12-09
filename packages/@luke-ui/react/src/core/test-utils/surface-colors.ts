@@ -1,7 +1,7 @@
 import { vars } from '@luke-ui/react/theme';
 import { SEMANTIC_ROLES } from '../../theme/contrast-policy.js';
-import type { SurfaceBackground } from '../styles/surface.js';
 import { contextualForeground } from '../styles/surface.js';
+import type { SurfaceBackground } from '../styles/surface.js';
 
 type SemanticRole = (typeof SEMANTIC_ROLES)[number];
 

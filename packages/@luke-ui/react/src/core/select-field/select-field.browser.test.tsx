@@ -1,10 +1,10 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
-import type { ReactElement } from 'react';
 import { act, createRef, useState } from 'react';
-import type { Key } from 'react-aria-components/Select';
+import type { ReactElement } from 'react';
 import { SelectContext } from 'react-aria-components/Select';
+import type { Key } from 'react-aria-components/Select';
 import { expect, onTestFinished, test } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
 import { expectNoAxeViolations } from '../test-utils/axe.js';

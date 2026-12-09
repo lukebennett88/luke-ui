@@ -3,8 +3,8 @@ import { ScrollFade } from '@luke-ui/react/scroll-fade';
 import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useObjectRef } from '@react-aria/utils';
-import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
 import { useEffect, useReducer } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
 import * as styles from './code-block.css.js';
 
 type FigureProps = ComponentPropsWithoutRef<'figure'>;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { ApiResult, PullReview, Review, Session } from '../api/review-api.js';
 import { fetchPullReview, fetchSession } from '../api/review-api.js';
+import type { ApiResult, PullReview, Review, Session } from '../api/review-api.js';
 
 /** The pull request's review, as far as the backend has answered. */
 type PullReviewState =

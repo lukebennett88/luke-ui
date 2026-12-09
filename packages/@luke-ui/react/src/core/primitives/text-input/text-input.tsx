@@ -1,11 +1,11 @@
-import type { ComponentProps, JSX, Ref } from 'react';
 import { createContext, use } from 'react';
-import type { GroupProps as RacGroupProps } from 'react-aria-components/Group';
+import type { ComponentProps, JSX, Ref } from 'react';
 import { Group as RacGroup } from 'react-aria-components/Group';
-import type { InputProps as RacInputProps } from 'react-aria-components/Input';
+import type { GroupProps as RacGroupProps } from 'react-aria-components/Group';
 import { InputContext, Input as RacInput } from 'react-aria-components/Input';
-import type { TextFieldProps as RacTextFieldProps } from 'react-aria-components/TextField';
+import type { InputProps as RacInputProps } from 'react-aria-components/Input';
 import { TextFieldContext, TextField as RacTextField } from 'react-aria-components/TextField';
+import type { TextFieldProps as RacTextFieldProps } from 'react-aria-components/TextField';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useSlottedContext } from 'react-aria-components/slots';
 import { cx } from '../../../shared/utils/utils.js';
@@ -14,8 +14,8 @@ import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
 import { FieldStateContext } from '../field/label.js';
 import { rootIdProps } from '../root-id.js';
-import type { TextInputSize } from './recipe.css.js';
 import { textInputRecipe } from './recipe.css.js';
+import type { TextInputSize } from './recipe.css.js';
 import { textInputInControlClassName, textInputPartsRecipe } from './styles.css.js';
 
 /** Size set by the nearest size owner around a part: `TextInputControl`, then `TextInputRoot`. */

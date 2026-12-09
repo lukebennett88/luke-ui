@@ -3,8 +3,8 @@ import type { ComboBoxProps as RacComboBoxProps } from 'react-aria-components/Co
 import { Icon } from '../icon/icon.js';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner.js';
 import { useIsMobileDevice } from '../overlays/use-is-mobile-device.js';
-import type { FieldAccessibleNameProps } from '../primitives/field/field.js';
 import { Field } from '../primitives/field/field.js';
+import type { FieldAccessibleNameProps } from '../primitives/field/field.js';
 import {
 	isInvalidFromErrorMessage,
 	normalizeErrorMessage,
@@ -15,14 +15,14 @@ import { ComboboxClearButton } from './primitive/clear-button.js';
 import { ComboboxControl } from './primitive/control.js';
 import { ComboboxEmptyState } from './primitive/empty-state.js';
 import { ComboboxInput } from './primitive/input.js';
-import type { ComboboxLoadMoreItemProps } from './primitive/item.js';
 import { ComboboxLoadMoreItem } from './primitive/item.js';
-import type { ComboboxListBoxProps } from './primitive/listbox.js';
+import type { ComboboxLoadMoreItemProps } from './primitive/item.js';
 import { ComboboxListBox } from './primitive/listbox.js';
-import type { ComboboxPopoverProps } from './primitive/popover.js';
+import type { ComboboxListBoxProps } from './primitive/listbox.js';
 import { ComboboxPopover } from './primitive/popover.js';
-import type { ComboboxRootProps, ComboboxSize } from './primitive/root.js';
+import type { ComboboxPopoverProps } from './primitive/popover.js';
 import { ComboboxRoot } from './primitive/root.js';
+import type { ComboboxRootProps, ComboboxSize } from './primitive/root.js';
 import { ComboboxTrayTrigger } from './primitive/tray-trigger.js';
 import { ComboboxTray } from './primitive/tray.js';
 import { ComboboxTrigger } from './primitive/trigger.js';

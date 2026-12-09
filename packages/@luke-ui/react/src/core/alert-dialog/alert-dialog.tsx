@@ -1,8 +1,8 @@
-import type { CSSProperties, JSX, ReactNode, Ref } from 'react';
 import { use, useEffect, useRef, useState } from 'react';
+import type { CSSProperties, JSX, ReactNode, Ref } from 'react';
 import { OverlayTriggerStateContext as RacOverlayTriggerStateContext } from 'react-aria-components/Dialog';
-import type { ButtonProps } from '../button/button.js';
 import { Button, ButtonView } from '../button/button.js';
+import type { ButtonProps } from '../button/button.js';
 import type { DialogOpenStateProps } from '../dialog/open-state-props.js';
 import { PendingCloseSlot } from '../dialog/pending-close-slot.js';
 import { DialogActions } from '../dialog/primitive/actions.js';

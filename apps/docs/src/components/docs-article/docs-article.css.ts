@@ -1,6 +1,6 @@
 import { vars } from '@luke-ui/react/theme';
-import type { ComplexStyleRule } from '@vanilla-extract/css';
 import { globalStyle, style } from '@vanilla-extract/css';
+import type { ComplexStyleRule } from '@vanilla-extract/css';
 import {
 	docsSidebarMinInlineSize,
 	docsTabletMinInlineSize,

@@ -1,8 +1,8 @@
 import { useSlotId } from '@react-aria/utils';
-import type { JSX, ReactNode, Ref } from 'react';
 import { use } from 'react';
-import type { DialogProps as RacDialogProps } from 'react-aria-components/Dialog';
+import type { JSX, ReactNode, Ref } from 'react';
 import { Dialog as RacDialog } from 'react-aria-components/Dialog';
+import type { DialogProps as RacDialogProps } from 'react-aria-components/Dialog';
 import { HeadingContext as RacHeadingContext } from 'react-aria-components/Heading';
 import { TextContext as RacTextContext } from 'react-aria-components/Text';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';

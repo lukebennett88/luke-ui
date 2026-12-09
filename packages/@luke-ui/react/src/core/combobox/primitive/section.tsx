@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from 'react';
-import type { ListBoxSectionProps as RacListBoxSectionProps } from 'react-aria-components/ComboBox';
 import { ListBoxSection as RacListBoxSection } from 'react-aria-components/ComboBox';
+import type { ListBoxSectionProps as RacListBoxSectionProps } from 'react-aria-components/ComboBox';
 import { Header as RacHeader } from 'react-aria-components/Header';
 import { cx } from '../../../shared/utils/utils.js';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';

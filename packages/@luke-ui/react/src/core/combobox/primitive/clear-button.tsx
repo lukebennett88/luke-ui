@@ -1,7 +1,7 @@
-import type { JSX } from 'react';
 import { useContext } from 'react';
-import type { ButtonProps as RacButtonProps } from 'react-aria-components/ComboBox';
+import type { JSX } from 'react';
 import { ComboBoxStateContext, Button as RacButton } from 'react-aria-components/ComboBox';
+import type { ButtonProps as RacButtonProps } from 'react-aria-components/ComboBox';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';

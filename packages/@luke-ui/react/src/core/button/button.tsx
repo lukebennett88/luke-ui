@@ -3,14 +3,14 @@ import { cx } from '../../shared/utils/utils.js';
 import type { ButtonPresentationProps } from '../action-presentation.js';
 import { PendingSpinner } from '../pending-spinner/pending-spinner.js';
 import { pendingContent } from '../pending-spinner/styles.css.js';
-import type { ButtonProps as PrimitiveButtonProps } from '../primitives/button/button.js';
 import { Button as PrimitiveButton } from '../primitives/button/button.js';
+import type { ButtonProps as PrimitiveButtonProps } from '../primitives/button/button.js';
 import { Text } from '../text/text.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { DocumentedPressProps } from '../types/documented-rac-props.js';
 import type { Prettify } from '../types/prettify.js';
-import type { PressAction, UsePressActionResult } from '../use-press-action/use-press-action.js';
 import { usePressAction } from '../use-press-action/use-press-action.js';
+import type { PressAction, UsePressActionResult } from '../use-press-action/use-press-action.js';
 import { buttonContent, buttonLabel } from './styles.css.js';
 
 type ButtonContentProps =

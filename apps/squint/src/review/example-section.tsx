@@ -6,8 +6,8 @@ import { ScrollFade } from '@luke-ui/react/scroll-fade';
 import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
-import type { ComponentProps, ReactNode, Ref } from 'react';
 import { useEffectEvent, useId, useImperativeHandle, useLayoutEffect, useRef } from 'react';
+import type { ComponentProps, ReactNode, Ref } from 'react';
 import {
 	Button as AriaButton,
 	Disclosure,
@@ -19,23 +19,23 @@ import {
 } from 'react-aria-components';
 import type { Capture } from '../report/schema.js';
 import * as contentsStyles from './contents.css.js';
-import type { Example } from './examples.js';
 import { hasThemes, themeLabel } from './examples.js';
+import type { Example } from './examples.js';
 import { useNearViewport } from './layout-hooks.js';
 import type { Zoom } from './review-params.js';
 import type { ReviewState } from './review-state.js';
 import { touchTarget } from './review.css.js';
-import type { CapturePosition } from './scroll-position.js';
 import {
 	capturePosition,
 	restoreCapturePosition,
 	scrollDifferenceIntoView,
 	scrollToSection,
 } from './scroll-position.js';
+import type { CapturePosition } from './scroll-position.js';
 import * as styles from './section.css.js';
 import type { SeenState } from './seen-store.js';
-import type { CaptureView, StageMetrics } from './stage.js';
 import { Stage, useRegions } from './stage.js';
+import type { CaptureView, StageMetrics } from './stage.js';
 import { DiffStepper, ZoomControl } from './top-bar-parts.js';
 
 export const SEEN_STATE_TEXT = {

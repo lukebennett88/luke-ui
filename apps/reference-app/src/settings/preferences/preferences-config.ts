@@ -1,5 +1,5 @@
-import type { Preferences } from './schema.js';
 import { colorModeSchema, fontSizeSchema } from './schema.js';
+import type { Preferences } from './schema.js';
 
 type SelectOption = { label: string; value: string };
 

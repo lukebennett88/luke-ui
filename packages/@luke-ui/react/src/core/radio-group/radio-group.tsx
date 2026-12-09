@@ -7,7 +7,6 @@ import {
 	normalizeErrorMessage,
 } from '../primitives/field/is-invalid-from-error-message.js';
 import { fieldRecipe } from '../primitives/field/recipe.css.js';
-import type { RadioGroupRootProps, RadioRootProps } from '../primitives/radio/radio.js';
 import {
 	RadioControl,
 	RadioGroupRoot,
@@ -15,6 +14,7 @@ import {
 	RadioLabel,
 	RadioRoot,
 } from '../primitives/radio/radio.js';
+import type { RadioGroupRootProps, RadioRootProps } from '../primitives/radio/radio.js';
 import type { ControlSize } from '../sizing/control-size.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';

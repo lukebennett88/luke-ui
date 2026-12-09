@@ -1,7 +1,7 @@
-import type { BoxProps } from '@luke-ui/react/box';
 import { Box } from '@luke-ui/react/box';
-import type { TextElementProps } from '@luke-ui/react/text';
+import type { BoxProps } from '@luke-ui/react/box';
 import { Text } from '@luke-ui/react/text';
+import type { TextElementProps } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
 import type { ComponentProps, CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import * as styles from './reference-table.css.js';

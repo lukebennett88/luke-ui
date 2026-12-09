@@ -1,6 +1,6 @@
 import * as z from 'zod';
-import type { Review } from '../api/review-api.js';
 import { fetchPulls } from '../api/review-api.js';
+import type { Review } from '../api/review-api.js';
 import { repository } from '../config.js';
 
 const pullRequestsSchema = z.array(

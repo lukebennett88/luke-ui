@@ -6,7 +6,6 @@
  * `defineTheme`'s accent pre-conditioner calls rather than reimplementing.
  */
 
-import type { Oklch } from './color.js';
 import {
 	clampUnit,
 	contrastRatio,
@@ -15,7 +14,7 @@ import {
 	mixOklab,
 	parseColor,
 } from './color.js';
-import type { SEMANTIC_ROLES } from './contrast-policy.js';
+import type { Oklch } from './color.js';
 import {
 	INTERACTION_HOVER_TO_PRESSED_VISIBILITY,
 	INTERACTION_HOVER_VISIBILITY,
@@ -23,6 +22,7 @@ import {
 	TEXT_RATIO,
 	VISIBILITY_MARGIN,
 } from './contrast-policy.js';
+import type { SEMANTIC_ROLES } from './contrast-policy.js';
 import type { FamilyDiagnostics, GamutReduction, SolidAnchorDiagnostics } from './diagnostics.js';
 import { lightnessCandidates } from './lightness-candidates.js';
 

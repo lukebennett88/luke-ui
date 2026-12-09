@@ -6,7 +6,6 @@ import { transform } from 'lightningcss';
 import { chromium } from 'playwright';
 import { describe, expect, inject, test } from 'vite-plus/test';
 import { cascadeLayerOrder } from '../styles/layer-names.js';
-import type { Manifest } from './environment.js';
 import {
 	MINIMUM_TYPESCRIPT,
 	builtAssets,
@@ -23,6 +22,7 @@ import {
 	themeGenerationIn,
 	tryRun,
 } from './environment.js';
+import type { Manifest } from './environment.js';
 import { boundaryEntry, bundleBoundaries } from './react-fixture.js';
 
 const { consumers, react, registrySpec } = inject('packedConsumer');

@@ -11,8 +11,8 @@ import { useOutletContext } from 'react-router';
 import type { SettingsOutletContext } from '../settings-outlet-context.js';
 import { SettingsPage, SettingsRow, SettingsSection, SettingsStatus } from '../settings-section.js';
 import * as styles from '../settings.css.js';
-import type { PrefRow } from './preferences-config.js';
 import { INTERFACE_PREFS } from './preferences-config.js';
+import type { PrefRow } from './preferences-config.js';
 import type { Preferences } from './schema.js';
 import { SettingsSwitchRow } from './settings-switch.js';
 

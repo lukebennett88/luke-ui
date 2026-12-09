@@ -1,12 +1,12 @@
 import { createIcon } from '@luke-ui/react/icon';
 import { cx } from '@luke-ui/react/utils';
-import type { PointerEvent, Ref, RefObject } from 'react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { PointerEvent, Ref, RefObject } from 'react';
 import { Slider, SliderThumb, SliderTrack } from 'react-aria-components';
-import type { Capture, ImageKind } from '../report/schema.js';
 import { imageSize, imageUrl } from '../report/schema.js';
-import type { DiffRegion } from './diff-regions.js';
+import type { Capture, ImageKind } from '../report/schema.js';
 import { loadDiffRegions } from './diff-regions.js';
+import type { DiffRegion } from './diff-regions.js';
 import type { Layout, Zoom } from './review-params.js';
 import * as styles from './section.css.js';
 

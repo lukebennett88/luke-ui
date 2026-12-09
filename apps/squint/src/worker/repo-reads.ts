@@ -1,10 +1,10 @@
 import * as z from 'zod';
 import { positiveIntegerSchema, shaSchema } from '../api/contract.js';
-import type { Context } from './access.js';
 import { installationFetch } from './access.js';
+import type { Context } from './access.js';
 import { readGitHubJson } from './github.js';
-import type { CheckRunSnapshot, ExternalId } from './review.js';
 import { CHECK_NAME } from './review.js';
+import type { CheckRunSnapshot, ExternalId } from './review.js';
 
 const COMPARISON_WORKFLOW = 'visual-regression.yml';
 const BASELINE_WORKFLOW = 'visual-baseline.yml';

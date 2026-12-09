@@ -1,5 +1,5 @@
-import type { StyleRule } from '@vanilla-extract/css';
 import { createVar, fallbackVar } from '@vanilla-extract/css';
+import type { StyleRule } from '@vanilla-extract/css';
 import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
 import { iconSizeVars } from '../../icon/icon-sizing.js';
@@ -10,8 +10,8 @@ import {
 	descendantDisabledSelector,
 } from '../../styles/input-states.js';
 import { style } from '../../styles/layered-style.css.js';
-import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { recipe } from '../../styles/recipe.js';
+import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { surfaceStyle } from '../../styles/surface.js';
 
 /**

@@ -1,16 +1,11 @@
 import type { JSX, ReactNode, Ref } from 'react';
 import type { Key } from 'react-aria-components/Select';
-import type { FieldAccessibleNameProps } from '../primitives/field/field.js';
 import { Field } from '../primitives/field/field.js';
+import type { FieldAccessibleNameProps } from '../primitives/field/field.js';
 import {
 	isInvalidFromErrorMessage,
 	normalizeErrorMessage,
 } from '../primitives/field/is-invalid-from-error-message.js';
-import type {
-	SelectListBoxProps,
-	SelectRootProps,
-	SelectTriggerProps,
-} from '../primitives/select/select.js';
 import {
 	SelectIndicator,
 	SelectListBox,
@@ -18,6 +13,11 @@ import {
 	SelectRoot,
 	SelectTrigger,
 	SelectValue,
+} from '../primitives/select/select.js';
+import type {
+	SelectListBoxProps,
+	SelectRootProps,
+	SelectTriggerProps,
 } from '../primitives/select/select.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';

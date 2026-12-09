@@ -4,8 +4,8 @@ import type { IconName } from '../../../.generated/icon-data.js';
 import { cx } from '../../shared/utils/utils.js';
 import type { Prettify } from '../types/prettify.js';
 import { ICON_VIEWBOX } from './icon-sizing.js';
-import type { IconRecipeVariants } from './recipe.css.js';
 import { iconRecipe } from './recipe.css.js';
+import type { IconRecipeVariants } from './recipe.css.js';
 import { iconMask } from './styles.css.js';
 
 export type { IconName };

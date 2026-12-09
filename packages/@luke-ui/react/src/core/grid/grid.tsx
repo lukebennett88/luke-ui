@@ -1,15 +1,15 @@
 import type { JSX } from 'react';
 import { mergeProps } from '../../shared/utils/merge-props.js';
 import { Box, omitUnsupportedSprinklesProps } from '../box/box.js';
-import type { LayoutProps } from '../styles/layout-props.js';
 import { layoutProperties } from '../styles/layout-props.js';
+import type { LayoutProps } from '../styles/layout-props.js';
 import { resolveResponsiveCssProperty } from '../styles/responsive-css-property.js';
+import { isPopulatedString, isPositiveInteger } from '../styles/responsive.js';
 import type {
 	RequiredInitialResponsive,
 	RequiredInitialResponsiveValue,
 	ResponsivePropValue,
 } from '../styles/responsive.js';
-import { isPopulatedString, isPositiveInteger } from '../styles/responsive.js';
 import type { SprinklesProps } from '../styles/utilities.css.js';
 import type { BoxLikeElementProps, BoxLikeRenderProps } from '../types/box-like-props.js';
 import type { Prettify } from '../types/prettify.js';

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
-import type { DocsFrontmatter } from './docs-frontmatter.js';
 import { readFrontmatter } from './docs-frontmatter.js';
+import type { DocsFrontmatter } from './docs-frontmatter.js';
 import { findMdxFiles } from './docs-mdx-files.js';
 import { exampleBlockSources } from './example-block-sources.js';
 
