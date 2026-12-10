@@ -18,6 +18,8 @@ import type { FamilyRole, ScaleFamily } from './scale.js';
 import { solveStrongBorder } from './semantic-border.js';
 import { mapSemanticColors } from './semantic-map.js';
 import type { SemanticColorValues } from './semantic-map.js';
+import { solveStandardFill } from './standard-fill.js';
+import type { StandardFillSolution } from './standard-fill.js';
 import { assembleStylesheet } from './stylesheet.js';
 import { generateSurfaces } from './surfaces.js';
 import type { GeneratedSurfaces } from './surfaces.js';
@@ -56,8 +58,15 @@ export function compileTheme(foundation: ThemeFoundation): {
 		values['interaction.tint.hover'] = tints[mode].hover;
 		values['interaction.tint.pressed'] = tints[mode].pressed;
 	}
+	const standardFills: Record<ColorMode, StandardFillSolution> = {
+		light: solveStandardFill('light', light.colorValues, tints.light),
+		dark: solveStandardFill('dark', dark.colorValues, tints.dark),
+	};
 	return {
-		css: assembleStylesheet(foundation, light.values, dark.values),
+		css: assembleStylesheet(foundation, light.values, dark.values, {
+			dark: standardFills.dark.value,
+			light: standardFills.light.value,
+		}),
 		diagnostics: { dark: dark.diagnostics, light: light.diagnostics },
 	};
 }
