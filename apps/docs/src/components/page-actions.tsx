@@ -1,14 +1,16 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
-import { Cluster } from '@luke-ui/react/cluster';
 import { Icon } from '@luke-ui/react/icon';
 import { Link } from '@luke-ui/react/link';
+import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
-import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import type { ReactNode } from 'react';
+import { MenuTrigger, Menu, MenuItem } from 'react-aria-components/Menu';
+import { Popover } from 'react-aria-components/Popover';
 import { useCopyButton } from '../lib/use-copy-button.js';
 import { CodeBlockIcon } from './docs-icons.js';
 import { GithubMark } from './github-mark.js';
+import * as styles from './page-actions.css.js';
 import { ReactAriaMark } from './react-aria-mark.js';
 
 export type PageActionsMode = 'all' | 'edit';
@@ -21,7 +23,11 @@ interface PageActionsProps {
 	sourceUrl: string | null;
 }
 
-// ViewOptionsPopover adds unwanted AI links and cannot show React Aria or source links.
+/**
+ * Links to the React Aria guide and the source, then a Page menu for this page's Markdown. Built
+ * here because `ViewOptionsPopover` adds unwanted AI links and cannot show React Aria or source
+ * links.
+ */
 export function PageActions({
 	githubUrl,
 	markdownUrl,
@@ -32,7 +38,7 @@ export function PageActions({
 	const showAllActions = mode === 'all';
 
 	return (
-		<Cluster gap="space.8" inlineSize="100%">
+		<div className={styles.row}>
 			{showAllActions && reactAriaUrl ? (
 				<PageActionLink
 					href={reactAriaUrl}
@@ -51,12 +57,12 @@ export function PageActions({
 			{showAllActions && sourceUrl ? (
 				<PageActionLink href={sourceUrl} icon={<GithubMark />} label="Source" />
 			) : null}
-			{showAllActions ? <CopyMarkdownButton markdownUrl={markdownUrl} /> : null}
 			{showAllActions ? (
-				<PageActionLink href={markdownUrl} icon={<CodeBlockIcon />} label="View as Markdown" />
-			) : null}
-			<PageActionLink href={githubUrl} icon={<GithubMark />} label="Edit on GitHub" />
-		</Cluster>
+				<PageMenu githubUrl={githubUrl} markdownUrl={markdownUrl} />
+			) : (
+				<PageActionLink href={githubUrl} icon={<GithubMark />} label="Edit on GitHub" />
+			)}
+		</div>
 	);
 }
 
@@ -65,6 +71,7 @@ function PageActionLink({ href, icon, label }: { href: string; icon: ReactNode; 
 		<Link
 			appearance="button"
 			href={href}
+			prominence="low"
 			rel="noreferrer noopener"
 			size="small"
 			startContent={icon}
@@ -75,7 +82,7 @@ function PageActionLink({ href, icon, label }: { href: string; icon: ReactNode; 
 	);
 }
 
-function CopyMarkdownButton({ markdownUrl }: { markdownUrl: string }) {
+function PageMenu({ githubUrl, markdownUrl }: { githubUrl: string; markdownUrl: string }) {
 	const [status, onCopy] = useCopyButton(async () => {
 		const res = await fetch(markdownUrl);
 		if (!res.ok) throw new Error(`Failed to fetch ${markdownUrl}: ${res.status}`);
@@ -83,23 +90,59 @@ function CopyMarkdownButton({ markdownUrl }: { markdownUrl: string }) {
 		await navigator.clipboard.writeText(text);
 	});
 
-	const label = { idle: 'Copy Markdown', copied: 'Copied', error: 'Could not copy Markdown' }[
-		status
-	];
+	const feedback = { idle: '', copied: 'Copied', error: 'Could not copy Markdown' }[status];
 
 	return (
 		<>
-			<Button
-				onPress={onCopy}
-				size="small"
-				startContent={<Icon name={status === 'copied' ? 'check' : 'copy'} />}
-				tone="neutral"
+			<MenuTrigger>
+				<Button endContent={<Icon name="chevronDown" />} prominence="low" size="small">
+					Page
+				</Button>
+				<Popover className={styles.popover} placement="bottom start">
+					<Menu aria-label="Page actions" className={styles.menu}>
+						<MenuItem
+							className={styles.item}
+							id="copy-markdown"
+							onAction={onCopy}
+							textValue="Copy Markdown"
+						>
+							<Icon name="copy" />
+							Copy Markdown
+						</MenuItem>
+						<MenuItem
+							className={styles.item}
+							href={markdownUrl}
+							id="view-markdown"
+							rel="noreferrer noopener"
+							target="_blank"
+							textValue="View as Markdown"
+						>
+							<CodeBlockIcon />
+							View as Markdown
+						</MenuItem>
+						<MenuItem
+							className={styles.item}
+							href={githubUrl}
+							id="edit-on-github"
+							rel="noreferrer noopener"
+							target="_blank"
+							textValue="Edit on GitHub"
+						>
+							<GithubMark />
+							Edit on GitHub
+						</MenuItem>
+					</Menu>
+				</Popover>
+			</MenuTrigger>
+			{/* The menu closes on select, so this live region carries the copy result. */}
+			<Text
+				className={styles.status}
+				color={status === 'error' ? 'danger' : 'secondary'}
+				role="status"
+				typography="caption"
 			>
-				{label}
-			</Button>
-			<VisuallyHidden aria-live="polite" role="status">
-				{status === 'idle' ? '' : label}
-			</VisuallyHidden>
+				{feedback}
+			</Text>
 		</>
 	);
 }

@@ -1,11 +1,9 @@
 import { Box } from '@luke-ui/react/box';
-import { Button } from '@luke-ui/react/button';
 import { Icon } from '@luke-ui/react/icon';
-import { LoadingSkeleton } from '@luke-ui/react/loading-skeleton';
 import { LoadingSpinner } from '@luke-ui/react/loading-spinner';
 import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
-import { Suspense, use, useId } from 'react';
+import { Suspense, use } from 'react';
 import type { ComponentProps, ComponentType, JSX, ReactNode } from 'react';
 import type { HighlightedSource } from '../lib/highlighted-source.js';
 import { StoryWrapper } from '../lib/story-wrapper.js';
@@ -36,17 +34,19 @@ function ExampleLoadingState({ layout, title }: Pick<ExampleBlockProps, 'layout'
 	const isFullBleed = layout === 'full-bleed';
 
 	return (
-		<ExampleFrame actions={<ExampleLoadingActions />} ariaLabel={loadingLabel} title={title}>
-			<StoryWrapper layout={layout}>
-				<Box
-					alignItems="center"
-					display="flex"
-					justifyContent="center"
-					style={isFullBleed ? { minBlockSize: '6rem' } : undefined}
-				>
-					<LoadingSpinner aria-label={loadingLabel} />
-				</Box>
-			</StoryWrapper>
+		<ExampleFrame ariaLabel={loadingLabel} role="region" title={title}>
+			<Box backgroundColor="surface.subdued" className={styles.stageLoading}>
+				<StoryWrapper layout={layout} stage>
+					<Box
+						alignItems="center"
+						display="flex"
+						justifyContent="center"
+						style={isFullBleed ? { minBlockSize: '6rem' } : undefined}
+					>
+						<LoadingSpinner aria-label={loadingLabel} />
+					</Box>
+				</StoryWrapper>
+			</Box>
 		</ExampleFrame>
 	);
 }
@@ -79,9 +79,11 @@ function ExampleContent({ layout, previewWidth, src, title }: ExampleBlockProps)
 		<ExampleFrame
 			actions={
 				highlightedSource.playgroundHash != null ? (
-					<OpenInPlayground hash={highlightedSource.playgroundHash} />
+					<PlaygroundLink playgroundHash={highlightedSource.playgroundHash} />
 				) : null
 			}
+			ariaLabel={title}
+			role="group"
 			title={title}
 		>
 			<ExamplePreview layout={layout} previewWidth={previewWidth} title={title}>
@@ -89,6 +91,7 @@ function ExampleContent({ layout, previewWidth, src, title }: ExampleBlockProps)
 			</ExamplePreview>
 			{/* Remount when the source changes so expand state resets without an effect. */}
 			<ExampleCodePreview
+				collapsedLineCount={highlightedSource.collapsedLineCount}
 				html={highlightedSource.html}
 				key={highlightedSource.source}
 				source={highlightedSource.source}
@@ -100,60 +103,41 @@ function ExampleContent({ layout, previewWidth, src, title }: ExampleBlockProps)
 
 type ExampleFrameProps = {
 	actions?: ReactNode;
-	ariaLabel?: string;
+	ariaLabel: string;
 	children: ReactNode;
+	role: 'group' | 'region';
 	title: string;
 };
 
-function ExampleFrame({ actions, ariaLabel, children, title }: ExampleFrameProps) {
-	const titleId = useId();
-
+/** The label names the example when it is reached by a link or scrolled past its heading. */
+function ExampleFrame({ actions, ariaLabel, children, role, title }: ExampleFrameProps) {
 	return (
 		<Box
 			aria-label={ariaLabel}
-			aria-labelledby={ariaLabel ? undefined : titleId}
 			borderColor="decorative"
-			borderRadius="control"
+			borderRadius="surface"
 			borderStyle="solid"
 			borderWidth="thin"
 			className={cx(styles.frame, 'not-prose')}
 			data-example-frame
-			marginBlock="space.16"
-			role={ariaLabel ? 'region' : 'group'}
+			role={role}
 		>
-			<Box
-				alignItems="center"
-				backgroundColor="surface.base"
-				className={styles.frameHeader}
-				display="flex"
-				gap="space.8"
-				justifyContent="space-between"
-				paddingBlock="space.8"
-				paddingInline="space.16"
-			>
-				<Box flexGrow="1" minInlineSize="0">
-					<Text color="secondary" elementType="div" id={titleId} typography="label">
-						{title}
-					</Text>
-				</Box>
-				{actions != null ? (
-					<Box alignItems="center" display="flex" flexShrink="0" gap="space.4">
-						{actions}
-					</Box>
-				) : null}
-			</Box>
-			<Box className={styles.frameBody} overflow="hidden">
-				{children}
-			</Box>
+			<div className={styles.header}>
+				<Text className={styles.title} color="secondary" elementType="div" typography="label">
+					{title}
+				</Text>
+				{actions != null ? <div className={styles.actions}>{actions}</div> : null}
+			</div>
+			{children}
 		</Box>
 	);
 }
 
-function OpenInPlayground({ hash }: { hash: string }) {
+function PlaygroundLink({ playgroundHash }: { playgroundHash: string }) {
 	return (
 		<DocsLink
 			appearance="button"
-			hash={hash}
+			hash={playgroundHash}
 			prominence="low"
 			size="small"
 			startContent={<Icon name="externalLink" />}
@@ -162,23 +146,6 @@ function OpenInPlayground({ hash }: { hash: string }) {
 		>
 			Open in playground
 		</DocsLink>
-	);
-}
-
-function ExampleLoadingActions() {
-	return (
-		<Box alignItems="center" aria-hidden display="flex" flexShrink="0" gap="space.4" inert>
-			<LoadingSkeleton radius="control">
-				<Button
-					isDisabled
-					prominence="low"
-					size="small"
-					startContent={<Icon name="externalLink" />}
-				>
-					Open in playground
-				</Button>
-			</LoadingSkeleton>
-		</Box>
 	);
 }
 

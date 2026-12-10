@@ -48,52 +48,51 @@ export function ExamplePreview({
 	}, [isResizable, outsideId, previewId]);
 
 	return (
-		<Group
-			className={styles.previewGroup}
-			disabled={!isResizable}
-			elementRef={groupElement}
-			groupRef={groupHandle}
-			orientation="horizontal"
-			resizeTargetMinimumSize={EXAMPLE_RESIZE_TARGET_MINIMUM_SIZE}
-		>
-			<Panel
-				defaultSize="100%"
-				id={previewId}
-				minSize={isResizable ? MIN_PREVIEW_WIDTH + RESIZE_GUTTER_WIDTH : 0}
-			>
-				{/* CSS sets the gutter before measurement. Examples query this canvas's width. */}
-				<Box backgroundColor="surface.base" className={styles.previewCanvas} overflow="hidden">
-					<StoryWrapper layout={layout} previewWidth={previewWidth}>
-						{children}
-					</StoryWrapper>
-				</Box>
-			</Panel>
-			<Separator
-				aria-label={`${title} preview`}
-				className={styles.previewSeparator}
+		<Box backgroundColor="surface.subdued">
+			<Group
+				className={styles.previewGroup}
 				disabled={!isResizable}
-				onDoubleClick={() => {
-					groupHandle.current?.setLayout({
-						[previewId]: 100,
-						[outsideId]: 0,
-					});
-				}}
+				elementRef={groupElement}
+				groupRef={groupHandle}
+				orientation="horizontal"
+				resizeTargetMinimumSize={EXAMPLE_RESIZE_TARGET_MINIMUM_SIZE}
 			>
-				<ExamplePreviewResizeGrip />
-			</Separator>
-			<Panel
-				className={styles.previewOutside}
-				defaultSize={0}
-				id={outsideId}
-				minSize={isResizable ? OUTSIDE_STRIP_WIDTH : 0}
-			/>
-		</Group>
+				<Panel defaultSize="100%" id={previewId} minSize={isResizable ? MIN_PREVIEW_WIDTH : 0}>
+					{/* Examples query this canvas's width. */}
+					<Box className={styles.previewCanvas} overflow="hidden">
+						<StoryWrapper layout={layout} previewWidth={previewWidth} stage>
+							{children}
+						</StoryWrapper>
+					</Box>
+				</Panel>
+				<Separator
+					aria-label={`${title} preview`}
+					className={styles.previewSeparator}
+					disabled={!isResizable}
+					onDoubleClick={() => {
+						groupHandle.current?.setLayout({
+							[previewId]: 100,
+							[outsideId]: 0,
+						});
+					}}
+				>
+					<ExamplePreviewResizeGrip />
+				</Separator>
+				<Panel
+					className={styles.previewOutside}
+					defaultSize={0}
+					id={outsideId}
+					minSize={isResizable ? OUTSIDE_STRIP_WIDTH : 0}
+				>
+					<div className={styles.previewOutsideFill} />
+				</Panel>
+			</Group>
+		</Box>
 	);
 }
 
 const MIN_PREVIEW_WIDTH = 320;
-// Match space.24 and space.12 in example-preview.css.ts.
-const RESIZE_GUTTER_WIDTH = 24;
+// Match space.12 in example-preview.css.ts.
 const OUTSIDE_STRIP_WIDTH = 12;
 
 const EXAMPLE_RESIZE_TARGET_MINIMUM_SIZE = { coarse: 32, fine: 32 };
@@ -111,8 +110,8 @@ const GripIcon = createIcon({
 	),
 });
 
-const GRIP_BLOCK_SIZE = '3.75rem';
-const GRIP_INLINE_SIZE = '0.75rem';
+const GRIP_BLOCK_SIZE = '2rem';
+const GRIP_INLINE_SIZE = '1rem';
 
 function ExamplePreviewResizeGrip() {
 	return (
@@ -137,7 +136,8 @@ function ExamplePreviewResizeGrip() {
 				insetInlineStart: '50%',
 			}}
 		>
-			<GripIcon style={{ blockSize: '100%', inlineSize: '100%' }} />
+			{/* The dots span the middle third of the icon, so the 1.5rem icon is cropped to the pill. */}
+			<GripIcon style={{ blockSize: '1.5rem', flexShrink: 0, inlineSize: '1.5rem' }} />
 		</Box>
 	);
 }
