@@ -13,7 +13,8 @@ an input, label, description, validation message, popover, and listbox.
 ## Items and selection
 
 Use `defaultItems` for a static collection. Use `items` with `loadingState` when results load or
-filter asynchronously. `ComboboxField` supports one selected value.
+filter asynchronously. `ComboboxField` supports one selected value. When typing matches no option,
+the list shows “No results”. Pass `listBoxProps.renderEmptyState` to change it.
 
 ## Choose and clear an option
 

@@ -819,6 +819,18 @@ test('the active ComboboxField option is the input’s active descendant, and En
 	expect(input).toHaveValue(name);
 });
 
+test('a ComboboxField with no matching options shows "No results" in the popover', async () => {
+	render(
+		<ComboboxField defaultItems={countryItems} label="Country" name="country">
+			{renderCountryItem}
+		</ComboboxField>,
+	);
+
+	await focusViaKeyboard(page.getByRole('combobox', { name: 'Country' }));
+	await userEvent.keyboard('zzz');
+	await expect.element(page.getByText('No results')).toBeVisible();
+});
+
 test('after the pointer leaves a ComboboxField list, Enter selects the option it left active', async () => {
 	render(
 		<ComboboxField defaultItems={sceneCountryItems} label="Country" name="country">
