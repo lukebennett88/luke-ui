@@ -51,8 +51,13 @@ export function ComparisonItem({ children, label }: ComparisonItemProps) {
 type ComparisonTableProps = PropsWithChildren<{
 	/** Column headings, such as one per prominence. */
 	columns: ReadonlyArray<string>;
-	/** Names the table's corner, such as the appearance the rows share, and the table itself. */
+	/** Visible heading of the table's corner, such as the appearance the rows share. */
 	corner: string;
+	/**
+	 * Accessible name of the table and its scroll region. Describe what the rows and columns
+	 * compare. Falls back to `corner`.
+	 */
+	caption?: string;
 }>;
 
 type ComparisonRowProps = PropsWithChildren<{
@@ -89,7 +94,7 @@ const bodyCellStyle = { ...cellPadding, textAlign: 'center', whiteSpace: 'nowrap
  * scrolls the table inline, so the caption names the scroll region. The end padding keeps the last
  * cell clear of the edge.
  */
-export function ComparisonTable({ children, columns, corner }: ComparisonTableProps) {
+export function ComparisonTable({ caption, children, columns, corner }: ComparisonTableProps) {
 	const captionId = useId();
 
 	return (
@@ -101,7 +106,7 @@ export function ComparisonTable({ children, columns, corner }: ComparisonTablePr
 				}}
 			>
 				<VisuallyHidden renderRoot={(domProps) => <caption {...domProps} id={captionId} />}>
-					{corner}
+					{caption ?? corner}
 				</VisuallyHidden>
 				<thead>
 					<tr>

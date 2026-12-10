@@ -3,7 +3,11 @@ import { ComparisonRow, ComparisonTable } from '#docs';
 
 export default () => {
 	return (
-		<ComparisonTable columns={['Low', 'Standard', 'High']} corner="Tone">
+		<ComparisonTable
+			caption="Icon button tone by prominence"
+			columns={['Low', 'Standard', 'High']}
+			corner="Tone"
+		>
 			<ComparisonRow label="Neutral">
 				<IconButton aria-label="Add" icon="add" prominence="low" tone="neutral" />
 				<IconButton aria-label="Add" icon="add" tone="neutral" />

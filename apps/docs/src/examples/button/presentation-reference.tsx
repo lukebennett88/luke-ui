@@ -7,7 +7,11 @@ const prominences = ['Low', 'Standard', 'High'];
 export default () => {
 	return (
 		<Stack gap="space.32">
-			<ComparisonTable columns={prominences} corner="Button">
+			<ComparisonTable
+				caption="Button appearance by tone and prominence"
+				columns={prominences}
+				corner="Button"
+			>
 				<ComparisonRow label="Neutral">
 					<Button prominence="low">Button</Button>
 					<Button>Button</Button>
@@ -23,7 +27,11 @@ export default () => {
 					</Button>
 				</ComparisonRow>
 			</ComparisonTable>
-			<ComparisonTable columns={prominences} corner="Text">
+			<ComparisonTable
+				caption="Text appearance by tone and prominence"
+				columns={prominences}
+				corner="Text"
+			>
 				<ComparisonRow label="Neutral">
 					<Button appearance="text" prominence="low">
 						Button
