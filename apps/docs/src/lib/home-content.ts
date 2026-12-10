@@ -1,11 +1,12 @@
 /** The homepage copy, shared by the page and its `/index.md` twin. */
 
 /** The homepage lead sentence, also used as the `/llms.txt` summary. */
-export const HOME_INTRO = 'Luke UI is a React design system built on React Aria Components.';
+export const HOME_INTRO =
+	'Luke UI is a React design system built on React Aria Components, so its controls work with the keyboard and assistive technology.';
 
-/** The line after the intro, which says what the two bundled themes are for. */
-export const HOME_THEMES_NOTE =
-	'Choose Tactile or Paper in light or dark mode. Components work the same in either theme.';
+/** The lines after the intro, which say how styling and theming work. */
+export const HOME_PITCH =
+	'Styling is static CSS and theming needs no React provider. Start from an example theme or write your own.';
 
 export const INSTALL_COMMAND = 'pnpm add @luke-ui/react react-aria-components';
 
@@ -34,7 +35,7 @@ export const HOME_SECTIONS: ReadonlyArray<HomeSection> = [
 		title: 'Foundations',
 	},
 	{
-		description: 'Apply a bundled theme, choose colour modes, or author your own.',
+		description: 'Start from an example theme, set the colour mode, or author your own.',
 		href: '/docs/theming',
 		title: 'Theming',
 	},
@@ -49,7 +50,7 @@ export const HOME_SECTIONS: ReadonlyArray<HomeSection> = [
 		title: 'Components',
 	},
 	{
-		description: 'Edit an example and preview it in either theme.',
+		description: 'Edit an example with autocomplete and type errors, and preview the result.',
 		href: '/playground',
 		title: 'Playground',
 	},
@@ -62,7 +63,7 @@ export function homeMarkdown(): string {
 		'',
 		HOME_INTRO,
 		'',
-		HOME_THEMES_NOTE,
+		HOME_PITCH,
 		'',
 		'```sh',
 		INSTALL_COMMAND,

@@ -20,17 +20,19 @@ import { DocsLink } from './docs-link.js';
 import * as styles from './home-specimen.css.js';
 import { useSearchShortcutModifier } from './search.js';
 
-const REGIONS = [
-	{ id: 'sydney', label: 'Sydney' },
-	{ id: 'singapore', label: 'Singapore' },
-	{ id: 'frankfurt', label: 'Frankfurt' },
-	{ id: 'virginia', label: 'Virginia' },
+const LANGUAGES = [
+	{ id: 'english', label: 'English' },
+	{ id: 'french', label: 'French' },
+	{ id: 'german', label: 'German' },
+	{ id: 'japanese', label: 'Japanese' },
 ];
 
-const BRANCHES = [
-	{ id: 'main', label: 'main' },
-	{ id: 'develop', label: 'develop' },
-	{ id: 'release', label: 'release/1.0' },
+const TIME_ZONES = [
+	{ id: 'utc', label: 'UTC' },
+	{ id: 'australia-sydney', label: 'Australia/Sydney' },
+	{ id: 'asia-singapore', label: 'Asia/Singapore' },
+	{ id: 'europe-berlin', label: 'Europe/Berlin' },
+	{ id: 'america-new-york', label: 'America/New_York' },
 ];
 
 /**
@@ -45,11 +47,11 @@ export function HomeSpecimen() {
 				<div className={styles.intro}>
 					<div className={styles.introCopy}>
 						<Heading id="specimen-heading" typography="heading2">
-							Try Tactile and Paper
+							A settings form in any theme
 						</Heading>
 						<Text color="secondary" elementType="p" style={{ textWrap: 'pretty' }}>
-							Switch themes and colour modes to see how the same Luke UI components look in this
-							settings form.
+							Every control on this form comes from <Code>@luke-ui/react</Code>. Change the theme or
+							colour mode and the form restyles with the rest of the page.
 						</Text>
 					</div>
 					<ThemeControls className={styles.controls} layout="inline" />
@@ -86,40 +88,40 @@ function Sheet() {
 					<div className={styles.columns}>
 						<Stack className={styles.column} gap="space.24">
 							<Stack gap="space.8">
-								<Heading typography="heading4">Deployment</Heading>
+								<Heading typography="heading4">General</Heading>
 								<Text color="secondary" elementType="p" typography="label">
-									Where this project builds and runs.
+									Contact and regional settings.
 								</Text>
 							</Stack>
 							<TextInputField
-								defaultValue="northwind-docs"
-								description="Lowercase letters, numbers, and dashes."
-								label="Project name"
-								name="projectName"
+								description="Use the address you check most often."
+								label="Email address"
+								name="emailAddress"
+								placeholder="you@example.com"
+								type="email"
 							/>
 							<SelectField
-								defaultValue="sydney"
-								items={REGIONS}
-								label="Region"
-								name="region"
-								placeholder="Choose a region"
+								defaultValue="english"
+								items={LANGUAGES}
+								label="Language"
+								name="language"
+								placeholder="Choose a language"
 							>
 								{(item) => <SelectItem>{item.label}</SelectItem>}
 							</SelectField>
 							<ComboboxField
-								defaultItems={BRANCHES}
-								defaultValue="main"
-								label="Production branch"
-								name="branch"
-								placeholder="Choose a branch"
+								defaultItems={TIME_ZONES}
+								defaultValue="utc"
+								label="Time zone"
+								name="timeZone"
+								placeholder="Choose a time zone"
 							>
 								{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
 							</ComboboxField>
 							<SwitchField
-								defaultSelected
-								description="Build every pull request on its own URL."
-								label="Preview deployments"
-								name="previews"
+								description="Show times as 13:00, not 1:00 pm."
+								label="24-hour clock"
+								name="clock24Hour"
 							/>
 						</Stack>
 						<Stack className={styles.column} gap="space.24">
@@ -130,23 +132,22 @@ function Sheet() {
 								</Text>
 							</Stack>
 							<CheckboxGroup
-								defaultValue={['failed', 'comments']}
-								label="Notify me about"
-								name="events"
+								defaultValue={['productUpdates', 'securityAlerts']}
+								label="Email notifications"
+								name="notifications"
 							>
-								<CheckboxField label="Failed builds" value="failed" />
-								<CheckboxField label="Successful builds" value="succeeded" />
-								<CheckboxField label="Comments on pull requests" value="comments" />
+								<CheckboxField label="Product updates" value="productUpdates" />
+								<CheckboxField label="Security alerts" value="securityAlerts" />
+								<CheckboxField label="Tips and tutorials" value="tips" />
 							</CheckboxGroup>
-							<RadioGroup defaultValue="daily" label="Delivery" name="delivery">
+							<RadioGroup defaultValue="daily" label="Frequency" name="frequency">
 								<RadioField label="Instantly" value="instant" />
 								<RadioField label="Daily digest" value="daily" />
 								<RadioField label="Weekly summary" value="weekly" />
 							</RadioGroup>
 							<Text color="secondary" elementType="p" typography="label">
-								Search these docs with <Kbd>{modifier ?? '⌘'}K</Kbd>. Every control here comes from{' '}
-								<Code>@luke-ui/react</Code>.{' '}
-								<DocsLink to="/playground">Open the playground</DocsLink> to edit a component
+								Search these docs with <Kbd>{modifier ?? '⌘'}K</Kbd>, or{' '}
+								<DocsLink to="/playground">open the playground</DocsLink> to edit a component
 								example.
 							</Text>
 						</Stack>
@@ -158,18 +159,18 @@ function Sheet() {
 							Save changes
 						</Button>
 						<Button prominence="standard" type="reset">
-							Reset
+							Discard changes
 						</Button>
 					</div>
 					<DialogTrigger>
 						<Button prominence="low" tone="danger">
-							Delete project
+							Reset to defaults
 						</Button>
 						<AlertDialog
 							confirmAction={({ close }) => close()}
-							confirmLabel="Delete project"
-							description="This removes the project and its deployments. It cannot be undone."
-							title="Delete this project?"
+							confirmLabel="Reset"
+							description="Every setting on this form returns to its default. This cannot be undone."
+							title="Reset to defaults?"
 						/>
 					</DialogTrigger>
 				</div>

@@ -2,7 +2,7 @@ import { Heading } from '@luke-ui/react/heading';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { Text } from '@luke-ui/react/text';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
-import { HOME_INTRO, HOME_LINKS, HOME_THEMES_NOTE, INSTALL_COMMAND } from '../lib/home-content.js';
+import { HOME_INTRO, HOME_LINKS, HOME_PITCH, INSTALL_COMMAND } from '../lib/home-content.js';
 import { useCopyButton } from '../lib/use-copy-button.js';
 import { DocsLink } from './docs-link.js';
 import * as styles from './home-hero.css.js';
@@ -12,10 +12,10 @@ export function HomeHero() {
 	return (
 		<div className={styles.hero}>
 			<Heading className={styles.title} typography="display">
-				React components in two themes
+				Accessible React components, themed however you like
 			</Heading>
 			<Text className={styles.lead} color="secondary" elementType="p" typography="lead">
-				{HOME_INTRO} {HOME_THEMES_NOTE}
+				{HOME_INTRO} {HOME_PITCH}
 			</Text>
 			<InstallCommand />
 			<div className={styles.actions}>
