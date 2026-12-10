@@ -5,8 +5,8 @@ import { siteHeaderDesktopMinInlineSize } from '../navigation/docs-container-que
 
 // The compact header shows the swatch alone, in a square button. The desktop header adds the
 // colour-mode glyph, and the button grows to fit the pair. The glyph's drawing sits inside its cell,
-// so its ink ends `GLYPH_INSET` short of the edge. The end padding gives that back, which leaves the
-// pair optically centred in the button.
+// so its ink stops short of the edge, by 1.5px to 2px (about 13px of ink in a 16px cell). The end
+// padding takes back 2px of that and keeps the button a whole number of pixels wide.
 const GLYPH_INSET = '0.125rem';
 
 export const trigger = style({
@@ -40,6 +40,10 @@ export const swatch = style({
 			display: 'block',
 			flexShrink: 0,
 			inlineSize: SWATCH_SIZE,
+			'@media': {
+				// Forced colours replace the theme's fill, so the swatch takes a system colour.
+				'(forced-colors: active)': { backgroundColor: 'Highlight', forcedColorAdjust: 'none' },
+			},
 		},
 	},
 });
