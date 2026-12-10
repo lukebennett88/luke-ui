@@ -161,8 +161,8 @@ export const inputRow = style({
 			paddingBlock: vars.space['8'],
 			paddingInline: vars.space['16'],
 			selectors: {
-				// One focus indicator, drawn on the row's lower edge: a ring around a field inside a ring
-				// around the panel reads as two.
+				// One focus indicator, drawn on the row's lower edge, so a ring around the field inside the
+				// panel does not read as two.
 				'&:has(input:focus-visible)': {
 					boxShadow: `inset 0 -2px 0 0 ${vars.color.focus}`,
 				},
@@ -294,7 +294,6 @@ export const result = style({
 	},
 });
 
-// A page's rows sit together, with a gap above each page after the first.
 export const pageResult = style({
 	'@layer': {
 		components: {
@@ -399,7 +398,6 @@ export const hitSection = style({
 	},
 });
 
-// Two lines at most, so a long paragraph is a snippet, not a block.
 export const snippet = style({
 	'@layer': {
 		components: {
@@ -433,8 +431,6 @@ export const empty = style({
 	},
 });
 
-// The header's field-shaped trigger. It is a button that looks like the field it opens, with the
-// shortcut at its end.
 export const pill = style({
 	'@layer': {
 		components: {

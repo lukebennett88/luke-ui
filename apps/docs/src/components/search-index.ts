@@ -26,9 +26,7 @@ const SECTION_NAMES: Record<string, string> = {
 
 /**
  * A page's breadcrumb: its section and the sidebar group it sits in, such as
- * `Components › Actions`. Fumadocs' own breadcrumb repeats the section's name and is empty for
- * pages whose group is a folder, so this builds one from the URL and the page tree. A segment that
- * repeats its neighbour or the page title is dropped.
+ * `Components › Actions`. A segment that repeats its neighbour or the page title is dropped.
  */
 export function createBreadcrumbs({
 	title,

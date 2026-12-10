@@ -4,7 +4,6 @@ import { cleanStructuredData, createBreadcrumbs } from '../../components/search-
 import { source } from '../../lib/source';
 
 const server = createFromSource(source, {
-	// Strip MDX from each page's text and give it a breadcrumb that names its section and group.
 	async buildIndex(page) {
 		const title = page.data.title ?? page.url;
 		return {

@@ -80,9 +80,8 @@ function getIsMacKeyboardPlatformSnapshot() {
 }
 
 /**
- * The key that opens search with `K`: `⌘` or `Ctrl`. The platform is unknown until hydration, so
- * this is `null` until then, and a line that shows it stays hidden rather than swapping its
- * modifier in view.
+ * The key that opens search with `K`: `⌘` or `Ctrl`. It is `null` until hydration, because the
+ * platform is unknown, so callers hide the key rather than swap it in view.
  */
 export function useSearchShortcutModifier() {
 	return useSyncExternalStore(

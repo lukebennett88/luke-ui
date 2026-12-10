@@ -1,9 +1,8 @@
 /*
- * Plain-text helpers for the docs search. Fumadocs indexes each page's MDX as Markdown strings, so
- * component lines such as `<ExampleBlock … />`, inline code fences, and whole tables land in the
- * index. The server strips them before indexing, and the dialog strips again before display, so
- * stale or third-party records never show markup. This module imports nothing, so the server index
- * builder and the browser dialog share it.
+ * Plain-text helpers for the docs search. Fumadocs indexes each page's MDX as Markdown, so
+ * component lines such as `<ExampleBlock … />` and whole tables land in the index. The server
+ * strips them before indexing and the dialog strips again before display. This module imports
+ * nothing, so the server index builder and the browser dialog can both use it.
  */
 
 const CODE_SPAN_PATTERN = /(`[^`]+`)/;
@@ -11,9 +10,8 @@ const CODE_SPAN_MARKERS_PATTERN = /^`|`$/g;
 
 /**
  * A JSX element's opening, closing, or self-closing tag: a capitalised component name, or a
- * hyphenated custom element. Attribute values may hold `>` inside quotes or braces. A tag directly
- * after a word character, as in `Promise<Foo>`, is a generic, not JSX. A closing tag has no such
- * ambiguity.
+ * hyphenated custom element. Attribute values may hold `>` inside quotes or braces. An opening tag
+ * directly after a word character, as in `Promise<Foo>`, is a generic, not JSX.
  */
 const JSX_TAG_PATTERN =
 	/(?:(?<!\w)<|<\/)(?:[A-Z][\w.]*|[a-z][a-z\d]*(?:-[a-z\d]+)+)(?:\s(?:[^>"'{]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\})*)?\/?>/g;
@@ -31,9 +29,9 @@ const TABLE_CELL_SEPARATOR = ' — ';
 
 /**
  * Turns an indexed Markdown or MDX string into the plain text a reader would see. Component tags
- * and comments go, links keep their text, emphasis and code markers go, and what sits inside a code
- * span stays as written, so `` `<label>` `` still reads `<label>`. Returns an empty string for a
- * line that is only a component, such as `<ExampleBlock src="button/basic" />`.
+ * and comments go, links keep their text, and emphasis and code markers go. The inside of a code
+ * span stays as written, so `` `<label>` `` still reads `<label>`. A line that is only a component,
+ * such as `<ExampleBlock src="button/basic" />`, returns an empty string.
  */
 export function stripMdx(value: string): string {
 	return (
@@ -60,8 +58,7 @@ export function stripMdx(value: string): string {
 
 /**
  * Splits an indexed Markdown table into one plain-text string per body row, or returns `undefined`
- * for text that is not a table. Searching a row, not the whole table, lets a result point at the
- * guidance that matched.
+ * for text that is not a table. A result then points at the row that matched, not the whole table.
  */
 export function tableRowTexts(value: string): Array<string> | undefined {
 	const lines = value.trim().split('\n');
@@ -93,7 +90,7 @@ export interface SnippetSegment {
 }
 
 const SNIPPET_LENGTH = 150;
-// A match this close to the start leaves the snippet unclipped, so the line begins at the sentence.
+// A match this close to the start leaves the snippet unclipped.
 const SNIPPET_LEAD = 36;
 const ELLIPSIS = '…';
 

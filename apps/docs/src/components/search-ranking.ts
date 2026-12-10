@@ -1,11 +1,10 @@
 import { queryTerms } from './search-content.js';
 
 /*
- * Ranking for the docs search. The search engine scores every indexed string the same way, so a
- * long paragraph that says "but" outranks the page called "Button". Ranking therefore reads the
- * page titles and headings directly and uses the engine's score only to order body text: a title
- * match beats a heading match, which beats a body match. This module imports nothing from the
- * engine, so it runs in Node tests.
+ * Ranking for the docs search. The engine scores every indexed string alike, so a paragraph that
+ * says "but" would outrank the page called "Button". This module matches titles and headings
+ * itself and uses the engine's score only to order body text. It imports nothing from the engine,
+ * so Node tests can run it.
  */
 
 export interface IndexedPage {
@@ -86,10 +85,10 @@ interface PageScore {
 }
 
 /**
- * Orders pages by how the query matched them: title first, then headings, then body text. Within a
- * title tier a shorter title ranks first, so "Button" precedes "Button primitive". Each page keeps
- * its best few hits. A page whose title matched shows only its heading hits, because the title is
- * already the answer.
+ * Orders pages by how the query matched them: title first, then headings, then body text. Among
+ * titles that match on a word or better, a shorter title ranks first within its tier, so for "but"
+ * "Button" precedes "Button primitive". Each page keeps its best few hits. A page whose title
+ * matches that well shows only its heading hits, because the title is already the answer.
  */
 export function rankSearch(
 	{ bodyHits, headings, pages }: SearchIndexData,
@@ -177,7 +176,6 @@ function pickHits(score: PageScore, maxHits: number): Array<SearchResultHit> {
 		.toSorted((a, b) => b.tier - a.tier)
 		.slice(0, maxHits)
 		.map(({ kind, text, url }): SearchResultHit => ({ kind, text, url }));
-	// A matched title is already the answer, so body text would only add noise.
 	if (score.titleTier > 1) return headingHits;
 
 	const textHits = score.textHits
