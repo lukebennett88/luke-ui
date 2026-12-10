@@ -55,9 +55,9 @@ type ComparisonTableProps = PropsWithChildren<{
 	corner: string;
 	/**
 	 * Accessible name of the table and its scroll region. Describe what the rows and columns
-	 * compare. Falls back to `corner`.
+	 * compare.
 	 */
-	caption?: string;
+	caption: string;
 }>;
 
 type ComparisonRowProps = PropsWithChildren<{
@@ -106,7 +106,7 @@ export function ComparisonTable({ caption, children, columns, corner }: Comparis
 				}}
 			>
 				<VisuallyHidden renderRoot={(domProps) => <caption {...domProps} id={captionId} />}>
-					{caption ?? corner}
+					{caption}
 				</VisuallyHidden>
 				<thead>
 					<tr>

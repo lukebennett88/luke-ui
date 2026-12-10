@@ -28,7 +28,7 @@ export default () => {
 				</ComparisonRow>
 			</ComparisonTable>
 			<ComparisonTable
-				caption="Text appearance by tone and prominence"
+				caption="Text button appearance by tone and prominence"
 				columns={prominences}
 				corner="Text"
 			>
