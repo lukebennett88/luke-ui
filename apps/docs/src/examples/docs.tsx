@@ -76,7 +76,11 @@ const headingCellStyle = {
 	whiteSpace: 'nowrap',
 } as const;
 
-const columnHeadingStyle = { ...headingCellStyle, inlineSize: 'auto', textAlign: 'center' } as const;
+const columnHeadingStyle = {
+	...headingCellStyle,
+	inlineSize: 'auto',
+	textAlign: 'center',
+} as const;
 
 const bodyCellStyle = { ...cellPadding, textAlign: 'center', whiteSpace: 'nowrap' } as const;
 
