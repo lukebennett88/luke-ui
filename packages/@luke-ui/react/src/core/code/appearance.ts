@@ -3,9 +3,8 @@ import { vars } from '../../theme/contract.css.js';
 import { surfaceStyle } from '../styles/surface.js';
 
 export const codeAppearance = {
-	// A faint neutral fill and no border, so a paragraph with many `code` runs does not fill with
-	// outlines. The fill sets its own foreground context, so code on a solid fill reads the neutral
-	// hierarchy rather than the solid's on-solid colour.
+	// The fill sets its own foreground context, so code on a solid fill reads the neutral hierarchy
+	// rather than the solid's on-solid colour.
 	...surfaceStyle('neutral.subtle'),
 	borderRadius: vars.radius.detail,
 	fontFamily: vars.font.family.code,

@@ -47,7 +47,8 @@ const errorIconRailInlineSize = `max(calc(${fallbackVar(fieldMessageIndent, '0px
  * Slots: `root` (stacked layout), `inline` (inline-control layout), `label`, `inlineLabel` (the
  * clickable label of an inline control such as `CheckboxLabel`), `inlineLabelText` (the text of a
  * composed inline control's label), `necessityMarker` (the required marker after a label's text),
- * `groupLabel` (the label of a group of choices, set above the options at body size and heading weight), `message` (description/error text), and `icon` (the error message's leading icon).
+ * `groupLabel` (the label of a group of choices, at body size and heading weight), `message`
+ * (description/error text), and `icon` (the error message's leading icon).
  *
  * `FieldError` lays the error `message` out with `lockupRecipe`, which centres the `icon` rail on
  * the message's first line and keeps wrapped lines aligned with the text. This recipe supplies the
@@ -83,9 +84,7 @@ const fieldConfig = {
 				},
 			},
 		},
-		// The label of a group of choices. It sits above options set at body size, so it takes the body
-		// size at heading weight: at least as prominent as the options it names. It follows `label`, so
-		// the properties it repeats win.
+		// Keep this after `label` so the properties it repeats win.
 		groupLabel: {
 			...vars.font.body,
 			fontWeight: vars.font.weight.heading,

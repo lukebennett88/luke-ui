@@ -12,10 +12,8 @@ const MIN_TARGET_SIZE = 'max(1.5rem, 24px)';
 // Wrappers that stand in for a prose element repeat that spacing here. The `h2 + &` style selectors
 // out-rank Prose's `h2 + *` rule, so the heading gap stays the same however the cascade orders them.
 
-// The article is as wide as its widest content, and text holds a narrower reading column centred in
-// it, with the page header. Everything else in the prose, such as examples, tables, code blocks, and
-// images, keeps the full width. The article's `Prose` is the only `div` directly inside the
-// `article`.
+// Text and the page header sit in a narrower reading column. Other blocks keep the full article
+// width. The article's `Prose` is the only `div` directly inside the `article`.
 globalStyle(
 	'article > header, article > div > :is(p, ul, ol, dl, blockquote, hr, h1, h2, h3, h4, h5, h6)',
 	{

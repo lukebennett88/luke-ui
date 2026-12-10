@@ -17,10 +17,8 @@ type FontMetric = {
 
 /**
  * The private typography metric steps, from the smallest ancillary size to display. Above 16px each
- * step is roughly a major third (1.25) to a perfect fourth (1.33) up from the last, and the
- * gap widens towards display so a page title reads as a different kind of text from a section
- * heading. Tracking tightens as size grows, because spacing that suits body text looks loose at
- * heading sizes.
+ * step is 1.2 to 1.45 times the last, and the ratio is largest towards display. Tracking tightens
+ * as size grows, because spacing that suits body text looks loose at heading sizes.
  */
 export const FONT_METRIC_SCALE = {
 	12: { fontSize: rem(12), letterSpacing: '0.01em', lineHeight: rem(16) },

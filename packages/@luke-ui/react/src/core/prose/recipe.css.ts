@@ -62,12 +62,10 @@ proseStyle(
 );
 
 // Trimmed text puts the gap between the baseline above and the cap height below, so a space token
-// is the visible white space, not the space an untrimmed line box would add on top of its leading.
-// A browser default paragraph gap shows about 28px at 16px type. These gaps are tuned to match or
-// beat it, because a gap measured as if the text were untrimmed reads as cramped.
+// is the visible white space, with no half-leading from an untrimmed line box. A browser default
+// paragraph gap shows about 28px at 16px type, so these gaps match or beat it.
 //
-// Body blocks are one rhythm. A heading is closer to what it introduces than to what it follows,
-// and the heading gaps grow with the heading's size, so sections separate before subsections do.
+// Heading gaps grow with the heading's size, so sections separate before subsections do.
 proseStyle('* + p, * + ul, * + ol, * + dl', { marginBlockStart: vars.space['32'] });
 proseStyle('* + h1', { marginBlockStart: vars.space['64'] });
 proseStyle('* + h2', { marginBlockStart: vars.space['64'] });
@@ -78,8 +76,8 @@ proseStyle('* + blockquote, * + table, * + figure, * + img, * + picture, * + vid
 });
 proseStyle('* + h4, * + h5, * + h6', { marginBlockStart: vars.space['40'] });
 proseStyle('* + pre', { marginBlockStart: vars.space['32'] });
-// A list item is not trimmed, so its line box adds half-leading above and below. A 12px gap shows
-// about 25px between items, which already separates them from the lines inside one.
+// A list item is not trimmed, so its line box adds half-leading. A 12px gap shows about 25px
+// between items.
 proseStyle('* + li, * + dd', { marginBlockStart: vars.space['12'] });
 proseStyle('* + dt', { marginBlockStart: vars.space['32'] });
 proseStyle('* + figcaption, li > ul, li > ol, li > p + p', {
@@ -206,8 +204,6 @@ proseStyle('tbody tr + tr, tfoot', {
 	borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 });
 
-// Body copy wraps so its last line is never a lone word. A heading balances its lines instead.
-// Both are hints, and a browser without them keeps its default wrapping.
 proseStyle('p, li, dd, dt, figcaption, blockquote', { textWrap: 'pretty' });
 proseStyle('h1, h2, h3, h4, h5, h6', { textWrap: 'balance' });
 
@@ -263,8 +259,8 @@ for (const [weightRole, elements] of groupElementsBy((entry) => entry.weightRole
 	proseStyle(plain(elements), { fontWeight: vars.font.weight[weightRole] });
 }
 
-// A quotation sets its paragraphs at lead size. This follows the rules above so the same-strength
-// selector wins on order, and it swaps the trims along with the size so the gaps stay exact.
+// Keep this after the rules above: the selectors have equal strength, so order decides. It swaps
+// the trims along with the size so the gaps stay exact.
 {
 	const lead = typeStyleTrimVars('lead');
 	proseStyle(`blockquote:not(.${textElementClassName}) > ${plain(['p'])}`, {

@@ -7,7 +7,7 @@
 @import '@luke-ui/react/stylesheet.css';
 @import '@luke-ui/theme-paper/stylesheet.css';
 @import '@luke-ui/theme-tactile/stylesheet.css';
-/* Each theme declares its own families, and the browser fetches a face only when a theme uses it. */
+/* Each theme declares its own families. The browser fetches a face only when a theme uses it. */
 @import '@luke-ui/theme-paper/fonts.css';
 @import '@luke-ui/theme-tactile/fonts.css';
 

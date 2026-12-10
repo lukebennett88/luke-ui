@@ -15,8 +15,8 @@ type ThemeFontMetrics = Pick<
 /** A font a theme names: its CSS stack and the metrics that trim its text. */
 export interface ThemeFont {
 	/**
-	 * An authored CSS `font-family` stack, for example `"'Instrument Sans', system-ui, sans-serif"`. The theme
-	 * names the font without loading it, so load every font and weight it uses.
+	 * An authored CSS `font-family` stack, for example `"'Instrument Sans', system-ui, sans-serif"`.
+	 * The theme names the font without loading it, so load every font and weight it uses.
 	 */
 	family: string;
 	/**

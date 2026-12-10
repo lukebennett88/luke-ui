@@ -6,8 +6,6 @@ import { builtAssets, packageContentProblems, run, tryRun } from './environment.
 
 const { consumers, react, themes } = inject('packedConsumer');
 
-// Each theme ships its own families as Latin-subset woff2 files, with the licence of every package
-// they come from.
 const THEME_FONT_FILES: Record<string, ReadonlyArray<string>> = {
 	'@luke-ui/theme-paper': [
 		'dist/fonts/ibm-plex-mono-latin-400-normal.woff2',

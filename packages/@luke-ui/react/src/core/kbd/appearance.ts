@@ -2,10 +2,7 @@ import type { StyleRule } from '@vanilla-extract/css';
 import { vars } from '../../theme/contract.css.js';
 import { surfaceStyle } from '../styles/surface.js';
 
-/**
- * A key cap. Its subdued surface sets its own foreground context, whatever surrounds it, and a
- * heavier bottom edge reads as the key's thickness.
- */
+/** A key chip. Its subdued surface sets its own foreground context, whatever surrounds it. */
 export const kbdAppearance = {
 	...surfaceStyle('surface.subdued'),
 	alignItems: 'center',

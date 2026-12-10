@@ -4,10 +4,10 @@
  *
  * It bundles `src/index.ts` and `src/input.ts` as separate entries, which share only the theme's
  * name. The input imports its font metrics from `@capsizecss/metrics`, and the build inlines them,
- * so consumers never install Capsize. Each theme names its own fonts: the build copies the theme's
- * `fonts.css`, the woff2 files it declares, and their licences from the pinned Fontsource packages
- * the theme lists as dev dependencies, so the build never downloads a font. It then compiles
- * `stylesheet.css` from the built `dist/input.js`, the JavaScript consumers install.
+ * so consumers never install Capsize. It copies the theme's `fonts.css`, the woff2 files it
+ * declares, and their licences from the theme's pinned Fontsource dev dependencies, so the build
+ * never downloads a font. It then compiles `stylesheet.css` from the built `dist/input.js`, the
+ * JavaScript consumers install.
  */
 
 import { randomUUID } from 'node:crypto';
@@ -18,7 +18,6 @@ import type * as ThemeCompiler from '@luke-ui/react/theme/compiler';
 import { writeFile } from 'node:fs/promises';
 import type { UserConfig } from 'vite-plus';
 
-/** The fonts a theme package ships. */
 export interface ThemePackageFonts {
 	/** Path of the theme's `fonts.css`, relative to the package root. */
 	css: string;
@@ -28,10 +27,7 @@ export interface ThemePackageFonts {
 	licenses: Readonly<Record<string, string>>;
 }
 
-/**
- * The build for one theme package. `root` is the package's `vite.config.ts` URL, so fonts resolve
- * from that package's own dependencies.
- */
+/** `root` is the package's `vite.config.ts` URL, so fonts resolve from its own dependencies. */
 export function themePackage({
 	fonts,
 	root,

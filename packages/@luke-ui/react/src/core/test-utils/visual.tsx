@@ -316,8 +316,8 @@ export async function captureVisual(locator: Locator, id: string) {
 	let restoreMotion: (() => Promise<void>) | undefined;
 	let isTall = false;
 	try {
-		// Browser setup already loaded the fixture fonts before mount. Await again so a capture still waits if
-		// setup was skipped.
+		// Browser setup already loaded the fixture fonts before mount. Await again so a capture still
+		// waits if setup was skipped.
 		await loadFixtureFonts();
 		if (document.fonts?.status !== 'loaded') {
 			await document.fonts.ready;
