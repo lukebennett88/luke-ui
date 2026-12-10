@@ -1,4 +1,4 @@
-import interMetrics from '@capsizecss/metrics/inter';
+import instrumentSansMetrics from '@capsizecss/metrics/instrumentSans';
 import type { ThemeInput } from '../define-theme.js';
 
 /**
@@ -70,6 +70,9 @@ export const tactileTheme: ThemeInput = {
 	},
 	name: 'tactile',
 	typography: {
-		fonts: { body: { family: "'Inter', system-ui, sans-serif", metrics: interMetrics } },
+		fonts: {
+			body: { family: "'Instrument Sans', system-ui, sans-serif", metrics: instrumentSansMetrics },
+			code: "'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+		},
 	},
 };

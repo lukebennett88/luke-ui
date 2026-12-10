@@ -19,7 +19,6 @@
 		"fix:lint:unsafe": "vp lint . --fix --fix-suggestions --fix-dangerously"
 	},
 	"dependencies": {
-		"@fontsource-variable/inter": "catalog:",
 		"@luke-ui/react": "workspace:*",
 		"publint": "catalog:"
 	},

@@ -4,7 +4,7 @@ import { cdp, page, userEvent } from 'vite-plus/test/context';
 import type { Locator } from 'vite-plus/test/context';
 import { setEmulatedMediaFeature } from './emulate-media.js';
 import { peekEmulatedMediaFeatures } from './emulated-media.js';
-import { loadInter } from './load-inter.js';
+import { loadFixtureFonts } from './load-fixture-fonts.js';
 import { DESKTOP_SCREEN_WIDTH } from './mock-screen-width.js';
 import type { VisualAppearance } from './render.js';
 import { formatVisualCaptureName, formatVisualViewport } from './visual-capture-id.js';
@@ -316,9 +316,9 @@ export async function captureVisual(locator: Locator, id: string) {
 	let restoreMotion: (() => Promise<void>) | undefined;
 	let isTall = false;
 	try {
-		// Browser setup already loaded Inter before mount. Await again so a capture still waits if
-		// setup was skipped.
-		await loadInter();
+		// Browser setup already loaded the fixture fonts before mount. Await again so a capture still
+		// waits if setup was skipped.
+		await loadFixtureFonts();
 		if (document.fonts?.status !== 'loaded') {
 			await document.fonts.ready;
 		}

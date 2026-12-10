@@ -1,11 +1,13 @@
-import interMetrics from '@capsizecss/metrics/inter';
+import ibmPlexSansMetrics from '@capsizecss/metrics/iBMPlexSans';
+import ibmPlexSerifMetrics from '@capsizecss/metrics/iBMPlexSerif';
 import type { ThemeInput } from '@luke-ui/react/theme/compiler';
 import { THEME_NAME } from './name.js';
 
 /**
  * Paper is a flat, hairline-bordered theme with a blue accent. It authors light status colours
- * and derives dark info, success, and warning from the same hues. Compose this input with ordinary
- * TypeScript to start from Paper.
+ * and derives dark info, success, and warning from the same hues. Its text is IBM Plex: Sans for
+ * body copy, Serif for headings, and Mono for code. Compose this input with ordinary TypeScript to
+ * start from Paper.
  */
 export const theme: ThemeInput = {
 	color: {
@@ -37,10 +39,9 @@ export const theme: ThemeInput = {
 	radius: { control: 4 },
 	typography: {
 		fonts: {
-			body: {
-				family: "'Inter', system-ui, sans-serif",
-				metrics: interMetrics,
-			},
+			body: { family: "'IBM Plex Sans', system-ui, sans-serif", metrics: ibmPlexSansMetrics },
+			code: "'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+			display: { family: "'IBM Plex Serif', Georgia, serif", metrics: ibmPlexSerifMetrics },
 		},
 	},
 };

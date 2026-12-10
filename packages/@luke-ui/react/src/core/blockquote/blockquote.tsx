@@ -12,12 +12,18 @@ export type BlockquoteProps = Prettify<_BlockquoteProps>;
 
 /**
  * Block-level quotation from another source, rendered as `<blockquote>`.
- * Accepts the typography and semantic font-weight props.
+ * Sets its text at the `lead` type style unless `typography` says otherwise, and accepts the
+ * semantic font-weight props.
  */
 export function Blockquote(props: BlockquoteProps) {
-	const { children, className, ...textProps } = props;
+	const { children, className, typography = 'lead', ...textProps } = props;
 	return (
-		<Text {...textProps} className={blockquoteRecipe({ className })} elementType="blockquote">
+		<Text
+			{...textProps}
+			className={blockquoteRecipe({ className })}
+			elementType="blockquote"
+			typography={typography}
+		>
 			{children}
 		</Text>
 	);

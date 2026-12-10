@@ -1,4 +1,5 @@
-import interMetrics from '@capsizecss/metrics/inter';
+import ibmPlexSansMetrics from '@capsizecss/metrics/iBMPlexSans';
+import ibmPlexSerifMetrics from '@capsizecss/metrics/iBMPlexSerif';
 import type { ThemeInput } from '../define-theme.js';
 
 /**
@@ -35,6 +36,10 @@ export const paperTheme: ThemeInput = {
 	name: 'paper',
 	radius: { control: 4 },
 	typography: {
-		fonts: { body: { family: "'Inter', system-ui, sans-serif", metrics: interMetrics } },
+		fonts: {
+			body: { family: "'IBM Plex Sans', system-ui, sans-serif", metrics: ibmPlexSansMetrics },
+			code: "'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+			display: { family: "'IBM Plex Serif', Georgia, serif", metrics: ibmPlexSerifMetrics },
+		},
 	},
 };
