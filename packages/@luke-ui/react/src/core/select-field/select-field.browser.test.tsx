@@ -7,11 +7,12 @@ import { SelectContext } from 'react-aria-components/Select';
 import type { Key } from 'react-aria-components/Select';
 import { expect, onTestFinished, test } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
+import { STANDARD_FILL_VAR_NAME } from '../../theme/standard-fill-vars.js';
 import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { expectAccessibleNameWords } from '../test-utils/expect-accessible-name-words.js';
 import { getDescribedText } from '../test-utils/get-described-text.js';
 import { render, visualAppearances } from '../test-utils/render.js';
-import { pairedColors, surfaceColors } from '../test-utils/surface-colors.js';
+import { pairedColors, resolvedColor, surfaceColors } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
 	captureVisualAppearance,
@@ -876,6 +877,11 @@ for (const appearance of visualAppearances) {
 		);
 		const button = trigger(/Theme/);
 
-		expect(surfaceColors(button)).toEqual(pairedColors(button, 'neutral.subtle'));
+		// The trigger is a standard Button: it pairs the neutral subtle context and paints the private
+		// standard fill.
+		expect(surfaceColors(button)).toEqual({
+			...pairedColors(button, 'neutral.subtle'),
+			background: resolvedColor(`var(${STANDARD_FILL_VAR_NAME})`, button),
+		});
 	});
 }
