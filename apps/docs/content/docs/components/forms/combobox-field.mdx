@@ -19,9 +19,10 @@ filter asynchronously. `ComboboxField` supports one selected value.
 
 Pass static children or a render function to create options. `@luke-ui/react/combobox-field` exports
 `ComboboxItem` and `ComboboxSection` alongside the field. The listbox marks the selected option.
-When there is a selection, the field shows a clear button before the trigger. The clear button
-removes the selection and input text. The clear button is unavailable for disabled and read-only
-fields.
+When there is a selection, the field shows a clear button inside the input, before the trigger. The
+trigger is a button segment attached to the trailing end of the field. The clear button removes the
+selection and input text, then returns focus to the input. The clear button is unavailable for
+disabled and read-only fields.
 
 ```tsx
 <ComboboxField defaultItems={countries} defaultValue="ca" label="Country" name="country">

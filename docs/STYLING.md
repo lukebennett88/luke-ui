@@ -223,12 +223,20 @@ export type ButtonRecipeVariants = RecipeSelection<typeof buttonRecipe>;
 Field-control recipes take state selectors from `core/styles/input-states.ts`. Control-specific
 selectors stay in the owning recipe.
 
-Every field control, whatever its element, draws the one well that `fieldChrome` in
-`core/styles/field-chrome.ts` defines: Text Input, Combobox, and the Select trigger. Raised is for
-acting and recessed is for entering, so a field takes the subdued surface, the recessed finish, the
-inset shadow, and the resting control border. A theme with no shadow or finish still separates a
-field through the fill and the border. A field's placeholder paints `color.foreground.placeholder`,
-never `foreground.secondary`, so it reads as a hint beside an entered value.
+Every field you type into, Text Input and Combobox, draws the one well that `fieldChrome` in
+`core/styles/field-chrome.ts` defines. Raised is for acting and recessed is for entering, so a field
+takes a fill half a step from the base surface toward the subdued one, the recessed finish, the
+inset shadow, and the resting control border. The border is already at the 3:1 floor, so a heavier
+fill is the cost a field cannot offset. A theme with no shadow or finish still separates a field
+through the fill and the border. A field's placeholder paints `color.foreground.placeholder`, never
+`foreground.secondary`, so it reads as a hint beside an entered value.
+
+A button inside or beside a field stays a button. The Select trigger keeps the standard Button's
+raised fill, finish, and shadow, and matches a Text Input's height, radius, and text inset. The
+Combobox toggle is a segment attached to the input's trailing end. It spreads
+`standardButtonSurface` from `core/primitives/button/recipe.css.ts` so it follows the standard
+Button, paints no drop shadow because the control's border frames it, and sits behind a full-height
+divider.
 
 ```ts
 import { composeInputStateSelectors, descendantDisabledSelector } from './input-states.js';

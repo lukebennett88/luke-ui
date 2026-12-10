@@ -20,8 +20,8 @@ interface _ComboboxClearButtonProps extends _ComboboxClearButtonOmit {
 export type ComboboxClearButtonProps = Prettify<_ComboboxClearButtonProps>;
 
 /**
- * Clears the selection and the input value. Hidden when nothing is selected on desktop, or when the
- * tray search is empty.
+ * Clears the selection and the input value, then returns focus to the input. Hidden when nothing is
+ * selected on desktop, or when the tray search is empty.
  */
 export function ComboboxClearButton(props: ComboboxClearButtonProps): JSX.Element | null {
 	const { size: sizeProp, ...buttonProps } = props;
@@ -50,6 +50,10 @@ export function ComboboxClearButton(props: ComboboxClearButtonProps): JSX.Elemen
 			onPress={(event) => {
 				state.setValue(Array.isArray(state.value) ? [] : null);
 				state.setInputValue('');
+				// The button unmounts once nothing is left to clear, so focus would fall to the page.
+				// Hand it to the input, which the group around both holds. Like any focus on the input,
+				// it opens the list under `menuTrigger="focus"`.
+				event.target.closest('[role="group"]')?.querySelector('input')?.focus();
 				buttonProps.onPress?.(event);
 			}}
 			// Opt out of the ComboBox button slot so this does not toggle the popover.
