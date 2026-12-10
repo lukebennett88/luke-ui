@@ -15,8 +15,7 @@ export function HomeEntryPoints() {
 						Read the docs
 					</Heading>
 					<Text color="secondary" elementType="p" style={{ textWrap: 'pretty' }}>
-						Install a theme and render a component first. Each component page has runnable examples
-						you can open in the playground.
+						Each component page has runnable examples you can open in the playground.
 					</Text>
 				</div>
 				<ul className={styles.list}>

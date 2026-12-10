@@ -5,7 +5,7 @@ export const HOME_INTRO = 'Luke UI is a React design system built on React Aria 
 
 /** The line after the intro, which says what the two bundled themes are for. */
 export const HOME_THEMES_NOTE =
-	'Its two themes, Tactile and Paper, restyle every component in light and dark without changing how any of them behave.';
+	'Choose Tactile or Paper in light or dark mode. Components work the same in either theme.';
 
 export const INSTALL_COMMAND = 'pnpm add @luke-ui/react react-aria-components';
 

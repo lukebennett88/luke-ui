@@ -109,7 +109,7 @@ export function DocsSearchTrigger({ className }: { className?: string }) {
 	const openSearch = useOpenSearch();
 	return (
 		<IconButton
-			aria-label="Open Search"
+			aria-label="Open search"
 			className={className}
 			icon="search"
 			onPress={openSearch}

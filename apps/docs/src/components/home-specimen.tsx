@@ -46,12 +46,11 @@ export function HomeSpecimen() {
 				<div className={styles.intro}>
 					<div className={styles.introCopy}>
 						<Heading id="specimen-heading" typography="heading2">
-							Change the theme, not the code
+							Try Tactile and Paper
 						</Heading>
 						<Text color="secondary" elementType="p" style={{ textWrap: 'pretty' }}>
-							These are Luke UI components, composed on one screen. Switch between Tactile and
-							Paper, and between light and dark, to see the identity change while the markup stays
-							the same.
+							Switch themes and colour modes to see how the same Luke UI components look in this
+							settings form.
 						</Text>
 					</div>
 					<ThemeControls className={styles.controls} layout="inline" />
@@ -147,8 +146,9 @@ function Sheet() {
 							</RadioGroup>
 							<Text color="secondary" elementType="p" typography="label">
 								Search these docs with <Kbd>{modifier ?? '⌘'}K</Kbd>. Every control here comes from{' '}
-								<Code>@luke-ui/react</Code>, and you can{' '}
-								<DocsLink to="/playground">edit it in the playground</DocsLink>.
+								<Code>@luke-ui/react</Code>.{' '}
+								<DocsLink to="/playground">Open the playground</DocsLink> to edit a component
+								example.
 							</Text>
 						</Stack>
 					</div>

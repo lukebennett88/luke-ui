@@ -12,7 +12,7 @@ export function HomeHero() {
 	return (
 		<div className={styles.hero}>
 			<Heading className={styles.title} typography="display">
-				One component set, two identities.
+				React components in two themes
 			</Heading>
 			<Text className={styles.lead} color="secondary" elementType="p" typography="lead">
 				{HOME_INTRO} {HOME_THEMES_NOTE}

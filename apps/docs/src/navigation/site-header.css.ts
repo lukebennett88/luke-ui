@@ -19,6 +19,9 @@ const siteGutter = {
 /** Wider than the links' own gap, so the wordmark does not read as a fourth destination. */
 const START_GAP = vars.space['24'];
 
+// Below the compact row's intrinsic width, keep the buttons in one row with the wordmark.
+const narrowHeader = `${SITE_HEADER_CONTAINER} (inline-size < 15rem)`;
+
 // A container measures its content box, so the padding lives on the inner row.
 export const header = style({
 	'@layer': {
@@ -44,6 +47,10 @@ export const row = style({
 			minBlockSize: SITE_HEADER_BLOCK_SIZE,
 			paddingInline: siteGutter.compact,
 			'@container': {
+				[narrowHeader]: {
+					columnGap: '8px',
+					paddingInline: '16px',
+				},
 				[siteHeaderDesktopMinInlineSize]: {
 					paddingInline: siteGutter.desktop,
 				},
@@ -182,6 +189,26 @@ export const actions = style({
 			columnGap: vars.space['8'],
 			display: 'flex',
 			flexShrink: 0,
+			'@container': {
+				[narrowHeader]: {
+					columnGap: '8px',
+				},
+			},
+		},
+	},
+});
+
+// Keep a 48px-wide target as rem-based controls grow with the text.
+globalStyle(`${actions} > button`, {
+	'@layer': {
+		components: {
+			'@container': {
+				[narrowHeader]: {
+					inlineSize: '48px',
+					minInlineSize: 0,
+					paddingInline: 0,
+				},
+			},
 		},
 	},
 });
