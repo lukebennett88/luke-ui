@@ -1,9 +1,17 @@
 import { vars } from '@luke-ui/react/theme';
-import { globalStyle, style } from '@vanilla-extract/css';
+import { style } from '@vanilla-extract/css';
+
+const GROUP_CONTAINER = 'segmented-choice';
+
+// Three icon segments need about 18rem across. A narrower group, such as the popover on a phone or
+// at a large text size, stacks them, so no label breaks inside a word.
+const stackedGroup = `${GROUP_CONTAINER} (inline-size < 18rem)`;
 
 export const group = style({
 	'@layer': {
 		components: {
+			containerName: GROUP_CONTAINER,
+			containerType: 'inline-size',
 			display: 'flex',
 			flexDirection: 'column',
 			gap: vars.space['8'],
@@ -23,6 +31,12 @@ export const label = style({
 	},
 });
 
+const TRACK_PADDING = vars.space['4'];
+
+// The segment sits inside the track's padding and border, so its corners are the track's, less that
+// inset. Matching radii instead would pinch the gap at the corners.
+const SEGMENT_RADIUS = `max(0px, calc(${vars.radius.control} - ${TRACK_PADDING} - ${vars.borderWidth.thin}))`;
+
 export const track = style({
 	'@layer': {
 		components: {
@@ -33,7 +47,10 @@ export const track = style({
 			gridAutoColumns: 'minmax(0, 1fr)',
 			gridAutoFlow: 'column',
 			gap: vars.space['4'],
-			padding: vars.space['4'],
+			padding: TRACK_PADDING,
+			'@container': {
+				[stackedGroup]: { gridAutoFlow: 'row' },
+			},
 		},
 	},
 });
@@ -43,9 +60,8 @@ export const segment = style({
 		components: {
 			alignItems: 'center',
 			border: `${vars.borderWidth.thin} solid transparent`,
-			borderRadius: vars.radius.control,
+			borderRadius: SEGMENT_RADIUS,
 			color: vars.color.foreground.secondary,
-			columnGap: vars.space['8'],
 			cursor: 'default',
 			display: 'flex',
 			fontSize: vars.font.label.fontSize,
@@ -53,18 +69,9 @@ export const segment = style({
 			lineHeight: vars.font.label.lineHeight,
 			minBlockSize: '2rem',
 			outline: 'none',
-			paddingInline: vars.space['12'],
+			paddingInline: vars.space['8'],
 			userSelect: 'none',
 			whiteSpace: 'nowrap',
-			'@container': {
-				'(inline-size < 16rem)': {
-					display: 'grid',
-					overflowWrap: 'anywhere',
-					textAlign: 'center',
-					paddingInline: vars.space['4'],
-					whiteSpace: 'normal',
-				},
-			},
 			'@media': {
 				// Fingers need a bigger target than a pointer.
 				'(pointer: coarse)': { minBlockSize: '2.5rem' },
@@ -87,16 +94,6 @@ export const segment = style({
 					outlineStyle: 'solid',
 					outlineWidth: '2px',
 				},
-			},
-		},
-	},
-});
-
-globalStyle(`${segment} > svg`, {
-	'@layer': {
-		components: {
-			'@container': {
-				'(inline-size < 16rem)': { display: 'none' },
 			},
 		},
 	},

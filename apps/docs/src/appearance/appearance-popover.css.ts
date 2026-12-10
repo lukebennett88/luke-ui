@@ -3,15 +3,30 @@ import { style } from '@vanilla-extract/css';
 import { overlayMotion } from '../lib/overlay-motion.js';
 import { siteHeaderDesktopMinInlineSize } from '../navigation/docs-container-queries.js';
 
-// The compact header shows the swatch alone. The desktop header adds the colour-mode glyph.
+// The compact header shows the swatch alone, in a square button. The desktop header adds the
+// colour-mode glyph, and the button grows to fit the pair. The glyph's drawing sits inside its cell,
+// so its ink ends `GLYPH_INSET` short of the edge. The end padding gives that back, which leaves the
+// pair optically centred in the button.
+const GLYPH_INSET = '0.125rem';
+
 export const trigger = style({
 	'@layer': {
 		components: {
-			columnGap: vars.space['8'],
-			paddingInline: vars.space['12'],
+			'@container': {
+				[siteHeaderDesktopMinInlineSize]: {
+					inlineSize: 'auto',
+					minInlineSize: vars.controlSize['40'],
+					paddingInlineEnd: `calc(${vars.space['12']} - ${GLYPH_INSET})`,
+					paddingInlineStart: vars.space['12'],
+				},
+			},
 		},
 	},
 });
+
+// A filled shape reads larger than a 1.5 stroke of the same extent. The sun's ink is 12px across, so
+// the swatch sits just above that, not at the glyph's 16px cell.
+const SWATCH_SIZE = '0.875rem';
 
 // Painted with the active theme's tokens, so it reads as Tactile or Paper in either colour mode.
 export const swatch = style({
@@ -19,12 +34,12 @@ export const swatch = style({
 		components: {
 			backgroundColor: vars.color.background.accent.solid.rest,
 			backgroundImage: vars.controlFinish.resting,
-			blockSize: '1rem',
+			blockSize: SWATCH_SIZE,
 			borderRadius: vars.radius.control,
 			boxShadow: vars.shadow.resting,
-			display: 'inline-block',
+			display: 'block',
 			flexShrink: 0,
-			inlineSize: '1rem',
+			inlineSize: SWATCH_SIZE,
 		},
 	},
 });
@@ -96,7 +111,7 @@ export const popover = style({
 					border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 					borderRadius: vars.radius.surface,
 					boxShadow: vars.shadow.floating,
-					inlineSize: '20rem',
+					inlineSize: '21rem',
 					maxInlineSize: 'calc(100vw - 2rem)',
 					translate: 'none',
 					zIndex: 50,
