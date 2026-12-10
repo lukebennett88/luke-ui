@@ -14,8 +14,23 @@ export const row = style({
 			alignItems: 'center',
 			columnGap: vars.space['4'],
 			display: 'flex',
-			flexWrap: 'nowrap',
+			flexWrap: 'wrap',
 			marginInlineStart: `calc(${vars.space['12']} * -1)`,
+			rowGap: vars.space['4'],
+		},
+	},
+});
+
+/** Copy feedback beside the trigger. It stays mounted so assistive technology announces changes. */
+export const status = style({
+	'@layer': {
+		components: {
+			paddingInline: vars.space['12'],
+			selectors: {
+				'&:empty': {
+					padding: 0,
+				},
+			},
 		},
 	},
 });
@@ -61,7 +76,7 @@ export const item = style({
 			columnGap: vars.space['8'],
 			cursor: 'pointer',
 			display: 'flex',
-			// The type of the small "Page" trigger, so the trigger and its menu read as one control.
+			// The type of the small "Page" trigger.
 			...vars.font.caption,
 			fontWeight: vars.font.weight.label,
 			minBlockSize: vars.controlSize['32'],

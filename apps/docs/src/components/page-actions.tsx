@@ -2,8 +2,8 @@ import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { Icon } from '@luke-ui/react/icon';
 import { Link } from '@luke-ui/react/link';
+import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
-import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import type { ReactNode } from 'react';
 import { MenuTrigger, Menu, MenuItem } from 'react-aria-components/Menu';
 import { Popover } from 'react-aria-components/Popover';
@@ -90,20 +90,13 @@ function PageMenu({ githubUrl, markdownUrl }: { githubUrl: string; markdownUrl: 
 		await navigator.clipboard.writeText(text);
 	});
 
-	const copyLabel = { idle: 'Copy Markdown', copied: 'Copied', error: 'Could not copy Markdown' }[
-		status
-	];
+	const feedback = { idle: '', copied: 'Copied', error: 'Could not copy Markdown' }[status];
 
 	return (
 		<>
 			<MenuTrigger>
-				{/* The menu closes on select, so the trigger carries the copy feedback. */}
-				<Button
-					endContent={<Icon name={status === 'copied' ? 'check' : 'chevronDown'} />}
-					prominence="low"
-					size="small"
-				>
-					{status === 'idle' ? 'Page' : copyLabel}
+				<Button endContent={<Icon name="chevronDown" />} prominence="low" size="small">
+					Page
 				</Button>
 				<Popover className={styles.popover} placement="bottom start">
 					<Menu aria-label="Page actions" className={styles.menu}>
@@ -141,9 +134,15 @@ function PageMenu({ githubUrl, markdownUrl }: { githubUrl: string; markdownUrl: 
 					</Menu>
 				</Popover>
 			</MenuTrigger>
-			<VisuallyHidden aria-live="polite" role="status">
-				{status === 'idle' ? '' : copyLabel}
-			</VisuallyHidden>
+			{/* The menu closes on select, so this live region carries the copy result. */}
+			<Text
+				className={styles.status}
+				color={status === 'error' ? 'danger' : 'secondary'}
+				role="status"
+				typography="caption"
+			>
+				{feedback}
+			</Text>
 		</>
 	);
 }
