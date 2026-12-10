@@ -41,11 +41,9 @@ export function themePackage({
 			copy: [
 				{ from: fileURLToPath(new URL(fonts.css, new URL('.', root))), to: 'dist' },
 				...fonts.files.map((file) => ({ from: require.resolve(file), to: 'dist/fonts' })),
-				...Object.entries(fonts.licenses).map(([name, specifier]) => ({
-					from: require.resolve(specifier),
-					rename: name,
-					to: 'dist/fonts',
-				})),
+				...Object.entries(fonts.licenses).map(([name, specifier]) => {
+					return { from: require.resolve(specifier), rename: name, to: 'dist/fonts' };
+				}),
 			],
 			// Only Capsize's metrics may be inlined. Anything else from `node_modules` fails the build.
 			deps: { neverBundle: ['@luke-ui/react'], onlyBundle: ['@capsizecss/metrics'] },
