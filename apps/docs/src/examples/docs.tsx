@@ -1,11 +1,12 @@
 import { Box } from '@luke-ui/react/box';
 import type { BoxProps } from '@luke-ui/react/box';
 import { Cluster } from '@luke-ui/react/cluster';
+import { ScrollFade } from '@luke-ui/react/scroll-fade';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
-import { Children } from 'react';
+import { Children, useId } from 'react';
 import type { PropsWithChildren } from 'react';
 import * as styles from './docs.css.js';
 
@@ -86,18 +87,24 @@ const bodyCellStyle = { ...cellPadding, textAlign: 'center', whiteSpace: 'nowrap
 
 /**
  * A reference matrix: each row a tone, each column a prominence, each cell a specimen. Headings and
- * controls keep to one line, so a stage too narrow for the columns scrolls the table inline, and
- * the end padding keeps the last cell clear of the edge. Rows are `ComparisonRow` children.
+ * controls keep to one line, so a stage too narrow for the columns scrolls the table inline. The
+ * corner names the table and its scroll region, and the end padding keeps the last cell clear of
+ * the edge. Rows are `ComparisonRow` children.
  */
 export function ComparisonTable({ children, columns, corner }: ComparisonTableProps) {
+	const captionId = useId();
+
 	return (
-		<Box overflowX="auto" paddingInlineEnd="space.16">
+		<ScrollFade aria-labelledby={captionId} paddingInlineEnd="space.16">
 			<table
 				style={{
 					borderCollapse: 'collapse',
 					inlineSize: '100%',
 				}}
 			>
+				<VisuallyHidden id={captionId} renderRoot={(domProps) => <caption {...domProps} />}>
+					{corner}
+				</VisuallyHidden>
 				<thead>
 					<tr>
 						<th scope="col" style={headingCellStyle}>
@@ -116,7 +123,7 @@ export function ComparisonTable({ children, columns, corner }: ComparisonTablePr
 				</thead>
 				<tbody>{children}</tbody>
 			</table>
-		</Box>
+		</ScrollFade>
 	);
 }
 
