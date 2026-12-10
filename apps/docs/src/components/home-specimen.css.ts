@@ -47,8 +47,7 @@ export const controls = style({
 	},
 });
 
-// One frame holds the whole sheet. Its two columns and its footer are divided by hairlines, so the
-// sheet reads as a single screen, not a grid of cards.
+// Clips the columns and footer to the frame's rounded corners.
 export const sheet = style({
 	'@layer': {
 		components: {

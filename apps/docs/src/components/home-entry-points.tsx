@@ -5,10 +5,7 @@ import { HOME_SECTIONS } from '../lib/home-content.js';
 import { DocsLink } from './docs-link.js';
 import * as styles from './home-entry-points.css.js';
 
-/**
- * Where to go next. A short note on the left and a ruled list on the right: each entry is a whole
- * row to press, with its title and one line of what it covers.
- */
+/** A short note beside a ruled list. Each entry is a whole-row link with a title and one line. */
 export function HomeEntryPoints() {
 	return (
 		<HeadingLevels>

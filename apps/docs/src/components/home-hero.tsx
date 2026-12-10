@@ -7,10 +7,7 @@ import { useCopyButton } from '../lib/use-copy-button.js';
 import { DocsLink } from './docs-link.js';
 import * as styles from './home-hero.css.js';
 
-/**
- * The top of the homepage: what Luke UI is, the one command that installs it, and the two places to
- * go next. The specimen sheet below it carries the rest of the pitch.
- */
+/** The top of the homepage: what Luke UI is, the command that installs it, and two places to go. */
 export function HomeHero() {
 	return (
 		<div className={styles.hero}>
@@ -33,7 +30,6 @@ export function HomeHero() {
 	);
 }
 
-/** The install command in one line, with a button that copies it. */
 function InstallCommand() {
 	const [status, copy] = useCopyButton(() => navigator.clipboard.writeText(INSTALL_COMMAND));
 

@@ -35,9 +35,9 @@ const BRANCHES = [
 ];
 
 /**
- * A sheet of real Luke UI components composed as one settings screen, with the theme and colour mode
- * controls above it. Choosing a theme restyles the whole site, so the sheet and the page around it
- * change identity together, which is the point of the section.
+ * A settings screen composed from real Luke UI components, with the theme and colour mode controls
+ * above it. Choosing a theme restyles the whole site, so the sheet and the page around it change
+ * together.
  */
 export function HomeSpecimen() {
 	return (

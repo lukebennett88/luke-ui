@@ -29,8 +29,6 @@ export const lead = style({
 	},
 });
 
-// The command is its own object: a recessed well with the copy button inside its end, so one
-// glance finds the thing to run and the thing to press.
 export const install = style({
 	'@layer': {
 		components: {

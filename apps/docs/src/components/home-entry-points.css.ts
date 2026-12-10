@@ -48,8 +48,7 @@ export const item = style({
 	},
 });
 
-// The whole row is the link. Hover tints it, and the arrow moves a little, so the row reads as
-// something to press without a box around it.
+// The whole row is the link.
 export const entry = style({
 	'@layer': {
 		components: {
