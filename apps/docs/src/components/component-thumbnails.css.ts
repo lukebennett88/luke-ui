@@ -1,17 +1,11 @@
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 
-/**
- * How far the dialog specimens shrink. Every dialog card uses this one factor, so the three read as
- * the same size of dialog. At 0.5 the 22rem surface fills the narrowest stage (11rem) and the
- * body text still lands near 8px.
- */
+/** How far the dialog specimens shrink. Every dialog card uses it, so the three read as one size. */
 const DIALOG_SPECIMEN_SCALE = 0.6;
 
 /**
- * Centres a scaled dialog in the stage without taking part in its layout, so the stage's flex
- * centring and its padding do not depend on the unscaled size. It is a container wider than the
- * dialog's own `bp640`, because the real dialog widens its padding and lays its actions in a row
- * from that container width. Measuring a card instead would change the dialog with the viewport.
+ * Centres the scaled dialog without it taking part in the stage's layout. It is a container wider
+ * than `bp640`, which is the width the real actions lay out in a row from.
  */
 export const dialogSpecimen = style({
 	'@layer': {
@@ -30,11 +24,40 @@ export const dialogSpecimen = style({
 	},
 });
 
-/** The width of the dialog before it is scaled. */
+/** The dialog's width before scaling. */
 export const dialogSpecimenSurface = style({
 	'@layer': {
 		components: {
 			inlineSize: '18rem',
+		},
+	},
+});
+
+/**
+ * A loading specimen drawn still, as under `prefers-reduced-motion`, so a decorative thumbnail
+ * never runs an endless animation. The spinner keeps a visible arc and the skeleton its plain fill.
+ */
+export const staticLoading = style({
+	'@layer': {
+		components: {
+			display: 'flex',
+		},
+	},
+});
+
+globalStyle(`${staticLoading} *`, {
+	'@layer': {
+		components: {
+			animationName: 'none',
+		},
+	},
+});
+
+globalStyle(`${staticLoading} circle`, {
+	'@layer': {
+		components: {
+			strokeDasharray: '25 100',
+			strokeDashoffset: 0,
 		},
 	},
 });

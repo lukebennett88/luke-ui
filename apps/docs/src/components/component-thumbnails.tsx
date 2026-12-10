@@ -8,6 +8,7 @@ import { CheckboxGroup } from '@luke-ui/react/checkbox-group';
 import { Cluster } from '@luke-ui/react/cluster';
 import { Code } from '@luke-ui/react/code';
 import { ComboboxField, ComboboxItem } from '@luke-ui/react/combobox-field';
+import { Container } from '@luke-ui/react/container';
 import { Em } from '@luke-ui/react/em';
 import { Emoji } from '@luke-ui/react/emoji';
 import { Form } from '@luke-ui/react/form';
@@ -35,7 +36,7 @@ import {
 	ComboboxRoot,
 	ComboboxTrigger,
 } from '@luke-ui/react/primitives/combobox';
-import { DialogActions, DialogContent, DialogHeader } from '@luke-ui/react/primitives/dialog';
+import { DialogActions, DialogHeader } from '@luke-ui/react/primitives/dialog';
 import { Field, InlineField } from '@luke-ui/react/primitives/field';
 import {
 	RadioControl,
@@ -81,16 +82,10 @@ import type { ReactNode } from 'react';
 import * as styles from './component-thumbnails.css.js';
 
 /**
- * Hand-built miniatures for the components index. Each is the real Luke UI component its card
- * names, at its own default size and with its own built-in spacing, so a card shows one field for a
- * field and a short group for a group. They render inert and hidden from assistive technology,
- * because the card around them is the single link and names the component.
- *
- * The dialog cards are the one exception to "default size": a real dialog is 28rem wide, so they
- * render the real dialog parts inline and scale them down as a unit.
- *
- * The narrowest card stage (a three-column grid at a 1024px viewport) leaves 11.5rem of inline
- * space, so every specimen that fills a column shares one width and fits inside it.
+ * Miniatures for the components index. Each is the real component its card names, at its default
+ * size. They render inert and hidden from assistive technology, because the card around them is the
+ * single link and names the component. The narrowest card stage leaves 11.5rem of inline space, so
+ * every specimen that fills a column shares one width and fits inside it.
  */
 
 /** One shared width for field-like and layout specimens, so their edges line up across cards. */
@@ -118,13 +113,11 @@ function Tile({ inlineSize }: { inlineSize?: string }) {
 }
 
 /**
- * A real dialog, drawn inline at its true size and shrunk as a unit. `DialogSurface` needs a
- * `DialogOverlay`, which portals to `<body>` and traps focus, so the surface is a Box with the same
- * fill, border, radius, and shadow tokens as the dialog recipe. `DialogContent` and the parts inside
- * it are the real ones. `DialogContent` takes its padding from a variable the surface sets, so the
- * surface carries the padding instead.
+ * The dialog's visual parts drawn inline at their true size and scaled down as a unit. It renders no
+ * `DialogContent`, which moves focus on mount, and no `DialogSurface`, which needs a portalled
+ * overlay, so a Box carries the surface tokens.
  */
-function DialogSpecimen({ children, role }: { children: ReactNode; role?: 'alertdialog' }) {
+function DialogSpecimen({ children }: { children: ReactNode }) {
 	return (
 		<Box className={styles.dialogSpecimen}>
 			<Box
@@ -137,12 +130,15 @@ function DialogSpecimen({ children, role }: { children: ReactNode; role?: 'alert
 				className={styles.dialogSpecimenSurface}
 				padding="space.24"
 			>
-				<DialogContent role={role}>
-					<Stack gap="space.24">{children}</Stack>
-				</DialogContent>
+				<Stack gap="space.24">{children}</Stack>
 			</Box>
 		</Box>
 	);
+}
+
+/** Holds a loading specimen still: see `staticLoading`. */
+function StaticLoading({ children }: { children: ReactNode }) {
+	return <Box className={styles.staticLoading}>{children}</Box>;
 }
 
 const fruits = [{ id: 'apple', label: 'Apple' }];
@@ -154,13 +150,19 @@ const thumbnails: Record<string, ReactNode> = {
 	'actions/icon-link': <IconLink aria-label="Docs" href="#" icon="bookOpen" />,
 	'actions/link': <Link href="#">Read the guide</Link>,
 	'feedback/loading-skeleton': (
-		<Column>
-			<Text>
-				<LoadingSkeleton>Loading your inbox</LoadingSkeleton>
-			</Text>
-		</Column>
+		<StaticLoading>
+			<Column>
+				<Text>
+					<LoadingSkeleton>Loading your inbox</LoadingSkeleton>
+				</Text>
+			</Column>
+		</StaticLoading>
 	),
-	'feedback/loading-spinner': <LoadingSpinner aria-label="Loading" size="large" />,
+	'feedback/loading-spinner': (
+		<StaticLoading>
+			<LoadingSpinner aria-label="Loading" size="large" />
+		</StaticLoading>
+	),
 	'forms/checkbox-field': (
 		<Column>
 			<CheckboxField defaultSelected label="Email me" />
@@ -296,12 +298,22 @@ const thumbnails: Record<string, ReactNode> = {
 		<Column>
 			<Box
 				borderColor="decorative"
+				borderRadius="detail"
 				borderStyle="dashed"
 				borderWidth="thin"
-				borderRadius="detail"
-				padding="space.12"
+				padding="space.8"
 			>
-				<Tile />
+				{/* Every preset is wider than the card, so a one-off maximum shows the capped column. */}
+				<Container
+					maxInlineSize="container.448"
+					paddingInline="space.8"
+					style={{ maxInlineSize: '6rem' }}
+				>
+					<Stack gap="space.8">
+						<Tile />
+						<Tile />
+					</Stack>
+				</Container>
 			</Box>
 		</Column>
 	),
@@ -354,12 +366,10 @@ const thumbnails: Record<string, ReactNode> = {
 		</Text>
 	),
 	'overlays/alert-dialog': (
-		<DialogSpecimen role="alertdialog">
+		<DialogSpecimen>
 			<DialogHeader description="This cannot be undone." title="Delete file?" />
 			<DialogActions>
-				<Button prominence="low" slot="close">
-					Cancel
-				</Button>
+				<Button prominence="low">Cancel</Button>
 				<Button prominence="high" tone="danger">
 					Delete file
 				</Button>
@@ -370,9 +380,7 @@ const thumbnails: Record<string, ReactNode> = {
 		<DialogSpecimen>
 			<DialogHeader description="Update your details." title="Edit profile" />
 			<DialogActions>
-				<Button prominence="low" slot="close">
-					Cancel
-				</Button>
+				<Button prominence="low">Cancel</Button>
 				<Button prominence="high">Save</Button>
 			</DialogActions>
 		</DialogSpecimen>
@@ -408,9 +416,7 @@ const thumbnails: Record<string, ReactNode> = {
 		<DialogSpecimen>
 			<DialogHeader description="Choose how updates arrive." showCloseButton title="Settings" />
 			<DialogActions>
-				<Button prominence="high" slot="close">
-					Done
-				</Button>
+				<Button prominence="high">Done</Button>
 			</DialogActions>
 		</DialogSpecimen>
 	),
