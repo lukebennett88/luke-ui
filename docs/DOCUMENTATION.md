@@ -102,9 +102,8 @@ is editorial.
 **Spelling and punctuation.** Spell words in Australian English. Write headings in sentence case,
 capitalising only proper nouns and product names. Split a sentence rather than joining two ideas
 with a semicolon. Give an em dash a space on each side, as in `foo — bar`. An `<ExampleBlock title>`
-uses a colon instead, in the form `<page or component>: <qualifier>`. The block does not draw its
-title, because the heading above it says the same thing. The title names the example for assistive
-technology.
+uses a colon instead, in the form `<page or component>: <qualifier>`. The block shows the title in
+its header and uses it as the example's accessible name, so it reads on its own.
 
 **Say it once.** Cut a sentence that only restates its heading, a prop name, or the example below
 it, and any closing summary. Explain a shared rule on the page that owns the topic and link to it
@@ -193,7 +192,8 @@ make it obvious. Skip lead-ins such as "The following example shows a button wit
 Interactive examples live in `apps/docs/src/examples/<component>/` and default-export an anonymous
 arrow function, `export default () => {...}`, so the rendered source repeats no function name.
 Reference one with `<ExampleBlock src="<component>/<name>" title="Button: Icons" />`. Add or update
-a section's example in the same change as the section.
+a section's example in the same change as the section. The block collapses the code to the JSX that
+the default export returns, and "Show full code" reveals the imports and declarations around it.
 
 - **Width.** Use `previewWidth="narrow"` when a narrow width is incidental. It is docs-only, and the
   Playground uses the available width. When the width is part of the example, such as a complete
