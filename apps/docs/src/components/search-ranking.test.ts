@@ -91,6 +91,28 @@ describe('rankSearch', () => {
 		expect(color?.hits[0]).toMatchObject({ kind: 'text', url: '/docs/color#semantic-roles' });
 	});
 
+	test('keeps repeated text once per destination before capping hits', () => {
+		const passage = {
+			pageId: '/docs/color',
+			score: 5,
+			text: 'This example uses semantic roles.',
+			url: '/docs/color#first',
+		};
+		const repeated: SearchIndexData = {
+			...index,
+			bodyHits: [
+				passage,
+				{ ...passage, score: 4 },
+				{ ...passage, score: 3, url: '/docs/color#second' },
+			],
+		};
+
+		expect(rankSearch(repeated, 'semantic')[0]?.hits.map(({ url }) => url)).toEqual([
+			'/docs/color#first',
+			'/docs/color#second',
+		]);
+	});
+
 	test('keeps at most two hits per page and returns nothing for a blank query', () => {
 		const crowded: SearchIndexData = {
 			...index,

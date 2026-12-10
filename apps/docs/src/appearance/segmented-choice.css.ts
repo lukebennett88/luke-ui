@@ -1,5 +1,5 @@
 import { vars } from '@luke-ui/react/theme';
-import { style } from '@vanilla-extract/css';
+import { globalStyle, style } from '@vanilla-extract/css';
 
 export const group = style({
 	'@layer': {
@@ -30,7 +30,7 @@ export const track = style({
 			border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 			borderRadius: vars.radius.control,
 			display: 'grid',
-			gridAutoColumns: '1fr',
+			gridAutoColumns: 'minmax(0, 1fr)',
 			gridAutoFlow: 'column',
 			gap: vars.space['4'],
 			padding: vars.space['4'],
@@ -56,6 +56,15 @@ export const segment = style({
 			paddingInline: vars.space['12'],
 			userSelect: 'none',
 			whiteSpace: 'nowrap',
+			'@container': {
+				'(inline-size < 16rem)': {
+					display: 'grid',
+					overflowWrap: 'anywhere',
+					textAlign: 'center',
+					paddingInline: vars.space['4'],
+					whiteSpace: 'normal',
+				},
+			},
 			'@media': {
 				// Fingers need a bigger target than a pointer.
 				'(pointer: coarse)': { minBlockSize: '2.5rem' },
@@ -78,6 +87,16 @@ export const segment = style({
 					outlineStyle: 'solid',
 					outlineWidth: '2px',
 				},
+			},
+		},
+	},
+});
+
+globalStyle(`${segment} > svg`, {
+	'@layer': {
+		components: {
+			'@container': {
+				'(inline-size < 16rem)': { display: 'none' },
 			},
 		},
 	},

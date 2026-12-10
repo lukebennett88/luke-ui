@@ -13,8 +13,13 @@ import type {
 
 export interface SearchState {
 	results: Array<SearchPageResult>;
-	/** `loading` shows only before the first results land. After that, the last results stay up. */
+	/** Loading can include results from the previous query. */
 	status: 'error' | 'idle' | 'loading' | 'ready';
+}
+
+interface SettledSearch extends SearchState {
+	query: string;
+	status: 'error' | 'ready';
 }
 
 /** The fields of an indexed record that search reads. The server writes them. */
@@ -38,7 +43,6 @@ const DEBOUNCE_MS = 100;
 
 const IDLE: SearchState = { results: [], status: 'idle' };
 const LOADING: SearchState = { results: [], status: 'loading' };
-const FAILED: SearchState = { results: [], status: 'error' };
 
 let indexPromise: Promise<SearchIndex> | undefined;
 
@@ -48,7 +52,7 @@ let indexPromise: Promise<SearchIndex> | undefined;
  */
 export function useDocsSearchResults(query: string): SearchState {
 	const trimmed = query.trim();
-	const [state, setState] = useState<SearchState>(IDLE);
+	const [state, setState] = useState<SettledSearch | null>(null);
 
 	useEffect(() => {
 		if (trimmed === '') return;
@@ -56,9 +60,9 @@ export function useDocsSearchResults(query: string): SearchState {
 		const timer = setTimeout(async () => {
 			try {
 				const results = await runSearch(trimmed);
-				if (isCurrent) setState({ results, status: 'ready' });
+				if (isCurrent) setState({ query: trimmed, results, status: 'ready' });
 			} catch {
-				if (isCurrent) setState(FAILED);
+				if (isCurrent) setState({ query: trimmed, results: [], status: 'error' });
 			}
 		}, DEBOUNCE_MS);
 		return () => {
@@ -69,10 +73,11 @@ export function useDocsSearchResults(query: string): SearchState {
 
 	if (trimmed === '') {
 		// Forget the last results, so reopening search never shows the previous query's.
-		if (state !== IDLE) setState(IDLE);
+		if (state !== null) setState(null);
 		return IDLE;
 	}
-	return state.status === 'idle' ? LOADING : state;
+	if (state === null) return LOADING;
+	return state.query === trimmed ? state : { results: state.results, status: 'loading' };
 }
 
 async function runSearch(query: string): Promise<Array<SearchPageResult>> {

@@ -38,7 +38,7 @@ export function DocsShell({ children, tree }: { children: ReactNode; tree: Root 
 						<DocsNav tree={tree} />
 					</Box>
 				</Box>
-				<Box backgroundColor="surface.base" className={styles.panel}>
+				<Box backgroundColor="surface.base" className={styles.panel} data-docs-panel="">
 					{children}
 				</Box>
 			</div>

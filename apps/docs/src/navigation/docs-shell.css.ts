@@ -1,24 +1,24 @@
 import { vars } from '@luke-ui/react/theme';
 import { interactionState } from '@luke-ui/react/utils';
-import { createVar, keyframes, style } from '@vanilla-extract/css';
+import { createVar, style } from '@vanilla-extract/css';
 import { ARTICLE_MAX_INLINE_SIZE } from '../components/docs-article/article-size.js';
 import {
 	DOCS_SHELL_CONTAINER,
 	docsSidebarMinInlineSize,
 	docsTocMinInlineSize,
 } from './docs-container-queries.js';
-import { SIDEBAR_COLLAPSED_SELECTOR, SIDEBAR_MOTION_ATTRIBUTE } from './sidebar-prefs-shared.js';
+import {
+	SIDEBAR_COLLAPSED_SELECTOR,
+	SIDEBAR_MOTION_ATTRIBUTE,
+	SIDEBAR_MOTION_EASING,
+	SIDEBAR_MOTION_MS,
+} from './sidebar-prefs-shared.js';
 import { SITE_HEADER_BLOCK_SIZE } from './site-header-size.js';
 
 /** Narrow like a docs index. */
 const SIDEBAR_INLINE_SIZE = '17rem';
-const SIDEBAR_MOTION = '300ms ease-in-out';
+const SIDEBAR_MOTION = `${SIDEBAR_MOTION_MS}ms ${SIDEBAR_MOTION_EASING}`;
 const sidebarOffset = createVar();
-/**
- * How far the panel's edge jumps when the sidebar toggles. `translate` is physical, so RTL flips
- * the sign.
- */
-const panelShift = createVar();
 
 /** The reading column: `ARTICLE_MAX_INLINE_SIZE` plus the article's inline padding at wide sizes. */
 const ARTICLE_TRACK_INLINE_SIZE = `calc(${ARTICLE_MAX_INLINE_SIZE} + ${vars.space['32']} * 2)`;
@@ -64,19 +64,6 @@ export const shell = style({
 	},
 });
 
-// The panel's edge jumps by the sidebar's width on a toggle, and this slides it from where it was.
-// Only a reader's toggle sets `data-docs-sidebar-motion`, so a page that loads collapsed does not
-// animate.
-const panelSlideFrom = keyframes({
-	from: { translate: `${panelShift} 0` },
-	to: { translate: '0 0' },
-});
-
-const MOTION_ATTRIBUTE = `html[${SIDEBAR_MOTION_ATTRIBUTE}]`;
-const MOTION_COLLAPSED = `${MOTION_ATTRIBUTE}[data-docs-sidebar="collapsed"]`;
-const MOTION_EXPANDED = `${MOTION_ATTRIBUTE}:not([data-docs-sidebar="collapsed"])`;
-const NEGATIVE_SIDEBAR_INLINE_SIZE = `calc(${SIDEBAR_INLINE_SIZE} * -1)`;
-
 export const panel = style({
 	'@layer': {
 		components: {
@@ -87,25 +74,6 @@ export const panel = style({
 			minInlineSize: 0,
 			overflow: 'clip',
 			'@container': {
-				[docsSidebarMinInlineSize]: {
-					selectors: {
-						// Collapsing moves the panel's edge left, so it starts to the right. Expanding and RTL
-						// each flip the sign.
-						[`${MOTION_COLLAPSED} &`]: { vars: { [panelShift]: SIDEBAR_INLINE_SIZE } },
-						[`${MOTION_EXPANDED} &`]: { vars: { [panelShift]: NEGATIVE_SIDEBAR_INLINE_SIZE } },
-						[`${MOTION_COLLAPSED}:dir(rtl) &`]: {
-							vars: { [panelShift]: NEGATIVE_SIDEBAR_INLINE_SIZE },
-						},
-						[`${MOTION_EXPANDED}:dir(rtl) &`]: { vars: { [panelShift]: SIDEBAR_INLINE_SIZE } },
-					},
-					'@media': {
-						'(prefers-reduced-motion: no-preference)': {
-							selectors: {
-								[`${MOTION_ATTRIBUTE} &`]: { animation: `${panelSlideFrom} ${SIDEBAR_MOTION}` },
-							},
-						},
-					},
-				},
 				// Fixed tracks, centred together, keep the contents a set gap after the article.
 				[docsTocMinInlineSize]: {
 					gridTemplateAreas: '"main toc"',
@@ -145,7 +113,6 @@ export const sidebar = style({
 					opacity: 1,
 					translate: '0 0',
 					visibility: 'visible',
-					transition: `translate ${SIDEBAR_MOTION}, opacity ${SIDEBAR_MOTION}, visibility 0s`,
 					vars: { [sidebarOffset]: '-100%' },
 					selectors: {
 						'&:dir(rtl)': { vars: { [sidebarOffset]: '100%' } },
@@ -153,19 +120,12 @@ export const sidebar = style({
 							opacity: 0,
 							translate: `${sidebarOffset} 0`,
 							visibility: 'hidden',
-							transition: `translate ${SIDEBAR_MOTION}, opacity ${SIDEBAR_MOTION}, visibility 0s 300ms`,
 						},
-					},
-					'@media': {
-						'(prefers-reduced-motion: reduce)': {
-							translate: 'none',
-							transition: 'opacity 100ms ease-in-out, visibility 0s',
-							selectors: {
-								[whenCollapsed]: {
-									translate: 'none',
-									transition: 'opacity 100ms ease-in-out, visibility 0s 100ms',
-								},
-							},
+						[`html[${SIDEBAR_MOTION_ATTRIBUTE}] &`]: {
+							transition: `translate ${SIDEBAR_MOTION}, opacity ${SIDEBAR_MOTION}, visibility 0s`,
+						},
+						[`html[${SIDEBAR_MOTION_ATTRIBUTE}][data-docs-sidebar="collapsed"] &`]: {
+							transition: `translate ${SIDEBAR_MOTION}, opacity ${SIDEBAR_MOTION}, visibility 0s ${SIDEBAR_MOTION_MS}ms`,
 						},
 					},
 				},
@@ -196,9 +156,19 @@ export const navLink = style({
 			fontSize: vars.font.label.fontSize,
 			lineHeight: vars.font.label.lineHeight,
 			textDecoration: 'none',
+			'@media': {
+				'(hover: hover) and (pointer: fine)': {
+					selectors: {
+						'&:hover': {
+							...interactionState('hover'),
+							color: vars.color.foreground.primary,
+						},
+					},
+				},
+			},
 			selectors: {
-				'&:hover': {
-					...interactionState('hover'),
+				'&:active': {
+					...interactionState('pressed'),
 					color: vars.color.foreground.primary,
 				},
 				// Inset the global ring so the scrolling sidebar doesn't clip it.

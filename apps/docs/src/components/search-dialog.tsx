@@ -50,7 +50,8 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 	useEffect(() => {
 		if (!isOpen) return;
 		function onKeyDown(event: KeyboardEvent) {
-			if (event.key === 'Escape') {
+			if (event.key === 'Escape' && !event.isComposing) {
+				event.preventDefault();
 				close();
 				event.stopPropagation();
 			}
@@ -73,7 +74,7 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 							className={styles.field}
 						>
 							<Icon className={styles.searchIcon} name="search" />
-							<Input className={styles.input} placeholder="Search the docs" />
+							<Input className={styles.input} enterKeyHint="search" placeholder="Search the docs" />
 						</SearchField>
 						<Button
 							aria-label="Close search"
@@ -82,7 +83,8 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 							prominence="low"
 							size="small"
 						>
-							<Kbd>Esc</Kbd>
+							<Kbd className={styles.closeKey}>Esc</Kbd>
+							<Icon className={styles.closeIcon} name="close" />
 						</Button>
 					</div>
 					<div className={styles.panelResultsRegion}>
@@ -96,7 +98,12 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 						>
 							{statusMessage}
 						</Text>
-						<Menu aria-label="Search results" className={styles.results} onAction={close}>
+						<Menu
+							aria-busy={status === 'loading' || undefined}
+							aria-label="Search results"
+							className={styles.results}
+							onAction={close}
+						>
 							{rows.map((row) => (
 								<MenuItem
 									className={cx(
@@ -105,6 +112,7 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 									)}
 									href={row.url}
 									id={row.id}
+									isDisabled={status === 'loading'}
 									key={row.id}
 									textValue={row.textValue}
 								>
@@ -158,9 +166,21 @@ type ResultRow =
 function toRows(pages: ReadonlyArray<SearchPageResult>): Array<ResultRow> {
 	const rows: Array<ResultRow> = [];
 	for (const page of pages) {
-		rows.push({ id: page.id, kind: 'page', page, textValue: page.title, url: page.url });
+		rows.push({
+			id: JSON.stringify(['page', page.id]),
+			kind: 'page',
+			page,
+			textValue: page.title,
+			url: page.url,
+		});
 		for (const hit of page.hits) {
-			rows.push({ hit, id: hit.url + hit.text, kind: 'hit', textValue: hit.text, url: hit.url });
+			rows.push({
+				hit,
+				id: JSON.stringify(['hit', page.id, hit.url, hit.text]),
+				kind: 'hit',
+				textValue: hit.text,
+				url: hit.url,
+			});
 		}
 	}
 	return rows;

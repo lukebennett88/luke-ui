@@ -139,13 +139,16 @@ export const destination = style({
 			textDecoration: 'none',
 			transition: `color ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 			selectors: {
-				'&:hover': {
+				'&:active': {
 					color: vars.color.foreground.primary,
 				},
 			},
 			'@media': {
 				'(prefers-reduced-motion: reduce)': {
 					transition: 'none',
+				},
+				'(hover: hover) and (pointer: fine)': {
+					selectors: { '&:hover': { color: vars.color.foreground.primary } },
 				},
 			},
 		},
@@ -202,6 +205,9 @@ export const actions = style({
 globalStyle(`${actions} > button`, {
 	'@layer': {
 		components: {
+			'@media': {
+				'(pointer: coarse)': { minBlockSize: '2.75rem', minInlineSize: '2.75rem' },
+			},
 			'@container': {
 				[narrowHeader]: {
 					inlineSize: '48px',

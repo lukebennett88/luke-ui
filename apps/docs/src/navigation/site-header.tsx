@@ -151,7 +151,12 @@ function SidebarToggle() {
 			aria-label={isCollapsed ? 'Show sidebar' : 'Hide sidebar'}
 			className={cx(styles.sidebarToggle, styles.transitionItem.sidebarToggle)}
 			icon={<SidebarIcon className={styles.sidebarIcon} />}
-			onPress={() => writeIsSidebarCollapsed(!isCollapsed)}
+			onPress={({ pointerType }) =>
+				writeIsSidebarCollapsed(
+					!isCollapsed,
+					pointerType === 'mouse' || pointerType === 'touch' || pointerType === 'pen',
+				)
+			}
 			prominence="low"
 			size="medium"
 		/>

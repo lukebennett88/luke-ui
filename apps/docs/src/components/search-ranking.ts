@@ -170,16 +170,22 @@ function compareScores(a: PageScore, b: PageScore) {
 }
 
 function pickHits(score: PageScore, maxHits: number): Array<SearchResultHit> {
-	const headingHits = score.headingHits
-		.toSorted((a, b) => b.tier - a.tier)
-		.slice(0, maxHits)
-		.map(({ kind, text, url }): SearchResultHit => ({ kind, text, url }));
-	if (score.titleTier > 1) return headingHits;
+	const headingHits = score.headingHits.toSorted((a, b) => b.tier - a.tier);
+	const textHits =
+		score.titleTier > 1
+			? []
+			: score.textHits.toSorted(
+					(a, b) => Number(b.containsPhrase) - Number(a.containsPhrase) || b.score - a.score,
+				);
+	const hits: Array<SearchResultHit> = [];
+	const seen = new Set<string>();
 
-	const textHits = score.textHits
-		.toSorted((a, b) => Number(b.containsPhrase) - Number(a.containsPhrase) || b.score - a.score)
-		.slice(0, maxHits - headingHits.length)
-		.map(({ kind, section, text, url }): SearchResultHit => ({ kind, section, text, url }));
-
-	return [...headingHits, ...textHits];
+	for (const { kind, section, text, url } of [...headingHits, ...textHits]) {
+		if (hits.length >= maxHits) break;
+		const key = JSON.stringify([url, text]);
+		if (seen.has(key)) continue;
+		seen.add(key);
+		hits.push(kind === 'heading' ? { kind, text, url } : { kind, section, text, url });
+	}
+	return hits;
 }

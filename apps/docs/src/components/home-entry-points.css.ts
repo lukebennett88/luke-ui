@@ -62,7 +62,7 @@ export const entry = style({
 			textDecoration: 'none',
 			transition: `background-color ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 			selectors: {
-				'&:hover': {
+				'&:active': {
 					backgroundColor: vars.color.background.neutral.subtle,
 				},
 				// Inset the global ring so the list's hairlines do not clip it.
@@ -72,6 +72,9 @@ export const entry = style({
 			},
 			'@media': {
 				'(prefers-reduced-motion: reduce)': { transition: 'none' },
+				'(hover: hover) and (pointer: fine)': {
+					selectors: { '&:hover': { backgroundColor: vars.color.background.neutral.subtle } },
+				},
 			},
 		},
 	},
@@ -113,16 +116,8 @@ export const entryIcon = style({
 		components: {
 			color: vars.color.foreground.secondary,
 			flexShrink: 0,
-			transition: `translate ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 			selectors: {
-				[`${entry}:hover &`]: {
-					color: vars.color.foreground.primary,
-					translate: '0.25rem 0',
-				},
 				[`${entry}:dir(rtl) &`]: { scale: '-1 1' },
-			},
-			'@media': {
-				'(prefers-reduced-motion: reduce)': { transition: 'none' },
 			},
 		},
 	},

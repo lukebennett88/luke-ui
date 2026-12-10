@@ -1,33 +1,13 @@
 import { vars } from '@luke-ui/react/theme';
-import { globalStyle, style } from '@vanilla-extract/css';
-import type { ComplexStyleRule } from '@vanilla-extract/css';
-import { overlayMotion } from '../lib/overlay-motion.js';
-
-const panelResultsEnter = `max-block-size ${vars.motion.enter.duration} ${vars.motion.enter.easing}, opacity ${vars.motion.enter.duration} ${vars.motion.enter.easing}`;
-const panelResultsExit = `max-block-size ${vars.motion.exit.duration} ${vars.motion.exit.easing}, opacity ${vars.motion.exit.duration} ${vars.motion.exit.easing}`;
-
-const reducedMotionNoTransition = {
-	'@media': {
-		'(prefers-reduced-motion: reduce)': {
-			transition: 'none',
-		},
-	},
-} as const satisfies ComplexStyleRule;
+import { style } from '@vanilla-extract/css';
 
 export const overlay = style({
 	'@layer': {
 		components: {
-			...overlayMotion({
-				hidden: { opacity: 0 },
-				properties: ['opacity'],
-				rule: {
-					backgroundColor: vars.color.background.backdrop,
-					inset: 0,
-					position: 'fixed',
-					zIndex: 100,
-					selectors: { '&[data-exiting]': { pointerEvents: 'none' } },
-				},
-			}),
+			backgroundColor: vars.color.background.backdrop,
+			inset: 0,
+			position: 'fixed',
+			zIndex: 100,
 		},
 	},
 });
@@ -93,36 +73,8 @@ export const panelResultsRegion = style({
 			flexDirection: 'column',
 			maxBlockSize: 'min(calc(70dvh - 3rem), 36rem)',
 			minBlockSize: 0,
-			opacity: 1,
 			overflow: 'hidden',
 			paddingBlockEnd: vars.space['8'],
-			transition: panelResultsEnter,
-			...reducedMotionNoTransition,
-		},
-	},
-});
-
-// `data-entering` / `data-exiting` live on the React Aria overlay, not the plain panel div.
-globalStyle(`${overlay}[data-entering] ${panelResultsRegion}`, {
-	maxBlockSize: 0,
-	opacity: 0,
-	'@media': {
-		'(prefers-reduced-motion: reduce)': {
-			maxBlockSize: 'min(calc(70dvh - 3rem), 36rem)',
-			opacity: 1,
-			transition: 'none',
-		},
-	},
-});
-
-globalStyle(`${overlay}[data-exiting] ${panelResultsRegion}`, {
-	maxBlockSize: 0,
-	opacity: 0,
-	transition: panelResultsExit,
-	'@media': {
-		'(prefers-reduced-motion: reduce)': {
-			opacity: 1,
-			transition: 'none',
 		},
 	},
 });
@@ -160,6 +112,12 @@ export const inputRow = style({
 			flexShrink: 0,
 			paddingBlock: vars.space['8'],
 			paddingInline: vars.space['16'],
+			'@container': {
+				'(inline-size < 16rem)': {
+					columnGap: vars.space['8'],
+					paddingInline: vars.space['8'],
+				},
+			},
 			selectors: {
 				// One focus indicator, drawn on the row's lower edge, so a ring around the field inside the
 				// panel does not read as two.
@@ -189,6 +147,9 @@ export const searchIcon = style({
 		components: {
 			color: vars.color.foreground.secondary,
 			flexShrink: 0,
+			'@container': {
+				'(inline-size < 16rem)': { display: 'none' },
+			},
 		},
 	},
 });
@@ -211,7 +172,7 @@ export const input = style({
 				'&::placeholder': {
 					color: vars.color.foreground.secondary,
 				},
-				// Hide the native WebKit clear button so the ESC keycap is the only close control.
+				// Keep the native clear control from crowding the close button.
 				'&::-webkit-search-cancel-button': {
 					appearance: 'none',
 				},
@@ -224,6 +185,33 @@ export const close = style({
 	'@layer': {
 		components: {
 			flexShrink: 0,
+			'@media': {
+				'(hover: none) and (pointer: coarse)': {
+					minBlockSize: '2.75rem',
+					minInlineSize: '2.75rem',
+				},
+			},
+		},
+	},
+});
+
+export const closeKey = style({
+	'@layer': {
+		components: {
+			'@media': {
+				'(hover: none) and (pointer: coarse)': { display: 'none' },
+			},
+		},
+	},
+});
+
+export const closeIcon = style({
+	'@layer': {
+		components: {
+			display: 'none',
+			'@media': {
+				'(hover: none) and (pointer: coarse)': { display: 'inline-block' },
+			},
 		},
 	},
 });
@@ -237,6 +225,7 @@ export const results = style({
 			gap: vars.space['4'],
 			minBlockSize: 0,
 			overflowY: 'auto',
+			overscrollBehaviorY: 'contain',
 			padding: vars.space['8'],
 			scrollPaddingBlock: vars.space['8'],
 			selectors: {
@@ -297,6 +286,7 @@ export const result = style({
 export const pageResult = style({
 	'@layer': {
 		components: {
+			flexWrap: 'wrap',
 			justifyContent: 'space-between',
 			marginBlockStart: vars.space['8'],
 			selectors: {
@@ -323,6 +313,7 @@ export const pageTitle = style({
 		components: {
 			fontWeight: vars.font.weight.emphasis,
 			minInlineSize: 0,
+			overflowWrap: 'anywhere',
 		},
 	},
 });
@@ -334,9 +325,11 @@ export const breadcrumbs = style({
 			color: vars.color.foreground.secondary,
 			columnGap: vars.space['4'],
 			display: 'inline-flex',
-			flexShrink: 0,
+			flexWrap: 'wrap',
 			fontSize: vars.font.caption.fontSize,
 			lineHeight: vars.font.caption.lineHeight,
+			minInlineSize: 0,
+			overflowWrap: 'anywhere',
 		},
 	},
 });
@@ -344,9 +337,10 @@ export const breadcrumbs = style({
 export const breadcrumb = style({
 	'@layer': {
 		components: {
-			alignItems: 'center',
+			alignItems: 'baseline',
 			columnGap: vars.space['4'],
 			display: 'inline-flex',
+			minInlineSize: 0,
 		},
 	},
 });
@@ -374,6 +368,7 @@ export const hitTitle = style({
 	'@layer': {
 		components: {
 			minInlineSize: 0,
+			overflowWrap: 'anywhere',
 		},
 	},
 });
@@ -394,6 +389,7 @@ export const hitSection = style({
 		components: {
 			color: vars.color.foreground.primary,
 			fontWeight: vars.font.weight.label,
+			overflowWrap: 'anywhere',
 		},
 	},
 });

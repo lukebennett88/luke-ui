@@ -2,11 +2,12 @@ import {
 	applySidebarCollapsed,
 	parseIsSidebarCollapsed,
 	SIDEBAR_MOTION_ATTRIBUTE,
+	SIDEBAR_MOTION_EASING,
+	SIDEBAR_MOTION_MS,
 	SIDEBAR_STORAGE_KEY,
 } from './sidebar-prefs-shared.js';
 
-/** A little longer than the shell's slide, so the attribute outlasts the animation. */
-const SIDEBAR_MOTION_MS = 400;
+let panelAnimation: Animation | undefined;
 let motionTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
@@ -23,19 +24,37 @@ export function getServerIsSidebarCollapsedSnapshot() {
 }
 
 /** Stores the pref and applies it to `<html>`. A failed write still applies it to this page. */
-export function writeIsSidebarCollapsed(isCollapsed: boolean) {
+export function writeIsSidebarCollapsed(isCollapsed: boolean, animate: boolean) {
 	try {
 		localStorage.setItem(SIDEBAR_STORAGE_KEY, isCollapsed ? 'collapsed' : 'expanded');
 	} catch {
 		// Storage can be unavailable, for example in some private windows.
 	}
-	// The attribute goes on in the same frame as the state it animates into.
-	document.documentElement.setAttribute(SIDEBAR_MOTION_ATTRIBUTE, '');
+	const root = document.documentElement;
+	const shouldAnimate = animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const panel = shouldAnimate ? document.querySelector<HTMLElement>('[data-docs-panel]') : null;
+	const article = panel?.querySelector('main') ?? panel;
+	const before = article?.getBoundingClientRect().x;
+
+	panelAnimation?.cancel();
 	clearTimeout(motionTimer);
-	motionTimer = setTimeout(() => {
-		document.documentElement.removeAttribute(SIDEBAR_MOTION_ATTRIBUTE);
-	}, SIDEBAR_MOTION_MS);
-	applySidebarCollapsed(document.documentElement, isCollapsed);
+	root.toggleAttribute(SIDEBAR_MOTION_ATTRIBUTE, panel !== null);
+	applySidebarCollapsed(root, isCollapsed);
+
+	if (panel && article && before !== undefined) {
+		// Read the painted position first so a reversal continues from where the article is.
+		const delta = before - article.getBoundingClientRect().x;
+		panelAnimation = panel.animate([{ translate: `${delta}px 0` }, { translate: 'none' }], {
+			duration: SIDEBAR_MOTION_MS,
+			easing: SIDEBAR_MOTION_EASING,
+		});
+		panelAnimation.onfinish = () => {
+			panelAnimation = undefined;
+		};
+		motionTimer = setTimeout(() => {
+			root.removeAttribute(SIDEBAR_MOTION_ATTRIBUTE);
+		}, SIDEBAR_MOTION_MS + 40);
+	}
 	emitChange();
 }
 

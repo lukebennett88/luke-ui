@@ -6,7 +6,6 @@ import { CheckboxGroup } from '@luke-ui/react/checkbox-group';
 import { Code } from '@luke-ui/react/code';
 import { ComboboxField, ComboboxItem } from '@luke-ui/react/combobox-field';
 import { Heading, HeadingLevels } from '@luke-ui/react/heading';
-import { IconButton } from '@luke-ui/react/icon-button';
 import { Kbd } from '@luke-ui/react/kbd';
 import { RadioField, RadioGroup } from '@luke-ui/react/radio-group';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
@@ -161,7 +160,6 @@ function Sheet() {
 						<Button prominence="standard" type="reset">
 							Reset
 						</Button>
-						<IconButton aria-label="Copy project link" icon="copy" prominence="low" />
 					</div>
 					<DialogTrigger>
 						<Button prominence="low" tone="danger">

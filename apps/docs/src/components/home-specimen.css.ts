@@ -89,6 +89,7 @@ export const column = style({
 				},
 			},
 			'@container': {
+				'(inline-size < 16rem)': { paddingInline: vars.space['8'] },
 				[docsTabletMinInlineSize]: {
 					padding: vars.space['32'],
 					selectors: {

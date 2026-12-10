@@ -15,6 +15,7 @@ export const hero = style({
 export const title = style({
 	'@layer': {
 		components: {
+			fontSize: `clamp(2rem, 14cqi, ${vars.font.display.fontSize})`,
 			textWrap: 'balance',
 		},
 	},
@@ -25,6 +26,9 @@ export const lead = style({
 		components: {
 			maxInlineSize: '38rem',
 			textWrap: 'pretty',
+			'@container': {
+				'(inline-size < 26rem)': { maxInlineSize: '20.5rem' },
+			},
 		},
 	},
 });
