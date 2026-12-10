@@ -124,12 +124,15 @@ not help. Silence in this log is not evidence.
   `isCloseButtonDisabled` JSDoc stated `@default false` beside a comment explaining why the prop has
   no default. The Alert dialog guide told developers to set `isPending` "instead" of the required
   `confirmAction`. The Dialog primitives page said a description with its own `id` is not linked,
-  but a browser probe showed it is linked once focus has moved into the dialog.
+  but a browser probe showed it is linked once focus has moved into the dialog. Seen again:
+  2026-12-10 (#1146). Newly authored guidance in `docs/DOCUMENTATION.md` said an `ExampleBlock`
+  `title` is not drawn, but the block renders it in its header.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
-  `apps/docs/content/docs/components/overlays/alert-dialog.mdx`, and
-  `apps/docs/content/docs/components/primitives/dialog.mdx`. `docs/DOCUMENTATION.md`, Review, asks
-  whether the docs match the code, and Comments and JSDoc limits `@default` to destructured
-  defaults. The write-docs workflow requires checking the page against Review.
+  `apps/docs/content/docs/components/overlays/alert-dialog.mdx`,
+  `apps/docs/content/docs/components/primitives/dialog.mdx`, and `docs/DOCUMENTATION.md`, Writing
+  style. `docs/DOCUMENTATION.md`, Review, asks whether the docs match the code, and Comments and
+  JSDoc limits `@default` to destructured defaults. The write-docs workflow requires checking the
+  page against Review.
 - Problem: Agent-authored documentation and JSDoc stated defaults and behaviour that the code
   contradicts despite the required guidance. Correcting the pages does not establish that the
   workflow checks docs against the code.
