@@ -23,6 +23,7 @@ const chrome = fieldChrome({
 	invalid: input.invalid,
 	readOnly: input.readOnly,
 });
+const forcedChrome = chrome['@media']['(forced-colors: active)'];
 
 /**
  * Recipe for a standalone text input: `<input className={textInputRecipe({ size })} />`.
@@ -35,11 +36,12 @@ export const textInputRecipe = recipe({
 	base: {
 		...textInputInputBase,
 		...chrome,
+		// This `@media` replaces the one in `chrome`, so it spreads chrome's forced-colours rule first.
 		'@media': {
 			'(forced-colors: active)': {
-				...chrome['@media']['(forced-colors: active)'],
+				...forcedChrome,
 				selectors: {
-					...chrome['@media']['(forced-colors: active)'].selectors,
+					...forcedChrome.selectors,
 					// Forced colours drop `box-shadow`, so the invalid cue is a 2px border. The
 					// inline padding gives back the extra pixel, so the box and the text do not
 					// move, and `outline` stays free for the focus ring.
