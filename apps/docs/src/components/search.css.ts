@@ -1,6 +1,8 @@
 import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
 
+const hashColumnSize = '1em';
+
 export const overlay = style({
 	'@layer': {
 		components: {
@@ -47,7 +49,6 @@ export const panel = style({
 export const panelFieldShell = style({
 	'@layer': {
 		components: {
-			backgroundColor: vars.color.background.surface.raised,
 			borderColor: vars.color.border.decorative,
 			borderRadius: vars.radius.surface,
 			borderStyle: 'solid',
@@ -103,41 +104,35 @@ export const dialog = style({
 	},
 });
 
+// The Lockup root supplies the flex row. The Esc button is the tallest rail, so it sets the row's
+// block size, and the padding adds to it.
 export const inputRow = style({
 	'@layer': {
 		components: {
-			alignItems: 'center',
-			columnGap: vars.space['12'],
-			display: 'flex',
 			flexShrink: 0,
-			paddingBlock: vars.space['8'],
-			paddingInline: vars.space['16'],
+			paddingBlock: vars.space['12'],
+			// The start lines the icon up with the page titles below. The end lines the Esc key up with
+			// the breadcrumbs, because the Button's own padding sits between its edge and the key.
+			paddingInlineEnd: vars.space['8'],
+			paddingInlineStart: `calc(${vars.space['8']} + ${vars.space['12']})`,
 			'@container': {
 				'(inline-size < 16rem)': {
 					columnGap: vars.space['8'],
 					paddingInline: vars.space['8'],
 				},
 			},
+			'@media': {
+				'(hover: none) and (pointer: coarse)': {
+					paddingBlock: vars.space['8'],
+				},
+			},
 			selectors: {
-				// One focus indicator, drawn on the row's lower edge, so a ring around the field inside the
-				// panel does not read as two.
-				'&:has(input:focus-visible)': {
+				// One focus indicator, drawn on the row's lower edge. Once an item takes virtual focus,
+				// its own ring is the indicator, so the row's line steps aside.
+				'&:has(input:focus-visible:not([aria-activedescendant]))': {
 					boxShadow: `inset 0 -2px 0 0 ${vars.color.focus}`,
 				},
 			},
-		},
-	},
-});
-
-export const field = style({
-	'@layer': {
-		components: {
-			alignItems: 'center',
-			columnGap: vars.space['12'],
-			display: 'flex',
-			flex: 1,
-			minBlockSize: vars.controlSize['40'],
-			minInlineSize: 0,
 		},
 	},
 });
@@ -161,10 +156,11 @@ export const input = style({
 			backgroundColor: 'transparent',
 			border: 'none',
 			color: vars.color.foreground.primary,
-			flex: 1,
+			display: 'block',
 			fontFamily: 'inherit',
 			// 16px also keeps iOS Safari from zooming the page into a focused input.
 			fontSize: vars.font.body.fontSize,
+			inlineSize: '100%',
 			minInlineSize: 0,
 			outline: 'none',
 			padding: 0,
@@ -184,7 +180,6 @@ export const input = style({
 export const close = style({
 	'@layer': {
 		components: {
-			flexShrink: 0,
 			'@media': {
 				'(hover: none) and (pointer: coarse)': {
 					minBlockSize: '2.75rem',
@@ -254,13 +249,15 @@ export const statusHidden = style({
 	},
 });
 
+// Every row is a size container, so a page row can stack its breadcrumbs under the title once the
+// row is too narrow for both.
 export const result = style({
 	'@layer': {
 		components: {
-			alignItems: 'baseline',
 			borderRadius: vars.radius.control,
 			color: vars.color.foreground.primary,
-			columnGap: vars.space['8'],
+			containerName: 'result',
+			containerType: 'inline-size',
 			display: 'flex',
 			fontSize: vars.font.label.fontSize,
 			lineHeight: vars.font.label.lineHeight,
@@ -279,16 +276,21 @@ export const result = style({
 					outlineWidth: '2px',
 				},
 			},
+			'@media': {
+				'(hover: none) and (pointer: coarse)': {
+					paddingBlock: vars.space['12'],
+				},
+			},
 		},
 	},
 });
 
+// A page starts a group, so it takes more space above than a hit does, and its hits sit at the
+// rows' own pitch.
 export const pageResult = style({
 	'@layer': {
 		components: {
-			flexWrap: 'wrap',
-			justifyContent: 'space-between',
-			marginBlockStart: vars.space['8'],
+			marginBlockStart: vars.space['12'],
 			selectors: {
 				'&:first-child': {
 					marginBlockStart: 0,
@@ -298,12 +300,35 @@ export const pageResult = style({
 	},
 });
 
+// The `#` sits under the page title's first letter and the text one step in, so the hit's own
+// text is set apart from the title without a second left edge.
 export const hitResult = style({
 	'@layer': {
 		components: {
 			color: vars.color.foreground.secondary,
-			// Lines the hit's text up under the page title, past the row padding.
-			paddingInlineStart: vars.space['24'],
+		},
+	},
+});
+
+// A page row's lockup holds the title and breadcrumbs. Rails are baseline-aligned with the title,
+// not centred, because both are text. A title too long to share a line with its breadcrumbs wraps
+// them below it, at the start edge, so the title keeps the row's width.
+export const pageLockup = style({
+	'@layer': {
+		components: {
+			alignItems: 'baseline',
+			flex: 1,
+			flexWrap: 'wrap',
+			justifyContent: 'space-between',
+			minInlineSize: 0,
+			rowGap: vars.space['4'],
+			'@container': {
+				'result (inline-size < 24rem)': {
+					alignItems: 'stretch',
+					flexDirection: 'column',
+					flexWrap: 'nowrap',
+				},
+			},
 		},
 	},
 });
@@ -312,7 +337,6 @@ export const pageTitle = style({
 	'@layer': {
 		components: {
 			fontWeight: vars.font.weight.emphasis,
-			minInlineSize: 0,
 			overflowWrap: 'anywhere',
 		},
 	},
@@ -321,25 +345,29 @@ export const pageTitle = style({
 export const breadcrumbs = style({
 	'@layer': {
 		components: {
-			alignItems: 'center',
+			alignItems: 'baseline',
 			color: vars.color.foreground.secondary,
 			columnGap: vars.space['4'],
-			display: 'inline-flex',
 			flexWrap: 'wrap',
 			fontSize: vars.font.caption.fontSize,
 			lineHeight: vars.font.caption.lineHeight,
+			justifyContent: 'flex-end',
 			minInlineSize: 0,
 			overflowWrap: 'anywhere',
+			'@container': {
+				'result (inline-size < 24rem)': {
+					justifyContent: 'flex-start',
+				},
+			},
 		},
 	},
 });
 
+// One crumb, with its chevron as a rail, so the chevron centres on the crumb's first line and the
+// text sits on the shared baseline.
 export const breadcrumb = style({
 	'@layer': {
 		components: {
-			alignItems: 'baseline',
-			columnGap: vars.space['4'],
-			display: 'inline-flex',
 			minInlineSize: 0,
 		},
 	},
@@ -349,17 +377,34 @@ export const breadcrumbChevron = style({
 	'@layer': {
 		components: {
 			color: vars.color.foreground.secondary,
-			flexShrink: 0,
+			selectors: {
+				// The icon points toward the next crumb, so it flips with the reading direction.
+				'&:dir(rtl)': {
+					transform: 'scaleX(-1)',
+				},
+			},
 		},
 	},
 });
 
+export const hitLockup = style({
+	'@layer': {
+		components: {
+			alignItems: 'baseline',
+			flex: 1,
+			minInlineSize: 0,
+		},
+	},
+});
+
+// A fixed width, so every `#` and every body hit's blank gutter give the text the same left edge.
 export const headingHash = style({
 	'@layer': {
 		components: {
 			color: vars.color.foreground.secondary,
-			flexShrink: 0,
 			fontWeight: vars.font.weight.emphasis,
+			inlineSize: hashColumnSize,
+			justifyContent: 'flex-start',
 		},
 	},
 });
@@ -367,7 +412,6 @@ export const headingHash = style({
 export const hitTitle = style({
 	'@layer': {
 		components: {
-			minInlineSize: 0,
 			overflowWrap: 'anywhere',
 		},
 	},
@@ -377,9 +421,12 @@ export const hitText = style({
 	'@layer': {
 		components: {
 			display: 'flex',
+			flex: 1,
 			flexDirection: 'column',
 			gap: vars.space['4'],
 			minInlineSize: 0,
+			// Past the hash column and its gap, so a snippet lines up with a heading hit's text.
+			paddingInlineStart: `calc(${hashColumnSize} + ${vars.space['8']})`,
 		},
 	},
 });
@@ -406,13 +453,19 @@ export const snippet = style({
 	},
 });
 
+// A match is one mark on the text itself: the emphasis weight and an accent underline. A tinted
+// box around a single letter read as a rendering artefact, and a page title is already bold, so
+// weight alone would not show its match.
 export const highlight = style({
 	'@layer': {
 		components: {
-			backgroundColor: vars.color.background.accent.subtle,
-			borderRadius: vars.radius.detail,
+			backgroundColor: 'transparent',
 			color: vars.color.foreground.primary,
 			fontWeight: vars.font.weight.emphasis,
+			textDecorationColor: vars.color.border.accent.strong,
+			textDecorationLine: 'underline',
+			textDecorationThickness: '2px',
+			textUnderlineOffset: '0.2em',
 		},
 	},
 });

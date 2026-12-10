@@ -1,6 +1,8 @@
+import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { Icon } from '@luke-ui/react/icon';
 import { Kbd } from '@luke-ui/react/kbd';
+import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
 import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
 import { useRouter } from '@tanstack/react-router';
@@ -61,32 +63,44 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 	}, [isOpen, close]);
 
 	const field = (
-		<div className={styles.panelFieldShell}>
+		// A managed surface, so the close Button and Kbd paint against the panel, not the page.
+		<Box backgroundColor="surface.raised" className={styles.panelFieldShell}>
 			<div className={styles.autocomplete}>
 				<Autocomplete inputValue={search} onInputChange={setSearch}>
-					<div className={styles.inputRow}>
-						<SearchField
-							aria-label="Search documentation"
-							autoComplete="off"
-							// Focus the search field when the modal opens.
-							// oxlint-disable-next-line jsx-a11y/no-autofocus
-							autoFocus
-							className={styles.field}
-						>
-							<Icon className={styles.searchIcon} name="search" />
-							<Input className={styles.input} enterKeyHint="search" placeholder="Search the docs" />
-						</SearchField>
-						<Button
-							aria-label="Close search"
-							className={styles.close}
-							onPress={close}
-							prominence="low"
-							size="small"
-						>
-							<Kbd className={styles.closeKey}>Esc</Kbd>
-							<Icon className={styles.closeIcon} name="close" />
-						</Button>
-					</div>
+					{/* The rails centre on the input's first line, so the icon and the Esc key stay level with
+					    the text however tall the close Button is. */}
+					<Lockup className={styles.inputRow} gap="space.12">
+						<LockupRail className={styles.searchIcon}>
+							<Icon name="search" />
+						</LockupRail>
+						<LockupBody>
+							<SearchField
+								aria-label="Search documentation"
+								autoComplete="off"
+								// Focus the search field when the modal opens.
+								// oxlint-disable-next-line jsx-a11y/no-autofocus
+								autoFocus
+							>
+								<Input
+									className={styles.input}
+									enterKeyHint="search"
+									placeholder="Search the docs"
+								/>
+							</SearchField>
+						</LockupBody>
+						<LockupRail>
+							<Button
+								aria-label="Close search"
+								className={styles.close}
+								onPress={close}
+								prominence="low"
+								size="small"
+							>
+								<Kbd className={styles.closeKey}>Esc</Kbd>
+								<Icon className={styles.closeIcon} name="close" />
+							</Button>
+						</LockupRail>
+					</Lockup>
 					<div className={styles.panelResultsRegion}>
 						{/* Static empty copy: embedding the query would re-announce on every keystroke. */}
 						<Text
@@ -127,7 +141,7 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 					</div>
 				</Autocomplete>
 			</div>
-		</div>
+		</Box>
 	);
 
 	return (
@@ -203,44 +217,50 @@ function Segments({ segments }: { segments: ReadonlyArray<SnippetSegment> }) {
 	);
 }
 
-/** A page: its title with the match highlighted, and where it sits in the docs. */
+/**
+ * A page: its title with the match highlighted, and where it sits in the docs. The breadcrumbs
+ * share the title's first baseline, so `railAlignment="center"` only drops the cap-height
+ * centring, which suits an icon but would put a smaller line of text off the title's baseline.
+ */
 function PageResultBody({ page, query }: { page: SearchPageResult; query: string }) {
 	return (
-		<>
-			<span className={styles.pageTitle}>
+		<Lockup className={styles.pageLockup} elementType="span" gap="space.8" railAlignment="center">
+			<LockupBody className={styles.pageTitle}>
 				<Segments segments={highlightMatches(page.title, query)} />
-			</span>
+			</LockupBody>
 			{page.breadcrumbs.length > 0 ? (
-				<span className={styles.breadcrumbs}>
+				<LockupRail className={styles.breadcrumbs}>
 					{page.breadcrumbs.map((part, index) => (
-						<span className={styles.breadcrumb} key={part}>
+						<Lockup className={styles.breadcrumb} elementType="span" gap="space.4" key={part}>
 							{index > 0 ? (
-								<Icon className={styles.breadcrumbChevron} name="chevronRight" size="xsmall" />
+								<LockupRail>
+									<Icon className={styles.breadcrumbChevron} name="chevronRight" size="xsmall" />
+								</LockupRail>
 							) : null}
-							{part}
-						</span>
+							<LockupBody>{part}</LockupBody>
+						</Lockup>
 					))}
-				</span>
+				</LockupRail>
 			) : null}
-		</>
+		</Lockup>
 	);
 }
 
 /**
- * A heading hit shows its text. A body hit shows the section it sits under and a short snippet
- * around the match.
+ * A heading hit shows its text after a `#`. A body hit shows the section it sits under and a
+ * short snippet around the match, set in the same column as a heading hit's text.
  */
 function HitResultBody({ hit, query }: { hit: SearchResultHit; query: string }) {
 	if (hit.kind === 'heading') {
 		return (
-			<>
-				<span aria-hidden="true" className={styles.headingHash}>
+			<Lockup elementType="span" gap="space.8" railAlignment="center" className={styles.hitLockup}>
+				<LockupRail aria-hidden="true" className={styles.headingHash}>
 					#
-				</span>
-				<span className={styles.hitTitle}>
+				</LockupRail>
+				<LockupBody className={styles.hitTitle}>
 					<Segments segments={highlightMatches(hit.text, query)} />
-				</span>
-			</>
+				</LockupBody>
+			</Lockup>
 		);
 	}
 
