@@ -11,7 +11,12 @@ import { expectAccessibleNameWords } from '../test-utils/expect-accessible-name-
 import { getDescribedText } from '../test-utils/get-described-text.js';
 import { measureFieldError } from '../test-utils/measure-field-error.js';
 import { render, visualAppearances } from '../test-utils/render.js';
-import { pairedColors, resolvedColor, surfaceColors } from '../test-utils/surface-colors.js';
+import {
+	pairedColors,
+	pairedWellColors,
+	resolvedColor,
+	surfaceColors,
+} from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
 	captureVisualAppearance,
@@ -430,7 +435,7 @@ for (const appearance of visualAppearances) {
 		expect(getComputedStyle(page.getByText('Used for receipts.').element()).color).toBe(
 			foreground.secondary,
 		);
-		expect(surfaceColors(control)).toEqual(pairedColors(control, 'surface.subdued'));
+		expect(surfaceColors(control)).toEqual(pairedWellColors(control));
 		// axe reads the control finish's gradient as incomplete, so clear it to expose the fill.
 		control.style.backgroundImage = 'none';
 		await expectAxeContrastPasses(container);

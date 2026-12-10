@@ -1,7 +1,7 @@
 import type { StyleRule } from '@vanilla-extract/css';
 import { vars } from '../../theme/contract.css.js';
 import { focusRing } from './focus-ring.js';
-import { surfaceStyle } from './surface.js';
+import { surfaceFill, surfaceStyle } from './surface.js';
 
 /**
  * The state selectors of the element that draws a field's chrome. Each is a full selector that
@@ -20,14 +20,26 @@ interface FieldChromeStates {
 	readOnly?: string;
 }
 
-const recessedSurface = surfaceStyle('surface.subdued');
+// The well sits half a step from the base surface toward the subdued one. A full step read heavier
+// than a flat field, and the border cannot carry the difference: `border.control.*` already sits at
+// the 3:1 floor against every surface. The mix lies between two surfaces that the compiler gates
+// for text, placeholder, and border contrast, so every one of those pairs holds. The pairing
+// publishes the mixed fill, because a low Button inside the field paints it.
+const wellFill = `color-mix(in oklab, ${vars.color.background.surface.subdued} 50%, ${vars.color.background.surface.base})`;
+const subduedSurface = surfaceStyle('surface.subdued');
+const recessedSurface = {
+	...subduedSurface,
+	backgroundColor: wellFill,
+	vars: { ...subduedSurface.vars, [surfaceFill.rest]: wellFill },
+};
 const flushSurface = surfaceStyle('surface.base');
 
 /**
- * The well every field control draws: the Text Input control, the Combobox control, the Select
- * trigger, and a standalone input. A field is recessed, so it takes the subdued surface, the
- * recessed finish, the inset shadow, and the resting control border. A theme with no shadows or
- * finishes still separates it through the fill and the border.
+ * The well every field control draws: the Text Input control, the Combobox control, and a
+ * standalone input. A field is recessed, so it takes the well fill, the recessed finish, the inset
+ * shadow, and the resting control border. A theme with no shadows or finishes still separates it
+ * through the fill and the border. Raised is for acting, so a Select trigger, which is a button,
+ * does not draw this.
  *
  * The anatomy keeps its own layout, typography, and cursor. Its recipe spreads this into the slot
  * that draws the chrome and merges any selector of its own into `selectors`.
