@@ -23,13 +23,13 @@ export default () => {
 			</ComparisonRow>
 			<ComparisonRow label="Button">
 				<Link appearance="button" href="#example-destination" prominence="low">
-					Example destination
+					Open page
 				</Link>
 				<Link appearance="button" href="#example-destination">
-					Example destination
+					Open page
 				</Link>
 				<Link appearance="button" href="#example-destination" prominence="high">
-					Example destination
+					Open page
 				</Link>
 			</ComparisonRow>
 		</ComparisonTable>
