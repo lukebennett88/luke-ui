@@ -103,6 +103,12 @@ export const themeContractTree = {
 			secondary: null,
 			/** Dedicated muted text (form fields), not opacity. Emits `--luke-color-foreground-disabled`. */
 			disabled: null,
+			/**
+			 * Hint text in an empty field, such as a text input's `placeholder` or a select's empty value.
+			 * The lowest-contrast neutral that still clears 4.5:1 on every surface, so it stays distinct
+			 * from `primary` text that someone has entered.
+			 */
+			placeholder: null,
 			...perRole(() => ({ ...roleForeground })),
 		},
 		/**

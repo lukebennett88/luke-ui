@@ -22,7 +22,7 @@ import {
 	mockScreenWidth,
 } from '../test-utils/mock-screen-width.js';
 import { render, visualAppearances } from '../test-utils/render.js';
-import { pairedColors, surfaceColors } from '../test-utils/surface-colors.js';
+import { pairedWellColors, surfaceColors } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
 	captureVisualAppearance,
@@ -528,6 +528,26 @@ test('ComboboxField clears the selection when the desktop input is emptied', asy
 	await expect.element(input).toHaveValue('');
 });
 
+// The clear button unmounts once nothing is left to clear, which would drop focus to the page.
+test('ComboboxField returns focus to the input after the clear button clears the selection', async () => {
+	render(
+		<ComboboxField defaultItems={countryItems} defaultValue="au" label="Country">
+			{renderCountryItem}
+		</ComboboxField>,
+	);
+	const input = page.getByRole('combobox', { name: 'Country' });
+
+	// Focusing the input opens the list, so close it before the clear button takes focus.
+	await userEvent.keyboard('{Tab}');
+	await userEvent.keyboard('{Escape}');
+	await userEvent.keyboard('{Tab}');
+	await expect.element(page.getByRole('button', { name: /^Clear selection/ })).toHaveFocus();
+	await userEvent.keyboard('{Enter}');
+
+	await expect.element(input).toHaveValue('');
+	await expect.element(input).toHaveFocus();
+});
+
 test('an edge-to-edge ComboboxField popover stays open without horizontal scrolling', async () => {
 	const horizontalScrolls: Array<number> = [];
 	const onScroll = () => {
@@ -799,6 +819,18 @@ test('the active ComboboxField option is the input’s active descendant, and En
 	expect(input).toHaveValue(name);
 });
 
+test('a ComboboxField with no matching options shows "No results" in the popover', async () => {
+	render(
+		<ComboboxField defaultItems={countryItems} label="Country" name="country">
+			{renderCountryItem}
+		</ComboboxField>,
+	);
+
+	await focusViaKeyboard(page.getByRole('combobox', { name: 'Country' }));
+	await userEvent.keyboard('zzz');
+	await expect.element(page.getByText('No results')).toBeVisible();
+});
+
 test('after the pointer leaves a ComboboxField list, Enter selects the option it left active', async () => {
 	render(
 		<ComboboxField defaultItems={sceneCountryItems} label="Country" name="country">
@@ -919,7 +951,7 @@ async function waitForMobileTrayToSettle() {
 }
 
 for (const appearance of visualAppearances) {
-	test(`the combobox control keeps its base surface on a solid fill in ${appearance.theme} ${appearance.mode}`, () => {
+	test(`the combobox control keeps its recessed surface on a solid fill in ${appearance.theme} ${appearance.mode}`, () => {
 		render(
 			<Box backgroundColor="accent.solid" padding="space.8">
 				<ComboboxField defaultItems={countryItems} label="Country">
@@ -931,6 +963,6 @@ for (const appearance of visualAppearances) {
 		const control = combobox('Country').parentElement;
 		if (control === null) throw new Error('Expected the combobox control.');
 
-		expect(surfaceColors(control)).toEqual(pairedColors(control, 'surface.base'));
+		expect(surfaceColors(control)).toEqual(pairedWellColors(control));
 	});
 }

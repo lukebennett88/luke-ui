@@ -1,6 +1,7 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
+import { TextInputField } from '@luke-ui/react/text-input-field';
 import { act, createRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { SelectContext } from 'react-aria-components/Select';
@@ -10,7 +11,7 @@ import { page, userEvent } from 'vite-plus/test/context';
 import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { expectAccessibleNameWords } from '../test-utils/expect-accessible-name-words.js';
 import { getDescribedText } from '../test-utils/get-described-text.js';
-import { render, visualAppearances } from '../test-utils/render.js';
+import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
 import { pairedColors, surfaceColors } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
@@ -877,5 +878,37 @@ for (const appearance of visualAppearances) {
 		const button = trigger(/Theme/);
 
 		expect(surfaceColors(button)).toEqual(pairedColors(button, 'neutral.subtle'));
+	});
+}
+
+// A form mixes field types, so a Select trigger must line up with a Text Input beside it. The trigger
+// is a raised button and the input a recessed field, so they share their box, not their finish. The
+// flat appearances check it without shadows or finishes.
+for (const appearance of [...visualAppearances, ...flatAppearances]) {
+	test(`the Select trigger lines up with a text input in ${appearance.theme} ${appearance.mode}`, () => {
+		render(
+			<>
+				<SelectField items={themeItems} label="Theme">
+					{renderThemeItem}
+				</SelectField>
+				<TextInputField label="Email" name="email" />
+			</>,
+			{ appearance },
+		);
+		const input = page.getByRole('textbox', { name: 'Email' }).element();
+		const control = getComputedStyle(input.parentElement ?? input);
+		const button = getComputedStyle(trigger(/Theme/));
+		// The input's border is inside its box, so the trigger pads the same width to start its text
+		// where the input does.
+		const textStart = (computed: CSSStyleDeclaration) => {
+			return parseFloat(computed.borderInlineStartWidth) + parseFloat(computed.paddingInlineStart);
+		};
+
+		expect(button.blockSize).toBe(control.blockSize);
+		expect(button.borderRadius).toBe(control.borderRadius);
+		expect(textStart(button)).toBe(
+			parseFloat(control.borderInlineStartWidth) +
+				parseFloat(getComputedStyle(input).paddingInlineStart),
+		);
 	});
 }

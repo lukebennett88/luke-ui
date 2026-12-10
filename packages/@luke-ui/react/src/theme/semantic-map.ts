@@ -59,6 +59,8 @@ interface MapSemanticColorsRequest {
 	 * is.
 	 */
 	strongBorders: Record<FamilyRole, Oklch>;
+	/** `color.foreground.placeholder`, solved by `solvePlaceholderForeground` and passed as is. */
+	placeholder: Oklch;
 	/** The generated scale family for each role, already mode-resolved. */
 	families: Record<FamilyRole, ScaleFamily>;
 	/** The resolved keyboard-focus source colour. */
@@ -82,7 +84,7 @@ export function mapSemanticColors(request: MapSemanticColorsRequest): SemanticCo
 }
 
 function mapFunctionalColors(request: MapSemanticColorsRequest): FunctionalColorValues {
-	const { families, surfaces, backdrop, focus, controlBorder } = request;
+	const { families, surfaces, backdrop, focus, controlBorder, placeholder } = request;
 	const neutral = families.neutral;
 	return {
 		'color.background.surface.base': formatOklch(surfaces.base),
@@ -93,6 +95,7 @@ function mapFunctionalColors(request: MapSemanticColorsRequest): FunctionalColor
 		'color.foreground.primary': formatOklch(neutral[FAMILY_RUNG.textPrimary]),
 		'color.foreground.secondary': formatOklch(neutral[FAMILY_RUNG.foreground]),
 		'color.foreground.disabled': formatOklch(neutral[FAMILY_RUNG.muted]),
+		'color.foreground.placeholder': formatOklch(placeholder),
 		'color.border.decorative': formatOklch(neutral[FAMILY_RUNG.decorative]),
 		'color.border.control.rest': formatOklch(controlBorder.rest),
 		'color.border.control.hover': formatOklch(controlBorder.hover),

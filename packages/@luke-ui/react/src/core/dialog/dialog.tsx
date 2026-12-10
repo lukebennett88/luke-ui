@@ -89,7 +89,7 @@ export function Dialog(props: DialogProps): JSX.Element {
 					{(renderProps) => (
 						<ControlSizeContext value="medium">
 							<PendingCloseSlot isPending={isPending}>
-								<Stack gap="space.24">
+								<Stack gap="space.40">
 									<DialogHeader
 										description={description}
 										showCloseButton={showCloseButton}
