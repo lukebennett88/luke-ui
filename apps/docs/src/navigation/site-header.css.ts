@@ -10,7 +10,7 @@ import {
 import { siteDestinations } from './site-destinations.js';
 import { SITE_HEADER_BLOCK_SIZE } from './site-header-size.js';
 
-/** The header row's inline padding. Panels below it align to the same gutter. */
+/** The header row's inline padding. */
 const siteGutter = {
 	compact: vars.space['16'],
 	desktop: vars.space['24'],
@@ -19,8 +19,7 @@ const siteGutter = {
 /** Wider than the links' own gap, so the wordmark does not read as a fourth destination. */
 const START_GAP = vars.space['24'];
 
-// A container measures its content box, so the padding lives on the inner row. A hairline, not a
-// surface step, separates the header from the page, so it reads the same in every theme and mode.
+// A container measures its content box, so the padding lives on the inner row.
 export const header = style({
 	'@layer': {
 		components: {

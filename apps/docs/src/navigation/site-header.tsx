@@ -47,7 +47,7 @@ export function SiteHeader({ className, hideActiveDestination = false, tree }: S
 					<SiteWordmark />
 					<SiteDestinations hideActiveDestination={hideActiveDestination} />
 				</div>
-				{/* The sidebar toggle leads the actions, not the start, so adding it never moves the nav. */}
+				{/* The toggle sits with the actions, so it never moves the nav. */}
 				<div className={styles.actions}>
 					{tree ? <SidebarToggle /> : null}
 					<DocsSearchPill className={cx(styles.searchPill, styles.transitionItem.search)} />

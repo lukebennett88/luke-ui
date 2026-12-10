@@ -4,10 +4,10 @@ import { useSyncExternalStore } from 'react';
 /*
  * Size conditions for docs-owned styles, written as `@container` queries.
  *
- * Named containers: `site-header`, `docs-shell` (an ancestor of the header, so the header can ask
- * whether the sidebar shows), and `site-frame` in `site-frame.css.ts`. Unnamed queries resolve
- * against the nearest container: `docs-shell` in the docs and `:root` elsewhere, which Luke UI's
- * stylesheet declares. Both are as wide as the viewport minus any classic scrollbar, so they agree.
+ * Named containers: `site-header` and `docs-shell` (an ancestor of the header, so the header can
+ * ask whether the sidebar shows). Unnamed queries resolve against the nearest container:
+ * `docs-shell` in the docs and `:root` elsewhere, which Luke UI's stylesheet declares. Both are as
+ * wide as the viewport minus any classic scrollbar, so they agree.
  *
  * A query measures the content box, so containers keep their padding on an inner element. A query
  * with no matching container never matches, so a lost container silently collapses its styles.
@@ -26,10 +26,10 @@ export const DOCS_SHELL_CONTAINER = 'docs-shell';
 export const SITE_HEADER_ID = 'site-header';
 export const DOCS_SHELL_ID = 'docs-shell';
 
-/** The desktop header row measures about 38rem at its widest. Keep this above the row's width. */
+/** Keep this above the desktop header row's width. */
 const SITE_HEADER_DESKTOP_MIN: InlineSizeThreshold = { unit: 'rem', value: 40 };
 
-/** Room for the search field in the header, which makes the row about 52rem. */
+/** Keep this above the header row's width when it shows the search field. */
 const SITE_HEADER_WIDE_MIN: InlineSizeThreshold = { unit: 'rem', value: 60 };
 
 /** In `rem` because the sidebar is, so a larger text size drops to the drawer sooner. */

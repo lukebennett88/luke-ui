@@ -14,7 +14,10 @@ import { SITE_HEADER_BLOCK_SIZE } from './site-header-size.js';
 const SIDEBAR_INLINE_SIZE = '17rem';
 const SIDEBAR_MOTION = '300ms ease-in-out';
 const sidebarOffset = createVar();
-/** The distance the panel's edge travels when the sidebar toggles. `translate` is physical. */
+/**
+ * How far the panel's edge jumps when the sidebar toggles. `translate` is physical, so RTL flips
+ * the sign.
+ */
 const panelShift = createVar();
 
 /** The reading column: `ARTICLE_MAX_INLINE_SIZE` plus the article's inline padding at wide sizes. */
@@ -23,9 +26,8 @@ const TOC_INLINE_SIZE = '16rem';
 
 const whenCollapsed = `${SIDEBAR_COLLAPSED_SELECTOR} &`;
 
-// A container cannot query itself, so the grid is its child. `clip` hides the panel while it slides
-// in from beyond the viewport edge, without making a scroll container, so sticky descendants still
-// stick to the viewport.
+// A container cannot query itself, so the grid is its child. `clip` hides the panel sliding in from
+// beyond the viewport edge. Unlike `hidden`, it leaves sticky descendants sticking to the viewport.
 export const shellContainer = style({
 	'@layer': {
 		components: {
@@ -36,8 +38,8 @@ export const shellContainer = style({
 	},
 });
 
-// Collapsing the sidebar changes the grid's tracks at once. The motion is the sidebar sliding out
-// and the panel sliding into its new place, both `translate`, so neither animates layout.
+// Collapsing changes the grid tracks at once. The sidebar and panel then slide with `translate`, so
+// no layout animates.
 export const shell = style({
 	'@layer': {
 		components: {
@@ -62,9 +64,9 @@ export const shell = style({
 	},
 });
 
-// On a toggle the panel's edge jumps by the sidebar's width, and this animation starts the panel
-// back where it was and slides it into place. `data-docs-sidebar-motion` is set only for a toggle
-// the reader made, so loading the page with the sidebar collapsed does not animate.
+// The panel's edge jumps by the sidebar's width on a toggle, and this slides it from where it was.
+// Only a reader's toggle sets `data-docs-sidebar-motion`, so a page that loads collapsed does not
+// animate.
 const panelSlideFrom = keyframes({
 	from: { translate: `${panelShift} 0` },
 	to: { translate: '0 0' },
@@ -87,8 +89,8 @@ export const panel = style({
 			'@container': {
 				[docsSidebarMinInlineSize]: {
 					selectors: {
-						// Collapsing moves the panel's edge left, so it starts to the right of where it ends.
-						// Expanding is the reverse, and the inline direction flips both.
+						// Collapsing moves the panel's edge left, so it starts to the right. Expanding and RTL
+						// each flip the sign.
 						[`${MOTION_COLLAPSED} &`]: { vars: { [panelShift]: SIDEBAR_INLINE_SIZE } },
 						[`${MOTION_EXPANDED} &`]: { vars: { [panelShift]: NEGATIVE_SIDEBAR_INLINE_SIZE } },
 						[`${MOTION_COLLAPSED}:dir(rtl) &`]: {
@@ -123,8 +125,6 @@ export const header = style({
 	},
 });
 
-// A hairline, not only a tone step, divides the sidebar from the article, so the edge reads the same
-// in every theme and mode.
 export const sidebar = style({
 	'@layer': {
 		components: {
@@ -188,10 +188,7 @@ export const sidebarNav = style({
 /** Nav link minimum block size. The drawer raises it to touch-target size. */
 export const navLinkMinBlockSize = createVar();
 
-/**
- * Hover, current, and focus styles for docs nav links. The current page is a quiet neutral tint and
- * a heavier weight, so it is a place marker and not the loudest thing beside the article.
- */
+/** Hover, current, and focus styles for docs nav links. Layout lives on Box. */
 export const navLink = style({
 	'@layer': {
 		components: {

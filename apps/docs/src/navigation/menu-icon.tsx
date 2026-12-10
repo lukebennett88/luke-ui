@@ -1,9 +1,9 @@
 import { createIcon } from '@luke-ui/react/icon';
 
 /**
- * Three bars, for the site menu button. Drawn on the Luke UI icon grid (24 viewBox, 1.5 stroke,
- * round caps), but kept local to the docs app because `@luke-ui/react`'s icon set holds glyphs its
- * own components use.
+ * Three bars for the site menu button. It follows the Luke UI icon grid (24 viewBox, 1.5 stroke,
+ * round caps) but lives here, because `@luke-ui/react` ships only the glyphs its own components
+ * use.
  */
 export const MenuIcon = createIcon({
 	path: (

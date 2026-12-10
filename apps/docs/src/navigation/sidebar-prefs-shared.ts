@@ -11,8 +11,8 @@ export const SIDEBAR_STORAGE_KEY = 'luke-ui-docs-sidebar';
 export const SIDEBAR_COLLAPSED_SELECTOR = 'html[data-docs-sidebar="collapsed"]';
 
 /**
- * `<html>` carries `data-docs-sidebar-motion` for a moment after the reader toggles the sidebar, so
- * the docs shell can animate that toggle and not the collapsed state a page loads with.
+ * `<html>` carries `data-docs-sidebar-motion` briefly after the reader toggles the sidebar, so the
+ * docs shell animates that toggle and not the collapsed state a page loads with.
  */
 export const SIDEBAR_MOTION_ATTRIBUTE = 'data-docs-sidebar-motion';
 

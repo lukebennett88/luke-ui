@@ -2,10 +2,7 @@ import { Box } from '@luke-ui/react/box';
 import type { ReactNode } from 'react';
 import { SiteHeader } from './site-header.js';
 
-/**
- * The frame for pages without the docs sidebar: the header, then the page in one `main` running to
- * the bottom. Both sit on the base surface, with a hairline under the header.
- */
+/** The frame for pages without the docs sidebar: the header, then the page in one `main`. */
 export function SiteFrame({
 	children,
 	hideActiveDestination,

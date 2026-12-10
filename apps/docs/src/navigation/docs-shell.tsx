@@ -13,8 +13,7 @@ import {
 import { DOCS_SIDEBAR_ID, SiteHeader } from './site-header.js';
 
 /**
- * The docs page frame and the `docs-shell` container. The header, panel, and sidebar share the page
- * surface and are divided by hairlines, so the layout reads the same in each theme and mode. `DocsArticle` places its article in the
+ * The docs page frame and the `docs-shell` container. `DocsArticle` places its article in the
  * panel's `main` area and the desktop table of contents in `toc`.
  */
 export function DocsShell({ children, tree }: { children: ReactNode; tree: Root }) {
