@@ -102,7 +102,7 @@ export function ComparisonTable({ children, columns, corner }: ComparisonTablePr
 					inlineSize: '100%',
 				}}
 			>
-				<VisuallyHidden id={captionId} renderRoot={(domProps) => <caption {...domProps} />}>
+				<VisuallyHidden renderRoot={(domProps) => <caption {...domProps} id={captionId} />}>
 					{corner}
 				</VisuallyHidden>
 				<thead>
