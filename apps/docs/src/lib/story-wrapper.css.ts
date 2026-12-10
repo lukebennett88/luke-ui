@@ -1,4 +1,4 @@
-import { vars } from '@luke-ui/react/theme';
+import { breakpoints, vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
 
 /**
@@ -23,9 +23,10 @@ export const narrowPreview = style({
 });
 
 /**
- * Specimen stage in the docs. The surface is the stage's, so the wrapper is transparent. Padding
- * is generous, and the toolbar that floats at the stage's top inline-end corner needs the block
- * start inset.
+ * Specimen stage in the docs. The surface is the host's, so the wrapper is transparent. The block
+ * start inset leaves room for the toolbar at the stage's top inline-end corner. The unnamed
+ * `@container` query measures the preview canvas, so a stage resized narrow on desktop pads like a
+ * phone does.
  */
 export const stage = style({
 	'@layer': {
@@ -36,8 +37,8 @@ export const stage = style({
 			minBlockSize: '11rem',
 			paddingBlock: vars.space['40'],
 			paddingInline: vars.space['24'],
-			'@media': {
-				'(min-width: 48rem)': {
+			'@container': {
+				[`(inline-size >= ${breakpoints.bp640}px)`]: {
 					paddingInline: vars.space['40'],
 				},
 			},
