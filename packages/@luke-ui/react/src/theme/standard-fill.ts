@@ -129,11 +129,11 @@ export function solveStandardFill(
 	};
 
 	if (mode === 'dark') {
-		return { value: subtleValue, outcome: 'unchanged', reason: null, ...pick(measure(subtle)) };
+		return { value: subtleValue, outcome: 'unchanged', reason: null, ...reported(measure(subtle)) };
 	}
 
 	const fallback = (reason: string): StandardFillSolution => {
-		return { value: subtleValue, outcome: 'fallback', reason, ...pick(measure(subtle)) };
+		return { value: subtleValue, outcome: 'fallback', reason, ...reported(measure(subtle)) };
 	};
 
 	for (let step = 1; ; step++) {
@@ -153,7 +153,7 @@ export function solveStandardFill(
 		// validating.
 		const failure = firstFailure(result);
 		if (failure !== null) return fallback(failure);
-		return { value: fillValue, outcome: 'solved', reason: null, ...pick(result) };
+		return { value: fillValue, outcome: 'solved', reason: null, ...reported(result) };
 	}
 }
 
@@ -173,7 +173,10 @@ function firstFailure(result: Measurement): string | null {
 	return null;
 }
 
-function pick(result: Measurement) {
+/** The measurements a solution reports, without the interaction steps only the gates read. */
+function reported(
+	result: Measurement,
+): Pick<StandardFillSolution, 'minimumContrast' | 'separation' | 'weight'> {
 	return {
 		separation: result.separation,
 		weight: result.weight,
