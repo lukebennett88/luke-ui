@@ -243,9 +243,8 @@ const defaultControlFinish: ControlFinish = {
 };
 
 /**
- * Curated modal-backdrop colour applied when `backdrop` is omitted, black at a mode-aware alpha. A
- * dark page already sits near black, so dark mode takes more alpha than light to pull a dialog
- * forward.
+ * Curated modal-backdrop colour applied when `backdrop` is omitted, black at a mode-aware alpha.
+ * Dark mode takes more alpha, because a black scrim shows less over a dark page.
  */
 export const defaultBackdrop: Record<ColorMode, string> = {
 	dark: 'oklch(0 0 0 / 0.6)',

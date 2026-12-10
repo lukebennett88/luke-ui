@@ -881,8 +881,8 @@ for (const appearance of visualAppearances) {
 	});
 }
 
-// A form mixes field types, so they have to share one well: the fill, border, radius, height,
-// and recess. The flat appearance proves the well survives without shadows or finishes.
+// A form mixes field types, so Select and Text Input must draw the same well. The flat appearances
+// check it without shadows or finishes.
 for (const appearance of [...visualAppearances, ...flatAppearances]) {
 	test(`the Select trigger draws the same well as a text input in ${appearance.theme} ${appearance.mode}`, () => {
 		render(

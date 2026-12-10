@@ -140,8 +140,8 @@ describe('buildTheme contrast failures', () => {
 	});
 
 	it('accepts pale and deep accents whose solids may fail 3:1 against raised', () => {
-		// A focus ring inside the solid paints on-solid beside the solid fill, gated against that fill
-		// (and already covered at 4.5:1 by the on-solid text gates), not against the surface.
+		// A focus ring inside the solid paints on-solid beside the solid fill, so it is gated against
+		// that fill, not the surface. The 4.5:1 on-solid text gates already cover it.
 		for (const [name, accent] of [
 			['pale-accent', resolvedColor('#fde68a')],
 			['deep-accent', resolvedColor('oklch(0.48 0.11 250)')],
@@ -445,8 +445,6 @@ describe('placeholder foreground', () => {
 				const secondary = lightness(block, 'color.foreground.secondary');
 				const placeholder = lightness(block, 'color.foreground.placeholder');
 				const surface = lightness(block, 'color.background.surface.base');
-				// Light text sits above its surface and dark text sits below it, so a hint is the one
-				// nearer the surface.
 				expect(Math.abs(placeholder - surface)).toBeLessThan(Math.abs(secondary - surface));
 			}
 		});

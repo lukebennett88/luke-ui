@@ -10,8 +10,8 @@ import type { SlottedConfigInput } from '../../styles/recipe.js';
 
 const notDisabled = ':not([data-disabled="true"])';
 
-// The trigger is a button, so React Aria's data attributes carry its state. Invalid is on the root.
-// An open trigger keeps the hover border while the popover covers the pointer.
+// The trigger is a button, so React Aria's data attributes carry its state, and invalid sits on
+// the root. An open trigger keeps the hover border while the popover covers the pointer.
 const chrome = fieldChrome({
 	disabled: '&[data-disabled="true"]',
 	focus: `&[data-focus-visible="true"]${notDisabled}`,
@@ -26,7 +26,7 @@ const chrome = fieldChrome({
  * `value` (the selected value or placeholder), and `indicator` (the chevron). The listbox, item,
  * and popover surfaces come from the combobox recipe.
  *
- * The trigger draws the same well as a text input, `fieldChrome`, so a form's fields share one look.
+ * The trigger draws `fieldChrome`, the same well as a text input.
  */
 const selectConfig = {
 	slots: {

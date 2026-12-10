@@ -48,8 +48,7 @@ export const popoverAvailableInlineSizeVar = createVar();
 // do not need to probe descendants.
 const { disabled, focusWithin, hover, invalid, readOnly } = composeInputStateSelectors();
 
-// The well ring tracks the text input so inner actions do not paint a second ring. Opening the
-// popover adds no border state of its own.
+// The well ring tracks the text input so inner actions do not paint a second ring.
 const inputFocus = `${focusWithin}:has(input:focus)`;
 
 const chrome = fieldChrome({
@@ -356,9 +355,8 @@ const comboboxConfig = {
 			transitionTimingFunction: vars.motion.feedback.easing,
 
 			// React Aria moves the one active item (`data-focused`) with the pointer and the keyboard.
-			// The neutral interaction tint marks it and a keyboard user also gets the focus ring, so the
-			// accent is not spent on a list. Selection shows only the check. Select renders this item
-			// too.
+			// The neutral state layer marks it, and `data-focus-visible` adds the ring for keyboard use.
+			// Selection shows only the check. Select renders this item too.
 			vars: { [interactionStateLayer]: 'transparent' },
 			selectors: {
 				'&[data-disabled="true"]': {

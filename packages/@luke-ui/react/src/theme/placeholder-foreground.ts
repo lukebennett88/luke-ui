@@ -12,9 +12,9 @@ import type { ScaleFamily } from './scale.js';
 type ColorMode = 'light' | 'dark';
 
 /**
- * Extra contrast, past {@link RATIO_HEADROOM}, that the search keeps in hand. A field paints its
- * recessed `controlFinish` over its fill, and the finish can shade the fill a few percent under the
- * text, which the surface-only gate cannot see.
+ * Extra contrast, past {@link RATIO_HEADROOM}, that the search keeps. A field paints its recessed
+ * `controlFinish` over its fill, which can shade the fill under the text. The surface-only contrast
+ * gate does not see that.
  */
 const FINISH_MARGIN = 0.15;
 
@@ -29,13 +29,11 @@ interface SolvePlaceholderForegroundRequest {
 }
 
 /**
- * Placeholder text has to read as a hint, not as an entered value, while still clearing
- * {@link TEXT_RATIO}. The neutral foreground rung, which is `foreground.secondary`, is comfortably
- * above that ratio, so it sits too close to `foreground.primary`. Starting from it, the search moves
- * lightness toward the backgrounds (lighter in light mode, darker in dark mode) and keeps the last
- * candidate whose emitted colour still clears the ratio, plus headroom and a finish margin, against
- * every background. The result has the neutral family's hue and chroma, and is never further from
- * the backgrounds than `foreground.secondary`.
+ * Starting from the neutral foreground rung, which is `foreground.secondary`, moves lightness
+ * toward the backgrounds (lighter in light mode, darker in dark mode). It keeps the last candidate
+ * whose emitted colour clears {@link TEXT_RATIO}, plus headroom and {@link FINISH_MARGIN}, against
+ * every background. The result keeps the neutral family's hue and chroma and has no more contrast
+ * than `foreground.secondary`, so it reads as a hint beside entered text.
  */
 export function solvePlaceholderForeground(params: SolvePlaceholderForegroundRequest): Oklch {
 	const { backgrounds, mode, neutral } = params;

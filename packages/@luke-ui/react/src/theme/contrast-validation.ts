@@ -44,9 +44,9 @@ type ColorPath = keyof SemanticColorValues;
  * {@link ContrastCheck}; failing hard pairs populate `failures`, which `compileTheme` throws.
  *
  * Content and controls can sit on any of the three surfaces, so every surface gate covers all three.
- * Hard at 4.5:1: primary, secondary, and placeholder text and each role's rest, hover, and pressed foreground
- * against all three surfaces and every role's subtle rest fill. The on-solid colour is gated
- * against its role's solid fills.
+ * Hard at 4.5:1: primary, secondary, and placeholder text and each role's rest, hover, and pressed
+ * foreground against all three surfaces and every role's subtle rest fill. The on-solid colour is
+ * gated against its role's solid fills.
  * Hard at 3:1: the focus ring against all three surfaces and every role's subtle fill. On a role
  * solid the ring paints that role's on-solid colour, which the 4.5:1 on-solid gates already cover.
  * `border.control.{rest,hover,pressed}`
@@ -54,9 +54,9 @@ type ColorPath = keyof SemanticColorValues;
  * against all three surfaces and that role's subtle fill. Solid fills are solved for on-solid text,
  * independently of their contrast against surfaces.
  * Also hard at 3:1: accent on-solid against `accent.solid.rest` and `accent.solid.pressed`.
- * The focus ring inside a role's solid paints that on-solid colour beside the solid, so the ring's
- * adjacent colour is the solid, not the surface. The existing 4.5:1 on-solid text gates already
- * cover the same pairs; these 3:1 checks name the ring contract explicitly.
+ * A focus ring inside a role's solid paints that on-solid colour beside the solid, not beside the
+ * surface. The existing 4.5:1 on-solid text gates already cover the same pairs; these 3:1 checks
+ * name the ring contract explicitly.
  *
  * A `color.focus` failure records whether the colour was authored or the curated default, so the
  * diagnostic can say whether to change the authored value or set `ThemeInput.color.focus`. The

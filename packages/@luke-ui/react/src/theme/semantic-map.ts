@@ -59,7 +59,7 @@ interface MapSemanticColorsRequest {
 	 * is.
 	 */
 	strongBorders: Record<FamilyRole, Oklch>;
-	/** `color.foreground.placeholder`, solved by `solvePlaceholderForeground` and passed through as is. */
+	/** `color.foreground.placeholder`, solved by `solvePlaceholderForeground` and passed as is. */
 	placeholder: Oklch;
 	/** The generated scale family for each role, already mode-resolved. */
 	families: Record<FamilyRole, ScaleFamily>;

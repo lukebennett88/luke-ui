@@ -105,8 +105,8 @@ export const themeContractTree = {
 			disabled: null,
 			/**
 			 * Hint text in an empty field, such as a text input's `placeholder` or a select's empty value.
-			 * The lightest neutral that still reads at 4.5:1 on every surface, so it stays distinct from
-			 * `primary` text that someone has entered.
+			 * The lowest-contrast neutral that still clears 4.5:1 on every surface, so it stays distinct
+			 * from `primary` text that someone has entered.
 			 */
 			placeholder: null,
 			...perRole(() => ({ ...roleForeground })),

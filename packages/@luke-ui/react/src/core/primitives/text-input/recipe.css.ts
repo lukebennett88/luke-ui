@@ -27,8 +27,8 @@ const chrome = fieldChrome({
 /**
  * Recipe for a standalone text input: `<input className={textInputRecipe({ size })} />`.
  *
- * The input draws its own well chrome. Its invalid cue is structural, because it may stand alone
- * with no error message: an inset danger ring doubles the border without changing the box, so the
+ * The input draws `fieldChrome` itself. It may stand alone with no error message, so its invalid
+ * cue is structural: an inset danger ring thickens the border without changing the box, so the
  * input does not shift when it turns invalid.
  */
 export const textInputRecipe = recipe({
