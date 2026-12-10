@@ -1,14 +1,16 @@
 import { vars } from '@luke-ui/react/theme';
 import { globalStyle, style } from '@vanilla-extract/css';
+import {
+	COLLAPSED_HIDDEN_ATTRIBUTE,
+	COLLAPSED_INDENT_PROPERTY,
+} from '../lib/highlighted-source.js';
 
 export const collapsedLineCount = 6;
 
-/** Set inline: how many lines the collapsed view shows. A short body shows all of itself. */
+/** Set inline: how many lines the collapsed view shows. */
 export const collapsedLinesVar = '--example-collapsed-lines';
 
-/** The copy button's inset from the panel's top and end edges: equal on both. */
 const COPY_INSET = vars.space['8'];
-/** The IconButton's normal size, the default `medium`. */
 const COPY_SIZE = vars.controlSize['40'];
 const COPY_GUTTER = `calc(${COPY_INSET} + ${COPY_SIZE} + ${COPY_INSET})`;
 
@@ -16,18 +18,17 @@ export const root = style({
 	'@layer': {
 		components: {
 			backgroundColor: vars.color.background.surface.base,
-			// A one-line example still holds the copy button and its insets.
+			// Holds the copy button and its insets when the code is one line.
 			minBlockSize: COPY_GUTTER,
 			position: 'relative',
 		},
 	},
 });
 
-/** The code figure. Always applied, so the gutter below reaches short, uncollapsible code too. */
+/** Always applied, so the copy gutter reaches code that never collapses. */
 export const code = style({});
 
-// A margin, not padding, so scrolled text never sits beneath the copy button. The scrollport ends
-// where the button's column begins, and the panel's surface continues behind it.
+// A margin, not padding, so scrolled text never sits beneath the copy button.
 globalStyle(`${code} > div`, {
 	'@layer': {
 		components: {
@@ -36,7 +37,6 @@ globalStyle(`${code} > div`, {
 	},
 });
 
-/** Top-right corner of the code panel, the same distance from the top edge as from the end edge. */
 export const copyAnchor = style({
 	'@layer': {
 		components: {
@@ -53,8 +53,7 @@ export const expanded = style({});
 export const collapsible = style({
 	'@layer': {
 		components: {
-			// Collapsing clips lines the browser could otherwise anchor scrolling to. Opting the block
-			// out makes the toggle below it the anchor, so the toggle stays put.
+			// Keeps the toggle, not a clipped line, as the scroll anchor.
 			overflowAnchor: 'none',
 		},
 	},
@@ -62,20 +61,15 @@ export const collapsible = style({
 
 export const fadesAtEnd = style({});
 
-export const dedented = style({});
-
-// The hidden `export default` wrapper indents the body one level, which is two columns wide.
-// Pull the visible lines back to the viewport's edge.
-globalStyle(`${dedented}:not(${expanded}) pre > code`, {
+globalStyle(`${collapsible}:not(${expanded}) pre > code`, {
 	'@layer': {
 		components: {
-			marginInlineStart: '-2ch',
+			marginInlineStart: `calc(var(${COLLAPSED_INDENT_PROPERTY}, 0) * -1ch)`,
 		},
 	},
 });
 
-// Scaffolding the collapsed view leaves out. Expanding shows the whole source, imports included.
-globalStyle(`${collapsible}:not(${expanded}) [data-preamble]`, {
+globalStyle(`${collapsible}:not(${expanded}) [${COLLAPSED_HIDDEN_ATTRIBUTE}]`, {
 	'@layer': {
 		components: {
 			display: 'none',
@@ -83,9 +77,8 @@ globalStyle(`${collapsible}:not(${expanded}) [data-preamble]`, {
 	},
 });
 
-// Animating rows between `0fr` and `1fr` reaches the content height without measuring it. The
-// `pre` is the grid so its clip edge moves with the animated height. `clip`, unlike `hidden`, is
-// not a scroll container, so keyboard scrolling and find-in-page cannot reveal clipped lines.
+// Animating the rows from `0fr` to `1fr` avoids measuring the content. `clip`, unlike `hidden`, is
+// not a scroll container, so keyboard scrolling cannot reveal clipped lines.
 globalStyle(`${collapsible} pre`, {
 	'@layer': {
 		components: {
@@ -119,8 +112,7 @@ globalStyle(`${collapsible} pre > code`, {
 	},
 });
 
-// Fade only when lines below are clipped. The mask leaves the scroll region's focus ring outside
-// the text fade.
+// The mask sits on the `pre`, so the scroll region's focus ring stays outside the fade.
 globalStyle(`${fadesAtEnd}:not(${expanded}) pre`, {
 	'@layer': {
 		components: {
@@ -129,10 +121,7 @@ globalStyle(`${fadesAtEnd}:not(${expanded}) pre`, {
 	},
 });
 
-/**
- * Room under the code for the toggle, as the old "Expand code" button had. It floats over this
- * strip and the faded last lines above it, with no bar or border of its own.
- */
+/** Room under the code for the toggle, which floats over this strip and the faded last lines. */
 export const rootWithToggle = style({
 	'@layer': {
 		components: {
@@ -141,7 +130,6 @@ export const rootWithToggle = style({
 	},
 });
 
-/** Centred on the code's inline axis, a fixed distance above the block end. */
 export const toggleAnchor = style({
 	'@layer': {
 		components: {
@@ -149,7 +137,7 @@ export const toggleAnchor = style({
 			insetBlockEnd: vars.space['8'],
 			insetInline: 0,
 			justifyContent: 'center',
-			// Let the code's text selection and scrolling through the empty sides.
+			// Let selection and scrolling through the empty sides.
 			pointerEvents: 'none',
 			position: 'absolute',
 			zIndex: 1,

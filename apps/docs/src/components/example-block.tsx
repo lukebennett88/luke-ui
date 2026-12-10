@@ -91,6 +91,7 @@ function ExampleContent({ layout, previewWidth, src, title }: ExampleBlockProps)
 			</ExamplePreview>
 			{/* Remount when the source changes so expand state resets without an effect. */}
 			<ExampleCodePreview
+				collapsedLineCount={highlightedSource.collapsedLineCount}
 				html={highlightedSource.html}
 				key={highlightedSource.source}
 				source={highlightedSource.source}
