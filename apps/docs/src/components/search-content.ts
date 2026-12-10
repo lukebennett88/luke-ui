@@ -66,15 +66,16 @@ export function tableRowTexts(value: string): Array<string> | undefined {
 	if (!lines[0]?.trimStart().startsWith('|') || delimiter === undefined) return undefined;
 	if (!TABLE_DELIMITER_PATTERN.test(delimiter.trim())) return undefined;
 
-	return lines
-		.slice(2)
-		.map((line) =>
-			splitTableCells(line)
-				.map(stripMdx)
-				.filter((cell) => cell !== '')
-				.join(TABLE_CELL_SEPARATOR),
-		)
-		.filter((row) => row !== '');
+	const rows: Array<string> = [];
+	for (const line of lines.slice(2)) {
+		const cells: Array<string> = [];
+		for (const cell of splitTableCells(line)) {
+			const text = stripMdx(cell);
+			if (text !== '') cells.push(text);
+		}
+		if (cells.length > 0) rows.push(cells.join(TABLE_CELL_SEPARATOR));
+	}
+	return rows;
 }
 
 function splitTableCells(line: string): Array<string> {
@@ -123,19 +124,22 @@ export function createSnippet(
 	const pattern = buildMatchPattern(query);
 	const firstMatch = pattern ? text.search(pattern) : -1;
 
-	let start = 0;
-	if (firstMatch > SNIPPET_LEAD) {
-		start = text.indexOf(' ', firstMatch - SNIPPET_LEAD);
+	const start: number = (() => {
+		if (firstMatch <= SNIPPET_LEAD) return 0;
+		const space = text.indexOf(' ', firstMatch - SNIPPET_LEAD);
 		// No space before the match: start at it.
-		start = start === -1 || start > firstMatch ? firstMatch : start + 1;
-	}
+		if (space === -1 || space > firstMatch) return firstMatch;
+		return space + 1;
+	})();
 
-	let end = Math.min(text.length, start + maxLength);
-	if (end < text.length) {
-		const lastSpace = text.lastIndexOf(' ', end);
+	const end: number = (() => {
+		const limit = Math.min(text.length, start + maxLength);
+		if (limit >= text.length) return limit;
+		const lastSpace = text.lastIndexOf(' ', limit);
 		// Cut on a word unless the match would be lost.
-		if (lastSpace > start && (firstMatch === -1 || lastSpace > firstMatch)) end = lastSpace;
-	}
+		if (lastSpace > start && (firstMatch === -1 || lastSpace > firstMatch)) return lastSpace;
+		return limit;
+	})();
 
 	const window = text.slice(start, end);
 	const segments = pattern ? splitOnMatches(window, pattern) : [{ isMatch: false, text: window }];

@@ -12,9 +12,12 @@ export function cleanStructuredData(data: StructuredData): StructuredData {
 			const texts = tableRowTexts(content) ?? [stripMdx(content)];
 			return texts.filter((text) => text !== '').map((text) => ({ content: text, heading }));
 		}),
-		headings: data.headings
-			.map(({ content, id }) => ({ content: stripMdx(content), id }))
-			.filter(({ content }) => content !== ''),
+		headings: data.headings.flatMap(({ content, id }) => {
+			const text = stripMdx(content);
+			if (text === '') return [];
+
+			return [{ content: text, id }];
+		}),
 	};
 }
 

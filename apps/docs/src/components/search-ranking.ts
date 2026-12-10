@@ -69,10 +69,11 @@ export function matchTier(text: string, terms: ReadonlyArray<string>): number {
 	const phrase = terms.join(' ');
 	if (normalised === phrase) return 4;
 	if (normalised.startsWith(phrase)) return 3;
+	// Every term must appear for tier 2 or 1, so a miss here skips the split.
+	if (!terms.every((term) => normalised.includes(term))) return 0;
 	const words = normalised.split(NON_WORD_PATTERN);
 	if (terms.every((term) => words.some((word) => word.startsWith(term)))) return 2;
-	if (terms.every((term) => normalised.includes(term))) return 1;
-	return 0;
+	return 1;
 }
 
 interface PageScore {
@@ -103,18 +104,18 @@ export function rankSearch(
 	const headingTextByUrl = new Map(headings.map((heading) => [heading.url, heading.text]));
 
 	function scoreFor(page: IndexedPage) {
-		let score = scores.get(page.id);
-		if (!score) {
-			score = {
-				bodyScore: 0,
-				headingHits: [],
-				headingTier: 0,
-				page,
-				textHits: [],
-				titleTier: matchTier(page.title, terms),
-			};
-			scores.set(page.id, score);
-		}
+		const existing = scores.get(page.id);
+		if (existing) return existing;
+
+		const score: PageScore = {
+			bodyScore: 0,
+			headingHits: [],
+			headingTier: 0,
+			page,
+			textHits: [],
+			titleTier: matchTier(page.title, terms),
+		};
+		scores.set(page.id, score);
 		return score;
 	}
 
@@ -138,28 +139,25 @@ export function rankSearch(
 		if (!page) continue;
 		const score = scoreFor(page);
 		score.bodyScore = Math.max(score.bodyScore, hit.score);
-		const section = headingTextByUrl.get(hit.url);
 		score.textHits.push({
 			containsPhrase: hit.text.toLowerCase().includes(phrase),
 			kind: 'text',
 			score: hit.score,
+			section: headingTextByUrl.get(hit.url),
 			text: hit.text,
 			url: hit.url,
-			...(section === undefined ? {} : { section }),
 		});
 	}
 
-	return [...scores.values()]
-		.toSorted(compareScores)
-		.slice(0, limits.maxPages)
-		.map((score) => ({
-			breadcrumbs: score.page.breadcrumbs,
-			hits: pickHits(score, limits.maxHitsPerPage),
-			id: score.page.id,
-			title: score.page.title,
-			titleTier: score.titleTier,
-			url: score.page.url,
-		}));
+	const topScores = [...scores.values()].toSorted(compareScores).slice(0, limits.maxPages);
+	return topScores.map((score) => ({
+		breadcrumbs: score.page.breadcrumbs,
+		hits: pickHits(score, limits.maxHitsPerPage),
+		id: score.page.id,
+		title: score.page.title,
+		titleTier: score.titleTier,
+		url: score.page.url,
+	}));
 }
 
 function compareScores(a: PageScore, b: PageScore) {
@@ -180,7 +178,8 @@ function pickHits(score: PageScore, maxHits: number): Array<SearchResultHit> {
 
 	const textHits = score.textHits
 		.toSorted((a, b) => Number(b.containsPhrase) - Number(a.containsPhrase) || b.score - a.score)
+		.slice(0, maxHits - headingHits.length)
 		.map(({ kind, section, text, url }): SearchResultHit => ({ kind, section, text, url }));
 
-	return [...headingHits, ...textHits].slice(0, maxHits);
+	return [...headingHits, ...textHits];
 }

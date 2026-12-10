@@ -75,10 +75,6 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
 	);
 }
 
-function getIsMacKeyboardPlatformSnapshot() {
-	return /Mac|iPhone|iPad|iPod/.test(navigator.platform);
-}
-
 /**
  * The key that opens search with `K`: `⌘` or `Ctrl`. It is `null` until hydration, because the
  * platform is unknown, so callers hide the key rather than swap it in view.
@@ -89,24 +85,6 @@ export function useSearchShortcutModifier() {
 		getShortcutModifierSnapshot,
 		getServerShortcutModifierSnapshot,
 	);
-}
-
-function subscribeToNothing() {
-	return () => {};
-}
-
-function getShortcutModifierSnapshot() {
-	return getIsMacKeyboardPlatformSnapshot() ? '⌘' : 'Ctrl';
-}
-
-function getServerShortcutModifierSnapshot() {
-	return null;
-}
-
-function useOpenSearch() {
-	const context = use(SearchContext);
-	if (!context) throw new Error('Search triggers must be inside DocsSearchProvider');
-	return context.openSearch;
 }
 
 /**
@@ -139,4 +117,26 @@ export function DocsSearchTrigger({ className }: { className?: string }) {
 			size="medium"
 		/>
 	);
+}
+
+function getIsMacKeyboardPlatformSnapshot() {
+	return /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+}
+
+function subscribeToNothing() {
+	return () => {};
+}
+
+function getShortcutModifierSnapshot() {
+	return getIsMacKeyboardPlatformSnapshot() ? '⌘' : 'Ctrl';
+}
+
+function getServerShortcutModifierSnapshot() {
+	return null;
+}
+
+function useOpenSearch() {
+	const context = use(SearchContext);
+	if (!context) throw new Error('Search triggers must be inside DocsSearchProvider');
+	return context.openSearch;
 }

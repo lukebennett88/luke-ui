@@ -11,6 +11,12 @@ import type {
 	SearchPageResult,
 } from './search-ranking.js';
 
+export interface SearchState {
+	results: Array<SearchPageResult>;
+	/** `loading` shows only before the first results land. After that, the last results stay up. */
+	status: 'error' | 'idle' | 'loading' | 'ready';
+}
+
 /** The fields of an indexed record that search reads. The server writes them. */
 interface IndexedRecord {
 	breadcrumbs?: Array<string>;
@@ -30,89 +36,11 @@ interface SearchIndex {
 const BODY_HIT_LIMIT = 200;
 const DEBOUNCE_MS = 100;
 
-function createDatabase() {
-	return create({ language: 'english', schema: { content: 'string' } });
-}
-
-let indexPromise: Promise<SearchIndex> | undefined;
-
-/**
- * Downloads the index the `/api/search` route exports, once, and loads it into the engine. A failed
- * download is not cached, so the next search retries it.
- */
-function loadIndex(): Promise<SearchIndex> {
-	indexPromise ??= (async () => {
-		const response = await fetch(withBasePath('/api/search', import.meta.env.BASE_URL));
-		if (!response.ok) throw new Error(`Search index request failed with ${response.status}.`);
-		const data: unknown = await response.json();
-		const db = createDatabase();
-		load(db, data as Parameters<typeof load>[1]);
-
-		const records = readRecords(data);
-		const pages = records
-			.filter((record) => record.type === 'page')
-			.map((record): IndexedPage => ({
-				breadcrumbs: record.breadcrumbs ?? [],
-				id: record.page_id,
-				title: stripMdx(record.content),
-				url: record.url,
-			}));
-		const headings = records
-			.filter((record) => record.type === 'heading')
-			.map((record): IndexedHeading => ({
-				pageId: record.page_id,
-				text: stripMdx(record.content),
-				url: record.url,
-			}));
-		return { db, headings, pages };
-	})();
-	indexPromise.catch(() => {
-		indexPromise = undefined;
-	});
-	return indexPromise;
-}
-
-/** Reads the engine's export format: its documents sit at `docs.docs`, keyed by id. */
-function readRecords(data: unknown): Array<IndexedRecord> {
-	if (typeof data !== 'object' || data === null || !('docs' in data)) return [];
-	const { docs } = data;
-	if (typeof docs !== 'object' || docs === null || !('docs' in docs)) return [];
-	const { docs: byId } = docs;
-	return typeof byId === 'object' && byId !== null
-		? (Object.values(byId) as Array<IndexedRecord>)
-		: [];
-}
-
-async function runSearch(query: string): Promise<Array<SearchPageResult>> {
-	const index = await loadIndex();
-	const found = await search(index.db, {
-		limit: BODY_HIT_LIMIT,
-		properties: ['content'],
-		term: query,
-	});
-
-	const bodyHits: Array<BodyHit> = [];
-	for (const hit of found.hits) {
-		const record = hit.document as unknown as IndexedRecord;
-		if (record.type !== 'text') continue;
-		const text = stripMdx(record.content);
-		if (text === '') continue;
-		bodyHits.push({ pageId: record.page_id, score: hit.score, text, url: record.url });
-	}
-
-	const data: SearchIndexData = { bodyHits, headings: index.headings, pages: index.pages };
-	return rankSearch(data, query);
-}
-
-export interface SearchState {
-	results: Array<SearchPageResult>;
-	/** `loading` shows only before the first results land. After that, the last results stay up. */
-	status: 'error' | 'idle' | 'loading' | 'ready';
-}
-
 const IDLE: SearchState = { results: [], status: 'idle' };
 const LOADING: SearchState = { results: [], status: 'loading' };
 const FAILED: SearchState = { results: [], status: 'error' };
+
+let indexPromise: Promise<SearchIndex> | undefined;
 
 /**
  * Searches the docs as `query` changes, after a short pause. The previous results stay on screen
@@ -145,4 +73,78 @@ export function useDocsSearchResults(query: string): SearchState {
 		return IDLE;
 	}
 	return state.status === 'idle' ? LOADING : state;
+}
+
+async function runSearch(query: string): Promise<Array<SearchPageResult>> {
+	const index = await loadIndex();
+	const found = await search(index.db, {
+		limit: BODY_HIT_LIMIT,
+		properties: ['content'],
+		term: query,
+	});
+
+	const bodyHits: Array<BodyHit> = [];
+	for (const hit of found.hits) {
+		const record = hit.document as unknown as IndexedRecord;
+		if (record.type !== 'text') continue;
+		const text = stripMdx(record.content);
+		if (text === '') continue;
+		bodyHits.push({ pageId: record.page_id, score: hit.score, text, url: record.url });
+	}
+
+	const data: SearchIndexData = { bodyHits, headings: index.headings, pages: index.pages };
+	return rankSearch(data, query);
+}
+
+/**
+ * Downloads the index the `/api/search` route exports, once, and loads it into the engine. A failed
+ * download is not cached, so the next search retries it.
+ */
+function loadIndex(): Promise<SearchIndex> {
+	indexPromise ??= (async () => {
+		const response = await fetch(withBasePath('/api/search', import.meta.env.BASE_URL));
+		if (!response.ok) throw new Error(`Search index request failed with ${response.status}.`);
+		const data: unknown = await response.json();
+		const db = createDatabase();
+		load(db, data as Parameters<typeof load>[1]);
+
+		const pages: Array<IndexedPage> = [];
+		const headings: Array<IndexedHeading> = [];
+		for (const record of readRecords(data)) {
+			if (record.type === 'page') {
+				pages.push({
+					breadcrumbs: record.breadcrumbs ?? [],
+					id: record.page_id,
+					title: stripMdx(record.content),
+					url: record.url,
+				});
+			} else if (record.type === 'heading') {
+				headings.push({
+					pageId: record.page_id,
+					text: stripMdx(record.content),
+					url: record.url,
+				});
+			}
+		}
+		return { db, headings, pages };
+	})();
+	indexPromise.catch(() => {
+		indexPromise = undefined;
+	});
+	return indexPromise;
+}
+
+/** Reads the engine's export format: its documents sit at `docs.docs`, keyed by id. */
+function readRecords(data: unknown): Array<IndexedRecord> {
+	if (typeof data !== 'object' || data === null || !('docs' in data)) return [];
+	const { docs } = data;
+	if (typeof docs !== 'object' || docs === null || !('docs' in docs)) return [];
+	const { docs: byId } = docs;
+	return typeof byId === 'object' && byId !== null
+		? (Object.values(byId) as Array<IndexedRecord>)
+		: [];
+}
+
+function createDatabase() {
+	return create({ language: 'english', schema: { content: 'string' } });
 }

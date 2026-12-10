@@ -6,7 +6,6 @@ import { cx } from '@luke-ui/react/utils';
 import { useRouter } from '@tanstack/react-router';
 import type { NavigateOptions } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
 import { RouterProvider } from 'react-aria-components';
 import { Autocomplete } from 'react-aria-components/Autocomplete';
 import { Dialog } from 'react-aria-components/Dialog';
@@ -168,15 +167,19 @@ function toRows(pages: ReadonlyArray<SearchPageResult>): Array<ResultRow> {
 }
 
 /** Renders text segments, wrapping each match in a `<mark>`. Never uses `dangerouslySetInnerHTML`. */
-function renderSegments(segments: ReadonlyArray<SnippetSegment>): Array<ReactNode> {
-	return segments.map((segment, index) =>
-		segment.isMatch ? (
-			<mark className={styles.highlight} key={index}>
-				{segment.text}
-			</mark>
-		) : (
-			segment.text
-		),
+function Segments({ segments }: { segments: ReadonlyArray<SnippetSegment> }) {
+	return (
+		<>
+			{segments.map((segment, index) =>
+				segment.isMatch ? (
+					<mark className={styles.highlight} key={index}>
+						{segment.text}
+					</mark>
+				) : (
+					segment.text
+				),
+			)}
+		</>
 	);
 }
 
@@ -185,7 +188,7 @@ function PageResultBody({ page, query }: { page: SearchPageResult; query: string
 	return (
 		<>
 			<span className={styles.pageTitle}>
-				{renderSegments(highlightMatches(page.title, query))}
+				<Segments segments={highlightMatches(page.title, query)} />
 			</span>
 			{page.breadcrumbs.length > 0 ? (
 				<span className={styles.breadcrumbs}>
@@ -214,7 +217,9 @@ function HitResultBody({ hit, query }: { hit: SearchResultHit; query: string }) 
 				<span aria-hidden="true" className={styles.headingHash}>
 					#
 				</span>
-				<span className={styles.hitTitle}>{renderSegments(highlightMatches(hit.text, query))}</span>
+				<span className={styles.hitTitle}>
+					<Segments segments={highlightMatches(hit.text, query)} />
+				</span>
 			</>
 		);
 	}
@@ -222,7 +227,9 @@ function HitResultBody({ hit, query }: { hit: SearchResultHit; query: string }) 
 	return (
 		<span className={styles.hitText}>
 			{hit.section ? <span className={styles.hitSection}>{hit.section}</span> : null}
-			<span className={styles.snippet}>{renderSegments(createSnippet(hit.text, query))}</span>
+			<span className={styles.snippet}>
+				<Segments segments={createSnippet(hit.text, query)} />
+			</span>
 		</span>
 	);
 }
