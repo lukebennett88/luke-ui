@@ -2,10 +2,7 @@ import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
 import { specimenStage } from './specimen-surface.js';
 
-/**
- * The frame owns the example's vertical rhythm: 32px from the paragraph above and 48px to the next
- * block. Text trimming makes these the visible gaps, so they read as written.
- */
+/** The frame owns the example's vertical rhythm. */
 export const frame = style({
 	'@layer': {
 		components: {
@@ -17,11 +14,7 @@ export const frame = style({
 	},
 });
 
-/**
- * The header names the example. The small "Open in playground" button sits 8px from the header's
- * top, bottom, and end edges, so the gap to the top equals the gap to the right and its focus ring
- * clears the frame's rounded corner.
- */
+/** The 8px end padding keeps the action's focus ring clear of the frame's rounded corner. */
 export const header = style({
 	'@layer': {
 		components: {
@@ -38,8 +31,8 @@ export const header = style({
 
 /**
  * Long titles truncate before they push the actions off a narrow header. Trimmed text has a box as
- * tall as its capitals, so the ellipsis clip would cut descenders ("g", "p"). Padding gives them
- * room and the matching negative margin keeps the header's height.
+ * tall as its capitals, so the padding keeps the ellipsis clip from cutting descenders. The
+ * matching negative margin keeps the header's height.
  */
 export const title = style({
 	'@layer': {
@@ -55,7 +48,6 @@ export const title = style({
 	},
 });
 
-/** The link keeps its width, so long titles truncate first. */
 export const actions = style({
 	'@layer': {
 		components: {
@@ -65,7 +57,6 @@ export const actions = style({
 	},
 });
 
-/** The loading state paints the stage itself, as the loaded preview does. */
 export const stageLoading = style({
 	'@layer': {
 		components: {

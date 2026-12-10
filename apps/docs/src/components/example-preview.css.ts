@@ -10,8 +10,8 @@ const PREVIEW_CARD_CONTAINER = 'example-preview-card';
 const previewCardResizable = `${PREVIEW_CARD_CONTAINER} (inline-size >= ${MIN_RESIZABLE_CARD_WIDTH}px)`;
 
 /**
- * The specimen stage between hairlines (see `specimenStage`). A `Box` around it paints the managed
- * `surface.subdued` fill. Name the card container so shell queries keep measuring the root.
+ * A `Box` around the stage paints the managed `surface.subdued` fill. The named container keeps
+ * shell queries measuring the root.
  */
 export const previewGroup = style({
 	'@layer': {
@@ -44,7 +44,6 @@ globalStyle(`${previewGroup} > [data-panel]:last-child`, {
 	},
 });
 
-// The canvas is a container, so examples can query the width the stage gives them.
 export const previewCanvas = style({
 	'@layer': {
 		components: {
@@ -53,10 +52,7 @@ export const previewCanvas = style({
 	},
 });
 
-/**
- * Space beyond the previewed width. It paints nothing until the strip is dragged open wider than
- * its reserved minimum, so a stage at rest has no rail.
- */
+/** Space beyond the previewed width. It paints nothing until dragged wider than its minimum. */
 export const previewOutside = style({
 	'@layer': {
 		components: {
@@ -83,11 +79,6 @@ export const previewOutsideFill = style({
 	},
 });
 
-/**
- * The resizable edge: a full-height hairline between the previewed width and the space beyond it,
- * with the grip centred on it. The grip shows at rest. The line and grip both sharpen when the
- * handle is hovered, pressed, or focused.
- */
 export const previewSeparator = style({
 	'@layer': {
 		components: {
@@ -134,11 +125,7 @@ export const previewSeparator = style({
 	},
 });
 
-/**
- * The grip's resting edge is `border.control.rest`, the theme's guaranteed 3:1 boundary against its
- * surfaces, so the grip reads against the stage in every theme and colour mode. The hairline stays
- * decorative.
- */
+/** The resting edge is `border.control.rest`, which the theme guarantees at 3:1 against surfaces. */
 export const previewGripState = style({
 	'@layer': {
 		components: {
@@ -146,7 +133,6 @@ export const previewGripState = style({
 			boxShadow: vars.shadow.resting,
 			color: vars.color.foreground.secondary,
 			pointerEvents: 'none',
-			// Centred on the line it moves.
 			transform: 'translate(-50%, -50%)',
 			transitionDuration: vars.motion.feedback.duration,
 			transitionProperty: 'box-shadow, border-color, color',
