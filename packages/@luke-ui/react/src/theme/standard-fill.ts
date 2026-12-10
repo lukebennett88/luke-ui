@@ -1,28 +1,26 @@
 /**
- * Solves the private resting fill a standard Button paints, one per colour mode.
+ * Solves the private fill a standard Button paints, one per colour mode.
  *
- * `neutral.subtle` is a public token that Code, Kbd, `pre` and `Box` also paint, and it ramps only a
- * step from the canvas. Painted as a control face in light mode it can sit within an OKLab ΔE of
- * 0.01 of `surface.subdued`, so the Button disappears. This solver leaves that token alone and finds
- * a separate, darker fill for the Button, from the theme itself.
+ * `neutral.subtle` is a public token that Code, Kbd, `pre` and `Box` also paint, and it sits one step
+ * from the canvas. As a Button face in light mode it can all but disappear on `surface.subdued`. The
+ * solver leaves the token alone and finds a darker fill for the Button.
  *
- * Light mode walks the neutral subtle hue and chroma toward black until the fill clears
- * {@link STANDARD_FILL_VISIBILITY} from every surface and subtle fill, including `neutral.subtle`,
- * then validates the first fill that does:
+ * Light mode walks the neutral subtle's hue and chroma toward black until the fill is
+ * {@link STANDARD_FILL_VISIBILITY} from every surface and subtle fill, `neutral.subtle` included. It
+ * validates the first fill that does:
  *
  * - It stays below a high Button in perceived weight ({@link STANDARD_FILL_MAX_WEIGHT}).
- * - `foreground.primary` and `foreground.danger.rest`, the two labels a standard Button paints,
- *   keep 4.5:1, plus {@link STANDARD_FILL_FINISH_HEADROOM} for the control finish, over the fill at
- *   rest and with the solved hover and pressed tint on top.
+ * - `foreground.primary` and `foreground.danger.rest`, the two labels a standard Button paints, keep
+ *   4.5:1 plus {@link STANDARD_FILL_FINISH_HEADROOM} over the fill at rest and under the solved hover
+ *   and pressed tints. The headroom reserves room for the control finish, which the compiler cannot
+ *   read.
  * - The tint still clears both interaction visibility floors over the fill.
  *
- * Going darker only improves separation and only costs contrast and weight, so the first fill that
- * separates is the lightest, and the only one worth validating. When it cannot be validated, or the
- * theme has no such fill, the solver does not throw. It falls back to `neutral.subtle` and reports
- * why, so a theme that compiled before keeps compiling, with the weaker standard Button it had.
+ * When that fill fails, or none separates, the solver does not throw. It falls back to
+ * `neutral.subtle` and reports why, so a theme that compiled before keeps compiling.
  *
- * Dark mode keeps `neutral.subtle`, so dark renders as it always has. A fixed dark fill that clears
- * the raised surface leaves the white tint no room under its contrast cap on Tactile.
+ * Dark mode keeps `neutral.subtle`. On Tactile, a fixed dark fill that clears the raised surface
+ * leaves the white tint no room under its contrast cap.
  */
 
 import {
@@ -151,7 +149,8 @@ export function solveStandardFill(
 		const result = measure(fill);
 		if (result.separation < STANDARD_FILL_VISIBILITY + VISIBILITY_MARGIN) continue;
 
-		// The first separating fill is the lightest one, and darker only costs weight and contrast.
+		// A darker fill only costs weight and contrast, so the first separating fill is the only one worth
+		// validating.
 		const failure = firstFailure(result);
 		if (failure !== null) return fallback(failure);
 		return { value: fillValue, outcome: 'solved', reason: null, ...pick(result) };

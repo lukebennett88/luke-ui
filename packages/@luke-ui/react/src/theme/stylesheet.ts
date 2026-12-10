@@ -33,7 +33,7 @@ type ColorMode = 'light' | 'dark';
  * base light rule, the `prefers-color-scheme: dark` media rule, and the two explicit
  * `data-color-mode` rules. The theme-wide rule carries every non-mode contract leaf, then the
  * private Capsize trims `Text` reads. Each mode rule also carries the adaptive interaction tint
- * pair and the private standard-control fill. Throws when a contract leaf has no resolved value.
+ * pair and the private standard Button fill. Throws when a contract leaf has no resolved value.
  */
 export function assembleStylesheet(
 	foundation: ThemeFoundation,

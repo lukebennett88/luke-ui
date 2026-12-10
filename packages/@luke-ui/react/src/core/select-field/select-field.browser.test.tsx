@@ -877,8 +877,7 @@ for (const appearance of visualAppearances) {
 		);
 		const button = trigger(/Theme/);
 
-		// The trigger is a standard Button: it pairs the neutral subtle context and paints the private
-		// standard fill.
+		// The trigger is a standard Button, so it paints the private fill under neutral subtle's pairing.
 		expect(surfaceColors(button)).toEqual({
 			...pairedColors(button, 'neutral.subtle'),
 			background: resolvedColor(`var(${STANDARD_FILL_VAR_NAME})`, button),

@@ -597,8 +597,8 @@ const buttonFills = [
 		tone: 'neutral',
 	},
 	{
-		// Standard Buttons paint the private standard fill, which `neutral.subtle` stands in for here
-		// to pair the foreground. Hover and pressed add the state layer.
+		// Standard Buttons pair `neutral.subtle`'s foreground context and paint the private standard
+		// fill. Hover and pressed add the state layer.
 		fill: (_state: InteractionState) => 'neutral.subtle',
 		label: 'Neutral standard',
 		prominence: 'standard',
@@ -668,8 +668,7 @@ for (const appearance of visualAppearances) {
 						: pairedColors(button, background);
 				// A danger tone reads the context's danger colour instead of its primary.
 				const color = tone === 'danger' ? paired.foreground.danger : paired.color;
-				// Only the painted colour of a standard Button moves to the private fill. Its foreground
-				// context stays the subtle fill's.
+				// A standard Button paints the private fill but keeps the subtle fill's foreground context.
 				return {
 					state,
 					...paired,
@@ -998,10 +997,9 @@ for (const appearance of adaptiveAppearances) {
 	});
 }
 
-// A standard Button paints a private fill that the compiler solves per theme and mode. In light
-// mode it separates from every surface and subtle fill, including the neutral.subtle surface. In
-// dark mode it is neutral.subtle, so dark is unchanged. Hover and pressed read the adaptive layer
-// over it, so its labels have to hold 4.5:1 in every state.
+// A standard Button paints a private fill. In light mode it separates from every surface and subtle
+// fill, `neutral.subtle` included. In dark mode it is `neutral.subtle`. Its labels hold 4.5:1 in
+// every state.
 const standardFillSurfaces = [
 	'surface.base',
 	'surface.subdued',
@@ -1026,7 +1024,6 @@ for (const appearance of visualAppearances) {
 		for (const surface of standardFillSurfaces) {
 			const region = locator.getByTestId(surface);
 			const box = region.element();
-			// The public token still paints its surface, whatever the Button does.
 			expect(settledSurfaceColors(box).background).toBe(pairedColors(box, surface).background);
 			for (const button of region.getByRole('button').elements()) {
 				const { background } = settledSurfaceColors(button);
@@ -1034,7 +1031,7 @@ for (const appearance of visualAppearances) {
 					parseColor(background),
 					parseColor(settledSurfaceColors(box).background),
 				);
-				// Dark keeps neutral.subtle. Light has to separate from the surface behind it.
+				// Dark keeps `neutral.subtle`. Light separates from the surface behind it.
 				const isMiss =
 					appearance.mode === 'dark'
 						? background !== resolvedColor(vars.color.background.neutral.subtle, button)
@@ -1374,8 +1371,7 @@ for (const appearance of visualAppearances) {
 		const outer = locator.getByTestId('outer').element();
 		const scoped = [
 			{ fill: vars.color.background.surface.base, name: 'Scoped low' },
-			// A standard Button paints the private fill its own mode scope sets, so a scope never inherits
-			// the outer mode's.
+			// A scoped standard Button paints the fill its own mode scope sets, not the outer mode's.
 			{ fill: `var(${STANDARD_FILL_VAR_NAME})`, name: 'Scoped standard' },
 		];
 		const layerOf = (button: Element) => {
