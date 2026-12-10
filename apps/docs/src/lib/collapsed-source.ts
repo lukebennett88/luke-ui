@@ -1,8 +1,8 @@
 import { parseSync } from 'oxc-parser';
 import type { ExportDefaultDeclaration, Expression } from 'oxc-parser';
 
-/** Columns a tab spans in docs code. It matches `tab-size` in `styles/app.css`. */
-const TAB_WIDTH = 2;
+/** A tab as spaces. Two columns matches `tab-size` in `styles/app.css`. */
+const TAB = ' '.repeat(2);
 
 const LEADING_WHITESPACE = /^[\t ]*/;
 
@@ -93,9 +93,6 @@ function lineOffset(lines: ReadonlyArray<string>, index: number): number {
 function sharedIndent(lines: ReadonlyArray<string>): number {
 	const widths = lines
 		.filter((line) => line.trim() !== '')
-		.map((line) => {
-			const whitespace = LEADING_WHITESPACE.exec(line)?.[0] ?? '';
-			return [...whitespace].reduce((width, char) => width + (char === '\t' ? TAB_WIDTH : 1), 0);
-		});
+		.map((line) => (LEADING_WHITESPACE.exec(line)?.[0] ?? '').replaceAll('\t', TAB).length);
 	return widths.length > 0 ? Math.min(...widths) : 0;
 }
