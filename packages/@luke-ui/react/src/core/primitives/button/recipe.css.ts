@@ -2,6 +2,7 @@ import { fallbackVar } from '@vanilla-extract/css';
 import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
 import * as interactionTints from '../../../theme/interaction-tint-vars.js';
+import { STANDARD_FILL_VAR_NAME } from '../../../theme/standard-fill-vars.js';
 import { BUTTON_ICON_SIZE } from '../../button/button-sizing.js';
 import { iconSizeVars } from '../../icon/icon-sizing.js';
 import { MIN_TARGET_SIZE } from '../../sizing/control-size.js';
@@ -211,11 +212,12 @@ type ButtonSurface = 'transparent' | 'subtle' | 'solid';
  * A button's fill in each interaction state, paired with its foreground context through
  * `surfaceStyle`. A low Button paints the nearest managed surface's resting fill, with that
  * surface's hover or pressed fill as the state layer above it. A standard Button paints the adaptive
- * state layer over its resting subtle fill. Both keep their surrounding foreground context, and a
- * low Button on a solid keeps on-solid text in every state. Wherever a Button paints a finish, the
- * finish sits above its fill layer. Solid Buttons keep opaque state tokens and the control finish. A
- * danger tone keeps the danger hue on a surrounding surface or subtle rest, and reads on-solid
- * colour on a solid.
+ * state layer over its private fill, which the compiler solves per theme and mode
+ * (`theme/standard-fill.ts`). That fill is `neutral.subtle` in dark mode and when no valid fill
+ * exists. Both keep their surrounding foreground context, and a low Button on a solid keeps on-solid
+ * text in every state. Wherever a Button paints a finish, the finish sits above its fill layer. Solid
+ * Buttons keep opaque state tokens and the control finish. A danger tone keeps the danger hue on a
+ * surrounding surface or subtle rest, and reads on-solid colour on a solid.
  */
 function buttonAppearance(
 	tone: Tone,
@@ -304,8 +306,10 @@ function buttonAppearance(
 
 	// Merge the adaptive layer's vars into the resting subtle pairing. A later `vars` object would
 	// replace the pairing's foreground resets, so a danger standard Button on a solid would keep
-	// inherited on-solid text over its light subtle fill.
+	// inherited on-solid text over its light subtle fill. Only the painted colour moves to the
+	// standard fill. The foreground context stays the subtle fill's.
 	const subtleRest = surfaceStyle(`${fill}.subtle`);
+	const standardFill = fallbackVar(`var(${STANDARD_FILL_VAR_NAME})`, subtleRest.backgroundColor);
 	const hoverLayer = adaptiveStateLayer('hover');
 	const pressedLayer = adaptiveStateLayer('pressed');
 	return [
@@ -316,6 +320,7 @@ function buttonAppearance(
 				},
 				...subtleRest,
 				...toneColor,
+				backgroundColor: standardFill,
 				backgroundImage: `${vars.controlFinish.resting}, ${layerGradient}`,
 				vars: {
 					...subtleRest.vars,
