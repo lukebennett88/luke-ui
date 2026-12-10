@@ -117,7 +117,6 @@ describe('standard Button fill', () => {
 		});
 		const paper = compile(paperTheme);
 		expectValidLightFill(warm.baseLight);
-		// It carries the neutral's hue, and lands on its own lightness.
 		const warmFill = parseColor(extractValue(warm.baseLight, STANDARD_FILL_VAR_NAME));
 		expect(warmFill.h).toBeCloseTo(parseColor(extractValue(warm.baseLight, SUBTLE)).h, 0);
 		expect(extractValue(warm.baseLight, STANDARD_FILL_VAR_NAME)).not.toBe(
@@ -127,7 +126,6 @@ describe('standard Button fill', () => {
 
 	it('falls back to neutral.subtle, without throwing, when the theme has no valid light fill', () => {
 		// A greyer canvas leaves the pressed tint too little contrast for the lightest separating fill.
-		// The theme still compiles, as it did before the private fill existed.
 		const { baseLight } = compile({
 			color: {
 				accent: '#3b82f6',
