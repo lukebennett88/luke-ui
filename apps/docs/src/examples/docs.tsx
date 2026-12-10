@@ -63,36 +63,46 @@ const rowRuleStyle = {
 	borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 } as const;
 
-const tableCellStyle = { paddingBlock: '1.25rem', paddingInline: '1rem' } as const;
+const cellPadding = { paddingBlock: vars.space['24'], paddingInline: vars.space['16'] } as const;
 
 /**
- * A reference matrix: each row a tone, each column a prominence, each cell a specimen. Scrolls
- * inline when a narrow stage cannot fit the columns. Rows are `ComparisonRow` children.
+ * Headings never wrap or break, and size to their text. Body cells hold controls, so they keep one
+ * line too. A cell that holds prose opts back in with `white-space: normal`.
+ */
+const headingCellStyle = {
+	...cellPadding,
+	inlineSize: '1%',
+	textAlign: 'start',
+	whiteSpace: 'nowrap',
+} as const;
+
+const columnHeadingStyle = { ...headingCellStyle, inlineSize: 'auto', textAlign: 'center' } as const;
+
+const bodyCellStyle = { ...cellPadding, textAlign: 'center', whiteSpace: 'nowrap' } as const;
+
+/**
+ * A reference matrix: each row a tone, each column a prominence, each cell a specimen. Headings and
+ * controls keep to one line, so a stage too narrow for the columns scrolls the table inline, and
+ * the end padding keeps the last cell clear of the edge. Rows are `ComparisonRow` children.
  */
 export function ComparisonTable({ children, columns, corner }: ComparisonTableProps) {
 	return (
-		<Box overflow="auto">
+		<Box overflowX="auto" paddingInlineEnd="space.16">
 			<table
 				style={{
 					borderCollapse: 'collapse',
 					inlineSize: '100%',
-					minInlineSize: '32rem',
-					// Fixed columns keep every matrix on a page aligned with the others.
-					tableLayout: 'fixed',
 				}}
 			>
-				<colgroup>
-					<col style={{ inlineSize: '7rem' }} />
-				</colgroup>
 				<thead>
 					<tr>
-						<th scope="col" style={{ ...tableCellStyle, textAlign: 'start' }}>
+						<th scope="col" style={headingCellStyle}>
 							<Text color="secondary" typography="label">
 								{corner}
 							</Text>
 						</th>
 						{columns.map((column) => (
-							<th key={column} scope="col" style={{ ...tableCellStyle, textAlign: 'center' }}>
+							<th key={column} scope="col" style={columnHeadingStyle}>
 								<Text color="secondary" typography="label">
 									{column}
 								</Text>
@@ -110,13 +120,13 @@ export function ComparisonTable({ children, columns, corner }: ComparisonTablePr
 export function ComparisonRow({ children, label }: ComparisonRowProps) {
 	return (
 		<tr style={rowRuleStyle}>
-			<th scope="row" style={{ ...tableCellStyle, textAlign: 'start' }}>
+			<th scope="row" style={headingCellStyle}>
 				<Text color="secondary" typography="label">
 					{label}
 				</Text>
 			</th>
 			{Children.map(children, (cell) => (
-				<td style={{ ...tableCellStyle, textAlign: 'center' }}>
+				<td style={bodyCellStyle}>
 					{cell ?? (
 						<>
 							<span aria-hidden>–</span>
