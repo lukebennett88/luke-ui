@@ -82,21 +82,17 @@ import type { ReactNode } from 'react';
 import * as styles from './component-thumbnails.css.js';
 
 /**
- * Miniatures for the components index. Each is the real component its card names, at its default
- * size. They render inert and hidden from assistive technology, because the card around them is the
- * single link and names the component. The narrowest card stage leaves 11.5rem of inline space, so
- * every specimen that fills a column shares one width and fits inside it.
+ * Miniatures are the real component each card names, at its default size. They are inert and hidden
+ * from assistive technology, because the card around them is the single link. The narrowest card
+ * stage leaves 11.5rem of inline space, so specimens that fill a column share one 11rem width.
  */
-
-/** One shared width for field-like and layout specimens, so their edges line up across cards. */
 const COLUMN_WIDTH = '11rem';
 
-/** Fixes a specimen to the shared column. Only `style` can set a one-off fixed `rem` width. */
+/** Only `style` can set a one-off fixed `rem` width. */
 function Column({ children }: { children: ReactNode }) {
 	return <Box style={{ inlineSize: COLUMN_WIDTH }}>{children}</Box>;
 }
 
-/** A placeholder item for the layout specimens, drawn with the same props on every card. */
 function Tile({ inlineSize }: { inlineSize?: string }) {
 	return (
 		<Box
@@ -113,9 +109,9 @@ function Tile({ inlineSize }: { inlineSize?: string }) {
 }
 
 /**
- * The dialog's visual parts drawn inline at their true size and scaled down as a unit. It renders no
- * `DialogContent`, which moves focus on mount, and no `DialogSurface`, which needs a portalled
- * overlay, so a Box carries the surface tokens.
+ * Draws the dialog's parts inline at true size, scaled down as a unit. It skips `DialogContent`,
+ * which moves focus on mount, and `DialogSurface`, which needs a portalled overlay, so a Box
+ * carries the surface tokens.
  */
 function DialogSpecimen({ children }: { children: ReactNode }) {
 	return (
@@ -136,7 +132,6 @@ function DialogSpecimen({ children }: { children: ReactNode }) {
 	);
 }
 
-/** Holds a loading specimen still: see `staticLoading`. */
 function StaticLoading({ children }: { children: ReactNode }) {
 	return <Box className={styles.staticLoading}>{children}</Box>;
 }

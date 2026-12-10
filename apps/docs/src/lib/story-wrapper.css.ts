@@ -23,10 +23,8 @@ export const narrowPreview = style({
 });
 
 /**
- * Specimen stage in the docs. The surface is the host's, so the wrapper is transparent. The block
- * start inset leaves room for the toolbar at the stage's top inline-end corner. The unnamed
- * `@container` query measures the preview canvas, so a stage resized narrow on desktop pads like a
- * phone does.
+ * The host paints the surface, so the stage is transparent. The unnamed `@container` query measures
+ * the preview canvas, so a stage resized narrow on desktop pads like a phone does.
  */
 export const stage = style({
 	'@layer': {
@@ -46,7 +44,6 @@ export const stage = style({
 	},
 });
 
-/** Single specimens sit in the middle of the stage on both axes. */
 export const stageCentered = style({
 	'@layer': {
 		components: {
@@ -56,10 +53,7 @@ export const stageCentered = style({
 	},
 });
 
-/**
- * Forms and stacks read from the inline start. The auto block margins centre short content without
- * changing how its children lay out, which a flex or grid wrapper would.
- */
+/** Auto block margins centre short content without changing how its children lay out. */
 export const stageFlowInner = style({
 	'@layer': {
 		components: {

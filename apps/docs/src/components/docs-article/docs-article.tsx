@@ -69,7 +69,6 @@ export function DocsArticle({
 						elementType="article"
 						style={{ maxInlineSize: ARTICLE_MAX_INLINE_SIZE }}
 					>
-						{/* Gaps are visible space between trimmed text: 16, 24, 32, then 48 before the body. */}
 						<Stack
 							className={styles.header}
 							elementType="header"

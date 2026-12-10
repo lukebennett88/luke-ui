@@ -109,11 +109,7 @@ type ExampleFrameProps = {
 	title: string;
 };
 
-/**
- * A slim header names the example and holds its playground link on the page surface, above the
- * stage. The label keeps its context when the example is reached by a link or scrolled past its
- * heading. Copy lives with the code, in its top-right corner.
- */
+/** The label names the example when it is reached by a link or scrolled past its heading. */
 function ExampleFrame({ actions, ariaLabel, children, role, title }: ExampleFrameProps) {
 	return (
 		<Box
@@ -137,7 +133,6 @@ function ExampleFrame({ actions, ariaLabel, children, role, title }: ExampleFram
 	);
 }
 
-/** The one action in the header: take the example into the playground. */
 function PlaygroundLink({ playgroundHash }: { playgroundHash: string }) {
 	return (
 		<DocsLink

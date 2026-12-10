@@ -57,10 +57,7 @@ export function DocsCardLink({ align = 'start', children, href }: DocsCardLinkPr
 interface DocsCardProps {
 	description: ReactNode;
 	href: string;
-	/**
-	 * A miniature of the thing the card links to. It is decoration: the card names the target, so
-	 * the preview is inert and hidden from assistive technology.
-	 */
+	/** A decorative miniature of the link's target, inert and hidden from assistive technology. */
 	preview?: ReactNode;
 	title: ReactNode;
 }
@@ -88,8 +85,8 @@ export function DocsCard({ description, href, preview, title }: DocsCardProps) {
 }
 
 /**
- * A card with a miniature above its text. The miniature holds real controls, which cannot sit
- * inside an anchor, so the title is the link and stretches over the whole card instead.
+ * The miniature holds real controls, which cannot sit inside an anchor, so only the title is a
+ * link.
  */
 function DocsPreviewCard({ description, href, preview, title }: Required<DocsCardProps>) {
 	const { hash, path } = splitHash(href);

@@ -30,8 +30,8 @@ type StoryWrapperProps = {
 	layout?: Layout;
 	previewWidth?: PreviewWidth;
 	/**
-	 * Docs example stage. The host paints the specimen surface, so the wrapper is transparent and
-	 * pads generously. The playground leaves this off and keeps the plain base surface.
+	 * Docs example stage: transparent and padded, because the host paints the surface. The
+	 * playground leaves it off.
 	 */
 	stage?: boolean;
 };

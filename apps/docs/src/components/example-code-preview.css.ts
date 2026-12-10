@@ -121,7 +121,7 @@ globalStyle(`${fadesAtEnd}:not(${expanded}) pre`, {
 	},
 });
 
-/** Room under the code for the toggle, which floats over this strip and the faded last lines. */
+/** Room under the code for the toggle, which floats over this strip. */
 export const rootWithToggle = style({
 	'@layer': {
 		components: {

@@ -23,9 +23,8 @@ type ComparisonItemProps = PropsWithChildren<{
 }>;
 
 /**
- * Variants side by side in a wrapping row, each with a caption above it. Items align to the start,
- * so every caption sits on one line whatever the specimens' heights. A narrow stage stacks them in
- * a column.
+ * Variants side by side in a wrapping row, with a caption above each. Items align to the start so
+ * captions share a line. A narrow stage stacks them in a column.
  */
 export function Comparison({ children, direction = 'horizontal' }: ComparisonProps) {
 	return direction === 'vertical' ? (
@@ -37,7 +36,7 @@ export function Comparison({ children, direction = 'horizontal' }: ComparisonPro
 	);
 }
 
-/** A caption, quieter than its specimen, left-aligned to the specimen's start edge. */
+/** One specimen with its caption above. */
 export function ComparisonItem({ children, label }: ComparisonItemProps) {
 	return (
 		<Stack alignItems="start" gap="space.8">
@@ -52,7 +51,7 @@ export function ComparisonItem({ children, label }: ComparisonItemProps) {
 type ComparisonTableProps = PropsWithChildren<{
 	/** Column headings, such as one per prominence. */
 	columns: ReadonlyArray<string>;
-	/** Names the table's corner, such as the appearance the rows share. */
+	/** Names the table's corner, such as the appearance the rows share, and the table itself. */
 	corner: string;
 }>;
 
@@ -67,8 +66,8 @@ const rowRuleStyle = {
 const cellPadding = { paddingBlock: vars.space['24'], paddingInline: vars.space['16'] } as const;
 
 /**
- * Headings never wrap or break, and size to their text. Body cells hold controls, so they keep one
- * line too. A cell that holds prose opts back in with `white-space: normal`.
+ * Headings and body cells keep to one line. A cell that holds prose opts back in with
+ * `white-space: normal`.
  */
 const headingCellStyle = {
 	...cellPadding,
@@ -86,10 +85,9 @@ const columnHeadingStyle = {
 const bodyCellStyle = { ...cellPadding, textAlign: 'center', whiteSpace: 'nowrap' } as const;
 
 /**
- * A reference matrix: each row a tone, each column a prominence, each cell a specimen. Headings and
- * controls keep to one line, so a stage too narrow for the columns scrolls the table inline. The
- * corner names the table and its scroll region, and the end padding keeps the last cell clear of
- * the edge. Rows are `ComparisonRow` children.
+ * A matrix of specimens. Rows are `ComparisonRow` children. A stage too narrow for the columns
+ * scrolls the table inline, so the caption names the scroll region. The end padding keeps the last
+ * cell clear of the edge.
  */
 export function ComparisonTable({ children, columns, corner }: ComparisonTableProps) {
 	const captionId = useId();
@@ -127,7 +125,7 @@ export function ComparisonTable({ children, columns, corner }: ComparisonTablePr
 	);
 }
 
-/** One row of a `ComparisonTable`. Each child fills a column in order. Pass `null` for a gap. */
+/** One row of a `ComparisonTable`. Each child fills a column in order, and `null` leaves a gap. */
 export function ComparisonRow({ children, label }: ComparisonRowProps) {
 	return (
 		<tr style={rowRuleStyle}>

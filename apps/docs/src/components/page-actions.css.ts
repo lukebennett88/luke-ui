@@ -5,8 +5,8 @@ import { style } from '@vanilla-extract/css';
 import { overlayMotion } from '../lib/overlay-motion.js';
 
 /**
- * Low-prominence buttons keep their padding, so the first one sits inside the title's edge. Pull
- * the row back so its icon lines up with the text above.
+ * Low-prominence buttons keep their padding, so the negative margin lines the first icon up with
+ * the text above.
  */
 export const row = style({
 	'@layer': {

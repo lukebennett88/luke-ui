@@ -2,7 +2,6 @@ import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
 import { specimenStage } from './specimen-surface.js';
 
-/** The frame owns the example's vertical rhythm. */
 export const frame = style({
 	'@layer': {
 		components: {
@@ -30,9 +29,8 @@ export const header = style({
 });
 
 /**
- * Long titles truncate before they push the actions off a narrow header. Trimmed text has a box as
- * tall as its capitals, so the padding keeps the ellipsis clip from cutting descenders. The
- * matching negative margin keeps the header's height.
+ * Trimmed text has a box only as tall as its capitals, so the padding stops the ellipsis clip
+ * cutting descenders. The negative margin cancels it out.
  */
 export const title = style({
 	'@layer': {

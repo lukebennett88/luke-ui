@@ -47,7 +47,7 @@ export const cardLinkAlignEnd = style({
 	},
 });
 
-/** The preview card is the link's positioning context, so the title's link can cover all of it. */
+/** The card is the positioning context, so the title link's `::after` can cover all of it. */
 export const previewCard = style({
 	'@layer': {
 		components: {
@@ -87,12 +87,6 @@ export const previewCard = style({
 	},
 });
 
-/**
- * The specimen tile's own rules, for what Box props cannot say: the rule under the tile, its fixed
- * height, rounded top corners, and no pointer events. Its flat fill, centring, padding, and
- * positioning context are Box props on the element. It has no inset shadow, like the example
- * stages.
- */
 export const preview = style({
 	'@layer': {
 		components: {
@@ -110,8 +104,7 @@ export const stretchedLink = style({
 	'@layer': {
 		components: {
 			color: vars.color.foreground.primary,
-			// Link positions itself, which would shrink the stretched area to the title. Let the card
-			// be the containing block.
+			// Link positions itself, which would shrink the stretched area to the title.
 			position: 'static',
 			textDecoration: 'none',
 			selectors: {
@@ -121,7 +114,7 @@ export const stretchedLink = style({
 					position: 'absolute',
 					zIndex: 1,
 				},
-				// The card draws the focus ring, so the link's own would clip against the card's edge.
+				// The card draws the focus ring, so the link's own would clip at the card's edge.
 				'&:focus-visible': {
 					outline: 'none',
 				},

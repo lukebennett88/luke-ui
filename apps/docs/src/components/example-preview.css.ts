@@ -9,10 +9,7 @@ const OUTSIDE_STRIP_WIDTH = vars.space['12'];
 const PREVIEW_CARD_CONTAINER = 'example-preview-card';
 const previewCardResizable = `${PREVIEW_CARD_CONTAINER} (inline-size >= ${MIN_RESIZABLE_CARD_WIDTH}px)`;
 
-/**
- * A `Box` around the stage paints the managed `surface.subdued` fill. The named container keeps
- * shell queries measuring the root.
- */
+/** The named container keeps shell queries measuring the root. */
 export const previewGroup = style({
 	'@layer': {
 		components: {
@@ -52,7 +49,6 @@ export const previewCanvas = style({
 	},
 });
 
-/** Space beyond the previewed width. It paints nothing until dragged wider than its minimum. */
 export const previewOutside = style({
 	'@layer': {
 		components: {
@@ -99,7 +95,7 @@ export const previewSeparator = style({
 				'&[data-separator=active], &[data-separator=focus]': {
 					backgroundColor: vars.color.foreground.primary,
 				},
-				// The grip draws the focus ring, so the one-pixel line draws none of its own.
+				// The grip draws the focus ring, so the line draws none.
 				'&:focus-visible': {
 					backgroundColor: vars.color.foreground.primary,
 					outline: 'none',

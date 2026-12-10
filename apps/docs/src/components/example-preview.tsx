@@ -136,7 +136,7 @@ function ExamplePreviewResizeGrip() {
 				insetInlineStart: '50%',
 			}}
 		>
-			{/* The dots fill the middle third of the icon's width, so the 1.5rem icon is cropped to the pill. */}
+			{/* The dots span the middle third of the icon, so the 1.5rem icon is cropped to the pill. */}
 			<GripIcon style={{ blockSize: '1.5rem', flexShrink: 0, inlineSize: '1.5rem' }} />
 		</Box>
 	);

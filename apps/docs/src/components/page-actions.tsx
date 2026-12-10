@@ -24,9 +24,9 @@ interface PageActionsProps {
 }
 
 /**
- * A quiet row under the page header: links to the React Aria guide and the source, then one Page
- * menu for the actions on this page's Markdown. `ViewOptionsPopover` adds unwanted AI links and
- * cannot show React Aria or source links, so the docs build their own.
+ * Links to the React Aria guide and the source, then a Page menu for this page's Markdown. Built
+ * here because `ViewOptionsPopover` adds unwanted AI links and cannot show React Aria or source
+ * links.
  */
 export function PageActions({
 	githubUrl,

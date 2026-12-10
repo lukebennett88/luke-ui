@@ -56,7 +56,7 @@ export function ExampleCodePreview({
 				}
 				viewportLabel={`${title} code`}
 			/>
-			{/* The code's own gutter keeps every line, expanded or not, clear of this button. */}
+			{/* The code's gutter keeps its lines clear of this button. */}
 			<div className={styles.copyAnchor}>
 				<IconButton
 					aria-label={copyLabel}
