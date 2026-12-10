@@ -82,10 +82,19 @@ import type { ReactNode } from 'react';
 import * as styles from './component-thumbnails.css.js';
 
 /**
+ * The miniature for a component guide URL such as `/components/actions/button`, if one exists.
+ *
  * Miniatures are the real component each card names, at its default size. They are inert and hidden
  * from assistive technology, because the card around them is the single link. The narrowest card
  * stage leaves 11.5rem of inline space, so specimens that fill a column share one 11rem width.
  */
+export function thumbnailFor(url: string): ReactNode {
+	const [, category, slug] = url.replace(/^\/components\//, '/').split('/');
+	if (!category || !slug) return null;
+
+	return thumbnails[`${category}/${slug}`] ?? null;
+}
+
 const COLUMN_WIDTH = '11rem';
 
 /** Only `style` can set a one-off fixed `rem` width. */
@@ -523,9 +532,3 @@ const thumbnails: Record<string, ReactNode> = {
 	'typography/text': <Text>Body text</Text>,
 	'visuals/icon': <Icon name="search" size="large" />,
 };
-
-/** The miniature for a component guide URL such as `/components/actions/button`, if one exists. */
-export function thumbnailFor(url: string): ReactNode {
-	const [, category, slug] = url.replace(/^\/components\//, '/').split('/');
-	return category && slug ? (thumbnails[`${category}/${slug}`] ?? null) : null;
-}
