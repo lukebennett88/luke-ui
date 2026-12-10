@@ -13,9 +13,9 @@ import {
 } from './theme-controls.js';
 
 /**
- * The header's appearance control: a compact button that shows the current theme and colour mode,
- * and opens a popover to change either. The swatch paints with the active theme's own tokens, so it
- * looks like that theme, and both mode glyphs are in the markup so CSS picks one before hydration.
+ * The header's appearance control: a button that shows the current theme and colour mode and opens
+ * a popover to change either. Both mode glyphs are in the markup, so CSS can pick one before
+ * hydration.
  */
 export function AppearancePopover({ className }: { className?: string }) {
 	const { resolvedColorMode, themeIdentity } = useDocsTheme();

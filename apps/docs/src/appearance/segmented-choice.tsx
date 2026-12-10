@@ -21,8 +21,8 @@ interface SegmentedChoiceProps<Value extends string> {
 }
 
 /**
- * One choice from a few, laid out as a row of labelled segments. It is a radio group, so assistive
- * technology announces its name and the selected option, and the arrow keys move the selection.
+ * One choice from a few, as a row of labelled segments. It is a radio group, so assistive
+ * technology announces its name and selection, and the arrow keys move the selection.
  */
 export function SegmentedChoice<Value extends string>({
 	className,

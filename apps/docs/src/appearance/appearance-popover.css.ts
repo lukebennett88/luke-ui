@@ -3,8 +3,7 @@ import { style } from '@vanilla-extract/css';
 import { overlayMotion } from '../lib/overlay-motion.js';
 import { siteHeaderDesktopMinInlineSize } from '../navigation/docs-container-queries.js';
 
-// Square like its neighbours in a compact header, which shows the swatch alone. The desktop header
-// adds the colour-mode glyph beside it.
+// The compact header shows the swatch alone. The desktop header adds the colour-mode glyph.
 export const trigger = style({
 	'@layer': {
 		components: {
@@ -14,8 +13,7 @@ export const trigger = style({
 	},
 });
 
-// A chip in the active theme's own accent, radius, finish, and shadow, so it reads as Tactile or
-// Paper and follows the colour mode.
+// Painted with the active theme's tokens, so it reads as Tactile or Paper in either colour mode.
 export const swatch = style({
 	'@layer': {
 		components: {
@@ -44,8 +42,8 @@ export const modeIcons = style({
 	},
 });
 
-// Both glyphs share one grid cell. CSS picks the one for the resolved colour mode, so the button is
-// right in the static render, before the stored prefs are read.
+// Both glyphs share one cell and CSS picks one by colour mode, so the static render is right before
+// the stored prefs are read.
 const MODE_ICON_CELL = { gridArea: '1 / 1' } as const;
 const DARK_ROOT = ':root[data-color-mode="dark"] &';
 const SYSTEM_DARK_ROOT = ':root:not([data-color-mode]) &';

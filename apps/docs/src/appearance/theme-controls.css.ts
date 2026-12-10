@@ -23,7 +23,7 @@ export const controls = style({
 	},
 });
 
-// Side by side when there is room. Each choice keeps a width of its own, so a narrow screen stacks.
+// Side by side when there is room. Each choice has a 14rem basis, so a narrow screen wraps them.
 export const controlsInline = style({
 	'@layer': {
 		components: {

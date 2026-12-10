@@ -23,7 +23,6 @@ export const label = style({
 	},
 });
 
-// A recessed channel the selected segment sits proud of.
 export const track = style({
 	'@layer': {
 		components: {
