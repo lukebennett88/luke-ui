@@ -94,7 +94,7 @@ export interface StandardFillSolution {
 }
 
 /**
- * Solves the standard Button's resting fill for one mode from its emitted colour values and its
+ * Solves the standard Button's fill for one mode from its emitted colour values and its
  * solved tint pair. Never throws for a theme that otherwise compiled.
  */
 export function solveStandardFill(
