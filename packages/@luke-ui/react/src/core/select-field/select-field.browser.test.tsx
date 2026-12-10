@@ -866,7 +866,7 @@ test('forced-colors states', { tags: ['visual'] }, async () => {
 });
 
 for (const appearance of visualAppearances) {
-	test(`the Select trigger keeps its recessed surface on a solid fill in ${appearance.theme} ${appearance.mode}`, () => {
+	test(`the Select trigger pairs its Button surface on a solid fill in ${appearance.theme} ${appearance.mode}`, () => {
 		render(
 			<Box backgroundColor="accent.solid" padding="space.8">
 				<SelectField items={themeItems} label="Theme">
@@ -877,14 +877,15 @@ for (const appearance of visualAppearances) {
 		);
 		const button = trigger(/Theme/);
 
-		expect(surfaceColors(button)).toEqual(pairedColors(button, 'surface.subdued'));
+		expect(surfaceColors(button)).toEqual(pairedColors(button, 'neutral.subtle'));
 	});
 }
 
-// A form mixes field types, so Select and Text Input must draw the same well. The flat appearances
-// check it without shadows or finishes.
+// A form mixes field types, so a Select trigger must line up with a Text Input beside it. The trigger
+// is a raised button and the input a recessed field, so they share their box, not their finish. The
+// flat appearances check it without shadows or finishes.
 for (const appearance of [...visualAppearances, ...flatAppearances]) {
-	test(`the Select trigger draws the same well as a text input in ${appearance.theme} ${appearance.mode}`, () => {
+	test(`the Select trigger lines up with a text input in ${appearance.theme} ${appearance.mode}`, () => {
 		render(
 			<>
 				<SelectField items={themeItems} label="Theme">
@@ -894,13 +895,20 @@ for (const appearance of [...visualAppearances, ...flatAppearances]) {
 			</>,
 			{ appearance },
 		);
-		const well = (element: Element) => {
-			const { backgroundColor, backgroundImage, blockSize, borderColor, borderRadius, boxShadow } =
-				getComputedStyle(element);
-			return { backgroundColor, backgroundImage, blockSize, borderColor, borderRadius, boxShadow };
-		};
 		const input = page.getByRole('textbox', { name: 'Email' }).element();
+		const control = getComputedStyle(input.parentElement ?? input);
+		const button = getComputedStyle(trigger(/Theme/));
+		// The input's border is inside its box, so the trigger pads the same width to start its text
+		// where the input does.
+		const textStart = (computed: CSSStyleDeclaration) => {
+			return parseFloat(computed.borderInlineStartWidth) + parseFloat(computed.paddingInlineStart);
+		};
 
-		expect(well(trigger(/Theme/))).toEqual(well(input.parentElement ?? input));
+		expect(button.blockSize).toBe(control.blockSize);
+		expect(button.borderRadius).toBe(control.borderRadius);
+		expect(textStart(button)).toBe(
+			parseFloat(control.borderInlineStartWidth) +
+				parseFloat(getComputedStyle(input).paddingInlineStart),
+		);
 	});
 }

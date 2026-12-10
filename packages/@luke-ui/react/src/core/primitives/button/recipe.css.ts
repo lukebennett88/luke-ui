@@ -22,9 +22,12 @@ import { textRecipe } from '../../text/recipe.css.js';
 import { textActionAppearance, textLinkAppearance } from './text-action-appearance.js';
 
 export const actionElementClassName = style({}, 'action');
+export const expandedButtonClassName = style({}, 'expanded-button');
 
 const enabled = ':not([data-disabled="true"]):not([data-pending="true"])';
-const hovered = `&[data-hovered="true"]${enabled}`;
+// The open branch sits in `:where()` so its extra class doesn't outrank `pressed`, which would keep
+// the hover finish on a pressed, open trigger.
+const hovered = `&[data-hovered="true"]${enabled}, &:where(.${expandedButtonClassName}[aria-expanded="true"])${enabled}`;
 const pressed = `&[data-pressed="true"]${enabled}`;
 
 const textBase = [
@@ -333,6 +336,15 @@ function buttonAppearance(
 		},
 	];
 }
+
+/**
+ * The standard Button's fill, finish, and state layers, without its box, shadow, or size. A control
+ * that embeds a button segment, such as the Combobox toggle, spreads it so the segment stays in step
+ * with the standard Button.
+ */
+const [standardAppearance] = buttonAppearance('neutral', 'standard', 'subtle');
+if (!standardAppearance) throw new Error('The standard Button appearance is missing.');
+export const standardButtonSurface = standardAppearance.style;
 
 function buttonSize(size: 'medium' | 'small') {
 	const paddingInline = size === 'medium' ? vars.space['16'] : vars.space['12'];

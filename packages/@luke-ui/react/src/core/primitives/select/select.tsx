@@ -40,6 +40,7 @@ import { copyScopeColorMode } from '../../overlays/scope-color-mode.js';
 import { useControlSize } from '../../sizing/control-size-context.js';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
+import { buttonRecipeInternal, expandedButtonClassName } from '../button/recipe.css.js';
 import { FieldStateContext } from '../field/label.js';
 import { rootIdProps } from '../root-id.js';
 import { selectRecipe } from './styles.css.js';
@@ -262,7 +263,12 @@ export function SelectTrigger(props: SelectTriggerProps): JSX.Element {
 				{...buttonProps}
 				{...requiredWiring}
 				className={composeRenderProps(className, (renderedClassName) => {
-					return selectRecipe({ size }).trigger({ className: renderedClassName });
+					return selectRecipe({ size }).trigger({
+						className: cx(
+							buttonRecipeInternal({ className: renderedClassName, size }),
+							expandedButtonClassName,
+						),
+					});
 				})}
 			>
 				{triggerChildren}

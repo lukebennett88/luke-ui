@@ -2,22 +2,17 @@ import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
 import { iconSizeVars } from '../../icon/icon-sizing.js';
 import { FIELD_CONTROL_ICON_SIZE } from '../../sizing/control-size.js';
-import { fieldChrome } from '../../styles/field-chrome.js';
+import { focusRing } from '../../styles/focus-ring.js';
 import { descendantDisabledSelector } from '../../styles/input-states.js';
-import { pressFeedback } from '../../styles/press-feedback.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
 
 const notDisabled = ':not([data-disabled="true"])';
+const rootInvalid = `[data-invalid="true"] &${notDisabled}`;
 
-// The trigger is a button, so React Aria's data attributes carry its state, and invalid sits on
-// the root. An open trigger keeps the hover border while the popover covers the pointer.
-const chrome = fieldChrome({
-	disabled: '&[data-disabled="true"]',
-	focus: `&[data-focus-visible="true"]${notDisabled}`,
-	hover: `&:is([data-hovered="true"], [aria-expanded="true"])${notDisabled}`,
-	invalid: `[data-invalid="true"] &${notDisabled}`,
-});
+// A text input pads its text from inside a 1px border and the standard button has none, so the
+// trigger adds the border width to line its text up with a text input beside it.
+const textInset = (space: '8' | '12') => `calc(${vars.space[space]} + ${vars.borderWidth.thin})`;
 
 /**
  * Raw slotted config for the Select primitives.
@@ -26,7 +21,8 @@ const chrome = fieldChrome({
  * `value` (the selected value or placeholder), and `indicator` (the chevron). The listbox, item,
  * and popover surfaces come from the combobox recipe.
  *
- * The trigger draws `fieldChrome`, the same well as a text input.
+ * The trigger is a button, not a field, so it keeps the raised standard button appearance and these
+ * styles supply Select's layout and states. Raised is for acting, and a Select acts: it opens a list.
  */
 const selectConfig = {
 	slots: {
@@ -34,7 +30,16 @@ const selectConfig = {
 			minInlineSize: 0,
 		},
 		trigger: {
-			...chrome,
+			'@media': {
+				'(forced-colors: active)': {
+					selectors: {
+						'&[data-focus-visible="true"]': { outlineColor: 'Highlight' },
+						// System colours have no danger hue, so the ring would only repeat the border. Like the
+						// fields, the trigger leaves the invalid cue to FieldError here.
+						[`${rootInvalid}::after`]: { display: 'none' },
+					},
+				},
+			},
 			alignItems: 'center',
 			display: 'inline-flex',
 			fontFamily: vars.font.family.body,
@@ -46,12 +51,29 @@ const selectConfig = {
 			lineHeight: FONT_METRIC_SCALE[16].lineHeight,
 			margin: 0,
 			minInlineSize: 0,
-			// The ring follows React Aria's focus-visible signal, so the native ring cannot draw a
-			// second one where the two disagree.
+			// The ring follows React Aria's focus-visible signal below, so the native ring cannot draw
+			// a second one where the two disagree.
 			outline: 'none',
 			paddingBlock: 0,
 			textAlign: 'start',
-			...pressFeedback,
+
+			selectors: {
+				'&[data-disabled="true"]': {
+					cursor: 'not-allowed',
+					opacity: vars.interaction.disabledOpacity,
+				},
+				// Focus only adds the ring, so it composes with every state.
+				[`&[data-focus-visible="true"]${notDisabled}`]: focusRing(),
+				// FieldError carries the non-colour cue. Keep the ring over every button finish.
+				[`${rootInvalid}::after`]: {
+					borderRadius: 'inherit',
+					boxShadow: `inset 0 0 0 2px ${vars.color.border.danger.strong}`,
+					content: '""',
+					inset: 0,
+					pointerEvents: 'none',
+					position: 'absolute',
+				},
+			},
 		},
 		value: {
 			color: vars.color.foreground.primary,
@@ -87,7 +109,7 @@ const selectConfig = {
 				trigger: {
 					blockSize: vars.controlSize['40'],
 					fontSize: FONT_METRIC_SCALE[16].fontSize,
-					paddingInline: vars.space['12'],
+					paddingInline: textInset('12'),
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.medium),
 				},
 			},
@@ -97,7 +119,7 @@ const selectConfig = {
 					fontSize: FONT_METRIC_SCALE[14].fontSize,
 					letterSpacing: FONT_METRIC_SCALE[14].letterSpacing,
 					lineHeight: FONT_METRIC_SCALE[14].lineHeight,
-					paddingInline: vars.space['8'],
+					paddingInline: textInset('8'),
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.small),
 				},
 			},
