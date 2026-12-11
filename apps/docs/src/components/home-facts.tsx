@@ -17,11 +17,18 @@ import { HOME_COLUMNS } from './home-columns.js';
 import * as styles from './home-facts.css.js';
 
 // The samples are short enough to fit the code column at 1440px without scrolling.
-const highlightedSamples = import.meta.glob<HighlightedSource>('../samples/home/*.{ts,tsx}', {
-	eager: true,
-	import: 'default',
-	query: '?highlight',
-});
+const highlightedSamples = {
+	...import.meta.glob<HighlightedSource>(
+		['../samples/home/*.{ts,tsx}', '!../samples/home/type-error.tsx'],
+		{ eager: true, import: 'default', query: '?highlight' },
+	),
+	// Twoslash renders the compiler's own error for this sample at build time.
+	...import.meta.glob<HighlightedSource>('../samples/home/type-error.tsx', {
+		eager: true,
+		import: 'default',
+		query: '?twoslash',
+	}),
+};
 
 const TIME_ZONES = [
 	{ id: 'utc', label: 'UTC' },
@@ -60,7 +67,11 @@ const demonstrations: Record<HomeFactId, () => ReactNode> = {
 		</Panel>
 	),
 	flexibility: () => <Sample path="../samples/home/theme.ts" />,
-	typeSafety: () => <Sample path="../samples/home/typed-props.tsx" />,
+	typeSafety: () => (
+		<div className={styles.typeError}>
+			<Sample path="../samples/home/type-error.tsx" />
+		</div>
+	),
 };
 
 /** Four facts about Luke UI, each beside the thing that shows it. */

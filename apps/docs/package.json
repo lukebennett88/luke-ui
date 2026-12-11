@@ -78,6 +78,7 @@
 	},
 	"devDependencies": {
 		"@capsizecss/metrics": "catalog:",
+		"@shikijs/twoslash": "catalog:",
 		"@tanstack/router-cli": "catalog:",
 		"@types/mdx": "catalog:",
 		"@types/node": "catalog:",
@@ -89,7 +90,9 @@
 		"serve": "catalog:",
 		"ts-morph": "catalog:",
 		"tsx": "catalog:",
+		"twoslash": "catalog:",
 		"typescript": "catalog:",
+		"typescript-6": "catalog:",
 		"unist-util-visit": "catalog:",
 		"vite-plus": "catalog:"
 	}
