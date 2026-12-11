@@ -2,6 +2,8 @@ import { Box } from '@luke-ui/react/box';
 import { HeadingLevels } from '@luke-ui/react/heading';
 import { Stack } from '@luke-ui/react/stack';
 import { createFileRoute } from '@tanstack/react-router';
+import { createServerFn } from '@tanstack/react-start';
+import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
 import type { SoftwareSourceCode, WithContext } from 'schema-dts';
 import { license } from '../../../../packages/@luke-ui/react/package.json';
 import { HomeEntryPoints } from '../components/home-entry-points.js';
@@ -16,7 +18,8 @@ import { SiteFrame } from '../navigation/site-frame.js';
 
 export const Route = createFileRoute('/')({
 	component: Home,
-	head: () => ({
+	loader: () => loadStructuredData(),
+	head: ({ loaderData }) => ({
 		links: [
 			{ href: `${siteUrl()}/`, rel: 'canonical' },
 			{
@@ -27,25 +30,33 @@ export const Route = createFileRoute('/')({
 			{ href: withBasePath('/llms.txt', import.meta.env.BASE_URL), rel: 'describedby' },
 		],
 		meta: resolvePageHeadMeta({ title: 'Luke UI', description: HOME_INTRO, url: `${siteUrl()}/` }),
-		scripts: import.meta.env.SSR
-			? [
-					{
-						type: 'application/ld+json',
-						children: JSON.stringify({
-							'@context': 'https://schema.org',
-							'@type': 'SoftwareSourceCode',
-							name: 'Luke UI',
-							description: HOME_INTRO,
-							url: `${siteUrl()}/`,
-							codeRepository: GITHUB_REPO_URL,
-							license: `https://spdx.org/licenses/${license}.html`,
-							programmingLanguage: 'TypeScript',
-						} satisfies WithContext<SoftwareSourceCode>).replaceAll('<', '\\u003c'),
-					},
-				]
+		// The structured data comes from the loader, so the server and the client render the same
+		// head scripts. A server-only branch here would leave the client without the script, and React
+		// would warn about the mismatch while hydrating the head.
+		scripts: loaderData
+			? [{ type: 'application/ld+json', children: loaderData.structuredData }]
 			: [],
 	}),
 });
+
+// A server function keeps the JSON-LD and its types out of the client bundle, which
+// `check-metadata-output.ts` asserts. The loader still delivers the result to the client, so the
+// client renders the same head script as the server.
+const loadStructuredData = createServerFn({ method: 'GET' })
+	// staticFunctionMiddleware breaks Vite HMR in dev, so apply it only in the production build.
+	.middleware(import.meta.env.PROD ? [staticFunctionMiddleware] : [])
+	.handler(() => ({
+		structuredData: JSON.stringify({
+			'@context': 'https://schema.org',
+			'@type': 'SoftwareSourceCode',
+			name: 'Luke UI',
+			description: HOME_INTRO,
+			url: `${siteUrl()}/`,
+			codeRepository: GITHUB_REPO_URL,
+			license: `https://spdx.org/licenses/${license}.html`,
+			programmingLanguage: 'TypeScript',
+		} satisfies WithContext<SoftwareSourceCode>).replaceAll('<', '\\u003c'),
+	}));
 
 // A plain Box rather than Container: Container establishes a query container, and the sheet and
 // entry-point columns should follow the viewport like the rest of the frame.
