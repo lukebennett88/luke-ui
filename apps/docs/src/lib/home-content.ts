@@ -8,10 +8,15 @@ export const HOME_INTRO =
 
 export const INSTALL_COMMAND = 'pnpm add @luke-ui/react react-aria-components';
 
-/** Where the hero sends a reader first. */
-export const HOME_LINKS: { components: string; start: string } = {
-	components: '/components',
-	start: '/docs/installation',
+interface HomeLink {
+	href: string;
+	label: string;
+}
+
+/** The hero's two actions. */
+export const HOME_LINKS: { components: HomeLink; start: HomeLink } = {
+	components: { href: '/components', label: 'Browse components' },
+	start: { href: '/docs/installation', label: 'Install Luke UI' },
 };
 
 interface HomeSection {
@@ -26,9 +31,7 @@ interface HomeFact {
 	/** One or two sentences. Text between backticks renders as code. */
 	description: string;
 	id: HomeFactId;
-	link?: { href: string; label: string };
-	/** A factual line set apart from the description. */
-	note?: string;
+	link?: HomeLink;
 	title: string;
 }
 
@@ -42,16 +45,15 @@ export const HOME_FACTS: ReadonlyArray<HomeFact> = [
 	},
 	{
 		description:
-			'Props, design tokens, and responsive values are typed, so an unsupported value fails type checking.',
+			'Props are typed, including design tokens and responsive values, so an unsupported value fails type checking.',
 		id: 'typeSafety',
 		title: 'Type safety',
 	},
 	{
 		description:
-			"A theme starts from an accent colour, a neutral style, and fonts. `defineTheme` compiles it to static CSS. When a component's structure doesn't fit, compose its primitives.",
+			"A theme starts from an accent colour, a neutral style, and fonts. `defineTheme` compiles it to a stylesheet, and fails if its colours miss WCAG 2.2 AA contrast. Most interactive components also have primitives to build from when the default structure doesn't fit.",
 		id: 'flexibility',
 		link: { href: '/docs/authoring-a-theme', label: 'Authoring a theme' },
-		note: 'Compiling a theme fails if its colours miss WCAG 2.2 AA contrast.',
 		title: 'Flexibility',
 	},
 	{
@@ -63,15 +65,24 @@ export const HOME_FACTS: ReadonlyArray<HomeFact> = [
 	},
 ];
 
+/**
+ * How to use the combobox beside the Accessibility fact. Text between backticks renders as a key.
+ * The demo starts empty, so typing filters the list.
+ */
+export const HOME_COMBOBOX_HINT =
+	'Focus the field and type to filter the list, or press `↓` to show every option. Press `Enter` to choose.';
+
+export const HOME_SECTIONS_TITLE = 'Read the docs';
+
 /** The line beside the list of docs sections. */
 export const HOME_SECTIONS_INTRO =
-	'Each component page has runnable examples you can open in the playground.';
+	'Each component guide has runnable examples that open in the playground.';
 
 /** The sections the homepage links to, in reading order. */
 export const HOME_SECTIONS: ReadonlyArray<HomeSection> = [
 	{
 		description: 'Install Luke UI and a theme, and render a component.',
-		href: HOME_LINKS.start,
+		href: HOME_LINKS.start.href,
 		title: 'Installation',
 	},
 	{
@@ -90,8 +101,8 @@ export const HOME_SECTIONS: ReadonlyArray<HomeSection> = [
 		title: 'Forms',
 	},
 	{
-		description: 'Composed components, layout utilities, and the primitives beneath them.',
-		href: HOME_LINKS.components,
+		description: 'Browse composed components, layout utilities, and their primitives.',
+		href: HOME_LINKS.components.href,
 		title: 'Components',
 	},
 	{
@@ -106,10 +117,9 @@ export function homeMarkdown(): string {
 	const lines = [`# ${HOME_TITLE}`, '', HOME_INTRO, '', '```sh', INSTALL_COMMAND, '```', ''];
 	for (const fact of HOME_FACTS) {
 		lines.push(`## ${fact.title}`, '', fact.description, '');
-		if (fact.note) lines.push(fact.note, '');
 		if (fact.link) lines.push(`[${fact.link.label}](${fact.link.href})`, '');
 	}
-	lines.push('## Read the docs', '', HOME_SECTIONS_INTRO, '');
+	lines.push(`## ${HOME_SECTIONS_TITLE}`, '', HOME_SECTIONS_INTRO, '');
 	for (const section of HOME_SECTIONS) {
 		lines.push(`- [${section.title}](${section.href}): ${section.description}`);
 	}

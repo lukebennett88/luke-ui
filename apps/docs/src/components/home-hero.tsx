@@ -26,11 +26,11 @@ export function HomeHero() {
 			<Stack gap="space.16">
 				<InstallCommand />
 				<Cluster gap="space.12">
-					<DocsLink appearance="button" prominence="high" to={HOME_LINKS.start}>
-						Get started
+					<DocsLink appearance="button" prominence="high" to={HOME_LINKS.start.href}>
+						{HOME_LINKS.start.label}
 					</DocsLink>
-					<DocsLink appearance="button" prominence="standard" to={HOME_LINKS.components}>
-						Browse components
+					<DocsLink appearance="button" prominence="standard" to={HOME_LINKS.components.href}>
+						{HOME_LINKS.components.label}
 					</DocsLink>
 				</Cluster>
 			</Stack>

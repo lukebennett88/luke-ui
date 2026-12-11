@@ -8,7 +8,7 @@ import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import type { ReactNode } from 'react';
 import type { HighlightedSource } from '../lib/highlighted-source.js';
-import { HOME_FACTS } from '../lib/home-content.js';
+import { HOME_COMBOBOX_HINT, HOME_FACTS } from '../lib/home-content.js';
 import type { HomeFactId } from '../lib/home-content.js';
 import { NotificationSettings } from '../samples/home/notification-settings.js';
 import { CodeBlock } from './code-block/code-block.js';
@@ -38,12 +38,11 @@ const demonstrations: Record<HomeFactId, () => ReactNode> = {
 		// grows wider than its container.
 		<Panel className={styles.clip}>
 			<Stack gap="space.16" style={{ maxInlineSize: '24rem' }}>
-				<ComboboxField defaultItems={TIME_ZONES} defaultValue="utc" label="Time zone">
+				<ComboboxField defaultItems={TIME_ZONES} label="Time zone">
 					{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
 				</ComboboxField>
 				<Text color="secondary" elementType="p" textWrap="pretty" typography="label">
-					Focus the field, then press <Kbd>↓</Kbd> to open the list. Type to filter, and press{' '}
-					<Kbd>Enter</Kbd> to choose.
+					{withKeys(HOME_COMBOBOX_HINT)}
 				</Text>
 			</Stack>
 		</Panel>
@@ -86,10 +85,8 @@ export function HomeFacts() {
 								<Heading className={styles.heading} typography="heading3">
 									{fact.title}
 								</Heading>
-								{/* The note continues the description, so it shares its paragraph and colour. */}
 								<Text color="secondary" elementType="p" textWrap="pretty">
 									{withInlineCode(fact.description)}
-									{fact.note ? ` ${fact.note}` : null}
 								</Text>
 								{fact.link ? (
 									<Text>
@@ -141,5 +138,13 @@ function withInlineCode(text: string): ReactNode {
 	return text.split('`').map((part, index) =>
 		// Odd segments sat between backticks.
 		index % 2 === 1 ? <Code key={part}>{part}</Code> : part,
+	);
+}
+
+/** Renders text between backticks as keyboard keys. */
+function withKeys(text: string): ReactNode {
+	return text.split('`').map((part, index) =>
+		// Odd segments sat between backticks.
+		index % 2 === 1 ? <Kbd key={part}>{part}</Kbd> : part,
 	);
 }
