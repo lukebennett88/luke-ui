@@ -16,7 +16,7 @@ export function HomeAccessibilityDemo() {
 	return (
 		<div className={styles.announcements}>
 			<Row>
-				<SwitchField defaultSelected label="Email notifications" />
+				<SwitchField defaultSelected label="Email alerts" />
 			</Row>
 			<Row>
 				<CheckboxField label="Show hidden files" />
@@ -34,7 +34,9 @@ function Row({ children }: { children: ReactNode }) {
 
 	return (
 		<div className={styles.announcementRow}>
-			<Box ref={controlRef}>{children}</Box>
+			<Box display="flex" minInlineSize="0" ref={controlRef}>
+				{children}
+			</Box>
 			{/* Already announced by the control itself, so hidden from assistive technology. */}
 			<Text aria-hidden className={styles.announcement} typography="label">
 				{announcement ?? ' '}
