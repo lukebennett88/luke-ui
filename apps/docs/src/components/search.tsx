@@ -79,7 +79,7 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
  * The key that opens search with `K`: `⌘` or `Ctrl`. It is `null` until hydration, because the
  * platform is unknown, so callers hide the key rather than swap it in view.
  */
-export function useSearchShortcutModifier() {
+function useSearchShortcutModifier() {
 	return useSyncExternalStore(
 		subscribeToNothing,
 		getShortcutModifierSnapshot,

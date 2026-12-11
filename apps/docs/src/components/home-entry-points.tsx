@@ -1,7 +1,7 @@
 import { Heading, HeadingLevels } from '@luke-ui/react/heading';
 import { Icon } from '@luke-ui/react/icon';
 import { Text } from '@luke-ui/react/text';
-import { HOME_SECTIONS } from '../lib/home-content.js';
+import { HOME_SECTIONS, HOME_SECTIONS_INTRO } from '../lib/home-content.js';
 import { DocsLink } from './docs-link.js';
 import * as styles from './home-entry-points.css.js';
 
@@ -15,7 +15,7 @@ export function HomeEntryPoints() {
 						Read the docs
 					</Heading>
 					<Text color="secondary" elementType="p" style={{ textWrap: 'pretty' }}>
-						Each component page has runnable examples you can open in the playground.
+						{HOME_SECTIONS_INTRO}
 					</Text>
 				</div>
 				<ul className={styles.list}>

@@ -7,8 +7,8 @@ import { staticFunctionMiddleware } from '@tanstack/start-static-server-function
 import type { SoftwareSourceCode, WithContext } from 'schema-dts';
 import { license } from '../../../../packages/@luke-ui/react/package.json';
 import { HomeEntryPoints } from '../components/home-entry-points.js';
+import { HomeFacts } from '../components/home-facts.js';
 import { HomeHero } from '../components/home-hero.js';
-import { HomeSpecimen } from '../components/home-specimen.js';
 import { withBasePath } from '../lib/base-path.js';
 import { GITHUB_REPO_URL } from '../lib/github.js';
 import { HOME_INTRO } from '../lib/home-content.js';
@@ -58,8 +58,8 @@ const loadStructuredData = createServerFn({ method: 'GET' })
 		} satisfies WithContext<SoftwareSourceCode>).replaceAll('<', '\\u003c'),
 	}));
 
-// A plain Box rather than Container: Container establishes a query container, and the sheet and
-// entry-point columns should follow the viewport like the rest of the frame.
+// A plain Box rather than Container: Container establishes a query container, and the hero, fact,
+// and entry-point columns should follow the viewport like the rest of the frame.
 function Home() {
 	return (
 		<SiteFrame>
@@ -80,7 +80,7 @@ function Home() {
 				<HeadingLevels base={1}>
 					<Stack gap={{ initial: 'space.64', bp1024: 'space.96' }}>
 						<HomeHero />
-						<HomeSpecimen />
+						<HomeFacts />
 						<HomeEntryPoints />
 					</Stack>
 				</HeadingLevels>

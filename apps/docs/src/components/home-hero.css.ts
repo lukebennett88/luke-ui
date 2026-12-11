@@ -1,34 +1,11 @@
 import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
 
-export const hero = style({
-	'@layer': {
-		components: {
-			display: 'flex',
-			flexDirection: 'column',
-			gap: vars.space['32'],
-			maxInlineSize: '60rem',
-		},
-	},
-});
-
+// At 320px with 200% text, a long word in the heading would otherwise break without a hyphen.
 export const title = style({
 	'@layer': {
 		components: {
-			fontSize: `clamp(2rem, 14cqi, ${vars.font.display.fontSize})`,
-			textWrap: 'balance',
-		},
-	},
-});
-
-export const lead = style({
-	'@layer': {
-		components: {
-			maxInlineSize: '38rem',
-			textWrap: 'pretty',
-			'@container': {
-				'(inline-size < 26rem)': { maxInlineSize: '20.5rem' },
-			},
+			hyphens: 'auto',
 		},
 	},
 });
@@ -59,16 +36,6 @@ export const command = style({
 			fontSize: vars.font.label.fontSize,
 			minInlineSize: 0,
 			overflowWrap: 'anywhere',
-		},
-	},
-});
-
-export const actions = style({
-	'@layer': {
-		components: {
-			display: 'flex',
-			flexWrap: 'wrap',
-			gap: vars.space['12'],
 		},
 	},
 });
