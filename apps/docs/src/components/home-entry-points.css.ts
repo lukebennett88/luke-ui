@@ -1,33 +1,5 @@
 import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
-import { docsTabletMinInlineSize } from '../navigation/docs-container-queries.js';
-
-export const section = style({
-	'@layer': {
-		components: {
-			display: 'grid',
-			gap: vars.space['32'],
-			gridTemplateColumns: 'minmax(0, 1fr)',
-			'@container': {
-				[docsTabletMinInlineSize]: {
-					gap: vars.space['48'],
-					gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 2fr)',
-				},
-			},
-		},
-	},
-});
-
-export const intro = style({
-	'@layer': {
-		components: {
-			alignSelf: 'start',
-			display: 'flex',
-			flexDirection: 'column',
-			gap: vars.space['16'],
-		},
-	},
-});
 
 export const list = style({
 	'@layer': {

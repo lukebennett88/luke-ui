@@ -8,16 +8,13 @@ import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { HOME_INTRO, HOME_LINKS, HOME_TITLE, INSTALL_COMMAND } from '../lib/home-content.js';
 import { useCopyButton } from '../lib/use-copy-button.js';
 import { DocsLink } from './docs-link.js';
+import { HOME_COLUMNS } from './home-columns.js';
 import * as styles from './home-hero.css.js';
 
 /** The top of the homepage: what Luke UI is, the command that installs it, and two places to go. */
 export function HomeHero() {
 	return (
-		<Grid
-			alignItems="end"
-			columns={{ initial: 1, bp1280: 'minmax(0, 1fr) minmax(0, 34rem)' }}
-			gap={{ initial: 'space.32', bp1280: 'space.64' }}
-		>
+		<Grid alignItems="end" {...HOME_COLUMNS}>
 			<Stack gap="space.24">
 				<Heading className={styles.title} textWrap="balance" typography="heading1">
 					{HOME_TITLE}

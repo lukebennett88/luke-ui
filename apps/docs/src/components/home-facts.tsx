@@ -13,6 +13,7 @@ import type { HomeFactId } from '../lib/home-content.js';
 import { NotificationSettings } from '../samples/home/notification-settings.js';
 import { CodeBlock } from './code-block/code-block.js';
 import { DocsLink } from './docs-link.js';
+import { HOME_COLUMNS } from './home-columns.js';
 import * as styles from './home-facts.css.js';
 
 // The samples are short enough to fit the code column at 1440px without scrolling.
@@ -80,22 +81,16 @@ export function HomeFacts() {
 						key={fact.id}
 						paddingBlockStart={{ initial: 'space.32', bp1024: 'space.48' }}
 					>
-						<Grid
-							columns={{ initial: 1, bp1024: 'minmax(0, 2fr) minmax(0, 3fr)' }}
-							gap={{ initial: 'space.24', bp1024: 'space.64' }}
-						>
+						<Grid {...HOME_COLUMNS}>
 							<Stack gap="space.16" style={{ maxInlineSize: '28rem' }}>
 								<Heading className={styles.heading} typography="heading3">
 									{fact.title}
 								</Heading>
+								{/* The note continues the description, so it shares its paragraph and colour. */}
 								<Text color="secondary" elementType="p" textWrap="pretty">
 									{withInlineCode(fact.description)}
+									{fact.note ? ` ${fact.note}` : null}
 								</Text>
-								{fact.note ? (
-									<Text elementType="p" textWrap="pretty">
-										{fact.note}
-									</Text>
-								) : null}
 								{fact.link ? (
 									<Text>
 										<DocsLink to={fact.link.href}>{fact.link.label}</DocsLink>
