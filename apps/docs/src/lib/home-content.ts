@@ -39,35 +39,31 @@ interface HomeFact {
 export const HOME_FACTS: ReadonlyArray<HomeFact> = [
 	{
 		description:
-			'Luke UI builds on React Aria Components for keyboard interaction, focus management, and assistive technology support. Every guide for an interactive component has an accessibility section.',
+			'Luke UI builds on React Aria Components, which handle keyboard interaction, focus, and what assistive technology reads.',
 		id: 'accessibility',
 		title: 'Accessibility',
 	},
 	{
 		description:
-			'Props are typed, including design tokens and responsive values, so an unsupported value fails type checking.',
+			"Props and design tokens are typed, so TypeScript flags any value a component doesn't accept.",
 		id: 'typeSafety',
 		title: 'Type safety',
 	},
 	{
 		description:
-			"A theme starts from an accent colour, a neutral style, and fonts. `defineTheme` compiles it to a stylesheet, and fails if its colours miss WCAG 2.2 AA contrast. Most interactive components also have primitives to build from when the default structure doesn't fit.",
+			'Write your own theme, or compose primitives when you need a different structure. Themes are checked for WCAG 2.2 AA contrast when they compile.',
 		id: 'flexibility',
 		link: { href: '/docs/authoring-a-theme', label: 'Authoring a theme' },
 		title: 'Flexibility',
 	},
 	{
 		description:
-			'Import each component from its own path. Styles ship as static CSS, and theming needs no React provider.',
+			'Import each component from its own path. Styles ship as static CSS, with no React provider to set up.',
 		id: 'developerExperience',
 		link: { href: '/playground', label: 'Open the playground' },
 		title: 'Developer experience',
 	},
 ];
-
-/** The line under the Accessibility demo, which shows what each control gives assistive technology. */
-export const HOME_ACCESSIBILITY_CAPTION =
-	'Each readout is the name, role, and state that assistive technology gets from its control.';
 
 export const HOME_SECTIONS_TITLE = 'Read the docs';
 

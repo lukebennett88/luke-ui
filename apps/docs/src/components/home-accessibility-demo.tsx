@@ -1,12 +1,10 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { CheckboxField } from '@luke-ui/react/checkbox-field';
-import { Stack } from '@luke-ui/react/stack';
 import { SwitchField } from '@luke-ui/react/switch-field';
 import { Text } from '@luke-ui/react/text';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
-import { HOME_ACCESSIBILITY_CAPTION } from '../lib/home-content.js';
 import * as styles from './home-facts.css.js';
 
 /**
@@ -16,22 +14,17 @@ import * as styles from './home-facts.css.js';
  */
 export function HomeAccessibilityDemo() {
 	return (
-		<Stack gap="space.24">
-			<div className={styles.announcements}>
-				<Row>
-					<SwitchField defaultSelected label="Email notifications" />
-				</Row>
-				<Row>
-					<CheckboxField label="Show hidden files" />
-				</Row>
-				<Row>
-					<Button prominence="high">Save changes</Button>
-				</Row>
-			</div>
-			<Text color="secondary" elementType="p" textWrap="pretty" typography="label">
-				{HOME_ACCESSIBILITY_CAPTION}
-			</Text>
-		</Stack>
+		<div className={styles.announcements}>
+			<Row>
+				<SwitchField defaultSelected label="Email notifications" />
+			</Row>
+			<Row>
+				<CheckboxField label="Show hidden files" />
+			</Row>
+			<Row>
+				<Button prominence="high">Save changes</Button>
+			</Row>
+		</div>
 	);
 }
 
