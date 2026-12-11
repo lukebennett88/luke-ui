@@ -3,7 +3,7 @@ import { CheckboxField } from '@luke-ui/react/checkbox-field';
 import { CheckboxGroup } from '@luke-ui/react/checkbox-group';
 import { Stack } from '@luke-ui/react/stack';
 
-export function NotificationSettings() {
+export default () => {
 	return (
 		<Stack alignItems="start" gap="space.24">
 			<CheckboxGroup defaultValue={['alerts']} label="Emails">
@@ -14,4 +14,4 @@ export function NotificationSettings() {
 			<Button prominence="high">Save changes</Button>
 		</Stack>
 	);
-}
+};

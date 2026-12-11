@@ -10,7 +10,7 @@ import type { ReactNode } from 'react';
 import type { HighlightedSource } from '../lib/highlighted-source.js';
 import { HOME_COMBOBOX_HINT, HOME_FACTS } from '../lib/home-content.js';
 import type { HomeFactId } from '../lib/home-content.js';
-import { NotificationSettings } from '../samples/home/notification-settings.js';
+import NotificationSettings from '../samples/home/notification-settings.js';
 import { CodeBlock } from './code-block/code-block.js';
 import { DocsLink } from './docs-link.js';
 import { HOME_COLUMNS } from './home-columns.js';

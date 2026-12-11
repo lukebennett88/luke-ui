@@ -1,6 +1,6 @@
 import { Button } from '@luke-ui/react/button';
 
-export default () => (
+export default () => {
 	// @ts-expect-error TS2322
-	<Button prominence="loud">Save changes</Button>
-);
+	return <Button prominence="loud">Save changes</Button>;
+};
