@@ -65,12 +65,9 @@ export const HOME_FACTS: ReadonlyArray<HomeFact> = [
 	},
 ];
 
-/**
- * How to use the combobox beside the Accessibility fact. Text between backticks renders as a key.
- * The demo starts empty, so typing filters the list.
- */
-export const HOME_COMBOBOX_HINT =
-	'Focus the field and type to filter the list, or press `↓` to show every option. Press `Enter` to choose.';
+/** The line under the Accessibility demo, which shows what each control gives assistive technology. */
+export const HOME_ACCESSIBILITY_CAPTION =
+	'Each readout is the name, role, and state that assistive technology gets from its control.';
 
 export const HOME_SECTIONS_TITLE = 'Read the docs';
 

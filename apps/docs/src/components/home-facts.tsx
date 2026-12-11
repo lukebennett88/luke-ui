@@ -1,18 +1,17 @@
 import { Box } from '@luke-ui/react/box';
 import { Code } from '@luke-ui/react/code';
-import { ComboboxField, ComboboxItem } from '@luke-ui/react/combobox-field';
 import { Grid } from '@luke-ui/react/grid';
 import { Heading, HeadingLevels } from '@luke-ui/react/heading';
-import { Kbd } from '@luke-ui/react/kbd';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import type { ReactNode } from 'react';
 import type { HighlightedSource } from '../lib/highlighted-source.js';
-import { HOME_COMBOBOX_HINT, HOME_FACTS } from '../lib/home-content.js';
+import { HOME_FACTS } from '../lib/home-content.js';
 import type { HomeFactId } from '../lib/home-content.js';
 import NotificationSettings from '../samples/home/notification-settings.js';
 import { CodeBlock } from './code-block/code-block.js';
 import { DocsLink } from './docs-link.js';
+import { HomeAccessibilityDemo } from './home-accessibility-demo.js';
 import { HOME_COLUMNS } from './home-columns.js';
 import * as styles from './home-facts.css.js';
 
@@ -30,28 +29,11 @@ const highlightedSamples = {
 	}),
 };
 
-const TIME_ZONES = [
-	{ id: 'utc', label: 'UTC' },
-	{ id: 'australia-sydney', label: 'Australia/Sydney' },
-	{ id: 'asia-singapore', label: 'Asia/Singapore' },
-	{ id: 'europe-berlin', label: 'Europe/Berlin' },
-	{ id: 'america-new-york', label: 'America/New_York' },
-];
-
 /** What each fact shows beside its text. */
 const demonstrations: Record<HomeFactId, () => ReactNode> = {
 	accessibility: () => (
-		// The clip keeps the Combobox inside the panel at 320px with 200% text, where the control
-		// grows wider than its container.
-		<Panel className={styles.clip}>
-			<Stack gap="space.16" style={{ maxInlineSize: '24rem' }}>
-				<ComboboxField defaultItems={TIME_ZONES} label="Time zone">
-					{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
-				</ComboboxField>
-				<Text color="secondary" elementType="p" textWrap="pretty" typography="label">
-					{withKeys(HOME_COMBOBOX_HINT)}
-				</Text>
-			</Stack>
+		<Panel>
+			<HomeAccessibilityDemo />
 		</Panel>
 	),
 	developerExperience: () => (
@@ -149,13 +131,5 @@ function withInlineCode(text: string): ReactNode {
 	return text.split('`').map((part, index) =>
 		// Odd segments sat between backticks.
 		index % 2 === 1 ? <Code key={part}>{part}</Code> : part,
-	);
-}
-
-/** Renders text between backticks as keyboard keys. */
-function withKeys(text: string): ReactNode {
-	return text.split('`').map((part, index) =>
-		// Odd segments sat between backticks.
-		index % 2 === 1 ? <Kbd key={part}>{part}</Kbd> : part,
 	);
 }
