@@ -13,7 +13,7 @@ export function HomeEntryPoints() {
 	return (
 		<HeadingLevels>
 			<Grid aria-labelledby="entry-points-heading" elementType="section" {...HOME_COLUMNS}>
-				<Stack gap="space.16" style={{ maxInlineSize: '28rem' }}>
+				<Stack gap="space.24" maxInlineSize="container.448">
 					<Heading id="entry-points-heading" typography="heading3">
 						{HOME_SECTIONS_TITLE}
 					</Heading>

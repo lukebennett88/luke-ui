@@ -67,7 +67,7 @@ const demonstrations: Record<HomeFactId, () => ReactNode> = {
 export function HomeFacts() {
 	return (
 		<HeadingLevels>
-			<Stack gap={{ initial: 'space.32', bp1024: 'space.48' }}>
+			<Stack gap={{ initial: 'space.48', bp1024: 'space.64' }}>
 				{HOME_FACTS.map((fact) => (
 					<Box
 						borderBlockEndWidth="none"
@@ -78,10 +78,10 @@ export function HomeFacts() {
 						borderStyle="solid"
 						elementType="section"
 						key={fact.id}
-						paddingBlockStart={{ initial: 'space.32', bp1024: 'space.48' }}
+						paddingBlockStart={{ initial: 'space.48', bp1024: 'space.64' }}
 					>
 						<Grid {...HOME_COLUMNS}>
-							<Stack gap="space.16" style={{ maxInlineSize: '28rem' }}>
+							<Stack gap="space.24" maxInlineSize="container.448">
 								<Heading className={styles.heading} typography="heading3">
 									{fact.title}
 								</Heading>
