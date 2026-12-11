@@ -1,18 +1,15 @@
 import { Grid } from '@luke-ui/react/grid';
 import { Heading, HeadingLevels } from '@luke-ui/react/heading';
-import { Icon } from '@luke-ui/react/icon';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { HOME_SECTIONS, HOME_SECTIONS_INTRO, HOME_SECTIONS_TITLE } from '../lib/home-content.js';
-import { DocsLink } from './docs-link.js';
-import { HOME_COLUMNS } from './home-columns.js';
-import * as styles from './home-entry-points.css.js';
+import { DocsCard } from './docs-card.js';
 
-/** A short note beside a ruled list. Each entry is a whole-row link with a title and one line. */
+/** The docs sections as the site's own cards, in the grid the components index uses. */
 export function HomeEntryPoints() {
 	return (
 		<HeadingLevels>
-			<Grid aria-labelledby="entry-points-heading" elementType="section" {...HOME_COLUMNS}>
+			<Stack aria-labelledby="entry-points-heading" elementType="section" gap="space.32">
 				<Stack gap="space.24" maxInlineSize="container.448">
 					<Heading id="entry-points-heading" typography="heading3">
 						{HOME_SECTIONS_TITLE}
@@ -21,20 +18,19 @@ export function HomeEntryPoints() {
 						{HOME_SECTIONS_INTRO}
 					</Text>
 				</Stack>
-				<ul className={styles.list}>
-					{HOME_SECTIONS.map((section) => (
-						<li className={styles.item} key={section.href}>
-							<DocsLink appearance="text" className={styles.entry} to={section.href}>
-								<span className={styles.entryText}>
-									<span className={styles.entryTitle}>{section.title}</span>
-									<span className={styles.entryDescription}>{section.description}</span>
-								</span>
-								<Icon className={styles.entryIcon} name="arrowRight" size="small" />
-							</DocsLink>
-						</li>
-					))}
-				</ul>
-			</Grid>
+				<HeadingLevels>
+					<Grid columns={{ initial: 1, bp768: 2, bp1024: 3 }} gap="space.16">
+						{HOME_SECTIONS.map((section) => (
+							<DocsCard
+								description={section.description}
+								href={section.href}
+								key={section.href}
+								title={section.title}
+							/>
+						))}
+					</Grid>
+				</HeadingLevels>
+			</Stack>
 		</HeadingLevels>
 	);
 }
