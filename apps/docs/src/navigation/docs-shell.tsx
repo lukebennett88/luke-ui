@@ -24,15 +24,21 @@ export function DocsShell({ children, tree }: { children: ReactNode; tree: Root 
 	);
 
 	return (
-		<Box backgroundColor="surface.subdued" className={styles.shellContainer} id={DOCS_SHELL_ID}>
+		<Box backgroundColor="surface.base" className={styles.shellContainer} id={DOCS_SHELL_ID}>
 			<div className={styles.shell}>
 				<SiteHeader className={styles.header} tree={tree} />
-				<aside className={styles.sidebar} id={DOCS_SIDEBAR_ID} inert={isCollapsed}>
+				<Box
+					backgroundColor="surface.base"
+					className={styles.sidebar}
+					elementType="aside"
+					id={DOCS_SIDEBAR_ID}
+					inert={isCollapsed}
+				>
 					<Box className={styles.sidebarNav} paddingBlockEnd="space.24" paddingInline="space.16">
 						<DocsNav tree={tree} />
 					</Box>
-				</aside>
-				<Box backgroundColor="surface.base" className={styles.panel}>
+				</Box>
+				<Box backgroundColor="surface.base" className={styles.panel} data-docs-panel="">
 					{children}
 				</Box>
 			</div>

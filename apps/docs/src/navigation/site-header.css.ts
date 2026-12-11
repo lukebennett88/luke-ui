@@ -1,17 +1,17 @@
 import { vars } from '@luke-ui/react/theme';
 import { globalStyle, keyframes, style } from '@vanilla-extract/css';
-import { overlayMotion } from '../lib/overlay-motion.js';
 import { ROUTE_VIEW_TRANSITION_TYPE } from '../lib/route-view-transition.js';
 import {
 	docsSidebarMinInlineSize,
 	SITE_HEADER_CONTAINER,
 	siteHeaderDesktopMinInlineSize,
+	siteHeaderWideMinInlineSize,
 } from './docs-container-queries.js';
 import { siteDestinations } from './site-destinations.js';
 import { SITE_HEADER_BLOCK_SIZE } from './site-header-size.js';
 
-/** The header row's inline padding. Panels below it align to the same gutter. */
-export const siteGutter = {
+/** The header row's inline padding. */
+const siteGutter = {
 	compact: vars.space['16'],
 	desktop: vars.space['24'],
 } as const;
@@ -19,10 +19,14 @@ export const siteGutter = {
 /** Wider than the links' own gap, so the wordmark does not read as a fourth destination. */
 const START_GAP = vars.space['24'];
 
+// Below the compact row's intrinsic width, keep the buttons in one row with the wordmark.
+const narrowHeader = `${SITE_HEADER_CONTAINER} (inline-size < 15rem)`;
+
 // A container measures its content box, so the padding lives on the inner row.
 export const header = style({
 	'@layer': {
 		components: {
+			borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 			containerName: SITE_HEADER_CONTAINER,
 			containerType: 'inline-size',
 			flexShrink: 0,
@@ -43,6 +47,10 @@ export const row = style({
 			minBlockSize: SITE_HEADER_BLOCK_SIZE,
 			paddingInline: siteGutter.compact,
 			'@container': {
+				[narrowHeader]: {
+					columnGap: '8px',
+					paddingInline: '16px',
+				},
 				[siteHeaderDesktopMinInlineSize]: {
 					paddingInline: siteGutter.desktop,
 				},
@@ -131,13 +139,16 @@ export const destination = style({
 			textDecoration: 'none',
 			transition: `color ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 			selectors: {
-				'&:hover': {
+				'&:active': {
 					color: vars.color.foreground.primary,
 				},
 			},
 			'@media': {
 				'(prefers-reduced-motion: reduce)': {
 					transition: 'none',
+				},
+				'(hover: hover) and (pointer: fine)': {
+					selectors: { '&:hover': { color: vars.color.foreground.primary } },
 				},
 			},
 		},
@@ -181,6 +192,29 @@ export const actions = style({
 			columnGap: vars.space['8'],
 			display: 'flex',
 			flexShrink: 0,
+			'@container': {
+				[narrowHeader]: {
+					columnGap: '8px',
+				},
+			},
+		},
+	},
+});
+
+// Keep a 48px-wide target as rem-based controls grow with the text.
+globalStyle(`${actions} > button`, {
+	'@layer': {
+		components: {
+			'@media': {
+				'(pointer: coarse)': { minBlockSize: '2.75rem', minInlineSize: '2.75rem' },
+			},
+			'@container': {
+				[narrowHeader]: {
+					inlineSize: '48px',
+					minInlineSize: 0,
+					paddingInline: 0,
+				},
+			},
 		},
 	},
 });
@@ -192,6 +226,32 @@ export const desktopOnly = style({
 			'@container': {
 				[siteHeaderDesktopMinInlineSize]: {
 					display: 'inline-flex',
+				},
+			},
+		},
+	},
+});
+
+// The search field shows when the header is wide, and the icon button stands in below that.
+export const searchPill = style({
+	'@layer': {
+		components: {
+			display: 'none',
+			'@container': {
+				[siteHeaderWideMinInlineSize]: {
+					display: 'inline-flex',
+				},
+			},
+		},
+	},
+});
+
+export const searchIcon = style({
+	'@layer': {
+		components: {
+			'@container': {
+				[siteHeaderWideMinInlineSize]: {
+					display: 'none',
 				},
 			},
 		},
@@ -219,26 +279,6 @@ export const menuTriggerWithSidebar = style({
 					display: 'none',
 				},
 			},
-		},
-	},
-});
-
-export const appearancePopover = style({
-	'@layer': {
-		components: {
-			...overlayMotion({
-				hidden: { opacity: 0, translate: '0 -4px' },
-				properties: ['opacity', 'translate'],
-				rule: {
-					backgroundColor: vars.color.background.surface.raised,
-					border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-					borderRadius: vars.radius.surface,
-					boxShadow: vars.shadow.floating,
-					maxInlineSize: 'calc(100vw - 2rem)',
-					translate: 'none',
-					zIndex: 50,
-				},
-			}),
 		},
 	},
 });
@@ -273,6 +313,7 @@ export const transitionItem = {
 	github: transitionName('github'),
 	menu: transitionName('menu'),
 	search: transitionName('search'),
+	searchIcon: transitionName('search-icon'),
 	sidebarToggle: transitionName('sidebar-toggle', TOGGLE_CLASS),
 	theme: transitionName('theme'),
 	wordmark: transitionName('wordmark'),

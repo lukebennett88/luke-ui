@@ -29,9 +29,9 @@ const navRowProps = {
 	paddingInline: 'space.8',
 } as const;
 
-const navRowMinBlockSize = '2rem';
+const navRowMinBlockSize = '1.75rem';
 
-const navLinkRestMinBlockSize = '2.25rem';
+const navLinkRestMinBlockSize = '2rem';
 
 /** Top inset shared by the article and desktop TOC so the two columns line up. */
 export const docsContentPaddingBlockStart =
@@ -87,7 +87,7 @@ function NavList({
 			aria-labelledby={labelledBy}
 			className={plainList}
 			elementType="ul"
-			gap="space.4"
+			gap="0"
 			margin="0"
 			padding="0"
 		>
@@ -210,7 +210,7 @@ function NavFolder({
 
 function SectionFrame({ children }: { children: ReactNode }) {
 	return (
-		<Stack elementType="li" gap="space.4" paddingBlockEnd="space.8" paddingBlockStart="space.24">
+		<Stack elementType="li" gap="space.4" paddingBlockEnd="space.4" paddingBlockStart="space.24">
 			{children}
 		</Stack>
 	);
@@ -227,14 +227,7 @@ function SectionHeading({
 }) {
 	return (
 		<Box {...navRowProps} style={{ minBlockSize: navRowMinBlockSize }}>
-			<Heading
-				color="secondary"
-				fontWeight="label"
-				id={id}
-				level={2}
-				shouldDisableTrim
-				typography="caption"
-			>
+			<Heading fontWeight="emphasis" id={id} level={2} shouldDisableTrim typography="label">
 				{icon == null ? (
 					children
 				) : (
