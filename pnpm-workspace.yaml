@@ -55,7 +55,7 @@ catalog:
   '@tanstack/router-cli': ^1.168.1
   '@tanstack/start-static-server-functions': ^1.167.44
   '@types/mdx': ^2.0.14
-  '@types/node': ^26.6.11
+  '@types/node': ^26.6.12
   '@types/pngjs': ^6.0.5
   '@types/react': ^19.3.3
   '@types/react-dom': ^19.3.0
