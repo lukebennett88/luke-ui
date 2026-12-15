@@ -52,15 +52,13 @@ const TRACK_FILL = `calc(100% - 2 * ${TRACK_PADDING})`;
 // opens on its current choice, never slides in. Reduced motion drops the slide and keeps the colour.
 const ANIMATED_TRACK = '[data-animated]';
 
-// The segment sits inside the track's padding and border, so its corners are the track's, less that
-// inset. Matching radii instead would pinch the gap at the corners.
-const SEGMENT_RADIUS = `max(0px, calc(${vars.radius.control} - ${TRACK_PADDING} - ${vars.borderWidth.thin}))`;
+// Subtract the track's padding to keep the gap even around the corners.
+const SEGMENT_RADIUS = `max(0px, calc(${vars.radius.control} - ${TRACK_PADDING}))`;
 
 export const track = style({
 	'@layer': {
 		components: {
 			backgroundColor: vars.color.background.surface.subdued,
-			border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 			borderRadius: vars.radius.control,
 			display: 'grid',
 			gridAutoColumns: 'minmax(0, 1fr)',
@@ -75,16 +73,14 @@ export const track = style({
 	},
 });
 
-// The selected segment's fill is a separate element that slides between segments, so a segment
-// itself only changes its text colour.
+// The selected tile slides under the labels.
 export const indicator = style({
 	'@layer': {
 		components: {
 			backgroundColor: vars.color.background.surface.raised,
 			blockSize: TRACK_FILL,
-			border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 			borderRadius: SEGMENT_RADIUS,
-			boxShadow: vars.shadow.resting,
+			boxShadow: vars.shadow.raised,
 			inlineSize: SEGMENT_SHARE,
 			insetBlockStart: TRACK_PADDING,
 			insetInlineStart: TRACK_PADDING,
@@ -104,8 +100,8 @@ export const indicator = style({
 				},
 			},
 			'@media': {
-				// Forced colours drop fills and shadows, so a heavier border marks the selected segment.
-				'(forced-colors: active)': { borderColor: 'Highlight', borderWidth: '2px' },
+				// Forced colours drop fills and shadows, so a border marks the selected segment.
+				'(forced-colors: active)': { border: '2px solid Highlight' },
 				'(prefers-reduced-motion: no-preference)': {
 					selectors: {
 						// A transition retargets from where the indicator is, so a quick second choice, or
@@ -124,7 +120,6 @@ export const segment = style({
 	'@layer': {
 		components: {
 			alignItems: 'center',
-			border: `${vars.borderWidth.thin} solid transparent`,
 			borderRadius: SEGMENT_RADIUS,
 			color: vars.color.foreground.secondary,
 			cursor: 'default',
@@ -142,8 +137,6 @@ export const segment = style({
 			'@media': {
 				// Fingers need a bigger target than a pointer.
 				'(pointer: coarse)': { minBlockSize: '2.5rem' },
-				// Forced colours paint a transparent border, which would mark every segment as selected.
-				'(forced-colors: active)': { borderColor: 'Canvas' },
 			},
 			selectors: {
 				// Colour is kept under reduced motion, since it moves nothing.
@@ -151,7 +144,10 @@ export const segment = style({
 					transition: `color ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 				},
 				'&[data-hovered]': { color: vars.color.foreground.primary },
-				'&[data-selected]': { color: vars.color.foreground.primary },
+				'&[data-selected]': {
+					color: vars.color.foreground.accent.rest,
+					fontWeight: vars.font.weight.emphasis,
+				},
 				'&[data-focus-visible]': {
 					outlineColor: vars.color.focus,
 					outlineOffset: '1px',

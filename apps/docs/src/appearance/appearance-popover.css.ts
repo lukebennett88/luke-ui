@@ -1,62 +1,11 @@
 import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
 import { overlayMotion } from '../lib/overlay-motion.js';
-import { siteHeaderDesktopMinInlineSize } from '../navigation/docs-container-queries.js';
-
-// The compact header shows the swatch alone, in a square button. The desktop header adds the
-// colour-mode glyph, and the button grows to fit the pair. The glyph's drawing sits inside its cell,
-// so its ink stops short of the edge, by 1.5px to 2px (about 13px of ink in a 16px cell). The end
-// padding takes back 2px of that and keeps the button a whole number of pixels wide.
-const GLYPH_INSET = '0.125rem';
-
-export const trigger = style({
-	'@layer': {
-		components: {
-			'@container': {
-				[siteHeaderDesktopMinInlineSize]: {
-					inlineSize: 'auto',
-					minInlineSize: vars.controlSize['40'],
-					paddingInlineEnd: `calc(${vars.space['12']} - ${GLYPH_INSET})`,
-					paddingInlineStart: vars.space['12'],
-				},
-			},
-		},
-	},
-});
-
-// A filled shape reads larger than a 1.5 stroke of the same extent. The sun's ink is 12px across, so
-// the swatch sits just above that, not at the glyph's 16px cell.
-const SWATCH_SIZE = '0.875rem';
-
-// Painted with the active theme's tokens, so it reads as Tactile or Paper in either colour mode.
-export const swatch = style({
-	'@layer': {
-		components: {
-			backgroundColor: vars.color.background.accent.solid.rest,
-			backgroundImage: vars.controlFinish.resting,
-			blockSize: SWATCH_SIZE,
-			borderRadius: vars.radius.control,
-			boxShadow: vars.shadow.resting,
-			display: 'block',
-			flexShrink: 0,
-			inlineSize: SWATCH_SIZE,
-			'@media': {
-				// Forced colours replace the theme's fill, so the swatch takes a system colour.
-				'(forced-colors: active)': { backgroundColor: 'Highlight', forcedColorAdjust: 'none' },
-			},
-		},
-	},
-});
 
 export const modeIcons = style({
 	'@layer': {
 		components: {
-			display: 'none',
-			'@container': {
-				[siteHeaderDesktopMinInlineSize]: {
-					display: 'inline-grid',
-				},
-			},
+			display: 'inline-grid',
 		},
 	},
 });

@@ -1,4 +1,4 @@
-import { breakpoints, vars } from '@luke-ui/react/theme';
+import { vars } from '@luke-ui/react/theme';
 import { globalStyle, style } from '@vanilla-extract/css';
 
 export const clip = style({
@@ -27,8 +27,82 @@ export const heading = style({
 	},
 });
 
-// Twoslash marks the code the compiler rejects and puts its message on the next line.
-export const typeError = style({});
+export const hints = style({
+	'@layer': {
+		components: {
+			borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
+			paddingBlockStart: vars.space['16'],
+		},
+	},
+});
+
+export const arrowKeys = style({});
+
+globalStyle(`[role="radiogroup"]:has(:focus-visible) + ${hints} ${arrowKeys} kbd`, {
+	'@layer': {
+		components: {
+			backgroundColor: vars.color.background.accent.subtle,
+			borderColor: vars.color.border.accent.strong,
+			color: vars.color.foreground.accent.rest,
+		},
+	},
+});
+
+export const typeError = style({
+	'@layer': {
+		components: {
+			containerType: 'inline-size',
+			counterReset: 'line',
+		},
+	},
+});
+
+globalStyle(`${typeError} figcaption`, {
+	'@layer': {
+		components: {
+			backgroundColor: vars.color.background.surface.base,
+			borderInlineEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
+			color: vars.color.foreground.primary,
+			flexGrow: 0,
+			fontFamily: vars.font.family.code,
+			marginBlock: `calc(-1 * ${vars.space['4']} - ${vars.borderWidth.thin})`,
+			marginInlineStart: `calc(-1 * ${vars.space['16']})`,
+			paddingBlock: vars.space['12'],
+			paddingInline: vars.space['16'],
+		},
+	},
+});
+
+globalStyle(`${typeError} code .line`, {
+	'@layer': {
+		components: {
+			counterIncrement: 'line',
+			paddingBlock: '0.15em',
+		},
+	},
+});
+
+globalStyle(`${typeError} code .line::before`, {
+	'@layer': {
+		components: {
+			color: vars.color.foreground.secondary,
+			content: 'counter(line) / ""',
+			display: 'inline-block',
+			inlineSize: '2ch',
+			marginInlineEnd: vars.space['16'],
+			textAlign: 'end',
+			userSelect: 'none',
+		},
+	},
+});
+
+globalStyle(`${typeError} .line:has(.twoslash-error)`, {
+	'@layer': {
+		components: {
+			backgroundColor: vars.color.background.danger.subtle,
+		},
+	},
+});
 
 globalStyle(`${typeError} .twoslash-error`, {
 	'@layer': {
@@ -46,13 +120,19 @@ globalStyle(`${typeError} .twoslash-error`, {
 globalStyle(`${typeError} .twoslash-error-line`, {
 	'@layer': {
 		components: {
-			border: `${vars.borderWidth.thin} solid ${vars.color.border.danger.strong}`,
+			// Keep the diagnostic readable as the source scrolls horizontally.
+			backgroundColor: vars.color.background.surface.subdued,
+			border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 			borderRadius: vars.radius.detail,
 			color: vars.color.foreground.danger.rest,
 			fontFamily: vars.font.family.body,
 			fontSize: vars.font.label.fontSize,
 			lineHeight: vars.font.label.lineHeight,
+			insetInlineStart: 0,
 			marginBlock: vars.space['8'],
+			maxInlineSize: `calc(100cqi - ${vars.space['32']} - 2 * ${vars.borderWidth.thin})`,
+			overflowWrap: 'anywhere',
+			position: 'sticky',
 			paddingBlock: vars.space['8'],
 			paddingInline: vars.space['12'],
 			whiteSpace: 'normal',
@@ -60,57 +140,6 @@ globalStyle(`${typeError} .twoslash-error-line`, {
 				'(forced-colors: active)': {
 					borderColor: 'CanvasText',
 					color: 'CanvasText',
-				},
-			},
-		},
-	},
-});
-
-// The readout is data, so it uses the code face.
-export const announcement = style({
-	'@layer': {
-		components: {
-			color: vars.color.foreground.secondary,
-			fontFamily: vars.font.family.code,
-		},
-	},
-});
-
-const announcementColumns = `(inline-size >= ${breakpoints.bp640}px)`;
-
-// One grid for every row, so the readouts share an edge beside the widest control. Narrow screens
-// put each readout under its control.
-export const announcements = style({
-	'@layer': {
-		components: {
-			display: 'flex',
-			flexDirection: 'column',
-			gap: vars.space['24'],
-			'@container': {
-				[announcementColumns]: {
-					alignItems: 'center',
-					columnGap: vars.space['32'],
-					display: 'grid',
-					gridTemplateColumns: 'max-content minmax(0, 1fr)',
-					rowGap: vars.space['16'],
-				},
-			},
-		},
-	},
-});
-
-export const announcementRow = style({
-	'@layer': {
-		components: {
-			display: 'flex',
-			flexDirection: 'column',
-			gap: vars.space['8'],
-			'@container': {
-				[announcementColumns]: {
-					alignItems: 'center',
-					display: 'grid',
-					gridColumn: '1 / -1',
-					gridTemplateColumns: 'subgrid',
 				},
 			},
 		},

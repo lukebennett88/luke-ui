@@ -51,7 +51,7 @@ const demonstrations: Record<HomeFactId, () => ReactNode> = {
 	flexibility: () => <Sample path="../samples/home/theme.ts" />,
 	typeSafety: () => (
 		<div className={styles.typeError}>
-			<Sample path="../samples/home/type-error.tsx" />
+			<Sample path="../samples/home/type-error.tsx" title="save-button.tsx" />
 		</div>
 	),
 };
@@ -120,10 +120,18 @@ function Panel({
 	);
 }
 
-function Sample({ isFlush = false, path }: { isFlush?: boolean; path: string }) {
+function Sample({
+	isFlush = false,
+	path,
+	title,
+}: {
+	isFlush?: boolean;
+	path: string;
+	title?: string;
+}) {
 	const sample = highlightedSamples[path];
 	if (!sample) throw new Error(`Home sample not found: ${path}`);
-	return <CodeBlock copyText={sample.source} flush={isFlush} html={sample.html} />;
+	return <CodeBlock copyText={sample.source} flush={isFlush} html={sample.html} title={title} />;
 }
 
 /** Renders text between backticks as code, so the page and its Markdown twin share one string. */

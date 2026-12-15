@@ -39,13 +39,13 @@ interface HomeFact {
 export const HOME_FACTS: ReadonlyArray<HomeFact> = [
 	{
 		description:
-			'Luke UI builds on React Aria Components, which handle keyboard interaction, focus, and what assistive technology reads.',
+			'A radio group is one stop in the tab order. Use the arrow keys to move focus and change the selection.',
 		id: 'accessibility',
 		title: 'Accessibility',
 	},
 	{
 		description:
-			"Props and design tokens are typed, so TypeScript flags any value a component doesn't accept.",
+			'TypeScript flags invalid prop values as you write. For this `Button`, set `prominence` to `low`, `standard` or `high`.',
 		id: 'typeSafety',
 		title: 'Type safety',
 	},

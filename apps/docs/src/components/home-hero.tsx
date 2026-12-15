@@ -67,7 +67,7 @@ function InstallCommand() {
 				aria-label={status === 'copied' ? 'Copied' : 'Copy install command'}
 				icon={status === 'copied' ? 'check' : 'copy'}
 				onPress={copy}
-				prominence="low"
+				prominence="standard"
 				size="small"
 			/>
 			<VisuallyHidden>

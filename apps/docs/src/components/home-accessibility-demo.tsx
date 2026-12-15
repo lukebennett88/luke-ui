@@ -1,108 +1,40 @@
-import { Box } from '@luke-ui/react/box';
-import { Button } from '@luke-ui/react/button';
-import { CheckboxField } from '@luke-ui/react/checkbox-field';
-import { SwitchField } from '@luke-ui/react/switch-field';
+import { Cluster } from '@luke-ui/react/cluster';
+import { Icon } from '@luke-ui/react/icon';
+import { Kbd } from '@luke-ui/react/kbd';
+import { RadioField, RadioGroup } from '@luke-ui/react/radio-group';
+import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
-import { useEffect, useRef, useState } from 'react';
-import type { ReactNode, RefObject } from 'react';
 import * as styles from './home-facts.css.js';
 
-/**
- * Real controls, each beside the name, role, and state its rendered markup gives assistive
- * technology. The readouts come from the DOM and follow every change, so they cannot drift from
- * what the controls expose.
- */
 export function HomeAccessibilityDemo() {
 	return (
-		<div className={styles.announcements}>
-			<Row>
-				<SwitchField defaultSelected label="Email alerts" />
-			</Row>
-			<Row>
-				<CheckboxField label="Show hidden files" />
-			</Row>
-			<Row>
-				<Button prominence="high">Save changes</Button>
-			</Row>
-		</div>
+		<Stack gap="space.24">
+			<RadioGroup defaultValue="weekly" label="Email digest">
+				<RadioField label="Daily" value="daily" />
+				<RadioField label="Weekly" value="weekly" />
+				<RadioField label="Never" value="never" />
+			</RadioGroup>
+			<Cluster className={styles.hints} gap="space.16">
+				<Cluster alignItems="center" gap="space.8">
+					<Kbd>Tab</Kbd>
+					<Text color="secondary" typography="label">
+						Focus the group
+					</Text>
+				</Cluster>
+				<Cluster alignItems="center" gap="space.8">
+					<Cluster className={styles.arrowKeys} gap="space.4">
+						<Kbd>
+							<Icon name="arrowUp" size="xsmall" title="Up arrow" />
+						</Kbd>
+						<Kbd>
+							<Icon name="arrowDown" size="xsmall" title="Down arrow" />
+						</Kbd>
+					</Cluster>
+					<Text color="secondary" typography="label">
+						Change the selection
+					</Text>
+				</Cluster>
+			</Cluster>
+		</Stack>
 	);
-}
-
-function Row({ children }: { children: ReactNode }) {
-	const controlRef = useRef<HTMLDivElement>(null);
-	const announcement = useAnnouncement(controlRef);
-
-	return (
-		<div className={styles.announcementRow}>
-			<Box display="flex" minInlineSize="0" ref={controlRef}>
-				{children}
-			</Box>
-			{/* Already announced by the control itself, so hidden from assistive technology. */}
-			<Text aria-hidden className={styles.announcement} typography="label">
-				{announcement ?? ' '}
-			</Text>
-		</div>
-	);
-}
-
-/** Reads the focusable control inside `ref` and re-reads it whenever its markup changes. */
-function useAnnouncement(ref: RefObject<HTMLElement | null>) {
-	const [announcement, setAnnouncement] = useState<string | null>(null);
-
-	useEffect(() => {
-		const root = ref.current;
-		if (!root) return;
-		const update = () => {
-			const control = root.querySelector<HTMLElement>('input, button');
-			setAnnouncement(control ? describe(control) : null);
-		};
-		update();
-		const observer = new MutationObserver(update);
-		observer.observe(root, { attributes: true, characterData: true, subtree: true });
-		// A checked input changes a property, not an attribute, so listen for the change too.
-		root.addEventListener('change', update);
-		return () => {
-			observer.disconnect();
-			root.removeEventListener('change', update);
-		};
-	}, [ref]);
-
-	return announcement;
-}
-
-/** Name, role, and state, in the order a screen reader usually speaks them. */
-function describe(control: HTMLElement): string {
-	const role = control.getAttribute('role') ?? implicitRole(control);
-	const parts = [`“${accessibleName(control)}”`, role];
-	if (control instanceof HTMLInputElement && role === 'switch') {
-		parts.push(control.checked ? 'on' : 'off');
-	}
-	if (control instanceof HTMLInputElement && role === 'checkbox') {
-		parts.push(control.checked ? 'checked' : 'not checked');
-	}
-	if (control.matches(':disabled, [aria-disabled="true"]')) parts.push('dimmed');
-	return parts.join(', ');
-}
-
-function implicitRole(control: HTMLElement): string {
-	if (control instanceof HTMLButtonElement) return 'button';
-	if (control instanceof HTMLInputElement) return control.type;
-	return control.tagName.toLowerCase();
-}
-
-function accessibleName(control: HTMLElement): string {
-	const labelledBy = control.getAttribute('aria-labelledby');
-	if (labelledBy) {
-		return labelledBy
-			.split(' ')
-			.map((id) => control.ownerDocument.getElementById(id)?.textContent?.trim() ?? '')
-			.join(' ')
-			.trim();
-	}
-	const label = control.getAttribute('aria-label');
-	if (label) return label;
-	if (control instanceof HTMLInputElement && control.labels?.[0]) {
-		return control.labels[0].textContent?.trim() ?? '';
-	}
-	return control.textContent?.trim() ?? '';
 }

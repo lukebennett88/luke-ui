@@ -1,7 +1,5 @@
 import { Box } from '@luke-ui/react/box';
-import { Cluster } from '@luke-ui/react/cluster';
 import { IconButton } from '@luke-ui/react/icon-button';
-import { cx } from '@luke-ui/react/utils';
 import { Dialog, DialogTrigger } from 'react-aria-components/Dialog';
 import { Popover } from 'react-aria-components/Popover';
 import { MoonIcon, SunIcon } from '../components/docs-icons.js';
@@ -13,11 +11,6 @@ import {
 	useIsHydrated,
 } from './theme-controls.js';
 
-/**
- * The header's appearance control: a button that shows the current theme and colour mode and opens
- * a popover to change either. Both mode glyphs are in the markup, so CSS can pick one before
- * hydration.
- */
 export function AppearancePopover({ className }: { className?: string }) {
 	const { resolvedColorMode, themeIdentity } = useDocsTheme();
 	const isHydrated = useIsHydrated();
@@ -30,15 +23,12 @@ export function AppearancePopover({ className }: { className?: string }) {
 		<DialogTrigger>
 			<IconButton
 				aria-label={label}
-				className={cx(styles.trigger, className)}
+				className={className}
 				icon={
-					<Cluster elementType="span" flexWrap="nowrap" gap="space.4">
-						<span className={styles.swatch} />
-						<span className={styles.modeIcons}>
-							<SunIcon className={styles.sunIcon} size="xsmall" />
-							<MoonIcon className={styles.moonIcon} size="xsmall" />
-						</span>
-					</Cluster>
+					<span className={styles.modeIcons}>
+						<SunIcon className={styles.sunIcon} />
+						<MoonIcon className={styles.moonIcon} />
+					</span>
 				}
 				prominence="low"
 				size="medium"
