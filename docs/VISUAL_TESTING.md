@@ -84,6 +84,12 @@ automatically when every capture matches, including when the pull request change
 infrastructure. Screenshot differences need approval. A new commit, a re-run, or a replaced baseline
 resets the check, so approval never carries over. Re-run the comparison to record a new result.
 
+`Visual review sweep` fails a recorded result with "Baseline is out of date" when `main`'s baseline
+moves after the comparison ran, so a pass always describes the current baseline. An idle pull
+request goes stale this way, and its author brings the branch up to date to get a fresh comparison.
+Renovate does this itself: it rebases a branch that falls behind `main`, and the new head SHA reruns
+`Visual regression`. See [Renovate](DEPENDENCIES.md#renovate).
+
 Branch protection requires `visual-regression` and `visual-review`, with the visual review App as
 the source of `visual-review`, and requires branches to be up to date.
 
