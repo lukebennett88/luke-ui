@@ -64,7 +64,7 @@ type InlinePropertySnapshot = {
 	priority: '' | 'important';
 };
 
-type ExitStyleLock = {
+type InlineStyleLock = {
 	element: HTMLElement;
 	properties: Array<InlinePropertySnapshot>;
 };
@@ -72,6 +72,15 @@ type ExitStyleLock = {
 function animationTarget(animation: Animation): Element | null {
 	const effect = animation.effect;
 	return effect && 'target' in effect ? (effect.target as Element | null) : null;
+}
+
+/**
+ * Whether `animation` follows a scroll or view timeline instead of the document clock. Its progress
+ * is the scroll position, so a capture must leave it alone: `finish()` jumps it to the end of its
+ * scroll range, and a zero `animation-duration` collapses its range to the end state.
+ */
+function isScrollDriven(animation: Animation): boolean {
+	return animation.timeline !== null && !(animation.timeline instanceof DocumentTimeline);
 }
 
 function readInlineProperty(element: HTMLElement, property: string): InlinePropertySnapshot {
@@ -111,12 +120,15 @@ function lockInlineProperty(
  * Exit animations are paused instead of finished so finishing them cannot unmount an
  * overlay before the screenshot. Only animations that were running when paused are returned
  * for resume — already-paused exit animations stay paused after restore.
+ *
+ * Scroll-driven animations are skipped. They already show the current scroll position.
  */
 function finishInFlightMotion(root: Document | Element = document): Array<Animation> {
 	const pausedByFreeze: Array<Animation> = [];
 	if (typeof root.getAnimations !== 'function') return pausedByFreeze;
 
 	for (const animation of root.getAnimations({ subtree: true })) {
+		if (isScrollDriven(animation)) continue;
 		const target = animationTarget(animation);
 		if (target instanceof Element && target.closest('[data-exiting]')) {
 			if (animation.playState !== 'running') continue;
@@ -145,8 +157,8 @@ function finishInFlightMotion(root: Document | Element = document): Array<Animat
  * Lock each exiting element's transition and CSSTransition end values so reduced-motion and
  * freeze styles cannot cancel those animations. Original inline values are restored after.
  */
-function lockExitingCssTransitions(root: Document | Element = document): Array<ExitStyleLock> {
-	const locks: Array<ExitStyleLock> = [];
+function lockExitingCssTransitions(root: Document | Element = document): Array<InlineStyleLock> {
+	const locks: Array<InlineStyleLock> = [];
 	if (typeof root.getAnimations !== 'function') return locks;
 
 	const byElement = new Map<HTMLElement, Array<Animation>>();
@@ -186,7 +198,36 @@ function lockExitingCssTransitions(root: Document | Element = document): Array<E
 	return locks;
 }
 
-function clearExitStyleLocks(locks: Array<ExitStyleLock>) {
+/**
+ * Keep the timing of scroll-driven animations, such as ScrollFade's edge fades, out of the freeze
+ * style. Its `animation-duration: 0s` would put each animation in its after phase at any scroll
+ * position. An inline `!important` declaration outranks the stylesheet one.
+ */
+function lockScrollDrivenAnimationTiming(
+	root: Document | Element = document,
+): Array<InlineStyleLock> {
+	const locks: Array<InlineStyleLock> = [];
+	if (typeof root.getAnimations !== 'function') return locks;
+
+	const elements = new Set<HTMLElement>();
+	for (const animation of root.getAnimations({ subtree: true })) {
+		if (!isScrollDriven(animation)) continue;
+		const target = animationTarget(animation);
+		if (target instanceof HTMLElement) elements.add(target);
+	}
+
+	for (const element of elements) {
+		const recorded = new Map<string, InlinePropertySnapshot>();
+		const computed = getComputedStyle(element);
+		for (const property of ['animation-delay', 'animation-duration']) {
+			lockInlineProperty(element, property, computed.getPropertyValue(property), recorded);
+		}
+		locks.push({ element, properties: [...recorded.values()] });
+	}
+	return locks;
+}
+
+function clearInlineStyleLocks(locks: Array<InlineStyleLock>) {
 	for (const { element, properties } of locks) {
 		for (const snapshot of properties) {
 			if (snapshot.present) {
@@ -223,7 +264,7 @@ async function freezeMotionForCapture(): Promise<() => Promise<void>> {
 		}
 	};
 
-	let exitStyleLocks: Array<ExitStyleLock> = [];
+	let inlineStyleLocks: Array<InlineStyleLock> = [];
 	let previousReducedMotion: string | undefined;
 	let reducedMotionChanged = false;
 	let freezeMotion: HTMLStyleElement | undefined;
@@ -235,8 +276,8 @@ async function freezeMotionForCapture(): Promise<() => Promise<void>> {
 			await setEmulatedMediaFeature('prefers-reduced-motion', previousReducedMotion);
 			reducedMotionChanged = false;
 		}
-		clearExitStyleLocks(exitStyleLocks);
-		exitStyleLocks = [];
+		clearInlineStyleLocks(inlineStyleLocks);
+		inlineStyleLocks = [];
 		for (const animation of pausedByFreeze) {
 			try {
 				if (animation.playState === 'paused') animation.play();
@@ -249,7 +290,7 @@ async function freezeMotionForCapture(): Promise<() => Promise<void>> {
 	try {
 		collectPausedByFreeze(finishInFlightMotion());
 		// Lock before reduced-motion: recipes' `transition: none` would cancel paused CSS exits.
-		exitStyleLocks = lockExitingCssTransitions();
+		inlineStyleLocks = [...lockExitingCssTransitions(), ...lockScrollDrivenAnimationTiming()];
 
 		previousReducedMotion = peekEmulatedMediaFeatures()['prefers-reduced-motion'];
 		// Mark before await so a CDP failure after the merge still restores.
