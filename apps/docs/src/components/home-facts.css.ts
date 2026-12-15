@@ -27,23 +27,56 @@ export const heading = style({
 	},
 });
 
-export const hints = style({
+// Hairlines between the accessibility rows, not around them.
+export const area = style({
 	'@layer': {
 		components: {
-			borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-			paddingBlockStart: vars.space['16'],
+			paddingBlock: vars.space['16'],
+			selectors: {
+				'&:first-child': { paddingBlockStart: 0 },
+				'&:last-child': { paddingBlockEnd: 0 },
+				'& + &': {
+					borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
+				},
+			},
 		},
 	},
 });
 
-export const arrowKeys = style({});
-
-globalStyle(`[role="radiogroup"]:has(:focus-visible) + ${hints} ${arrowKeys} kbd`, {
+export const areaIcon = style({
 	'@layer': {
 		components: {
-			backgroundColor: vars.color.background.accent.subtle,
-			borderColor: vars.color.border.accent.strong,
-			color: vars.color.foreground.accent.rest,
+			color: vars.color.foreground.secondary,
+		},
+	},
+});
+
+// A long token such as `prefers-reduced-motion` breaks rather than widening the row at 200% text.
+export const areaDetail = style({
+	'@layer': {
+		components: {
+			display: 'flex',
+			maxInlineSize: '100%',
+			minInlineSize: 0,
+			overflowWrap: 'anywhere',
+		},
+	},
+});
+
+// A control-shaped sample wearing the theme's focus ring, as the keyboard row's detail. Its fill
+// and border come from Box, so the surface stays managed.
+export const focusSample = style({
+	'@layer': {
+		components: {
+			blockSize: vars.space['24'],
+			inlineSize: vars.space['40'],
+			outline: `2px solid ${vars.color.focus}`,
+			outlineOffset: '2px',
+			'@media': {
+				'(forced-colors: active)': {
+					outlineColor: 'Highlight',
+				},
+			},
 		},
 	},
 });

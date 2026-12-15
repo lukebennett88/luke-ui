@@ -11,7 +11,7 @@ import type { HomeFactId } from '../lib/home-content.js';
 import NotificationSettings from '../samples/home/notification-settings.js';
 import { CodeBlock } from './code-block/code-block.js';
 import { DocsLink } from './docs-link.js';
-import { HomeAccessibilityDemo } from './home-accessibility-demo.js';
+import { HomeAccessibilityOverview } from './home-accessibility-overview.js';
 import { HOME_COLUMNS } from './home-columns.js';
 import * as styles from './home-facts.css.js';
 
@@ -33,7 +33,7 @@ const highlightedSamples = {
 const demonstrations: Record<HomeFactId, () => ReactNode> = {
 	accessibility: () => (
 		<Panel>
-			<HomeAccessibilityDemo />
+			<HomeAccessibilityOverview />
 		</Panel>
 	),
 	developerExperience: () => (

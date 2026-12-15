@@ -35,11 +35,46 @@ interface HomeFact {
 	title: string;
 }
 
+export type HomeAccessibilityAreaId = 'contrast' | 'keyboard' | 'preferences' | 'screenReaders';
+
+interface HomeAccessibilityArea {
+	description: string;
+	id: HomeAccessibilityAreaId;
+	title: string;
+}
+
+/** The accessibility work the Accessibility fact lists, one plain sentence each. */
+export const HOME_ACCESSIBILITY_AREAS: ReadonlyArray<HomeAccessibilityArea> = [
+	{
+		description: 'Every control works from the keyboard and shows one visible focus ring.',
+		id: 'keyboard',
+		title: 'Keyboard and focus',
+	},
+	{
+		description:
+			'Controls expose their role, name, and state, and fields tie descriptions and errors to the control.',
+		id: 'screenReaders',
+		title: 'Screen readers',
+	},
+	{
+		description:
+			'Themes fail to compile when text falls below 4.5:1 contrast or focus rings below 3:1.',
+		id: 'contrast',
+		title: 'Colour contrast',
+	},
+	{
+		description:
+			'Components drop movement under reduced motion and switch to system colours in forced colours mode.',
+		id: 'preferences',
+		title: 'Motion and preferences',
+	},
+];
+
 /** The four facts the homepage shows, each beside a demonstration, in reading order. */
 export const HOME_FACTS: ReadonlyArray<HomeFact> = [
 	{
 		description:
-			'A radio group is one stop in the tab order. Use the arrow keys to move focus and change the selection.',
+			'Luke UI builds on React Aria Components, which handle keyboard interaction, focus, and assistive technology support. Luke UI adds the component APIs, styling, focus rings, and the contrast checks every theme must pass.',
 		id: 'accessibility',
 		title: 'Accessibility',
 	},
@@ -110,6 +145,11 @@ export function homeMarkdown(): string {
 	const lines = [`# ${HOME_TITLE}`, '', HOME_INTRO, '', '```sh', INSTALL_COMMAND, '```', ''];
 	for (const fact of HOME_FACTS) {
 		lines.push(`## ${fact.title}`, '', fact.description, '');
+		if (fact.id === 'accessibility') {
+			for (const area of HOME_ACCESSIBILITY_AREAS)
+				lines.push(`- ${area.title}: ${area.description}`);
+			lines.push('');
+		}
 		if (fact.link) lines.push(`[${fact.link.label}](${fact.link.href})`, '');
 	}
 	lines.push(`## ${HOME_SECTIONS_TITLE}`, '', HOME_SECTIONS_INTRO, '');
