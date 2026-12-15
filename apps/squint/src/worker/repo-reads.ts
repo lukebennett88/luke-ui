@@ -30,7 +30,11 @@ export const restCheckRunSchema = z.object({
 export type RestCheckRun = z.infer<typeof restCheckRunSchema>;
 
 const checkRunsSchema = z.object({ check_runs: z.array(restCheckRunSchema) });
-const pullSchema = z.object({ head: z.object({ sha: shaSchema }), state: z.string() });
+const pullSchema = z.object({
+	head: z.object({ sha: shaSchema }),
+	state: z.string(),
+	title: z.string().optional(),
+});
 
 const workflowRunSchema = z.object({
 	conclusion: z.string().nullable(),
@@ -47,7 +51,7 @@ export type WorkflowRun = z.infer<typeof workflowRunSchema>;
 
 const workflowRunsSchema = z.object({ workflow_runs: z.array(workflowRunSchema) });
 
-/** The pull request's head commit and state, or `undefined` when there is no such pull request. */
+/** The pull request's head commit, state and title, if the pull request exists. */
 export async function fetchPull(
 	context: Context,
 	number: number,

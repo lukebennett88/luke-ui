@@ -29,5 +29,6 @@ async function readReview(context: Context, number: number): Promise<PullReviewR
 	return {
 		headSha: pull.head.sha,
 		review: run ? reviewFromCheckRun(snapshot(context, run)) : null,
+		title: pull.title,
 	};
 }

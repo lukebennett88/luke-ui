@@ -1,5 +1,5 @@
 import { breakpoints } from '@luke-ui/react/theme';
-import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { RefObject } from 'react';
 
 /** Below this width the review is the phone layout: sheets and full-bleed captures. */
@@ -9,7 +9,7 @@ export function useIsCompact(): boolean {
 
 /** Below this width Contents opens as a drawer over the captures instead of narrowing them. */
 export function useIsDrawer(): boolean {
-	return useSyncExternalStore(subscribeToRoot, () => readRootInlineSize() < breakpoints.bp1280);
+	return useSyncExternalStore(subscribeToRoot, () => readRootInlineSize() < breakpoints.bp1024);
 }
 
 /**
@@ -42,38 +42,6 @@ function subscribeToRoot(listener: () => void) {
 		rootObserver?.disconnect();
 		rootInlineSize = undefined;
 	};
-}
-
-export function useViewportHeight(): number {
-	return useSyncExternalStore(
-		(listener) => {
-			window.addEventListener('resize', listener);
-			return () => window.removeEventListener('resize', listener);
-		},
-		() => window.innerHeight,
-	);
-}
-
-/** An element's content-box width, kept current. */
-export function useContentWidth(ref: RefObject<HTMLElement | null>): number {
-	const [width, setWidth] = useState(0);
-	useLayoutEffect(() => {
-		const element = ref.current;
-		if (!element) return;
-		function measure(target: HTMLElement) {
-			const style = getComputedStyle(target);
-			setWidth(
-				target.clientWidth -
-					Number.parseFloat(style.paddingInlineStart) -
-					Number.parseFloat(style.paddingInlineEnd),
-			);
-		}
-		measure(element);
-		const observer = new ResizeObserver(() => measure(element));
-		observer.observe(element);
-		return () => observer.disconnect();
-	}, [ref]);
-	return width;
 }
 
 /** True once the element comes within a screen of the viewport, and true from then on. */

@@ -1,10 +1,10 @@
 import type { Capture, CaptureStatus } from '../report/schema.js';
 
 const SPLIT_PATTERN = /^\d{1,3}$/;
+const REGION_PATTERN = /^[1-9]\d{0,5}$/;
 
-/** One image at a time, or Compare: the actual image over the expected one, split by a divider. */
-const LAYOUTS = ['single', 'compare'] as const;
-export type Layout = (typeof LAYOUTS)[number];
+/** Side-by-side comparison, a single image, or a wipe with a movable divider. */
+export type Layout = 'split' | 'single' | 'compare';
 
 /**
  * `fit` fits an image to the available width without scaling it up. `screen` fits the whole image
@@ -17,15 +17,26 @@ const FIXED_ZOOMS = ['0.5', '1', '2', '4'] as const;
 export const STATUS_FILTERS = ['all', 'changed', 'added', 'removed'] as const;
 export type StatusFilter = (typeof STATUS_FILTERS)[number];
 
+export const DEFAULT_CAPTURE_VIEW = {
+	activeRegion: 0,
+	highlight: false,
+	layout: 'split',
+	mode: 'region',
+	split: 50,
+	zoom: 'fit',
+} as const;
+
 /** Review state kept in the query string, so every view is a link. */
 export type ReviewParams = {
+	activeRegion: number;
 	/** The capture in view. */
 	capture: string | undefined;
 	/** Whether to highlight where the images differ. */
 	highlight: boolean;
-	/** Whether examples with every theme viewed are left out. */
+	/** Whether viewed captures are left out of the overview. */
 	hideViewed: boolean;
 	layout: Layout;
+	mode: 'region' | 'full';
 	split: number;
 	query: string;
 	status: StatusFilter;
@@ -43,18 +54,28 @@ export function parseReviewParams(search: string): ReviewParams {
 	const pane = params.get('pane');
 	const isDiff = view === 'diff' || pane === 'diff';
 	const isExpected = !isDiff && (view === 'expected' || pane === 'expected');
+	const isActual = view === 'actual' || view === 'single' || pane === 'actual';
+	const isCompare = isExpected || view === 'compare' || view === 'side' || view === 'overlay';
 	const splitParam = params.get('split');
+	const regionParam = params.get('region');
 	const hasSplit =
 		splitParam !== null && SPLIT_PATTERN.test(splitParam) && Number(splitParam) <= 100;
 	const defaultSplit = isExpected ? 100 : 50;
+	let layout: Layout = 'split';
+	if (isDiff || isActual) layout = 'single';
+	else if (isCompare) layout = 'compare';
 	return {
+		activeRegion:
+			regionParam !== null && REGION_PATTERN.test(regionParam) ? Number(regionParam) - 1 : 0,
 		capture: params.get('capture') ?? undefined,
 		hideViewed: params.get('hide') === 'viewed',
-		highlight: isDiff || params.get('highlight') !== 'off',
-		layout:
-			!isDiff && (isExpected || view === 'compare' || view === 'side' || view === 'overlay')
-				? 'compare'
-				: 'single',
+		highlight: isDiff || params.get('highlight') === 'on',
+		layout,
+		mode:
+			params.get('mode') === 'full' ||
+			(params.get('mode') !== 'region' && (isDiff || isCompare || isActual))
+				? 'full'
+				: 'region',
 		split: hasSplit ? Number(splitParam) : defaultSplit,
 		query: params.get('q') ?? '',
 		status: oneOf(STATUS_FILTERS, params.get('status'), 'all'),
@@ -63,18 +84,27 @@ export function parseReviewParams(search: string): ReviewParams {
 }
 
 /** The query string values for a review state, leaving out each default. */
-export function reviewParamValues(
-	params: Omit<ReviewParams, 'capture'>,
-): Record<string, string | undefined> {
+export function reviewParamValues(params: ReviewParams): Record<string, string | undefined> {
+	const capture = params.capture;
 	return {
+		capture,
 		hide: params.hideViewed ? 'viewed' : undefined,
-		highlight: params.highlight ? undefined : 'off',
+		highlight: capture && params.highlight ? 'on' : undefined,
+		mode:
+			capture && (params.layout !== 'split' || params.mode === 'full') ? params.mode : undefined,
 		pane: undefined,
-		split: params.layout === 'compare' && params.split !== 50 ? String(params.split) : undefined,
 		q: params.query || undefined,
+		region:
+			capture && params.mode === 'region' && params.activeRegion > 0
+				? String(params.activeRegion + 1)
+				: undefined,
+		split:
+			capture && params.layout === 'compare' && params.split !== 50
+				? String(params.split)
+				: undefined,
 		status: params.status === 'all' ? undefined : params.status,
-		view: params.layout === 'single' ? undefined : params.layout,
-		zoom: params.zoom === 'fit' ? undefined : params.zoom,
+		view: capture && params.layout !== 'split' ? params.layout : undefined,
+		zoom: capture && params.zoom !== 'fit' ? params.zoom : undefined,
 	};
 }
 

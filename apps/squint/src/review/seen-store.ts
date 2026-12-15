@@ -5,7 +5,7 @@ import type { Capture } from '../report/schema.js';
 /** `changed` means the reviewer viewed the capture, and its images have changed since. */
 export type SeenState = 'changed' | 'seen' | 'unseen';
 
-/** Capture id to the fingerprint the reviewer viewed. */
+/** Capture id to a fingerprint, with a prefix when the capture was flagged. */
 type SeenRecord = Readonly<Record<string, string>>;
 
 /** Capture id to a stored fingerprint, or `undefined` for a capture with none. */
@@ -17,6 +17,7 @@ export type SeenEntries = Readonly<Record<string, string | undefined>>;
  * that mark different captures write different entries, so neither overwrites the other.
  */
 const KEY_PREFIX = `visual-review:seen:${repository}:`;
+const FLAG_PREFIX = 'flag:';
 const EMPTY: SeenRecord = {};
 const listeners = new Set<() => void>();
 /** The record last read from storage. Every read returns it until storage changes. */
@@ -32,7 +33,9 @@ let isStale = true;
  * whose images change in a later commit reads as `changed` rather than `seen`.
  */
 export function useSeen(): {
+	isFlagged: (capture: Capture) => boolean;
 	restoreSeen: (entries: SeenEntries) => boolean;
+	setFlagged: (capture: Capture, isFlagged: boolean) => boolean;
 	setSeen: (capture: Capture, isSeen: boolean) => boolean;
 	stateOf: (capture: Capture) => SeenState;
 	storedFor: (captures: ReadonlyArray<Capture>) => SeenEntries;
@@ -40,7 +43,13 @@ export function useSeen(): {
 	const record = useSyncExternalStore(subscribe, readSeen);
 	return useMemo(
 		() => ({
+			isFlagged: (capture: Capture) =>
+				Boolean(capture.fingerprint && record[capture.id] === flaggedFingerprint(capture)),
 			restoreSeen: writeEntries,
+			setFlagged: (capture: Capture, isFlagged: boolean) =>
+				capture.fingerprint
+					? writeEntries({ [capture.id]: isFlagged ? flaggedFingerprint(capture) : undefined })
+					: false,
 			setSeen,
 			stateOf: (capture: Capture) => seenState(record, capture),
 			storedFor: (captures: ReadonlyArray<Capture>) =>
@@ -53,8 +62,13 @@ export function useSeen(): {
 /** What a capture's stored fingerprint says about it. */
 function seenState(record: SeenRecord, capture: Capture): SeenState {
 	const stored = record[capture.id];
-	if (stored === undefined || !capture.fingerprint) return 'unseen';
+	if (stored === undefined || !capture.fingerprint || stored.startsWith(FLAG_PREFIX))
+		return 'unseen';
 	return stored === capture.fingerprint ? 'seen' : 'changed';
+}
+
+function flaggedFingerprint(capture: Capture) {
+	return `${FLAG_PREFIX}${capture.fingerprint ?? ''}`;
 }
 
 function setSeen(capture: Capture, isSeen: boolean): boolean {

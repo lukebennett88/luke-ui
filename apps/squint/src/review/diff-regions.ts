@@ -17,7 +17,10 @@ const cache = new Map<string, Promise<DiffRegions | undefined>>();
 export function loadDiffRegions(diffUrl: string): Promise<DiffRegions | undefined> {
 	const cached = cache.get(diffUrl);
 	if (cached) return cached;
-	const result = readDiffRegions(diffUrl).catch(() => undefined);
+	const result = readDiffRegions(diffUrl).catch(() => {
+		cache.delete(diffUrl);
+		return undefined;
+	});
 	cache.set(diffUrl, result);
 	return result;
 }

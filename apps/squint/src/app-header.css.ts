@@ -10,7 +10,7 @@ export const header = style([
 	},
 ]);
 
-export const reviewWordmark = style({
+export const reportTitle = style({
 	'@container': { [PHONE]: { display: 'none' } },
 });
 

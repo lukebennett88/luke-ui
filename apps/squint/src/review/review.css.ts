@@ -1,34 +1,20 @@
 import { breakpoints, vars } from '@luke-ui/react/theme';
-import { createVar, keyframes, style } from '@vanilla-extract/css';
+import { keyframes, style } from '@vanilla-extract/css';
 import { appVars } from '../styles/app-tokens.css.js';
-import {
-	MAIN_PADDING,
-	MAIN_RADIUS,
-	noTransitionWhenReduced,
-	PHONE,
-	REDUCED_MOTION,
-	touchTargetSize,
-} from '../styles/style-rules.js';
+import { PHONE, REDUCED_MOTION } from '../styles/style-rules.js';
 
-/** The review reads at label size: 14px, the smallest size the app uses for anything a reviewer reads. */
+const desktop = `(inline-size >= ${breakpoints.bp1024}px)`;
+const border = `1px solid ${vars.color.border.control.rest}`;
+
 export const app = style({
+	background: vars.color.background.surface.base,
 	fontFamily: vars.font.label.fontFamily,
 	fontSize: vars.font.label.fontSize,
 	lineHeight: vars.font.label.lineHeight,
 	minBlockSize: '100dvh',
 });
 
-export const numeric = style({
-	fontVariantNumeric: 'tabular-nums',
-});
-
-/* ----------------------------------------------------------------- top bar */
-
-export const reportTitle = style({ maxInlineSize: '32ch' });
-
-export const progress = style({
-	whiteSpace: 'nowrap',
-});
+export const numeric = style({ fontVariantNumeric: 'tabular-nums' });
 
 export const status = style({
 	alignItems: 'center',
@@ -37,154 +23,315 @@ export const status = style({
 	whiteSpace: 'nowrap',
 });
 
-export const differences = style({
+export const headerActions = style({
 	alignItems: 'center',
 	display: 'flex',
+	flexShrink: 0,
 	gap: vars.space['8'],
 });
 
-/** Wide enough for `9 of 12`, so the arrows stay put as the position changes. */
-export const differencesPosition = style({
-	minInlineSize: '6ch',
-	textAlign: 'center',
+export const changeCount = style({
+	color: vars.color.foreground.secondary,
 	whiteSpace: 'nowrap',
+	'@container': { [PHONE]: { display: 'none' } },
 });
 
-/** Wide enough for `9/12`, so the phone's arrows stay put as the position changes. */
-export const differencesPositionCompact = style({
-	minInlineSize: '4ch',
-	textAlign: 'center',
+export const repository = style({
+	alignItems: 'center',
+	borderInlineStart: border,
+	color: vars.color.foreground.secondary,
+	display: 'flex',
+	fontWeight: vars.font.weight.label,
+	gap: vars.space['8'],
+	paddingInlineStart: vars.space['12'],
 	whiteSpace: 'nowrap',
+	'@container': {
+		[PHONE]: { display: 'none' },
+		'(inline-size < 360px)': { display: 'none' },
+	},
 });
 
-/** Wide enough for `Fit width`, so the zoom steps stay put as the level changes. */
-export const zoomLevel = style({
-	fontVariantNumeric: 'tabular-nums',
-	minInlineSize: '9ch',
-});
-
-/** Touch targets on phones. */
-export const touchTarget = style({
-	'@container': { [PHONE]: touchTargetSize },
-});
-
-/* ------------------------------------------------------------------ layout */
-
-const sidebarMotion = '300ms ease-in-out';
-const sidebarWidth = '300px';
-const sidebarOffset = createVar();
-
-const WIDE = `(inline-size >= ${breakpoints.bp1280}px)`;
-
-/** One column, or on wide screens with Contents, a sidebar column beside the comparisons. */
 export const layout = style({
 	display: 'grid',
 	gridTemplateColumns: 'minmax(0, 1fr)',
 	minBlockSize: `calc(100dvh - ${appVars.topBarHeight})`,
 	'@container': {
-		[WIDE]: {
+		[desktop]: {
 			selectors: {
-				'&[data-has-sidebar]': {
-					gridTemplateColumns: `${vars.space['24']} minmax(0, 1fr)`,
-					transition: `grid-template-columns ${sidebarMotion}`,
-				},
-				'&[data-has-sidebar][data-contents-open]': {
-					gridTemplateColumns: `${sidebarWidth} minmax(0, 1fr)`,
-				},
+				'&[data-contents-open]': { gridTemplateColumns: '224px minmax(0, 1fr)' },
 			},
-			...noTransitionWhenReduced,
 		},
 	},
 });
 
 export const sidebar = style({
 	alignSelf: 'start',
-	gridColumn: 1,
-	gridRow: 1,
-	inlineSize: sidebarWidth,
+	background: vars.color.background.surface.subdued,
+	blockSize: `calc(100dvh - ${appVars.topBarHeight})`,
+	borderInlineEnd: border,
+	boxSizing: 'border-box',
 	insetBlockStart: appVars.topBarHeight,
+	minInlineSize: 0,
 	position: 'sticky',
-	transition: `translate ${sidebarMotion}, opacity ${sidebarMotion}, visibility 0s`,
-	translate: '0 0',
-	vars: { [sidebarOffset]: '-100%' },
-	selectors: {
-		'&:dir(rtl)': { vars: { [sidebarOffset]: '100%' } },
-		'&[inert]': {
-			opacity: 0,
-			transition: `translate ${sidebarMotion}, opacity ${sidebarMotion}, visibility 0s 300ms`,
-			translate: `${sidebarOffset} 0`,
-			visibility: 'hidden',
-		},
-	},
-	'@media': {
-		[REDUCED_MOTION]: {
-			transition: 'opacity 100ms ease-in-out, visibility 0s',
-			selectors: {
-				'&[inert]': {
-					transition: 'opacity 100ms ease-in-out, visibility 0s 100ms',
-					translate: 'none',
-				},
-			},
-		},
-	},
 });
 
 export const main = style({
 	boxSizing: 'border-box',
-	gridColumn: 1,
-	gridRow: 1,
+	inlineSize: '100%',
 	minInlineSize: 0,
-	overflow: 'clip',
-	padding: MAIN_PADDING,
-	'@container': {
-		[PHONE]: {
-			paddingBlock: `0 ${vars.space['16']}`,
-			paddingInline: 0,
-		},
-		[WIDE]: {
-			selectors: {
-				// Only a sidebar beside it gives the comparisons a corner to round.
-				[`${layout}[data-has-sidebar] > &`]: {
-					borderEndStartRadius: MAIN_RADIUS,
-					borderStartStartRadius: MAIN_RADIUS,
-					gridColumn: 2,
-				},
-			},
-		},
-	},
+	paddingBlock: 'clamp(22px, 2vw, 32px) 64px',
+	paddingInline: 'clamp(15px, 2.75vw, 40px)',
 });
 
 export const empty = style({
 	color: vars.color.foreground.secondary,
+	display: 'grid',
+	gap: vars.space['12'],
+	justifyItems: 'center',
+	paddingBlock: vars.space['48'],
+	textAlign: 'center',
 });
 
-/* ------------------------------------------------------------------- toast */
-
-const rise = keyframes({
-	from: { opacity: 0, translate: '0 24px' },
-});
-
-/** The undo offer after marking viewed: transient, bottom centre. */
-export const toast = style({
-	animation: `${rise} 220ms cubic-bezier(0.16, 1, 0.3, 1)`,
-	background: vars.color.background.surface.raised,
-	borderRadius: vars.radius.surface,
-	boxShadow: vars.shadow.floating,
-	boxSizing: 'border-box',
-	insetBlockEnd: `calc(${vars.space['16']} + env(safe-area-inset-bottom))`,
-	insetInlineStart: '50%',
-	maxInlineSize: `calc(100vw - ${vars.space['32']})`,
-	paddingBlock: '6px',
-	paddingInline: `${vars.space['16']} 6px`,
-	position: 'fixed',
-	translate: '-50% 0',
-	zIndex: 40,
-	'@media': {
-		[REDUCED_MOTION]: { animation: 'none' },
+export const overviewLink = style({
+	alignItems: 'center',
+	color: vars.color.foreground.accent.rest,
+	display: 'inline-flex',
+	fontWeight: vars.font.weight.heading,
+	gap: vars.space['8'],
+	textDecoration: 'none',
+	selectors: {
+		'&:hover': { textDecoration: 'underline' },
 	},
 });
 
-/* --------------------------------------------------------- message pages */
+export const inspectorHeading = style({
+	alignItems: 'end',
+	display: 'flex',
+	gap: vars.space['12'],
+	justifyContent: 'space-between',
+	marginBlock: '15px 18px',
+	'@container': { [PHONE]: { alignItems: 'start', paddingBlockStart: '2px' } },
+});
+
+export const inspectorTitle = style({
+	fontSize: 'clamp(1.55rem, 2.55vw, 2.25rem)',
+	fontWeight: vars.font.weight.heading,
+	letterSpacing: '-0.035em',
+	lineHeight: 1.15,
+	margin: 0,
+	overflowWrap: 'anywhere',
+});
+
+export const inspectorGroup = style({
+	color: vars.color.foreground.secondary,
+	margin: '4px 0 0',
+});
+
+export const inspectorPager = style({
+	alignItems: 'center',
+	display: 'flex',
+	flexShrink: 0,
+	gap: vars.space['8'],
+	'@container': { [PHONE]: { gap: vars.space['4'] } },
+});
+
+export const pagerPosition = style({
+	color: vars.color.foreground.secondary,
+	fontSize: vars.font.label.fontSize,
+	fontVariantNumeric: 'tabular-nums',
+	textAlign: 'center',
+	whiteSpace: 'nowrap',
+	'@container': { [PHONE]: { fontSize: '0.75rem', minInlineSize: '40px' } },
+});
+
+export const inspectorFrame = style({
+	border,
+	borderRadius: vars.radius.surface,
+	overflow: 'hidden',
+});
+
+export const inspectorTools = style({
+	alignItems: 'center',
+	background: vars.color.background.surface.subdued,
+	borderBlockEnd: border,
+	display: 'flex',
+	flexWrap: 'wrap',
+	gap: vars.space['4'],
+	justifyContent: 'space-between',
+	padding: vars.space['8'],
+	'@container': { [PHONE]: { justifyContent: 'flex-start', padding: vars.space['4'] } },
+});
+
+export const toolsGroup = style({
+	alignItems: 'center',
+	display: 'flex',
+	flexWrap: 'wrap',
+	gap: vars.space['8'],
+	'@container': { [PHONE]: { display: 'contents' } },
+});
+
+export const segmented = style({
+	background: vars.color.background.neutral.subtle,
+	border,
+	borderRadius: vars.radius.control,
+	display: 'flex',
+	padding: '2px',
+});
+
+export const segment = style({
+	selectors: {
+		'&[aria-pressed="true"]': {
+			background: vars.color.background.accent.subtle,
+			boxShadow: `inset 0 0 0 1px ${vars.color.foreground.accent.rest}`,
+			color: vars.color.foreground.accent.rest,
+		},
+	},
+});
+
+export const inlineControls = style({
+	alignItems: 'center',
+	display: 'flex',
+	fontVariantNumeric: 'tabular-nums',
+	gap: vars.space['4'],
+	whiteSpace: 'nowrap',
+});
+
+export const regionPosition = style({
+	color: vars.color.foreground.secondary,
+	fontSize: '0.75rem',
+	minInlineSize: '7ch',
+	textAlign: 'center',
+});
+
+export const zoomControl = style({
+	fontVariantNumeric: 'tabular-nums',
+	minInlineSize: '5ch',
+});
+
+export const inspectorFooter = style({
+	alignItems: 'center',
+	display: 'flex',
+	flexWrap: 'wrap',
+	gap: vars.space['8'],
+	marginBlockStart: vars.space['12'],
+});
+
+export const inspectorActions = style({
+	alignItems: 'center',
+	display: 'flex',
+	flexWrap: 'wrap',
+	gap: vars.space['8'],
+	marginInlineStart: 'auto',
+});
+
+export const currentState = style({
+	alignItems: 'center',
+	color: vars.color.foreground.secondary,
+	display: 'inline-flex',
+	fontSize: '0.8125rem',
+	fontWeight: vars.font.weight.label,
+	gap: vars.space['8'],
+});
+
+export const captureStateMark = style({
+	alignItems: 'center',
+	blockSize: '14px',
+	border: '1px dashed currentColor',
+	borderRadius: '50%',
+	boxSizing: 'border-box',
+	color: vars.color.foreground.secondary,
+	display: 'inline-flex',
+	flexShrink: 0,
+	inlineSize: '14px',
+	justifyContent: 'center',
+	selectors: {
+		'&[data-state="unseen"]': { color: vars.color.border.control.rest },
+		'&[data-state="seen"]': { border: 'none', color: vars.color.foreground.success.rest },
+		'&[data-state="flagged"]': { border: 'none', color: vars.color.foreground.warning.rest },
+		'&[data-state="changed"]': {
+			borderStyle: 'solid',
+			color: vars.color.foreground.warning.rest,
+		},
+	},
+});
+
+export const drawerContent = style({
+	background: vars.color.background.surface.raised,
+	blockSize: '100%',
+	display: 'flex',
+	flexDirection: 'column',
+	minBlockSize: 0,
+});
+
+export const modalOverlay = style({
+	alignItems: 'center',
+	background: vars.color.background.backdrop,
+	boxSizing: 'border-box',
+	display: 'grid',
+	inset: 0,
+	justifyItems: 'center',
+	padding: vars.space['16'],
+	position: 'fixed',
+	zIndex: 60,
+});
+
+export const modal = style({
+	background: vars.color.background.surface.raised,
+	border,
+	borderRadius: vars.radius.surface,
+	boxShadow: vars.shadow.overlay,
+	boxSizing: 'border-box',
+	inlineSize: 'min(100%, 35rem)',
+	maxBlockSize: 'calc(100dvh - 32px)',
+	outline: 'none',
+	overflow: 'auto',
+	padding: vars.space['16'],
+});
+
+export const modalDialog = style({
+	display: 'grid',
+	gap: vars.space['8'],
+	outline: 'none',
+});
+
+export const modalClose = style({
+	justifySelf: 'end',
+});
+
+const rise = keyframes({ from: { opacity: 0, translate: '0 12px' } });
+
+export const toast = style({
+	animation: `${rise} 180ms cubic-bezier(0.16, 1, 0.3, 1)`,
+	background: vars.color.background.surface.raised,
+	border,
+	borderRadius: vars.radius.surface,
+	bottom: `calc(${vars.space['16']} + env(safe-area-inset-bottom))`,
+	boxShadow: vars.shadow.floating,
+	boxSizing: 'border-box',
+	insetInlineEnd: vars.space['16'],
+	maxInlineSize: `calc(100vw - ${vars.space['32']})`,
+	paddingBlock: '6px',
+	paddingInline: `${vars.space['12']} 6px`,
+	position: 'fixed',
+	zIndex: 40,
+	'@media': { [REDUCED_MOTION]: { animation: 'none' } },
+});
+
+export const reviewError = style({
+	alignItems: 'center',
+	background: vars.color.background.surface.raised,
+	border,
+	borderRadius: vars.radius.surface,
+	boxShadow: vars.shadow.floating,
+	display: 'flex',
+	gap: vars.space['8'],
+	insetBlockStart: `calc(${appVars.topBarHeight} + ${vars.space['8']})`,
+	insetInlineEnd: vars.space['16'],
+	maxInlineSize: 'calc(100vw - 32px)',
+	padding: vars.space['8'],
+	position: 'fixed',
+	zIndex: 50,
+});
 
 export const messagePanel = style({
 	borderStartStartRadius: vars.radius.surface,

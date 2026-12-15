@@ -1,380 +1,464 @@
+import { Button } from '@luke-ui/react/button';
 import { createIcon } from '@luke-ui/react/icon';
 import { cx } from '@luke-ui/react/utils';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { PointerEvent, Ref, RefObject } from 'react';
+import type { PointerEvent, ReactNode, RefObject } from 'react';
 import { Slider, SliderThumb, SliderTrack } from 'react-aria-components';
-import { imageSize, imageUrl } from '../report/schema.js';
-import type { Capture, ImageKind } from '../report/schema.js';
+import { imageUrl } from '../report/schema.js';
+import type { Capture } from '../report/schema.js';
+import {
+	captureWindow,
+	missingScreenshot,
+	regionWindow,
+	SCREENSHOT_LABELS,
+	screenshotSize,
+} from './capture-window.js';
+import type { ImageSize, ScreenshotKind } from './capture-window.js';
 import { loadDiffRegions } from './diff-regions.js';
 import type { DiffRegion } from './diff-regions.js';
+import { stepZoom } from './review-params.js';
 import type { Layout, Zoom } from './review-params.js';
-import * as styles from './section.css.js';
+import * as styles from './stage.css.js';
 
-/** Two columns of dots, as on the docs examples' resize handle. */
-const GripIcon = createIcon({
-	path: (
-		<>
-			<path d="M8 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-			<path d="M8 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-			<path d="M8 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-			<path d="M14 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-			<path d="M14 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-			<path d="M14 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
-		</>
-	),
-});
-
-const PANE_LABELS = {
-	actual: 'After',
-	diff: 'Diff',
-	expected: 'Before',
-} as const satisfies Record<ImageKind, string>;
-
-/** The space a capture can take, measured from the page. */
-export type StageMetrics = { availableWidth: number; screenHeight: number };
-
-/** How the capture in view is shown. Zoom and the stepped-to difference belong to one capture. */
 export type CaptureView = {
 	activeRegion: number | undefined;
 	highlight: boolean;
 	layout: Layout;
+	mode: 'region' | 'full';
 	split: number;
 	zoom: Zoom;
 };
 
-export type StageProps = {
-	activeRegion: number | undefined;
-	/** Set to the active difference's outline while it renders. */
-	activeRegionRef: Ref<HTMLSpanElement>;
+type ReviewImageStageProps = {
 	baseUrl: string;
 	capture: Capture;
-	isChangedSinceViewed: boolean;
-	layout: Layout;
-	metrics: StageMetrics;
-	onSplit: (split: number) => void;
-	/** Outlined regions, or `undefined` while they load or when outlines are off. */
+	onSplitChange: (split: number) => void;
+	onScaleChange?: (scale: number) => void;
 	regions: ReadonlyArray<DiffRegion> | undefined;
-	/** The element that scrolls a capture wider than the stage sideways. */
-	scrollerRef: RefObject<HTMLDivElement | null>;
-	/** Where Compare's divider sits, as a percentage from the start: Before ahead of it, After past it. */
-	split: number;
-	zoom: Zoom;
+	view: CaptureView;
 };
 
-/** After at fit width, or Before and After with a movable divider in the same viewport. */
-export function Stage(props: StageProps) {
-	const { activeRegion, activeRegionRef, baseUrl, capture, isChangedSinceViewed, metrics } = props;
-	const { onSplit, regions, scrollerRef, split, zoom } = props;
-	const [naturalSize, setNaturalSize] = useState<{ width: number; height: number }>();
-	const width = capture.width || naturalSize?.width || 400;
-	const height = capture.height || naturalSize?.height || 300;
-	const kind = capture.status === 'removed' ? 'expected' : 'actual';
-	const { availableWidth } = metrics;
-	const panStart = useRef<{ x: number; y: number } | undefined>(undefined);
-	const [isPanning, setIsPanning] = useState(false);
-	const [scrollLeft, setScrollLeft] = useState(0);
-	const isCompare = capture.status === 'changed' && props.layout === 'compare';
-
-	const scale = (() => {
-		if (zoom === 'fit') return Math.min(1, availableWidth / width);
-		if (zoom === 'screen')
-			return Math.min(1, availableWidth / width, metrics.screenHeight / height);
-		return Number(zoom);
-	})();
-	const box = { height: height * scale, scale, width: width * scale };
-	const image = {
-		activeRegion,
-		baseUrl,
-		box,
-		capture,
-		regions,
-	};
-	const label = (() => {
-		if (isCompare) return 'Before and After';
-		if (capture.status === 'removed') return 'Removed';
-		if (capture.status === 'added') return 'Added';
-		return 'After';
-	})();
-	const isScrollable = box.width > availableWidth;
-	const isPannable = isScrollable || box.height > metrics.screenHeight;
-	const visibleWidth = Math.min(box.width, availableWidth);
-	// The divider's grip starts at the middle of the part of the capture a screen can show.
-	const handleOffset = Math.max(
-		Math.min(box.height, metrics.screenHeight) / 2 - styles.HANDLE_HALF_PX,
-		0,
-	);
-	// The divider stays in the visible viewport when zoomed captures are panned.
-	let cut = scrollLeft + (visibleWidth * split) / 100;
-	if (split === 0) cut = 0;
-	else if (split === 100) cut = box.width;
-
-	useLayoutEffect(() => {
-		const scroller = scrollerRef.current;
-		setScrollLeft(scroller ? scroller.scrollLeft : 0);
-	}, [box.width, availableWidth, scrollerRef]);
-
-	function handlePanStart(event: PointerEvent<HTMLDivElement>) {
-		if (event.pointerType !== 'mouse' || event.button !== 0) return;
-		panStart.current = { x: event.clientX, y: event.clientY };
-		event.currentTarget.setPointerCapture(event.pointerId);
-		setIsPanning(true);
-	}
-
-	function handlePanMove(event: PointerEvent<HTMLDivElement>) {
-		const last = panStart.current;
-		if (!last) return;
-		panStart.current = { x: event.clientX, y: event.clientY };
-		event.currentTarget.scrollLeft -= event.clientX - last.x;
-		window.scrollBy({ top: last.y - event.clientY });
-	}
-
-	function handlePanEnd(event: PointerEvent<HTMLDivElement>) {
-		if (!panStart.current) return;
-		panStart.current = undefined;
-		if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-			event.currentTarget.releasePointerCapture(event.pointerId);
-		}
-		setIsPanning(false);
-	}
-
+export function ReviewImageStage(props: ReviewImageStageProps) {
+	const { baseUrl, capture, view } = props;
 	return (
-		<div className={styles.stage}>
-			{/* A changed capture shows After unless it says otherwise, so only the other views are named. */}
-			{label === 'After' ? null : (
-				<div aria-hidden className={styles.compareLabels} style={{ inlineSize: visibleWidth }}>
-					<span className={cx(styles.chip, styles.compareChip)}>
-						{isCompare ? 'Before' : label}
-					</span>
-					{isCompare ? <span className={cx(styles.chip, styles.compareChip)}>After</span> : null}
-				</div>
-			)}
-			{/* Mouse drag supplements the scroller's native keyboard and touch panning. */}
-			{/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
-			<div
-				aria-label={`${label} screenshot of ${capture.id}${isChangedSinceViewed ? ', changed since viewed' : ''}`}
-				className={cx(
-					styles.scroller,
-					isPannable && (isPanning ? styles.scrollerGrabbing : styles.scrollerGrab),
-				)}
-				dir="ltr"
-				onScroll={(event) => setScrollLeft(event.currentTarget.scrollLeft)}
-				onDragStart={isPannable ? (event) => event.preventDefault() : undefined}
-				onLostPointerCapture={isPannable ? handlePanEnd : undefined}
-				onPointerCancel={isPannable ? handlePanEnd : undefined}
-				onPointerDown={isPannable ? handlePanStart : undefined}
-				onPointerMove={isPannable ? handlePanMove : undefined}
-				onPointerUp={isPannable ? handlePanEnd : undefined}
-				ref={scrollerRef}
-				role="region"
-				// oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-				tabIndex={isScrollable ? 0 : undefined}
-			>
-				<div className={cx(styles.comparison, styles.compareStack)} dir="ltr">
-					{isCompare ? (
-						<CaptureImage
-							{...image}
-							className={styles.compareLayer}
-							activeRegionRef={undefined}
-							isEager
-							key="before"
-							kind="expected"
-							regions={undefined}
-						/>
-					) : null}
-					<CaptureImage
-						{...image}
-						className={styles.compareLayer}
-						activeRegionRef={activeRegionRef}
-						clipStart={isCompare ? cut : undefined}
-						key={kind}
-						kind={kind}
-						onNaturalSize={setNaturalSize}
-					/>
-				</div>
-			</div>
-			{isCompare ? (
-				<Slider
-					aria-label="Before and After divider"
-					className={styles.divider}
-					formatOptions={{ maximumFractionDigits: 0, style: 'unit', unit: 'percent' }}
-					maxValue={100}
-					minValue={0}
-					onChange={(value) => onSplit(Array.isArray(value) ? (value[0] ?? 50) : value)}
-					style={{ height: box.height, width: visibleWidth }}
-					value={split}
-				>
-					<SliderTrack className={styles.dividerTrack} dir="ltr">
-						<SliderThumb className={styles.dividerThumb}>
-							<span
-								aria-hidden
-								className={styles.dividerHandle}
-								style={{ marginBlockStart: handleOffset }}
-							>
-								<GripIcon className={styles.dividerGrip} />
-							</span>
-						</SliderThumb>
-					</SliderTrack>
-				</Slider>
-			) : null}
-		</div>
+		<Comparison key={`${imageUrl(baseUrl, capture.id, 'actual')}:${view.layout}`} {...props} />
 	);
 }
 
-/**
- * The regions where a changed capture differs, once it is near the viewport. A difference that
- * covers the whole image, such as a size change, has nothing to outline.
- */
+/** `undefined` while the diff loads. An empty array means there is no useful cropped region. */
 export function useRegions(
 	baseUrl: string,
 	capture: Capture | undefined,
 	isEnabled: boolean,
 ): ReadonlyArray<DiffRegion> | undefined {
-	const [state, setState] = useState<{ id: string; regions: ReadonlyArray<DiffRegion> }>();
+	const url = capture?.status === 'changed' ? imageUrl(baseUrl, capture.id, 'diff') : undefined;
+	const [state, setState] = useState<{ regions: ReadonlyArray<DiffRegion>; url: string }>();
 	useEffect(() => {
-		if (!capture || !isEnabled || capture.status !== 'changed') return;
+		if (!url || !isEnabled) return;
 		let isActive = true;
-		void loadDiffRegions(imageUrl(baseUrl, capture.id, 'diff')).then((diff) => {
-			if (!isActive || !diff) return;
-			const { height, regions, width } = diff;
-			const isWhole = regions.some((region) => region.width * region.height > width * height * 0.8);
-			setState({ id: capture.id, regions: isWhole ? [] : regions });
+		void loadDiffRegions(url).then((diff) => {
+			if (!isActive) return;
+			const regions =
+				diff?.regions.filter(
+					(region) => region.width * region.height <= diff.width * diff.height * 0.8,
+				) ?? [];
+			setState({ regions, url });
 		});
 		return () => {
 			isActive = false;
 		};
-	}, [baseUrl, capture, isEnabled]);
-	return state && state.id === capture?.id ? state.regions : undefined;
+	}, [isEnabled, url]);
+	if (!url) return [];
+	return state?.url === url ? state.regions : undefined;
 }
 
-type CaptureImageProps = {
-	activeRegion: number | undefined;
-	activeRegionRef: Ref<HTMLSpanElement> | undefined;
-	baseUrl: string;
-	box: { height: number; scale: number; width: number };
-	capture: Capture;
-	className?: string;
-	/** Hides the image, not the outlines drawn over it, up to this distance from the start in pixels. */
-	clipStart?: number | undefined;
-	isEager?: boolean;
-	kind: ImageKind;
-	onNaturalSize?: (size: { width: number; height: number }) => void;
-	regions: ReadonlyArray<DiffRegion> | undefined;
-};
+type ImageLoad =
+	| { status: 'loading'; attempt: number }
+	| { status: 'failed'; attempt: number }
+	| { status: 'ready'; attempt: number; size: ImageSize };
 
-function CaptureImage(props: CaptureImageProps) {
-	const { activeRegion, activeRegionRef, baseUrl, box, capture, className, clipStart, kind } =
-		props;
-	const { isEager, onNaturalSize, regions } = props;
-	// The report's size is the larger of the two images, so it is this image's own size only when
-	// they match. Otherwise the image keeps its natural size at the same scale, inside the frame.
-	const ownSize = imageSize(capture, kind);
-	const [naturalSize, setNaturalSize] = useState<{ height: number; width: number }>();
-	const drawn = ownSize ?? naturalSize;
-	const size = {
-		height: capture.height ?? 0,
-		width: capture.width ?? 0,
+const initialLoad: ImageLoad = { attempt: 0, status: 'loading' };
+
+function Comparison({
+	baseUrl,
+	capture,
+	onScaleChange,
+	onSplitChange,
+	regions,
+	view,
+}: ReviewImageStageProps) {
+	const firstCamera = useRef<HTMLDivElement>(null);
+	const secondCamera = useRef<HTMLDivElement>(null);
+	const [viewport, setViewport] = useState<ImageSize>({ height: 0, width: 0 });
+	const [loads, setLoads] = useState<Record<ScreenshotKind, ImageLoad>>({
+		actual: initialLoad,
+		expected: initialLoad,
+	});
+	const [scrollLeft, setScrollLeft] = useState(0);
+	const isWipe = capture.status === 'changed' && view.layout === 'compare';
+	const isPair = view.layout === 'split';
+	const sizes = {
+		actual: loads.actual.status === 'ready' ? loads.actual.size : undefined,
+		expected: loads.expected.status === 'ready' ? loads.expected.size : undefined,
 	};
-	// In pixels of the frame, so the cut lines up with the divider when the images differ in size.
-	const clip = clipStart === undefined ? undefined : { clipPath: `inset(0 0 0 ${clipStart}px)` };
+	const full = captureWindow(capture, sizes);
+	const activeIndex = view.activeRegion ?? 0;
+	const active = regions?.[activeIndex];
+	const crop = view.mode === 'region' && active ? regionWindow(active, full, false) : full;
+	const scale = stageScale(crop, viewport, view.zoom, crop !== full);
+	useEffect(() => {
+		if (viewport.width && viewport.height) onScaleChange?.(scale);
+	}, [onScaleChange, scale, viewport.height, viewport.width]);
+	const width = crop.width * scale;
+	const height = crop.height * scale;
+	const isScrollable = width > viewport.width || height > viewport.height;
+	const visibleWidth = Math.min(width, viewport.width);
+	const cut = (() => {
+		if (!isWipe) return undefined;
+		if (view.split === 0) return 0;
+		if (view.split === 100) return width;
+		return scrollLeft + (visibleWidth * view.split) / 100;
+	})();
+
+	useLayoutEffect(() => {
+		const camera = firstCamera.current;
+		if (!camera) return;
+		function measure(element: HTMLDivElement) {
+			const padding = getComputedStyle(element.firstElementChild as HTMLElement);
+			const measuredWidth =
+				element.clientWidth -
+				parseFloat(padding.paddingInlineStart) -
+				parseFloat(padding.paddingInlineEnd);
+			const measuredHeight =
+				element.clientHeight -
+				parseFloat(padding.paddingBlockStart) -
+				parseFloat(padding.paddingBlockEnd);
+			setViewport((last) =>
+				last.width === measuredWidth && last.height === measuredHeight
+					? last
+					: { height: measuredHeight, width: measuredWidth },
+			);
+		}
+		measure(camera);
+		const observer = new ResizeObserver(() => measure(camera));
+		observer.observe(camera);
+		return () => observer.disconnect();
+	}, []);
+
+	useLayoutEffect(() => {
+		if (view.mode === 'region') return;
+		firstCamera.current?.scrollTo(0, 0);
+		secondCamera.current?.scrollTo(0, 0);
+	}, [view.mode]);
+
+	useLayoutEffect(() => {
+		if (view.mode !== 'region') return;
+		for (const camera of [firstCamera.current, secondCamera.current]) {
+			if (!camera) continue;
+			camera.scrollTo(
+				(camera.scrollWidth - camera.clientWidth) / 2,
+				(camera.scrollHeight - camera.clientHeight) / 2,
+			);
+		}
+	}, [crop.x, crop.y, activeIndex, width, height, view.mode]);
+
+	function onScroll(source: HTMLDivElement, target: HTMLDivElement | null) {
+		if (isWipe) setScrollLeft(source.scrollLeft);
+		if (
+			target &&
+			(target.scrollLeft !== source.scrollLeft || target.scrollTop !== source.scrollTop)
+		) {
+			target.scrollTo(source.scrollLeft, source.scrollTop);
+		}
+	}
+
+	function imageProps(kind: ScreenshotKind): StageImageProps {
+		const load = loads[kind];
+		const url = imageUrl(baseUrl, capture.id, kind);
+		function update(next: ImageLoad) {
+			setLoads((current) =>
+				current[kind].attempt === load.attempt ? { ...current, [kind]: next } : current,
+			);
+		}
+		return {
+			alt: `${SCREENSHOT_LABELS[kind]} screenshot of ${capture.id}`,
+			bounds: crop,
+			clipStart: kind === 'actual' ? cut : undefined,
+			load,
+			missing: missingScreenshot(capture, kind),
+			onError: () => update({ attempt: load.attempt, status: 'failed' }),
+			onLoad: (size) => update({ attempt: load.attempt, size, status: 'ready' }),
+			onRetry: () => update({ attempt: load.attempt + 1, status: 'loading' }),
+			scale,
+			size: screenshotSize(capture, kind, sizes) ?? full,
+			url: load.attempt === 0 ? url : `${url}?retry=${load.attempt}`,
+		};
+	}
+
+	const primaryKind = capture.status === 'removed' || isPair ? 'expected' : 'actual';
+	const primary = imageProps(primaryKind);
+	const secondary = isPair ? imageProps('actual') : undefined;
+	const underneath = isWipe ? imageProps('expected') : undefined;
+	const outlines = view.highlight
+		? regions?.filter((region) => crop === full || region === active)
+		: undefined;
+	const primaryLabel = isWipe ? 'Before and After' : SCREENSHOT_LABELS[primaryKind];
+
 	return (
-		<div
-			className={cx(styles.frame, className)}
-			// Reserved before the image loads, so stepping and loading never shift the page.
-			style={{ blockSize: box.height, inlineSize: box.width }}
-		>
-			{/* Past the divider, where this image is smaller than the frame, the space reads as empty
-			    rather than showing the image underneath, so growth and shrinkage stay visible. */}
-			{clip ? <span aria-hidden className={styles.compareBlank} style={clip} /> : null}
-			<img
-				alt={`${PANE_LABELS[kind]} screenshot of ${capture.id}`}
-				className={cx(
-					styles.image,
-					clip && styles.imageOverBlank,
-					box.scale > 1 && styles.pixelated,
-				)}
-				decoding="async"
-				draggable={false}
-				height={drawn?.height}
-				loading={isEager ? 'eager' : 'lazy'}
-				onLoad={(event) => {
-					if (ownSize) return;
-					const { naturalHeight, naturalWidth } = event.currentTarget;
-					const dimensions = { height: naturalHeight, width: naturalWidth };
-					setNaturalSize(dimensions);
-					onNaturalSize?.(dimensions);
-				}}
-				src={imageUrl(baseUrl, capture.id, kind)}
-				style={{
-					...clip,
-					blockSize: drawn && drawn.height * box.scale,
-					inlineSize: drawn && drawn.width * box.scale,
-				}}
-				width={drawn?.width}
-			/>
-			{size.width > 0 && size.height > 0
-				? regions?.map((region, index) => (
-						<RegionOutline
-							box={box}
-							index={index}
-							isActive={index === activeRegion}
-							isMuted={activeRegion !== undefined && index !== activeRegion}
-							key={`${region.x}-${region.y}`}
-							ref={index === activeRegion ? activeRegionRef : undefined}
-							region={region}
-							size={size}
-						/>
-					))
-				: null}
+		<div className={cx(styles.panels, isPair && styles.paired)}>
+			<div className={styles.panel}>
+				<div className={styles.panelLabel}>{primaryLabel}</div>
+				<div className={styles.cameraShell}>
+					<Camera
+						cameraRef={firstCamera}
+						isScrollable={isScrollable}
+						label={`${primaryLabel} screenshot viewport`}
+						onScroll={(source) => onScroll(source, secondCamera.current)}
+					>
+						<div className={styles.window} style={{ blockSize: height, inlineSize: width }}>
+							{underneath ? <StageImage {...underneath} /> : null}
+							<StageImage {...primary} />
+							{!primary.missing ? (
+								<Outlines active={active} bounds={crop} regions={outlines} scale={scale} />
+							) : null}
+						</div>
+					</Camera>
+					{isWipe && primary.load.status === 'ready' && underneath?.load.status === 'ready' ? (
+						<WipeDivider onChange={onSplitChange} split={view.split} width={visibleWidth} />
+					) : null}
+					<ImageStatus {...primary} />
+					{primary.load.status === 'ready' && underneath ? <ImageStatus {...underneath} /> : null}
+				</div>
+			</div>
+			{secondary ? (
+				<div className={styles.panel}>
+					<div className={cx(styles.panelLabel, styles.afterLabel)}>After</div>
+					<div className={styles.cameraShell}>
+						<Camera
+							cameraRef={secondCamera}
+							isScrollable={isScrollable}
+							label="After screenshot viewport"
+							onScroll={(source) => onScroll(source, firstCamera.current)}
+						>
+							<div className={styles.window} style={{ blockSize: height, inlineSize: width }}>
+								<StageImage {...secondary} />
+								{!secondary.missing ? (
+									<Outlines active={active} bounds={crop} regions={outlines} scale={scale} />
+								) : null}
+							</div>
+						</Camera>
+						<ImageStatus {...secondary} />
+					</div>
+				</div>
+			) : null}
 		</div>
 	);
 }
 
-type RegionOutlineProps = {
-	box: { height: number; width: number };
-	index: number;
-	isActive: boolean;
-	isMuted: boolean;
-	ref: Ref<HTMLSpanElement> | undefined;
-	region: DiffRegion;
-	size: { height: number; width: number };
-};
+function stageScale(bounds: DiffRegion, viewport: ImageSize, zoom: Zoom, isCropped: boolean) {
+	if (zoom !== 'fit' && zoom !== 'screen') return Number(zoom);
+	const fitWidth = (viewport.width || bounds.width) / bounds.width;
+	const fitHeight = (viewport.height || bounds.height) / bounds.height;
+	if (isCropped) return Math.min(2, fitWidth, fitHeight);
+	if (zoom === 'screen') return Math.min(1, fitWidth, fitHeight);
+	return Math.min(1, fitWidth);
+}
 
-/** One difference's outline, with its number while it is the active one. */
-function RegionOutline({ box, index, isActive, isMuted, ref, region, size }: RegionOutlineProps) {
+/** Step past the rendered scale when leaving a fitted view. */
+export function nextZoomForScale(zoom: Zoom, direction: -1 | 1, scale: number): Zoom {
+	if (zoom !== 'fit' && zoom !== 'screen') return stepZoom(zoom, direction);
+	const levels = ['0.5', '1', '2', '4'] as const;
+	const candidates = direction === 1 ? levels : (['4', '2', '1', '0.5'] as const);
 	return (
-		<span
-			aria-hidden
-			className={cx(styles.region, isActive && styles.regionActive, isMuted && styles.regionMuted)}
-			ref={ref}
-			style={{
-				blockSize: `${(region.height / size.height) * 100}%`,
-				inlineSize: `${(region.width / size.width) * 100}%`,
-				insetBlockStart: `${(region.y / size.height) * 100}%`,
-				insetInlineStart: `${(region.x / size.width) * 100}%`,
-			}}
-		>
-			{isActive ? (
-				<span className={cx(styles.regionBadge, badgePlacement(region, size, box))}>
-					{index + 1}
-				</span>
-			) : null}
-		</span>
+		candidates.find((level) => (direction === 1 ? Number(level) > scale : Number(level) < scale)) ??
+		zoom
 	);
 }
 
-/** Room a difference's number needs beside its marker, in screen pixels. */
-const BADGE_ROOM = 28;
+type CameraProps = {
+	cameraRef: RefObject<HTMLDivElement | null>;
+	children: ReactNode;
+	isScrollable: boolean;
+	label: string;
+	onScroll: (element: HTMLDivElement) => void;
+};
 
-/**
- * Where the active difference's number goes: above its marker, else beside it, else inside its
- * corner, so it never falls on a neighbouring marker or outside the capture.
- */
-function badgePlacement(
-	region: DiffRegion,
-	size: { height: number; width: number },
-	box: { height: number; width: number },
-) {
-	if ((region.y / size.height) * box.height >= BADGE_ROOM) return undefined;
-	const after = ((size.width - region.x - region.width) / size.width) * box.width;
-	return after >= BADGE_ROOM ? styles.regionBadgeAfter : styles.regionBadgeInside;
+function Camera({ cameraRef, children, isScrollable, label, onScroll }: CameraProps) {
+	const pan = useRef<{ x: number; y: number } | undefined>(undefined);
+	const [isPanning, setIsPanning] = useState(false);
+
+	function startPan(event: PointerEvent<HTMLDivElement>) {
+		if (event.pointerType !== 'mouse' || event.button !== 0 || event.target === event.currentTarget)
+			return;
+		pan.current = { x: event.clientX, y: event.clientY };
+		event.currentTarget.setPointerCapture(event.pointerId);
+		setIsPanning(true);
+	}
+
+	function movePan(event: PointerEvent<HTMLDivElement>) {
+		const previous = pan.current;
+		if (!previous) return;
+		pan.current = { x: event.clientX, y: event.clientY };
+		event.currentTarget.scrollBy(previous.x - event.clientX, previous.y - event.clientY);
+		onScroll(event.currentTarget);
+	}
+
+	function endPan() {
+		pan.current = undefined;
+		setIsPanning(false);
+	}
+
+	return (
+		// Native scrolling handles keyboard and touch. Mouse drag is an additional affordance.
+		<div
+			aria-label={label}
+			className={cx(styles.camera, isScrollable && styles.pannable, isPanning && styles.panning)}
+			dir="ltr"
+			onLostPointerCapture={endPan}
+			onPointerDown={isScrollable ? startPan : undefined}
+			onPointerMove={isScrollable ? movePan : undefined}
+			onScroll={(event) => onScroll(event.currentTarget)}
+			ref={cameraRef}
+			role="region"
+			// oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+			tabIndex={isScrollable ? 0 : undefined}
+		>
+			<div className={styles.cameraContent}>{children}</div>
+		</div>
+	);
+}
+
+type StageImageProps = {
+	alt: string;
+	bounds: DiffRegion;
+	clipStart: number | undefined;
+	load: ImageLoad;
+	missing: string | undefined;
+	onError: () => void;
+	onLoad: (size: ImageSize) => void;
+	onRetry: () => void;
+	scale: number;
+	size: ImageSize;
+	url: string;
+};
+
+function StageImage({
+	alt,
+	bounds,
+	clipStart,
+	load,
+	missing,
+	onError,
+	onLoad,
+	scale,
+	size,
+	url,
+}: StageImageProps) {
+	if (missing || load.status === 'failed') return null;
+	return (
+		<div
+			className={cx(styles.imageLayer, clipStart !== undefined && styles.wipeLayer)}
+			style={clipStart === undefined ? undefined : { clipPath: `inset(0 0 0 ${clipStart}px)` }}
+		>
+			<img
+				alt={alt}
+				className={cx(styles.image, scale > 2 && styles.pixelated)}
+				decoding="async"
+				draggable={false}
+				key={url}
+				onError={onError}
+				onLoad={(event) => {
+					const { naturalHeight, naturalWidth } = event.currentTarget;
+					onLoad({ height: naturalHeight, width: naturalWidth });
+				}}
+				src={url}
+				style={{
+					blockSize: size.height * scale,
+					inlineSize: size.width * scale,
+					insetBlockStart: -bounds.y * scale,
+					insetInlineStart: -bounds.x * scale,
+					visibility: load.status === 'loading' ? 'hidden' : undefined,
+				}}
+			/>
+		</div>
+	);
+}
+
+function ImageStatus({ alt, load, missing, onRetry }: StageImageProps) {
+	if (!missing && load.status === 'ready') return null;
+	const message =
+		missing ?? (load.status === 'failed' ? 'Screenshot unavailable' : 'Loading screenshot…');
+	return (
+		<div className={styles.imageStatus}>
+			<span aria-label={missing ? undefined : `${message} (${alt})`} role="status">
+				{message}
+			</span>
+			{!missing && load.status === 'failed' ? (
+				<Button className={styles.retry} onPress={onRetry} prominence="low" size="small">
+					Retry
+				</Button>
+			) : null}
+		</div>
+	);
+}
+
+function Outlines({
+	active,
+	bounds,
+	regions,
+	scale,
+}: {
+	active: DiffRegion | undefined;
+	bounds: DiffRegion;
+	regions: ReadonlyArray<DiffRegion> | undefined;
+	scale: number;
+}) {
+	return regions?.map((region) => (
+		<span
+			aria-hidden
+			className={cx(styles.outline, region === active && styles.outlineActive)}
+			key={`${region.x}:${region.y}`}
+			style={{
+				blockSize: region.height * scale,
+				inlineSize: region.width * scale,
+				insetBlockStart: (region.y - bounds.y) * scale,
+				insetInlineStart: (region.x - bounds.x) * scale,
+			}}
+		/>
+	));
+}
+
+const GripIcon = createIcon({
+	path: <path d="M9 7v10M15 7v10" />,
+});
+
+function WipeDivider({
+	onChange,
+	split,
+	width,
+}: {
+	onChange: (split: number) => void;
+	split: number;
+	width: number;
+}) {
+	return (
+		<Slider
+			aria-label="Before and After divider"
+			className={styles.divider}
+			formatOptions={{ maximumFractionDigits: 0, style: 'unit', unit: 'percent' }}
+			maxValue={100}
+			minValue={0}
+			onChange={(value) => onChange(Array.isArray(value) ? (value[0] ?? 50) : value)}
+			style={{ inlineSize: width }}
+			value={split}
+		>
+			<SliderTrack className={styles.dividerTrack} dir="ltr">
+				<SliderThumb className={styles.dividerThumb}>
+					<span aria-hidden className={styles.dividerHandle}>
+						<GripIcon />
+					</span>
+				</SliderThumb>
+			</SliderTrack>
+		</Slider>
+	);
 }

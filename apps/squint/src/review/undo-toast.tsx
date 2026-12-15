@@ -2,7 +2,7 @@ import { Button } from '@luke-ui/react/button';
 import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
 import { Text } from '@luke-ui/react/text';
 import { useEffect, useEffectEvent } from 'react';
-import type { ReviewState } from './review-state.js';
+import type { UndoState } from './review-state.js';
 import * as styles from './review.css.js';
 
 /** How long the offer to undo a mark stays, paused while it is hovered or focused. */
@@ -14,10 +14,10 @@ type UndoToastProps = {
 	/** Whether the pointer or focus is on the toast, which holds it in place. */
 	onHeldChange: (isHeld: boolean) => void;
 	onUndo: () => void;
-	undo: NonNullable<ReviewState['undo']>;
+	undo: UndoState;
 };
 
-/** The offer to undo the last mark. It leaves on its own unless it is held, or the next mark replaces it. */
+/** The offer to undo the last review action. It leaves on its own unless it is held, or the next mark replaces it. */
 export function UndoToast({ onDismiss, onHeldChange, onUndo, undo }: UndoToastProps) {
 	const dismiss = useEffectEvent(onDismiss);
 

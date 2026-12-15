@@ -33,6 +33,22 @@ export const statusLine = style({
 	margin: 0,
 });
 
+export const flagButton = style({
+	inlineSize: '100%',
+	justifyContent: 'flex-start',
+	overflowWrap: 'anywhere',
+	textAlign: 'start',
+});
+
+export const flagLabel = style({
+	minInlineSize: 0,
+	overflow: 'hidden',
+	textOverflow: 'ellipsis',
+	whiteSpace: 'nowrap',
+});
+
+export const controlsForm = style({});
+
 export const announcement = style([
 	statusLine,
 	{ selectors: { '&:empty': { position: 'absolute' } } },
@@ -44,11 +60,7 @@ export const note = style({
 });
 
 export const noteLabel = style({
-	display: 'flex',
-	flexWrap: 'wrap',
 	fontWeight: vars.font.weight.label,
-	gap: vars.space['8'],
-	justifyContent: 'space-between',
 });
 
 export const noteHint = style({
@@ -114,3 +126,39 @@ export const notes = style({
 	paddingInlineStart: 0,
 	listStyle: 'none',
 });
+
+export const overviewTitle = style({
+	overflowWrap: 'anywhere',
+});
+
+export const overviewProgress = style({
+	flexShrink: 0,
+	fontVariantNumeric: 'tabular-nums',
+});
+
+export const overviewTrack = style({
+	background: vars.color.border.decorative,
+	blockSize: vars.space['4'],
+	borderRadius: vars.radius.full,
+	display: 'flex',
+	overflow: 'hidden',
+});
+
+export const overviewViewed = style({ background: vars.color.foreground.success.rest });
+
+export const overviewFlagged = style({ background: vars.color.foreground.warning.rest });
+
+globalStyle(`${panel}[data-in-dialog]`, {
+	background: 'transparent',
+	borderRadius: 0,
+	padding: 0,
+});
+
+globalStyle(`${panel}[data-in-dialog] .${notes}`, {
+	maxBlockSize: '8rem',
+	overflowY: 'auto',
+});
+
+globalStyle(`${panel}[data-in-dialog] .${controlsForm}`, { gap: vars.space['12'] });
+
+globalStyle(`${panel}[data-in-dialog] .${textArea}`, { minBlockSize: '72px' });
