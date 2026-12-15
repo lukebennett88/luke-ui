@@ -1,4 +1,5 @@
-import instrumentSansMetrics from '@capsizecss/metrics/instrumentSans';
+import bricolageGrotesqueMetrics from '@capsizecss/metrics/bricolageGrotesque';
+import publicSansMetrics from '@capsizecss/metrics/publicSans';
 import type { ThemeInput } from '../define-theme.js';
 
 /**
@@ -71,8 +72,12 @@ export const tactileTheme: ThemeInput = {
 	name: 'tactile',
 	typography: {
 		fonts: {
-			body: { family: "'Instrument Sans', system-ui, sans-serif", metrics: instrumentSansMetrics },
-			code: "'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+			body: { family: "'Public Sans', system-ui, sans-serif", metrics: publicSansMetrics },
+			code: "'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+			display: {
+				family: "'Bricolage Grotesque', system-ui, sans-serif",
+				metrics: bricolageGrotesqueMetrics,
+			},
 		},
 	},
 };

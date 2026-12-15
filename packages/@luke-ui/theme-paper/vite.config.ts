@@ -6,15 +6,14 @@ export default defineConfig(
 		fonts: {
 			css: 'src/fonts.css',
 			files: [
-				'@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2',
-				'@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-600-normal.woff2',
-				'@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2',
-				'@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2',
+				'@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
+				'@fontsource/geist-serif/files/geist-serif-latin-400-normal.woff2',
+				'@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2',
 			],
 			licenses: {
-				'OFL-IBM-Plex-Mono.txt': '@fontsource/ibm-plex-mono/LICENSE',
-				'OFL-IBM-Plex-Sans.txt': '@fontsource-variable/ibm-plex-sans/LICENSE',
-				'OFL-IBM-Plex-Serif.txt': '@fontsource/ibm-plex-serif/LICENSE',
+				'OFL-Geist-Mono.txt': '@fontsource-variable/geist-mono/LICENSE',
+				'OFL-Geist-Serif.txt': '@fontsource/geist-serif/LICENSE',
+				'OFL-Geist.txt': '@fontsource-variable/geist/LICENSE',
 			},
 		},
 		root: import.meta.url,

@@ -8,19 +8,21 @@ const { consumers, react, themes } = inject('packedConsumer');
 
 const THEME_FONT_FILES: Record<string, ReadonlyArray<string>> = {
 	'@luke-ui/theme-paper': [
-		'dist/fonts/ibm-plex-mono-latin-400-normal.woff2',
-		'dist/fonts/ibm-plex-mono-latin-600-normal.woff2',
-		'dist/fonts/ibm-plex-sans-latin-wght-normal.woff2',
-		'dist/fonts/ibm-plex-serif-latin-600-normal.woff2',
-		'dist/fonts/OFL-IBM-Plex-Mono.txt',
-		'dist/fonts/OFL-IBM-Plex-Sans.txt',
-		'dist/fonts/OFL-IBM-Plex-Serif.txt',
+		'dist/fonts/geist-latin-wght-normal.woff2',
+		'dist/fonts/geist-mono-latin-wght-normal.woff2',
+		'dist/fonts/geist-serif-latin-400-normal.woff2',
+		'dist/fonts/OFL-Geist-Mono.txt',
+		'dist/fonts/OFL-Geist-Serif.txt',
+		'dist/fonts/OFL-Geist.txt',
 	],
 	'@luke-ui/theme-tactile': [
-		'dist/fonts/instrument-sans-latin-wght-normal.woff2',
-		'dist/fonts/jetbrains-mono-latin-wght-normal.woff2',
-		'dist/fonts/OFL-Instrument-Sans.txt',
-		'dist/fonts/OFL-JetBrains-Mono.txt',
+		'dist/fonts/bricolage-grotesque-latin-opsz-normal.woff2',
+		'dist/fonts/dm-mono-latin-400-normal.woff2',
+		'dist/fonts/dm-mono-latin-500-normal.woff2',
+		'dist/fonts/public-sans-latin-wght-normal.woff2',
+		'dist/fonts/OFL-Bricolage-Grotesque.txt',
+		'dist/fonts/OFL-DM-Mono.txt',
+		'dist/fonts/OFL-Public-Sans.txt',
 	],
 };
 

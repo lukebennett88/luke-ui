@@ -1,8 +1,8 @@
 # @luke-ui/theme-paper
 
 Paper theme for [Luke UI](https://github.com/lukebennett88/luke-ui). It ships a precompiled
-stylesheet, its identity class, the `defineTheme` input it was compiled from, and the IBM Plex fonts
-it uses.
+stylesheet, its identity class, the `defineTheme` input it was compiled from, and the Geist fonts it
+uses.
 
 ## Install
 
@@ -13,7 +13,7 @@ npm install @luke-ui/theme-paper @luke-ui/react
 ## Use
 
 Import the Luke UI stylesheet, then the theme stylesheet. Import `fonts.css` to load the bundled
-fonts (IBM Plex Sans, Serif, and Mono), or load them another way.
+fonts (Geist, Geist Serif, and Geist Mono), or load them another way.
 
 ```ts
 import '@luke-ui/react/stylesheet.css';
@@ -32,7 +32,7 @@ import { themeClassName } from '@luke-ui/theme-paper';
 `@luke-ui/theme-paper/input` exports `theme`, the input the stylesheet was compiled from. Compose it
 with ordinary TypeScript and compile the result with `defineTheme` from
 `@luke-ui/react/theme/compiler`. Your compiled stylesheet replaces this package's `stylesheet.css`,
-but it still names IBM Plex Sans, Serif, and Mono, so keep importing `fonts.css`.
+but it still names Geist, Geist Serif, and Geist Mono, so keep importing `fonts.css`.
 
 ## Exports
 
@@ -45,16 +45,19 @@ but it still names IBM Plex Sans, Serif, and Mono, so keep importing `fonts.css`
 
 ## Fonts
 
-Paper sets body text in IBM Plex Sans, headings in IBM Plex Serif, and code in IBM Plex Mono.
-`fonts.css` declares each as the Latin subset, with `font-display: swap`, and only the weights Paper
-uses:
+Paper sets body text in Geist, headings in Geist Serif, and code in Geist Mono. `fonts.css` declares
+each as the Latin subset, with `font-display: swap`:
 
-| Family         | Weights                   | Source                                                                                                            |
-| -------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| IBM Plex Sans  | 100–700 (variable `wght`) | [`@fontsource-variable/ibm-plex-sans` 5.3.0](https://npmx.dev/package/@fontsource-variable/ibm-plex-sans/v/5.3.0) |
-| IBM Plex Serif | 600                       | [`@fontsource/ibm-plex-serif` 5.3.0](https://npmx.dev/package/@fontsource/ibm-plex-serif/v/5.3.0)                 |
-| IBM Plex Mono  | 400, 600                  | [`@fontsource/ibm-plex-mono` 5.3.0](https://npmx.dev/package/@fontsource/ibm-plex-mono/v/5.3.0)                   |
+| Family      | Weights                   | Source                                                                                                      |
+| ----------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Geist       | 100–900 (variable `wght`) | [`@fontsource-variable/geist` 5.3.0](https://npmx.dev/package/@fontsource-variable/geist/v/5.3.0)           |
+| Geist Serif | 400                       | [`@fontsource/geist-serif` 5.2.2](https://npmx.dev/package/@fontsource/geist-serif/v/5.2.2)                 |
+| Geist Mono  | 100–900 (variable `wght`) | [`@fontsource-variable/geist-mono` 5.3.0](https://npmx.dev/package/@fontsource-variable/geist-mono/v/5.3.0) |
 
-[IBM Plex](https://github.com/IBM/plex) is by IBM Corp. It is licensed under the SIL Open Font
-License 1.1, included as `dist/fonts/OFL-IBM-Plex-Sans.txt`, `dist/fonts/OFL-IBM-Plex-Serif.txt`,
-and `dist/fonts/OFL-IBM-Plex-Mono.txt`.
+Geist Serif has one weight and no `wght` axis, so Paper sets its heading weight to 400 and the
+browser never synthesises a bold. Its Capsize metrics come from the shipped font file, because
+`@capsizecss/metrics` has none for it. See `src/geist-serif-metrics.ts`.
+
+[Geist](https://github.com/vercel/geist-font) is by Vercel and The Geist Project Authors. It is
+licensed under the SIL Open Font License 1.1, included as `dist/fonts/OFL-Geist.txt`,
+`dist/fonts/OFL-Geist-Serif.txt`, and `dist/fonts/OFL-Geist-Mono.txt`.

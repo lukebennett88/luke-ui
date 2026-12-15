@@ -64,9 +64,9 @@ export default {
 			entry: ['src/index.ts', 'src/input.ts'],
 			// The build copies their font files by module specifier from `vite.config.ts`.
 			ignoreDependencies: [
-				'@fontsource-variable/ibm-plex-sans',
-				'@fontsource/ibm-plex-mono',
-				'@fontsource/ibm-plex-serif',
+				'@fontsource-variable/geist',
+				'@fontsource-variable/geist-mono',
+				'@fontsource/geist-serif',
 			],
 			project: ['src/**/*.ts'],
 		},
@@ -74,8 +74,9 @@ export default {
 			entry: ['src/index.ts', 'src/input.ts'],
 			// The build copies their font files by module specifier from `vite.config.ts`.
 			ignoreDependencies: [
-				'@fontsource-variable/instrument-sans',
-				'@fontsource-variable/jetbrains-mono',
+				'@fontsource-variable/bricolage-grotesque',
+				'@fontsource-variable/public-sans',
+				'@fontsource/dm-mono',
 			],
 			project: ['src/**/*.ts'],
 		},

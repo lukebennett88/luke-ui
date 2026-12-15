@@ -1,13 +1,13 @@
-import ibmPlexSansMetrics from '@capsizecss/metrics/iBMPlexSans';
-import ibmPlexSerifMetrics from '@capsizecss/metrics/iBMPlexSerif';
+import geistMetrics from '@capsizecss/metrics/geist';
 import type { ThemeInput } from '@luke-ui/react/theme/compiler';
+import { geistSerifMetrics } from './geist-serif-metrics.js';
 import { THEME_NAME } from './name.js';
 
 /**
  * Paper is a flat, hairline-bordered theme with a blue accent. It authors light status colours
- * and derives dark info, success, and warning from the same hues. Its text is IBM Plex: Sans for
- * body copy, Serif for headings, and Mono for code. Compose this input with ordinary TypeScript to
- * start from Paper.
+ * and derives dark info, success, and warning from the same hues. Its text is Geist: Sans for body
+ * copy, Serif for headings, and Mono for code. Geist Serif has a single weight, so headings are set
+ * at 400. Compose this input with ordinary TypeScript to start from Paper.
  */
 export const theme: ThemeInput = {
 	color: {
@@ -39,9 +39,11 @@ export const theme: ThemeInput = {
 	radius: { control: 4 },
 	typography: {
 		fonts: {
-			body: { family: "'IBM Plex Sans', system-ui, sans-serif", metrics: ibmPlexSansMetrics },
-			code: "'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
-			display: { family: "'IBM Plex Serif', Georgia, serif", metrics: ibmPlexSerifMetrics },
+			body: { family: "'Geist', system-ui, sans-serif", metrics: geistMetrics },
+			code: "'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+			display: { family: "'Geist Serif', Georgia, serif", metrics: geistSerifMetrics },
 		},
+		// Geist Serif has only a 400 face, so a heavier heading weight would be synthesised.
+		fontWeight: { heading: 400 },
 	},
 };

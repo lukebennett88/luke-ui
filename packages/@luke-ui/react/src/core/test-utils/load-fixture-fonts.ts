@@ -1,17 +1,19 @@
-import ibmPlexSansUrl from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
-import instrumentSansUrl from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
-import jetBrainsMonoUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
-import ibmPlexMono400Url from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
-import ibmPlexMono600Url from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2?url';
-import ibmPlexSerif600Url from '@fontsource/ibm-plex-serif/files/ibm-plex-serif-latin-600-normal.woff2?url';
+import bricolageGrotesqueUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url';
+import geistMonoUrl from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import geistUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import publicSansUrl from '@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?url';
+import dmMono400Url from '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2?url';
+import dmMono500Url from '@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2?url';
+import geistSerif400Url from '@fontsource/geist-serif/files/geist-serif-latin-400-normal.woff2?url';
 
 const FIXTURE_FACES = [
-	{ family: 'IBM Plex Mono', url: ibmPlexMono400Url, weight: '400' },
-	{ family: 'IBM Plex Mono', url: ibmPlexMono600Url, weight: '600' },
-	{ family: 'IBM Plex Sans', url: ibmPlexSansUrl, weight: '100 700' },
-	{ family: 'IBM Plex Serif', url: ibmPlexSerif600Url, weight: '600' },
-	{ family: 'Instrument Sans', url: instrumentSansUrl, weight: '400 700' },
-	{ family: 'JetBrains Mono', url: jetBrainsMonoUrl, weight: '100 800' },
+	{ family: 'Bricolage Grotesque', url: bricolageGrotesqueUrl, weight: '200 800' },
+	{ family: 'DM Mono', url: dmMono400Url, weight: '400' },
+	{ family: 'DM Mono', url: dmMono500Url, weight: '500' },
+	{ family: 'Geist', url: geistUrl, weight: '100 900' },
+	{ family: 'Geist Mono', url: geistMonoUrl, weight: '100 900' },
+	{ family: 'Geist Serif', url: geistSerif400Url, weight: '400' },
+	{ family: 'Public Sans', url: publicSansUrl, weight: '100 900' },
 ] as const;
 
 let fontsPromise: Promise<void> | undefined;

@@ -6,12 +6,15 @@ export default defineConfig(
 		fonts: {
 			css: 'src/fonts.css',
 			files: [
-				'@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2',
-				'@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
+				'@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2',
+				'@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2',
+				'@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2',
+				'@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2',
 			],
 			licenses: {
-				'OFL-Instrument-Sans.txt': '@fontsource-variable/instrument-sans/LICENSE',
-				'OFL-JetBrains-Mono.txt': '@fontsource-variable/jetbrains-mono/LICENSE',
+				'OFL-Bricolage-Grotesque.txt': '@fontsource-variable/bricolage-grotesque/LICENSE',
+				'OFL-DM-Mono.txt': '@fontsource/dm-mono/LICENSE',
+				'OFL-Public-Sans.txt': '@fontsource-variable/public-sans/LICENSE',
 			},
 		},
 		root: import.meta.url,
