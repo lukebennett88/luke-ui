@@ -94,9 +94,10 @@ starts at most five comparisons per run, and its 30-minute schedule starts the r
 
 Only a branch of this repository whose `visual-regression.yml` and `visual-image.yml` equal `main`'s
 is dispatched, because a dispatch runs the workflow from the branch. Fork pull requests and branches
-behind a change to those files still fail with `Baseline is out of date` until a push. A dispatch
-runs the same branch code, read-only and without secrets, as the `pull_request` run for such a
-branch.
+behind a change to those files still fail with `Baseline is out of date` until a push. The sweep
+passes the head it checked as `expected-sha`, and the run aborts if the branch has moved since. A
+dispatch runs the same branch code, read-only and without secrets, as the `pull_request` run for
+such a branch.
 
 Branch protection requires `visual-regression` and `visual-review`, with the visual review App as
 the source of `visual-review`, and requires branches to be up to date.
