@@ -70,9 +70,9 @@ Monthly `lockFileMaintenance` is the only update that moves transitive versions.
 Only the `type definitions` group automerges. Merge every other Renovate pull request by hand.
 Visual regression reports screenshot differences without failing, and some pull requests need an
 exclude list entry before they install. A merge to `main` moves the visual baseline, and the
-[visual review sweep](VISUAL_TESTING.md#review-check) then reopens each open pull request to compare
-it again, so an idle Renovate pull request needs no rebase to pass `visual-review`. Renovate sees
-the pull request closed for a moment.
+[visual review sweep](VISUAL_TESTING.md#review-check) then dispatches a new comparison for each open
+pull request, so an idle Renovate pull request needs no rebase to pass `visual-review`, unless its
+branch conflicts with `main`.
 
 ## Tooling versions
 

@@ -85,13 +85,18 @@ infrastructure. Screenshot differences need approval. A new commit, a re-run, or
 resets the check, so approval never carries over. Re-run the comparison to record a new result.
 
 When the baseline moves, `Visual review sweep` does not fail the check. It sets the check to
-`Comparing`, so it cannot pass, and then closes and reopens the pull request. The `reopened` event
-starts `Visual regression` on a fresh merge with the current `main`. A re-run would reuse the old
-merge commit and so the old base. An untouched pull request, such as an idle Renovate one, then
-passes again without a push. The sweep starts at most five comparisons per run, and its 30-minute
-schedule starts the rest. A pull request that is closed on purpose is never reopened, because the
-sweep reads only open ones. If a pull request stays on `Comparing`, dispatch the sweep or push a
-commit.
+`Comparing`, so it cannot pass, and then dispatches `Visual regression` on the pull request's
+branch. A dispatch merges the current `main` into its own workspace, because a re-run would reuse
+the old merge commit and so the old base. Its commit is the branch head, so it records like a
+`pull_request` run. An untouched pull request, such as an idle Renovate one, passes again without a
+push, and nothing is closed or edited. A merge conflict reads `Needs a rebase onto main`. The sweep
+starts at most five comparisons per run, and its 30-minute schedule starts the rest.
+
+Only a branch of this repository whose `visual-regression.yml` and `visual-image.yml` equal `main`'s
+is dispatched, because a dispatch runs the workflow from the branch. Fork pull requests and branches
+behind a change to those files still fail with `Baseline is out of date` until a push. A dispatch
+runs the same branch code, read-only and without secrets, as the `pull_request` run for such a
+branch.
 
 Branch protection requires `visual-regression` and `visual-review`, with the visual review App as
 the source of `visual-review`, and requires branches to be up to date.

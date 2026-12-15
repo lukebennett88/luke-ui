@@ -8,18 +8,22 @@ name: Visual review sweep
 #   dropped event, or a brief API outage
 # - a baseline that changed, through a merge to `main`, a dispatch, or a re-run of
 #   `Visual baseline`. The result is out of date, not wrong, so this case is repaired, not failed:
-#   the sweep sets the check run to `Comparing`, then closes and reopens the pull request. The
-#   `reopened` event starts `Visual regression` on a fresh merge of the pull request into current
-#   `main`, which a re-run would not give. The publisher records the new result, so an approval
-#   given against the old baseline does not carry over. At most five comparisons start per sweep.
-#   The rest keep reading `Comparing`, and the 30-minute schedule starts them. The sweep runs only
-#   on a baseline run, a schedule, and a dispatch, never on a comparison, so it cannot start itself.
+#   the sweep sets the check run to `Comparing`, then dispatches `Visual regression` on the pull
+#   request's branch. The workflow merges current `main` in its own workspace, which a re-run
+#   would not (it reuses GitHub's old merge commit), and a conflict reads `Needs a rebase onto
+#   main`. The run's commit is the branch head, so the publisher records the new result like any
+#   other, and an approval given against the old baseline does not carry over. Nothing is closed or
+#   edited, so Renovate and watchers see nothing. Only same-repository branches whose comparison
+#   workflow files equal `main`'s are dispatched, so a dispatch runs the reviewed workflow. Other
+#   pull requests fail as before, and a push replaces that. At most five comparisons start per
+#   sweep. The rest keep reading `Comparing`, and the 30-minute schedule starts them. The sweep runs
+#   only on a baseline run, a schedule, and a dispatch of itself, never on a comparison.
 # - a check run that passes on a failed or `Comparing` record, because a review decision landed on
 #   a record written at the same moment and the review backend could not repair it
 # - a check run still in progress or needing action long after the latest comparison finished
 #   without a recorded result
 #
-# The sweep only changes how check runs read, and reopens pull requests that need a new comparison.
+# The sweep only changes how check runs read, and dispatches comparisons that need a new run.
 # It does not publish a report or record a result, so the remedy for `Publishing the report failed`
 # is to re-run the comparison.
 #
@@ -66,8 +70,10 @@ jobs:
     timeout-minutes: 10
     # The App's private key lives in this environment, restricted to `main`.
     environment: visual-review
+    # `actions: write` lets the workflow token dispatch `Visual regression`. A dispatch by the
+    # workflow token starts a run, unlike its other events. The sweep runs no pull request code.
     permissions:
-      actions: read
+      actions: write
       contents: read
       pull-requests: read
     steps:
@@ -83,9 +89,8 @@ jobs:
           node-version-file: package.json
 
       # Scoped to this repository, because no `repositories` are named. A scheduled event has no
-      # repository in its payload to name. The token can write check runs and pull requests, which
-      # covers comments and reopening one, and nothing else. The App's events start workflows,
-      # which the workflow token's would not.
+      # repository in its payload to name. The token can write check runs and pull request comments
+      # and nothing else.
       - name: Create a visual review App token
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0

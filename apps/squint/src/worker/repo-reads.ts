@@ -104,7 +104,7 @@ export async function latestComparison(
 	context: Context,
 	sha: string,
 ): Promise<WorkflowRun | undefined> {
-	const query = new URLSearchParams({ event: 'pull_request', head_sha: sha, per_page: '1' });
+	const query = new URLSearchParams({ head_sha: sha, per_page: '1' });
 	const { workflow_runs: runs } = await readGitHubJson(
 		await installationFetch(
 			context,

@@ -38,7 +38,8 @@ jobs:
     # environment variables are not available to a job-level `if`. Started, failed, and cancelled
     # runs also reach `resolve-pr`, so the check run records them.
     if: >-
-      github.event.workflow_run.event == 'pull_request' && vars.VISUAL_REVIEW_PAGES_PROJECT != ''
+      contains(fromJSON('["pull_request", "workflow_dispatch"]'), github.event.workflow_run.event)
+      && vars.VISUAL_REVIEW_PAGES_PROJECT != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # The Cloudflare secrets live in this environment, restricted to `main`, so a workflow edited

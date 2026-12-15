@@ -74,7 +74,7 @@ export type WorkflowRunHead = {
 
 export type PullRequestCandidate = {
 	number: number;
-	head: { sha: string; repo: { full_name: string } | null };
+	head: { sha: string; ref?: string; repo: { full_name: string } | null };
 };
 
 export type PublishDecision =
@@ -100,10 +100,18 @@ export type CommentAction =
  * - `skipped`: the `compare` job was skipped, because nothing visual could have changed
  * - `failed`: the run ended any way other than success or cancellation, or it succeeded without a
  *   report from a `compare` job that succeeded
+ * - `conflict`: a comparison started by the sweep could not merge current `main` into the branch
  * - `cancelled`: the run was cancelled
  * - `none`: nothing to record, for example because the result is already recorded
  */
-export type RunOutcome = 'pending' | 'report' | 'skipped' | 'failed' | 'cancelled' | 'none';
+export type RunOutcome =
+	| 'pending'
+	| 'report'
+	| 'skipped'
+	| 'failed'
+	| 'conflict'
+	| 'cancelled'
+	| 'none';
 
 /**
  * What `review` records. `publish-failed` comes from the workflow, not the run: a step after the
@@ -125,11 +133,13 @@ export type FailureReason =
 	| 'unfinished'
 	| 'cancelled'
 	| 'publish-failed'
+	| 'needs-rebase'
 	| 'unverified-baseline'
 	| 'outdated-baseline';
 
 export const FAILURE_TITLES: Record<FailureReason, string> = {
 	cancelled: 'Comparison was cancelled',
+	'needs-rebase': 'Needs a rebase onto main',
 	'outdated-baseline': 'Baseline is out of date',
 	'publish-failed': 'Publishing the report failed',
 	unfinished: 'Comparison did not finish',
@@ -343,6 +353,8 @@ const BASELINE_BRANCH = 'main';
 const BASELINE_EVENTS: ReadonlySet<string> = new Set(['push', 'workflow_dispatch']);
 const COMPARISON_WORKFLOW_FILE = 'visual-regression.yml';
 const COMPARE_JOB_NAME = 'compare';
+/** The `compare` step that merges current `main` into a dispatched comparison. */
+const MERGE_STEP_NAME = 'Merge current main';
 const MAX_FILE_PAGES = MAX_LISTED_PULL_FILES / 100;
 const MAX_LISTED_INFRASTRUCTURE_FILES = 20;
 const MAX_TITLE_LENGTH = 100;
@@ -374,6 +386,15 @@ const IMAGE_KINDS: Record<PublishedStatus, ReadonlyArray<ImageKind>> = {
 };
 
 /**
+ * The events that start a comparison of a pull request: the `pull_request` trigger, and a dispatch
+ * on the pull request's own branch, which the sweep makes when the baseline moves. A dispatch on any
+ * other ref never matches a pull request's head, so `decidePublish` still rejects it.
+ */
+export function isComparisonEvent(event: string): boolean {
+	return event === 'pull_request' || event === 'workflow_dispatch';
+}
+
+/**
  * Decides which pull request a finished Visual regression run may publish to.
  *
  * The answer comes from the run's own head commit and the GitHub API, never from artefact
@@ -384,7 +405,7 @@ export function decidePublish(
 	run: WorkflowRunHead,
 	pulls: ReadonlyArray<PullRequestCandidate>,
 ): PublishDecision {
-	if (run.event !== 'pull_request') {
+	if (!isComparisonEvent(run.event)) {
 		return {
 			publish: false,
 			reason: `The run was triggered by ${JSON.stringify(run.event)}, not a pull request.`,
@@ -630,9 +651,13 @@ export function decideRunOutcome(options: {
 	/** The conclusion of the run attempt's `compare` job, or `undefined` when it has none. */
 	compareConclusion: string | null | undefined;
 	hasArtifact: boolean;
+	/** Whether the `compare` job failed at its `Merge current main` step. */
+	mergeConflict?: boolean;
 }): Exclude<RunOutcome, 'none'> {
 	if (options.status !== 'completed') return 'pending';
 	switch (options.conclusion) {
+		case 'failure':
+			return options.mergeConflict === true ? 'conflict' : 'failed';
 		case 'success':
 			if (options.compareConclusion === 'skipped') return 'skipped';
 			if (options.compareConclusion === 'success' && options.hasArtifact) return 'report';
@@ -699,6 +724,7 @@ export function planReconcile(options: {
 	latest: LatestComparison | undefined;
 	compareConclusion: string | null | undefined;
 	hasArtifact: boolean;
+	mergeConflict?: boolean;
 	recorded: ExistingCheckRun | undefined;
 }): ReconcilePlan {
 	const { latest } = options;
@@ -711,6 +737,7 @@ export function planReconcile(options: {
 		compareConclusion: options.compareConclusion,
 		conclusion: latest.conclusion,
 		hasArtifact: options.hasArtifact,
+		mergeConflict: options.mergeConflict,
 		status: latest.status,
 	});
 	if (isAlreadyRecorded({ outcome, recorded: options.recorded, runAttempt, runId })) {
@@ -782,7 +809,13 @@ export function planSweep(options: {
 	latest: LatestComparison | undefined;
 	newestBaseline: BaselineRun | undefined;
 	now: Date;
+	/**
+	 * Whether a comparison can be dispatched for the pull request. When it cannot, a stale baseline
+	 * fails the check run, and only a push replaces it.
+	 */
+	canDispatch?: boolean;
 }): SweepPlan {
+	const canDispatch = options.canDispatch ?? true;
 	const { state, latest } = options;
 	const latestRun = latest === undefined ? undefined : requireRunIdentity(latest);
 	const recordsLatest =
@@ -815,6 +848,11 @@ export function planSweep(options: {
 			staleTitles.includes(options.title) &&
 			isStaleBaseline(state, options.newestBaseline)
 		) {
+			if (!canDispatch) {
+				return options.title === FAILURE_TITLES['outdated-baseline']
+					? { action: 'none', reason: 'The check run already fails on the stale baseline.' }
+					: staleBaselineFailure(state);
+			}
 			return {
 				action: 'recompare',
 				reason: `${run} is against a baseline that is no longer current.`,
@@ -863,6 +901,7 @@ export function planSweep(options: {
 	}
 
 	if (isStaleBaseline(state, options.newestBaseline)) {
+		if (!canDispatch) return staleBaselineFailure(state);
 		// `action_required` is the check run's `Comparing`, which cannot pass. The new comparison
 		// records a new result, so no approval given against the old baseline carries over.
 		return {
@@ -887,6 +926,16 @@ function isStaleBaseline(state: Partial<CheckState>, newestBaseline: BaselineRun
 		baselineRunId !== null &&
 		!isCurrentBaseline(newestBaseline, baselineRunId, state.baselineRunAttempt ?? null)
 	);
+}
+
+/** A stale result the sweep cannot replace, so it fails until a push gives a new comparison. */
+function staleBaselineFailure(state: Partial<CheckState>): SweepPlan {
+	return {
+		action: 'write',
+		conclusion: 'failure',
+		historyEntry: `Baseline run ${state.baselineRunId} (attempt ${state.baselineRunAttempt ?? '?'}) is no longer current`,
+		title: FAILURE_TITLES['outdated-baseline'],
+	};
 }
 
 const STATUS_LINE_PATTERN = /^\*\*Status:\*\* .*$/m;
@@ -1375,6 +1424,8 @@ export function decideReview(options: {
 			return { failure: 'unfinished', kind: 'failed', reasons: [] };
 		case 'cancelled':
 			return { failure: 'cancelled', kind: 'failed', reasons: [] };
+		case 'conflict':
+			return { failure: 'needs-rebase', kind: 'failed', reasons: [] };
 		case 'publish-failed':
 			return { failure: 'publish-failed', kind: 'failed', reasons: [] };
 		case 'skipped':
@@ -1850,6 +1901,8 @@ async function githubRequest<T>(options: {
 	if (!response.ok) {
 		throw new Error(`GitHub API ${response.status} for ${method} ${String(url)}`);
 	}
+	// A workflow dispatch answers 204 with no body.
+	if (response.status === 204) return undefined as T;
 	return (await response.json()) as T;
 }
 
@@ -1960,7 +2013,8 @@ async function fetchLatestComparison(options: {
 		`https://api.github.com/repos/${repository}/actions/workflows/${COMPARISON_WORKFLOW_FILE}/runs`,
 	);
 	runsUrl.searchParams.set('head_sha', headSha);
-	runsUrl.searchParams.set('event', 'pull_request');
+	// Pull request runs and dispatches on the pull request's branch both have the pull request's
+	// head as their commit. The workflow has no other trigger.
 	runsUrl.searchParams.set('per_page', '1');
 	const { workflow_runs: latestRuns } = await githubRequest<{
 		workflow_runs: Array<LatestComparison>;
@@ -1988,7 +2042,7 @@ async function resolvePr() {
 	const { run, headBranch } = eventHead();
 
 	// Decide the non-pull-request case before touching the API.
-	if (run.event !== 'pull_request') {
+	if (!isComparisonEvent(run.event)) {
 		const decision = decidePublish(run, []);
 		await doNotPublish(decision.publish ? '' : decision.reason);
 		return;
@@ -2016,7 +2070,11 @@ async function resolvePr() {
 
 	let compareConclusion: string | null | undefined;
 	let hasArtifact = false;
-	if (latest?.status === 'completed' && latest.conclusion === 'success') {
+	let mergeConflict = false;
+	if (
+		latest?.status === 'completed' &&
+		(latest.conclusion === 'success' || latest.conclusion === 'failure')
+	) {
 		// Only the `compare` job says whether the run skipped comparing. A missing artefact alone
 		// could also mean a comparison that never uploaded its report.
 		const jobsUrl = new URL(
@@ -2024,11 +2082,20 @@ async function resolvePr() {
 		);
 		jobsUrl.searchParams.set('per_page', String(API_PAGE_SIZE));
 		const { jobs } = await githubRequest<{
-			jobs: Array<{ name: string; conclusion: string | null }>;
+			jobs: Array<{
+				name: string;
+				conclusion: string | null;
+				steps?: Array<{ name: string; conclusion: string | null }>;
+			}>;
 		}>({ token, url: jobsUrl });
-		compareConclusion = jobs.find((job) => job.name === COMPARE_JOB_NAME)?.conclusion;
+		const compareJob = jobs.find((job) => job.name === COMPARE_JOB_NAME);
+		compareConclusion = compareJob?.conclusion;
+		mergeConflict =
+			compareJob?.steps?.some(
+				(step) => step.name === MERGE_STEP_NAME && step.conclusion === 'failure',
+			) === true;
 
-		if (compareConclusion === 'success') {
+		if (latest.conclusion === 'success' && compareConclusion === 'success') {
 			const artifactsUrl = new URL(
 				`https://api.github.com/repos/${repository}/actions/runs/${latest.id}/artifacts`,
 			);
@@ -2049,7 +2116,7 @@ async function resolvePr() {
 			? await findAppCheckRun({ appSlug, appToken, headSha: run.headSha, repository })
 			: undefined;
 
-	const plan = planReconcile({ compareConclusion, hasArtifact, latest, recorded });
+	const plan = planReconcile({ compareConclusion, hasArtifact, latest, mergeConflict, recorded });
 	if (plan.outcome === 'none') {
 		await doNotPublish(plan.reason);
 		return;
@@ -2236,6 +2303,7 @@ const REVIEW_OUTCOMES: ReadonlyArray<string> = [
 	'skipped',
 	'failed',
 	'cancelled',
+	'conflict',
 	'publish-failed',
 ] satisfies ReadonlyArray<ReviewOutcome>;
 
@@ -2253,7 +2321,7 @@ async function failedPublicationPullRequest(options: {
 }): Promise<number | undefined> {
 	const { run, headBranch } = eventHead();
 	if (
-		run.event !== 'pull_request' ||
+		!isComparisonEvent(run.event) ||
 		headBranch === '' ||
 		!REPOSITORY_PATTERN.test(run.headRepository)
 	) {
@@ -2502,28 +2570,67 @@ async function listOpenPulls(token: string, repository: string) {
 	return pulls;
 }
 
+/** The workflow files a dispatched comparison runs from the pull request's own branch. */
+const COMPARISON_WORKFLOW_PATHS = [
+	'.github/workflows/visual-regression.yml',
+	'.github/workflows/visual-image.yml',
+];
+
+async function workflowBlobs(options: { token: string; repository: string; ref: string }) {
+	const { token, repository, ref } = options;
+	const blobs: Array<string> = [];
+	for (const file of COMPARISON_WORKFLOW_PATHS) {
+		const url = new URL(`https://api.github.com/repos/${repository}/contents/${file}`);
+		url.searchParams.set('ref', ref);
+		// Sequential: two small requests.
+		// oxlint-disable-next-line no-await-in-loop
+		const { sha } = await githubRequest<{ sha: string }>({ token, url });
+		blobs.push(sha);
+	}
+	return blobs.join(' ');
+}
+
 /**
- * Starts a new `Visual regression` run on a fresh merge of the pull request into the current
- * `main`, by closing the pull request and reopening it. A re-run would reuse the merge commit of
- * the run it repeats, and so the old base. The `reopened` event is a default `pull_request` trigger,
- * and an App token's events start workflows, unlike the workflow token's. The sweep itself runs only
- * on a baseline run, a schedule, and a dispatch, so this cannot start it again.
- *
- * The pull request is never left closed: a failed reopen is retried, and then fails loudly.
+ * Whether a comparison can be dispatched for a pull request: it is from this repository, so its
+ * branch can be a dispatch ref, and its branch holds the same comparison workflow files as `main`.
+ * A dispatch runs the workflow from the ref, so an older branch would compare without merging
+ * `main`. Those wait for a push, which Renovate makes when it rebases.
  */
-async function reopenPull(options: { appToken: string; repository: string; number: number }) {
-	const url = `https://api.github.com/repos/${options.repository}/pulls/${options.number}`;
-	const setState = (state: 'closed' | 'open') => {
-		return githubRequest({ body: { state }, method: 'PATCH', token: options.appToken, url });
-	};
-	await setState('closed');
-	await withRetries(() => setState('open'));
+async function canDispatchComparison(options: {
+	token: string;
+	repository: string;
+	pull: PullRequestCandidate;
+	mainWorkflows: string;
+}) {
+	const { token, repository, pull } = options;
+	if (pull.head.repo?.full_name !== repository || !pull.head.ref) return false;
+	return (await workflowBlobs({ ref: pull.head.sha, repository, token })) === options.mainWorkflows;
+}
+
+/**
+ * Starts `Visual regression` on the pull request's own branch with a `workflow_dispatch`. The run's
+ * commit is the pull request's head, so the publisher, the sweep, and the review app find it as the
+ * latest comparison, exactly like a `pull_request` run. The workflow merges current `main` into the
+ * checkout itself, which a re-run cannot do, because it reuses GitHub's old merge commit. No pull
+ * request is closed or edited, so Renovate and watchers see nothing. The workflow token dispatches,
+ * and its dispatches start workflows. The sweep runs only on a baseline run, a schedule, and a
+ * dispatch of itself, never on a comparison, so this cannot start it again.
+ */
+async function dispatchComparison(options: { token: string; repository: string; branch: string }) {
+	await githubRequest({
+		body: { ref: options.branch },
+		method: 'POST',
+		token: options.token,
+		url: `https://api.github.com/repos/${options.repository}/actions/workflows/${COMPARISON_WORKFLOW_FILE}/dispatches`,
+	});
 }
 
 /** Applies {@link planSweep} to one open pull request's check run. */
 async function sweepPull(options: {
 	/** Comparisons this sweep may still start. Decremented when one starts. */
 	budget: { recompares: number };
+	/** The blob SHAs of the comparison workflow files on `main`. */
+	mainWorkflows: string;
 	githubToken: string;
 	appToken: string;
 	appSlug: string;
@@ -2531,15 +2638,15 @@ async function sweepPull(options: {
 	newestBaseline: BaselineRun | undefined;
 	pull: PullRequestCandidate;
 }) {
-	const { budget, githubToken, appToken, appSlug, repository, pull } = options;
+	const { budget, githubToken, appToken, appSlug, repository, pull, mainWorkflows } = options;
 	const recompare = async () => {
 		if (budget.recompares <= 0) {
 			info(`#${pull.number}: the comparison cap is reached. The next sweep starts it.`);
 			return;
 		}
 		budget.recompares -= 1;
-		await reopenPull({ appToken, number: pull.number, repository });
-		info(`#${pull.number}: reopened to compare against the current baseline.`);
+		await dispatchComparison({ branch: pull.head.ref ?? '', repository, token: githubToken });
+		info(`#${pull.number}: dispatched a comparison against the current baseline.`);
 	};
 	const headSha = pull.head.sha;
 	if (!SHA_PATTERN.test(headSha)) throw new Error('GitHub returned an invalid head SHA.');
@@ -2551,14 +2658,22 @@ async function sweepPull(options: {
 	const state = recordedState(existing);
 	if (existing === undefined || state === undefined) return;
 
-	const plan = planSweep({
+	const planOptions = {
 		conclusion: existing.conclusion,
 		latest: await fetchLatestComparison({ headSha, repository, token: githubToken }),
 		newestBaseline: options.newestBaseline,
 		now: new Date(),
 		state,
 		title: existing.output?.title,
-	});
+	};
+	let plan = planSweep(planOptions);
+	// Only a plan that would dispatch needs the pull request's branch checked.
+	if (
+		(plan.action === 'recompare' || (plan.action === 'write' && plan.recompare === true)) &&
+		!(await canDispatchComparison({ mainWorkflows, pull, repository, token: githubToken }))
+	) {
+		plan = planSweep({ ...planOptions, canDispatch: false });
+	}
 	if (plan.action === 'none') {
 		info(`#${pull.number}: ${plan.reason}`);
 		return;
@@ -2627,6 +2742,11 @@ async function sweep() {
 	const pulls = await listOpenPulls(githubToken, repository);
 
 	const budget = { recompares: MAX_RECOMPARES_PER_SWEEP };
+	const mainWorkflows = await workflowBlobs({
+		ref: BASELINE_BRANCH,
+		repository,
+		token: githubToken,
+	});
 	let failures = 0;
 	for (const pull of pulls) {
 		try {
@@ -2637,6 +2757,7 @@ async function sweep() {
 				appToken,
 				budget,
 				githubToken,
+				mainWorkflows,
 				newestBaseline,
 				pull,
 				repository,

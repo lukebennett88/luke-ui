@@ -1,5 +1,10 @@
 name: Visual regression
 
+# A `workflow_dispatch` on a pull request's own branch compares that branch merged with the current
+# `main`. `Visual review sweep` dispatches it when the baseline moves, because a re-run would reuse
+# GitHub's old merge commit. The run's commit is the branch head, so everything that finds a pull
+# request's latest comparison finds it. It runs the same code with the same read-only permissions
+# and no secrets as the `pull_request` run for a branch of this repository.
 on:
   pull_request:
   workflow_dispatch:
@@ -48,6 +53,24 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
+        with:
+          # A dispatch merges `main` below, which needs both histories.
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && 0 || 1 }}
+
+      # A `pull_request` run already holds GitHub's merge with `main`. A dispatch holds only the
+      # branch, so it merges the current `main` here, in the workspace, and pushes nothing. The
+      # publisher reads a failure of this step as `Needs a rebase onto main`, so keep the name.
+      - name: Merge current main
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git fetch --no-tags origin main
+          git config user.name 'visual-regression'
+          git config user.email 'visual-regression@users.noreply.github.com'
+          if ! git merge --no-edit origin/main; then
+            git merge --abort
+            echo '::error::The branch conflicts with main. Rebase it onto main.'
+            exit 1
+          fi
 
       - name: Setup tooling
         uses: pnpm/setup@v3
