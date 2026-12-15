@@ -70,9 +70,14 @@ Monthly `lockFileMaintenance` is the only update that moves transitive versions.
 Only the `type definitions` group automerges. Merge every other Renovate pull request by hand.
 Visual regression reports screenshot differences without failing, and some pull requests need an
 exclude list entry before they install. A merge to `main` moves the visual baseline, and the
-[visual review sweep](VISUAL_TESTING.md#review-check) then dispatches a new comparison for each open
-pull request, so an idle Renovate pull request needs no rebase to pass `visual-review`, unless its
-branch conflicts with `main`.
+[visual review sweep](VISUAL_TESTING.md#review-check) then dispatches a new comparison for open pull
+requests, at most five per sweep, with the 30-minute schedule starting the rest. An unchanged pull
+request passes `visual-review` without a rebase, unless its branch conflicts with `main`. The sweep
+skips fork pull requests and branches whose comparison workflow files differ from `main`'s, which
+fail with `Baseline is out of date` until a push. `main` currently has no branch protection, so
+nothing yet requires branches to be up to date. With that rule on, a behind pull request cannot
+merge until it is updated, and the update's new head starts its own comparison, so the sweep matters
+most for pull requests that need no update.
 
 ## Tooling versions
 

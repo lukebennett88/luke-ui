@@ -353,8 +353,8 @@ const BASELINE_BRANCH = 'main';
 const BASELINE_EVENTS: ReadonlySet<string> = new Set(['push', 'workflow_dispatch']);
 const COMPARISON_WORKFLOW_FILE = 'visual-regression.yml';
 const COMPARE_JOB_NAME = 'compare';
-/** The `compare` step that merges current `main` into a dispatched comparison. */
-const MERGE_STEP_NAME = 'Merge current main';
+/** The `compare` step that fails when current `main` conflicts with a dispatched branch. */
+const MERGE_STEP_NAME = 'Require a mergeable branch';
 const MAX_FILE_PAGES = MAX_LISTED_PULL_FILES / 100;
 const MAX_LISTED_INFRASTRUCTURE_FILES = 20;
 const MAX_TITLE_LENGTH = 100;
@@ -651,7 +651,7 @@ export function decideRunOutcome(options: {
 	/** The conclusion of the run attempt's `compare` job, or `undefined` when it has none. */
 	compareConclusion: string | null | undefined;
 	hasArtifact: boolean;
-	/** Whether the `compare` job failed at its `Merge current main` step. */
+	/** Whether the `compare` job failed at its `Require a mergeable branch` step. */
 	mergeConflict?: boolean;
 }): Exclude<RunOutcome, 'none'> {
 	if (options.status !== 'completed') return 'pending';
@@ -2613,12 +2613,19 @@ async function canDispatchComparison(options: {
  * latest comparison, exactly like a `pull_request` run. The workflow merges current `main` into the
  * checkout itself, which a re-run cannot do, because it reuses GitHub's old merge commit. No pull
  * request is closed or edited, so Renovate and watchers see nothing. The workflow token dispatches,
- * and its dispatches start workflows. The sweep runs only on a baseline run, a schedule, and a
+ * and its dispatches start workflows. The run takes the head the files were checked at as an input
+ * and aborts when the branch has moved. The sweep runs only on a baseline run, a schedule, and a
  * dispatch of itself, never on a comparison, so this cannot start it again.
  */
-async function dispatchComparison(options: { token: string; repository: string; branch: string }) {
+async function dispatchComparison(options: {
+	token: string;
+	repository: string;
+	branch: string;
+	/** The head the workflow files were checked at. The run aborts when the branch has moved. */
+	sha: string;
+}) {
 	await githubRequest({
-		body: { ref: options.branch },
+		body: { inputs: { 'expected-sha': options.sha }, ref: options.branch },
 		method: 'POST',
 		token: options.token,
 		url: `https://api.github.com/repos/${options.repository}/actions/workflows/${COMPARISON_WORKFLOW_FILE}/dispatches`,
@@ -2644,8 +2651,15 @@ async function sweepPull(options: {
 			info(`#${pull.number}: the comparison cap is reached. The next sweep starts it.`);
 			return;
 		}
+		// A failed dispatch throws, which fails the sweep, and spends none of the cap, so a
+		// persistent failure such as a missing permission cannot starve later pull requests.
+		await dispatchComparison({
+			branch: pull.head.ref ?? '',
+			repository,
+			sha: headSha,
+			token: githubToken,
+		});
 		budget.recompares -= 1;
-		await dispatchComparison({ branch: pull.head.ref ?? '', repository, token: githubToken });
 		info(`#${pull.number}: dispatched a comparison against the current baseline.`);
 	};
 	const headSha = pull.head.sha;

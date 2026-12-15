@@ -8,6 +8,13 @@ name: Visual regression
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      expected-sha:
+        description: >-
+          The branch head the sweep checked the workflow files at. The run aborts when the branch
+          has moved, so it never runs files that were not checked.
+        required: false
+        type: string
 
 concurrency:
   group: visual-${{ github.ref }}
@@ -29,6 +36,17 @@ jobs:
     outputs:
       required: ${{ steps.impact.outputs.required }}
     steps:
+      # The gate needs `impact`, so a failure here fails the run, and the push that moved the
+      # branch starts its own comparison.
+      - name: Require the expected commit
+        if: github.event_name == 'workflow_dispatch' && inputs.expected-sha != ''
+        env:
+          EXPECTED: ${{ inputs.expected-sha }}
+        run: |
+          if [ "$GITHUB_SHA" != "$EXPECTED" ]; then
+            echo "::error::The branch moved from $EXPECTED to $GITHUB_SHA after the sweep checked it."
+            exit 1
+          fi
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
@@ -58,19 +76,32 @@ jobs:
           fetch-depth: ${{ github.event_name == 'workflow_dispatch' && 0 || 1 }}
 
       # A `pull_request` run already holds GitHub's merge with `main`. A dispatch holds only the
-      # branch, so it merges the current `main` here, in the workspace, and pushes nothing. The
-      # publisher reads a failure of this step as `Needs a rebase onto main`, so keep the name.
+      # branch, so it merges the current `main` here, in the workspace, and pushes nothing. A
+      # conflict is recorded and fails the next step, so only a real conflict reads as a needed
+      # rebase. A failed fetch or merge fails its own step and reads as a failed comparison.
+      - name: Fetch main
+        if: github.event_name == 'workflow_dispatch'
+        run: git fetch --no-tags origin main
+
       - name: Merge current main
+        id: merge
         if: github.event_name == 'workflow_dispatch'
         run: |
-          git fetch --no-tags origin main
           git config user.name 'visual-regression'
           git config user.email 'visual-regression@users.noreply.github.com'
           if ! git merge --no-edit origin/main; then
+            # Unmerged paths mean a conflict. Anything else is a failure of the step.
+            test -n "$(git ls-files --unmerged)"
             git merge --abort
-            echo '::error::The branch conflicts with main. Rebase it onto main.'
-            exit 1
+            echo 'conflict=true' >> "$GITHUB_OUTPUT"
           fi
+
+      # The publisher reads a failure of this step as `Needs a rebase onto main`, so keep the name.
+      - name: Require a mergeable branch
+        if: steps.merge.outputs.conflict == 'true'
+        run: |
+          echo '::error::The branch conflicts with main. Rebase it onto main.'
+          exit 1
 
       - name: Setup tooling
         uses: pnpm/setup@v3
