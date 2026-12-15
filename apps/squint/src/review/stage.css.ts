@@ -3,7 +3,7 @@ import { style } from '@vanilla-extract/css';
 import { appVars } from '../styles/app-tokens.css.js';
 import { focusRing, PHONE } from '../styles/style-rules.js';
 
-const rule = `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`;
+const rule = `${vars.borderWidth.thin} solid color-mix(in oklab, ${vars.color.border.decorative} 55%, ${vars.color.background.surface.raised})`;
 
 export const panels = style({
 	display: 'grid',
@@ -142,13 +142,16 @@ export const dividerHandle = style({
 	color: vars.color.foreground.secondary,
 	cursor: 'ew-resize',
 	display: 'grid',
-	inlineSize: vars.space['24'],
+	inlineSize: '20px',
 	insetBlockStart: '50%',
 	justifyItems: 'center',
-	minBlockSize: '2.75rem',
+	blockSize: '20px',
 	pointerEvents: 'auto',
 	position: 'absolute',
 	touchAction: 'none',
 	translate: '-50% -50%',
-	selectors: { [`${dividerThumb}[data-focus-visible] &`]: focusRing('2px') },
+	selectors: {
+		'&::before': { content: '""', inset: '-12px', position: 'absolute' },
+		[`${dividerThumb}[data-focus-visible] &`]: focusRing('2px'),
+	},
 });

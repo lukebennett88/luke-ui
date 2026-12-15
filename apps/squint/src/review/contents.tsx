@@ -1,15 +1,16 @@
 import { Button } from '@luke-ui/react/button';
 import { CheckboxField } from '@luke-ui/react/checkbox-field';
+import { Heading } from '@luke-ui/react/heading';
 import { Icon, createIcon } from '@luke-ui/react/icon';
+import { IconButton } from '@luke-ui/react/icon-button';
 import { Kbd } from '@luke-ui/react/kbd';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
-import { Stack } from '@luke-ui/react/stack';
 import { TextInputField } from '@luke-ui/react/text-input-field';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useEffect, useRef } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import type { Capture } from '../report/schema.js';
-import { CaptureStateMark, captureStateLabel } from './capture-state.js';
+import { CaptureStateMark, FlagIcon, captureStateLabel } from './capture-state.js';
 import * as styles from './contents.css.js';
 import { captureLabel } from './examples.js';
 import type { CaptureGroup } from './examples.js';
@@ -62,11 +63,12 @@ const STATUS_ITEMS = STATUS_FILTERS.map((id) => ({
 }));
 
 type ContentsProps = {
+	children?: ReactNode;
 	currentId: string | undefined;
 	groups: ReadonlyArray<CaptureGroup>;
 	hrefForCapture: (capture: Capture) => string;
 	isFlagged: (capture: Capture) => boolean;
-	onFilters: () => void;
+	onClose?: () => void;
 	onOpen: (capture: Capture) => void;
 	onOverview: () => void;
 	onShortcuts: () => void;
@@ -77,11 +79,12 @@ type ContentsProps = {
 
 export function Contents(props: ContentsProps) {
 	const {
+		children,
 		currentId,
 		groups,
 		hrefForCapture,
 		isFlagged,
-		onFilters,
+		onClose,
 		onOpen,
 		onOverview,
 		onShortcuts,
@@ -90,14 +93,39 @@ export function Contents(props: ContentsProps) {
 		total,
 	} = props;
 	const current = useRef<HTMLAnchorElement>(null);
+	const list = useRef<HTMLDivElement>(null);
+	const flagged = groups.flatMap((group) =>
+		group.captures.filter(isFlagged).map((capture) => ({ capture, group: group.label })),
+	);
 
 	useEffect(() => {
-		current.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+		const item = current.current;
+		const container = list.current;
+		if (!item || !container) return;
+		const itemRect = item.getBoundingClientRect();
+		const listRect = container.getBoundingClientRect();
+		if (itemRect.top < listRect.top) container.scrollTop += itemRect.top - listRect.top;
+		else if (itemRect.bottom > listRect.bottom)
+			container.scrollTop += itemRect.bottom - listRect.bottom;
 	}, [currentId]);
 
 	return (
 		<nav aria-label="Review contents" className={styles.contents}>
-			<div className={styles.list}>
+			<div className={styles.top}>
+				<div className={styles.header}>
+					<Heading level={2} typography="body">
+						Contents
+					</Heading>
+					{onClose ? (
+						<IconButton
+							aria-label="Close contents"
+							icon="close"
+							onPress={onClose}
+							prominence="low"
+							size="small"
+						/>
+					) : null}
+				</div>
 				<ContentsLink
 					current={currentId === undefined}
 					href={overviewHref}
@@ -108,6 +136,33 @@ export function Contents(props: ContentsProps) {
 					<strong>Overview</strong>
 					<span className={styles.overviewCount}>{total}</span>
 				</ContentsLink>
+				{children}
+			</div>
+			<div className={styles.list} ref={list}>
+				{flagged.length > 0 ? (
+					<div className={styles.group}>
+						<div className={styles.groupHeading}>Flagged</div>
+						<ul aria-label="Flagged" className={styles.groupItems}>
+							{flagged.map(({ capture, group }) => (
+								<li key={capture.id}>
+									<ContentsLink
+										current={false}
+										href={hrefForCapture(capture)}
+										onFollow={() => onOpen(capture)}
+									>
+										<FlagIcon size="small" />
+										<span>{`${group} · ${captureLabel(capture)}`}</span>
+									</ContentsLink>
+								</li>
+							))}
+						</ul>
+					</div>
+				) : null}
+				{groups.length === 0 ? (
+					<div className={styles.empty} role="status">
+						No captures match the filter.
+					</div>
+				) : null}
 				{groups.map(({ captures, id, label }) => (
 					<div className={styles.group} key={id}>
 						<div className={styles.groupHeading}>
@@ -142,16 +197,6 @@ export function Contents(props: ContentsProps) {
 				))}
 			</div>
 			<div className={styles.footer}>
-				<Button
-					className={styles.footerAction}
-					endContent={<Kbd aria-hidden>/</Kbd>}
-					onPress={onFilters}
-					prominence="low"
-					size="small"
-					startContent={<Icon name="search" size="small" />}
-				>
-					Filter captures
-				</Button>
 				<Button
 					aria-keyshortcuts="?"
 					className={styles.footerAction}
@@ -204,38 +249,65 @@ function ContentsLink({
 }
 
 export function ReviewFilters({
+	autoFocus = false,
+	hasStatuses = true,
 	hideViewed,
+	id,
 	onHideViewed,
 	onQuery,
 	onStatus,
 	query,
 	status,
 }: {
+	autoFocus?: boolean;
+	hasStatuses?: boolean;
 	hideViewed: boolean;
+	id: string;
 	onHideViewed: (value: boolean) => void;
 	onQuery: (value: string) => void;
 	onStatus: (value: StatusFilter) => void;
 	query: string;
 	status: StatusFilter;
 }) {
+	const input = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		if (autoFocus) input.current?.focus();
+	}, [autoFocus]);
+
 	return (
-		<Stack gap="space.12">
+		<div className={styles.filters}>
 			<TextInputField
-				label="Search captures"
+				aria-label="Search captures"
+				inputId={id}
+				inputRef={input}
 				onChange={onQuery}
+				placeholder="Search captures"
 				prefix={<Icon name="search" size="small" />}
+				size="small"
 				type="search"
 				value={query}
 			/>
-			<SelectField
-				items={STATUS_ITEMS}
-				label="Status"
-				onChange={(value) => onStatus(STATUS_FILTERS.find((id) => id === value) ?? 'all')}
-				value={status}
-			>
-				{(item) => <SelectItem id={item.id}>{item.label}</SelectItem>}
-			</SelectField>
-			<CheckboxField isSelected={hideViewed} label="Hide reviewed" onChange={onHideViewed} />
-		</Stack>
+			<div className={styles.filterOptions}>
+				{hasStatuses || status !== 'all' ? (
+					<SelectField
+						aria-label="Status"
+						items={STATUS_ITEMS}
+						onChange={(value) =>
+							onStatus(STATUS_FILTERS.find((filter) => filter === value) ?? 'all')
+						}
+						size="small"
+						value={status}
+					>
+						{(item) => <SelectItem id={item.id}>{item.label}</SelectItem>}
+					</SelectField>
+				) : null}
+				<CheckboxField
+					isSelected={hideViewed}
+					label="Hide reviewed"
+					onChange={onHideViewed}
+					size="small"
+				/>
+			</div>
+		</div>
 	);
 }

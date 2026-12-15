@@ -6,7 +6,7 @@ import { topBar } from './styles/top-bar.css.js';
 export const header = style([
 	topBar,
 	{
-		paddingInline: `${vars.space['16']} ${vars.space['12']}`,
+		paddingInline: vars.space['16'],
 	},
 ]);
 

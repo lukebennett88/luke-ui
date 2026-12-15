@@ -1,12 +1,12 @@
+import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
-import { Heading } from '@luke-ui/react/heading';
+import { Dialog } from '@luke-ui/react/dialog';
 import { Icon } from '@luke-ui/react/icon';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Dialog, Modal, ModalOverlay } from 'react-aria-components';
+import { Dialog as AriaDialog, Modal, ModalOverlay } from 'react-aria-components';
 import { AppHeader } from '../app-header.js';
-import { repository } from '../config.js';
 import { hrefWithParams, useLocationSearch, useNavigateHref } from '../navigation/location.js';
 import type { ReportSource } from '../report/report-source.js';
 import type { Capture, Report } from '../report/schema.js';
@@ -17,7 +17,7 @@ import * as overlays from './overlays.css.js';
 import { ReviewHeading, sourceLabel } from './report-title.js';
 import { ReviewInspector } from './review-inspector.js';
 import { ReviewOverview } from './review-overview.js';
-import { ReviewPanel, useReviewControls } from './review-panel.js';
+import { REVIEW_SECTION_ID, ReviewPanel } from './review-panel.js';
 import {
 	DEFAULT_CAPTURE_VIEW,
 	filterCaptures,
@@ -36,7 +36,8 @@ import { useReviewShortcuts } from './use-review-shortcuts.js';
 import type { Shortcut } from './use-review-shortcuts.js';
 
 type ReviewProps = { baseUrl: string; report: Report; source: ReportSource };
-type ReviewDialog = 'contents' | 'filters' | 'review' | 'shortcuts';
+const FILTER_INPUT_ID = 'review-capture-search';
+const THEME_SUFFIX_PATTERN = /-(paper|tactile|flat)-(light|dark)$/;
 
 /** A comparison overview and the inspector for a single capture. */
 export function Review({ baseUrl, report, source }: ReviewProps) {
@@ -45,14 +46,15 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 	const params = parseReviewParams(search);
 	const { capture: captureId, hideViewed, query, status } = params;
 	const { isFlagged, restoreSeen, setFlagged, setSeen, stateOf, storedFor } = useSeen();
-	const reviewControls = useReviewControls();
 	const pullRequestReview = usePullRequestReview(
 		source.kind === 'pull-request' ? source.number : undefined,
 	);
 	const isCompact = useIsCompact();
 	const isDrawer = useIsDrawer();
-	const [dialog, setDialog] = useState<ReviewDialog>();
+	const [drawer, setDrawer] = useState<'contents' | 'search'>();
+	const [isShortcutsOpen, setShortcutsOpen] = useState(false);
 	const [isRailOpen, setRailOpen] = useState(true);
+	const focusRailSearch = useRef(false);
 	const [undo, setUndo] = useState<UndoState>();
 	const [announcement, setAnnouncement] = useState('');
 	const [error, setError] = useState<string>();
@@ -100,6 +102,12 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 		if (!capture && row && !overviewScroll.current) row.scrollIntoView({ block: 'nearest' });
 	}, [capture]);
 
+	useLayoutEffect(() => {
+		if (!isRailOpen || !focusRailSearch.current) return;
+		focusRailSearch.current = false;
+		document.getElementById(FILTER_INPUT_ID)?.focus();
+	}, [isRailOpen]);
+
 	function hrefFor(patch: Partial<ReviewParams>) {
 		return hrefWithParams(search, reviewParamValues({ ...params, ...patch }));
 	}
@@ -116,12 +124,16 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 
 	function openCapture(item: Capture) {
 		if (!capture) overviewScroll.current = window.scrollY;
-		setDialog(undefined);
+		setDrawer(undefined);
 		if (capture !== item) navigate(hrefForCapture(item), { resetScroll: false });
+		else {
+			window.scrollTo({ behavior: 'instant', top: 0 });
+			document.getElementById('review-heading')?.focus({ preventScroll: true });
+		}
 	}
 
 	function openOverview() {
-		setDialog(undefined);
+		setDrawer(undefined);
 		navigate(overviewHref, { resetScroll: false });
 	}
 
@@ -185,11 +197,12 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 
 	function stepTheme(offset: number) {
 		if (!capture) return;
-		const theme = /-(paper|tactile|flat)-(light|dark)$/;
-		if (!theme.test(capture.name)) return;
-		const example = capture.name.replace(theme, '');
+		if (!THEME_SUFFIX_PATTERN.test(capture.name)) return;
+		const example = capture.name.replace(THEME_SUFFIX_PATTERN, '');
 		const themes = captures.filter(
-			(item) => item.component === capture.component && item.name.replace(theme, '') === example,
+			(item) =>
+				item.component === capture.component &&
+				item.name.replace(THEME_SUFFIX_PATTERN, '') === example,
 		);
 		const target = themes[(themes.indexOf(capture) + offset + themes.length) % themes.length];
 		if (target) openCapture(target);
@@ -204,8 +217,18 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 	}
 
 	function toggleContents() {
-		if (isDrawer) setDialog('contents');
+		if (isDrawer) setDrawer('contents');
 		else setRailOpen(!isRailOpen);
+	}
+
+	function openFilters() {
+		const input = document.getElementById(FILTER_INPUT_ID);
+		if (input) input.focus();
+		else if (isDrawer) setDrawer('search');
+		else {
+			focusRailSearch.current = true;
+			setRailOpen(true);
+		}
 	}
 
 	const shortcuts: ReadonlyArray<Shortcut> = [
@@ -258,10 +281,11 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 			},
 			label: 'Back to overview',
 		},
-		{ keys: { t: toggleContents, '/': () => setDialog('filters') }, label: 'Contents, filters' },
-		{ keys: { '?': () => setDialog('shortcuts') }, label: 'Keyboard shortcuts' },
+		{ keys: { t: toggleContents }, label: 'Show or hide contents' },
+		{ keys: { '/': openFilters }, label: 'Search captures' },
+		{ keys: { '?': () => setShortcutsOpen(true) }, label: 'Keyboard shortcuts' },
 	];
-	useReviewShortcuts(shortcuts, dialog === undefined);
+	useReviewShortcuts(shortcuts, !isShortcutsOpen && !(isDrawer && drawer));
 
 	function zoom(direction: -1 | 1) {
 		if (capture) changeParams({ zoom: nextZoomForScale(params.zoom, direction, scale) });
@@ -273,14 +297,28 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 			groups={groups}
 			hrefForCapture={hrefForCapture}
 			isFlagged={isFlagged}
-			onFilters={() => setDialog('filters')}
+			onClose={isDrawer ? () => setDrawer(undefined) : undefined}
 			onOpen={openCapture}
 			onOverview={openOverview}
-			onShortcuts={() => setDialog('shortcuts')}
+			onShortcuts={() => setShortcutsOpen(true)}
 			overviewHref={overviewHref}
 			stateOf={stateOf}
 			total={total}
-		/>
+		>
+			<ReviewFilters
+				// The search shortcut explicitly asks to focus this field.
+				// oxlint-disable-next-line jsx-a11y/no-autofocus
+				autoFocus={isDrawer && drawer === 'search'}
+				hasStatuses={allCaptures.some((item) => item.status !== 'changed')}
+				hideViewed={hideViewed}
+				id={FILTER_INPUT_ID}
+				onHideViewed={(value) => changeParams({ hideViewed: value })}
+				onQuery={(value) => changeParams({ query: value })}
+				onStatus={(value) => changeParams({ status: value })}
+				query={query}
+				status={status}
+			/>
+		</Contents>
 	);
 	const reviewTitle =
 		pullRequestReview?.pullReview.kind === 'loaded'
@@ -292,59 +330,39 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 			<title>{`${capture ? captureLabel(capture) : 'Overview'} · ${sourceLabel(source)} · Squint`}</title>
 			<AppHeader
 				actions={
-					<div className={styles.headerActions}>
-						<IconButton
-							aria-label={isDrawer || !isRailOpen ? 'Show contents' : 'Hide contents'}
-							aria-pressed={isDrawer ? undefined : isRailOpen}
-							icon={<ContentsIcon />}
-							onPress={toggleContents}
-							prominence="low"
-							size="medium"
-						/>
-						{isDrawer ? (
-							<IconButton
-								aria-label="Filter captures"
-								icon="search"
-								onPress={() => setDialog('filters')}
-								prominence="low"
-								size="medium"
-							/>
-						) : null}
-						<span className={styles.changeCount}>
-							{total} {total === 1 ? 'change' : 'changes'}
-						</span>
-						<Button
-							onPress={() => setDialog('review')}
-							prominence="high"
-							size="medium"
-							startContent={<Icon name="check" size="small" />}
-						>
-							Review
-						</Button>
-					</div>
+					<Button
+						className={styles.reviewButton}
+						onPress={revealReviewPanel}
+						prominence="high"
+						size="medium"
+						startContent={<Icon name="check" size="small" />}
+					>
+						Review
+					</Button>
 				}
-				reportTitle={
-					<span className={styles.repository}>
-						<Icon name="bookOpen" size="small" />
-						{repository.split('/').at(-1)}
-					</span>
-				}
-			/>
+			>
+				<IconButton
+					aria-haspopup={isDrawer ? 'dialog' : undefined}
+					aria-label={isDrawer || !isRailOpen ? 'Show contents' : 'Hide contents'}
+					aria-pressed={isDrawer ? undefined : isRailOpen}
+					icon={<ContentsIcon />}
+					onPress={toggleContents}
+					prominence="low"
+					size="medium"
+				/>
+			</AppHeader>
 			<div className={styles.layout} data-contents-open={!isDrawer && isRailOpen ? '' : undefined}>
 				{!isDrawer && isRailOpen ? <aside className={styles.sidebar}>{contents}</aside> : null}
-				<main className={styles.main}>
+				<Box backgroundColor="surface.base" className={styles.main} elementType="main">
 					{capture ? (
 						<ReviewInspector
 							baseUrl={baseUrl}
 							capture={capture}
-							count={captures.length}
-							index={index}
 							isCompact={isCompact}
 							isFlagged={isFlagged(capture)}
 							onFlag={toggleFlag}
 							onOverview={openOverview}
 							onScaleChange={setScale}
-							onStep={stepCapture}
 							onViewed={toggleViewed}
 							onViewChange={changeParams}
 							overviewHref={overviewHref}
@@ -385,91 +403,44 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 							)}
 						</>
 					)}
-				</main>
+					<Box paddingBlockStart="space.32">
+						<ReviewPanel
+							flags={flags}
+							isCompact={isCompact}
+							onFlagSelect={(id) => {
+								const item = allCaptures.find((candidate) => candidate.id === id);
+								if (item) openCapture(item);
+							}}
+							report={report}
+							progress={{ total, viewed }}
+							review={pullRequestReview}
+						/>
+					</Box>
+				</Box>
 			</div>
 			<ModalOverlay
 				className={overlays.drawerOverlay}
 				isDismissable
-				isOpen={isDrawer && dialog === 'contents'}
+				isOpen={isDrawer && drawer !== undefined}
 				onOpenChange={(isOpen) => {
-					if (!isOpen) setDialog((current) => (current === 'contents' ? undefined : current));
+					if (!isOpen) setDrawer(undefined);
 				}}
 			>
 				<Modal className={overlays.drawer}>
-					<Dialog aria-label="Review contents" className={styles.drawerContent}>
+					<AriaDialog aria-label="Review contents" className={styles.drawerContent}>
 						{contents}
-						<Button
-							className={styles.modalClose}
-							onPress={() => setDialog(undefined)}
-							prominence="low"
-						>
-							Done
-						</Button>
-					</Dialog>
+					</AriaDialog>
 				</Modal>
 			</ModalOverlay>
-			<ModalOverlay
-				className={styles.modalOverlay}
+			<Dialog
 				isDismissable
-				isOpen={dialog !== undefined && dialog !== 'contents'}
-				onOpenChange={(isOpen) => {
-					if (!isOpen) setDialog((current) => (current === 'contents' ? current : undefined));
-				}}
+				isOpen={isShortcutsOpen}
+				onOpenChange={setShortcutsOpen}
+				showCloseButton
+				title="Keyboard shortcuts"
 			>
-				<Modal className={styles.modal}>
-					<Dialog
-						aria-labelledby={dialog === 'review' ? 'review-panel-title' : 'review-dialog-title'}
-						className={styles.modalDialog}
-					>
-						<IconButton
-							aria-label="Close dialog"
-							className={styles.modalClose}
-							icon="close"
-							onPress={() => setDialog(undefined)}
-							prominence="low"
-						/>
-						{dialog === 'review' ? (
-							<ReviewPanel
-								controls={reviewControls}
-								flags={flags}
-								inDialog
-								isCompact={isCompact}
-								onFlagSelect={(id) => {
-									const item = allCaptures.find((candidate) => candidate.id === id);
-									if (item) openCapture(item);
-								}}
-								progress={{ total, viewed }}
-								report={report}
-								review={pullRequestReview}
-							/>
-						) : (
-							<>
-								<Heading id="review-dialog-title" level={2} typography="heading3">
-									{dialog === 'filters' ? 'Filter captures' : 'Keyboard shortcuts'}
-								</Heading>
-								{dialog === 'filters' ? (
-									<>
-										<ReviewFilters
-											hideViewed={hideViewed}
-											onHideViewed={(value) => changeParams({ hideViewed: value })}
-											onQuery={(value) => changeParams({ query: value })}
-											onStatus={(value) => changeParams({ status: value })}
-											query={query}
-											status={status}
-										/>
-										<div aria-live="polite">
-											{visibleCaptures.length}{' '}
-											{visibleCaptures.length === 1 ? 'capture matches' : 'captures match'}
-										</div>
-									</>
-								) : (
-									<ReviewShortcuts shortcuts={shortcuts} />
-								)}
-							</>
-						)}
-					</Dialog>
-				</Modal>
-			</ModalOverlay>
+				<ReviewShortcuts shortcuts={shortcuts} />
+			</Dialog>
 			{undo ? (
 				<UndoToast
 					onDismiss={() => setUndo(undefined)}
@@ -501,4 +472,10 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 			</VisuallyHidden>
 		</div>
 	);
+}
+
+function revealReviewPanel() {
+	const section = document.getElementById(REVIEW_SECTION_ID);
+	section?.focus({ preventScroll: true });
+	section?.scrollIntoView({ block: 'start' });
 }

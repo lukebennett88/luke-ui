@@ -4,7 +4,7 @@ import { appVars } from '../styles/app-tokens.css.js';
 import { SECTION_RADIUS } from '../styles/style-rules.js';
 
 const NARROW = `(inline-size < ${breakpoints.bp640}px)`;
-const rule = `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`;
+const rule = `${vars.borderWidth.thin} solid color-mix(in oklab, ${vars.color.border.decorative} 55%, ${vars.color.background.surface.raised})`;
 
 export const sheet = style({
 	background: vars.color.background.surface.raised,
@@ -106,6 +106,7 @@ export const captureName = style({
 export const captureDetail = style({
 	color: vars.color.foreground.secondary,
 	fontSize: vars.font.caption.fontSize,
+	minBlockSize: '1lh',
 	'@container': { [NARROW]: { lineHeight: vars.font.caption.lineHeight } },
 });
 

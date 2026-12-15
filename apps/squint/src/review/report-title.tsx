@@ -1,4 +1,3 @@
-import { Cluster } from '@luke-ui/react/cluster';
 import { Heading } from '@luke-ui/react/heading';
 import { Link } from '@luke-ui/react/link';
 import { Stack } from '@luke-ui/react/stack';
@@ -7,6 +6,7 @@ import { commitUrl, pullRequestUrl } from '../config.js';
 import type { ReportSource } from '../report/report-source.js';
 import type { Report } from '../report/schema.js';
 import * as styles from './review-panel.css.js';
+import * as reviewStyles from './review.css.js';
 
 /** `Pull request #12` or `Local comparison`. */
 export function sourceLabel(source: ReportSource): string {
@@ -59,22 +59,21 @@ export function ReviewHeading({
 }) {
 	const pullTitle = source.kind === 'pull-request' ? title?.trim() : undefined;
 	return (
-		<Cluster alignItems="end" gap="space.16" justifyContent="space-between">
+		<div className={reviewStyles.reviewHeading}>
 			<Stack gap="space.8">
-				{pullTitle ? (
-					<Text color="secondary" elementType="p" typography="label">
-						<ReportTitle report={report} source={source} />
-					</Text>
-				) : null}
+				<Text color="secondary" elementType="p" typography="label">
+					<ReportTitle report={report} source={source} />
+				</Text>
 				<Heading
-					className={styles.overviewTitle}
+					className={reviewStyles.overviewTitle}
 					id="review-heading"
 					level={1}
 					shouldDisableTrim
 					tabIndex={-1}
+					title={pullTitle}
 					typography="heading2"
 				>
-					{pullTitle || <ReportTitle report={report} source={source} />}
+					{pullTitle || 'Overview'}
 				</Heading>
 			</Stack>
 			<Stack className={styles.overviewProgress} gap="space.8">
@@ -94,6 +93,6 @@ export function ReviewHeading({
 					{`${viewed + flagged} of ${total} reviewed`}
 				</Text>
 			</Stack>
-		</Cluster>
+		</div>
 	);
 }

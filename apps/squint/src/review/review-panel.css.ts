@@ -42,12 +42,8 @@ export const flagButton = style({
 
 export const flagLabel = style({
 	minInlineSize: 0,
-	overflow: 'hidden',
-	textOverflow: 'ellipsis',
-	whiteSpace: 'nowrap',
+	whiteSpace: 'normal',
 });
-
-export const controlsForm = style({});
 
 export const announcement = style([
 	statusLine,
@@ -108,6 +104,12 @@ export const noteMeta = style({
 	minBlockSize: '20px',
 });
 
+export const noteLength = style({
+	flexShrink: 0,
+	fontVariantNumeric: 'tabular-nums',
+	marginInlineStart: 'auto',
+});
+
 export const error = style({
 	color: vars.color.foreground.danger.rest,
 });
@@ -127,10 +129,6 @@ export const notes = style({
 	listStyle: 'none',
 });
 
-export const overviewTitle = style({
-	overflowWrap: 'anywhere',
-});
-
 export const overviewProgress = style({
 	flexShrink: 0,
 	fontVariantNumeric: 'tabular-nums',
@@ -147,18 +145,3 @@ export const overviewTrack = style({
 export const overviewViewed = style({ background: vars.color.foreground.success.rest });
 
 export const overviewFlagged = style({ background: vars.color.foreground.warning.rest });
-
-globalStyle(`${panel}[data-in-dialog]`, {
-	background: 'transparent',
-	borderRadius: 0,
-	padding: 0,
-});
-
-globalStyle(`${panel}[data-in-dialog] .${notes}`, {
-	maxBlockSize: '8rem',
-	overflowY: 'auto',
-});
-
-globalStyle(`${panel}[data-in-dialog] .${controlsForm}`, { gap: vars.space['12'] });
-
-globalStyle(`${panel}[data-in-dialog] .${textArea}`, { minBlockSize: '72px' });

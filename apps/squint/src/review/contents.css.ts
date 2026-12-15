@@ -1,8 +1,6 @@
 import { vars } from '@luke-ui/react/theme';
 import { globalStyle, style } from '@vanilla-extract/css';
-import { focusRing } from '../styles/style-rules.js';
-
-const border = `1px solid ${vars.color.border.control.rest}`;
+import { focusRing, PHONE } from '../styles/style-rules.js';
 
 export const contents = style({
 	blockSize: '100%',
@@ -10,7 +8,32 @@ export const contents = style({
 	display: 'flex',
 	flexDirection: 'column',
 	minBlockSize: 0,
-	padding: '24px 12px 12px',
+	padding: '16px 8px 12px',
+});
+
+export const top = style({
+	display: 'grid',
+	gap: vars.space['12'],
+	paddingInline: vars.space['4'],
+});
+
+export const header = style({
+	alignItems: 'center',
+	display: 'flex',
+	justifyContent: 'space-between',
+});
+
+export const filters = style({
+	display: 'grid',
+	gap: vars.space['8'],
+	minInlineSize: 0,
+});
+
+export const filterOptions = style({
+	alignItems: 'center',
+	display: 'flex',
+	flexWrap: 'wrap',
+	gap: vars.space['8'],
 });
 
 export const list = style({
@@ -18,12 +41,13 @@ export const list = style({
 	minBlockSize: 0,
 	overflow: 'auto',
 	overscrollBehavior: 'contain',
-	padding: '2px',
+	padding: '2px 4px 24px',
+	position: 'relative',
 	scrollbarWidth: 'thin',
 });
 
 export const group = style({
-	marginBlockStart: vars.space['16'],
+	marginBlockStart: vars.space['8'],
 });
 
 export const groupHeading = style({
@@ -35,12 +59,12 @@ export const groupHeading = style({
 	fontWeight: vars.font.weight.heading,
 	gap: vars.space['8'],
 	justifyContent: 'space-between',
-	padding: '2px 8px 4px',
+	padding: '4px 8px',
 });
 
 export const groupItems = style({
 	display: 'grid',
-	gap: '1px',
+	gap: 0,
 	listStyle: 'none',
 	margin: 0,
 	padding: 0,
@@ -48,7 +72,6 @@ export const groupItems = style({
 
 export const item = style({
 	alignItems: 'center',
-	border: '1px solid transparent',
 	borderRadius: vars.radius.control,
 	boxSizing: 'border-box',
 	color: vars.color.foreground.primary,
@@ -58,18 +81,24 @@ export const item = style({
 	gap: vars.space['8'],
 	minBlockSize: '32px',
 	overflowWrap: 'anywhere',
-	padding: '4px 7px',
+	padding: '4px 8px',
 	textDecoration: 'none',
+	'@container': { [PHONE]: { minBlockSize: '44px' } },
 	selectors: {
-		'&[data-overview]': { minBlockSize: '36px', paddingInline: vars.space['8'] },
+		'&[data-overview]': { paddingInline: vars.space['8'] },
 		'&:hover': { background: vars.color.background.surface.raised },
 		'&[aria-current="page"]': {
 			background: vars.color.background.accent.subtle,
-			borderColor: `color-mix(in oklab, ${vars.color.foreground.accent.rest} 22%, transparent)`,
 			color: vars.color.foreground.accent.rest,
 		},
-		'&:focus-visible': focusRing('-1px'),
+		'&:focus-visible': focusRing('0px'),
 	},
+});
+
+export const empty = style({
+	color: vars.color.foreground.secondary,
+	fontSize: '0.8125rem',
+	padding: vars.space['8'],
 });
 
 export const overviewCount = style({
@@ -79,7 +108,6 @@ export const overviewCount = style({
 });
 
 export const footer = style({
-	borderBlockStart: border,
 	display: 'grid',
 	gap: '2px',
 	marginBlockStart: vars.space['8'],

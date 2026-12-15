@@ -9,7 +9,7 @@ import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { useReducer, useRef } from 'react';
 import type { SubmitEvent } from 'react';
-import { Label, Text as FieldText, TextArea, TextField } from 'react-aria-components';
+import { FieldError, Label, Text as FieldText, TextArea, TextField } from 'react-aria-components';
 import { loginHref, postDecision, postLogout } from '../api/review-api.js';
 import type { Decision, Review } from '../api/review-api.js';
 import { pullRequestUrl } from '../config.js';
@@ -24,27 +24,23 @@ import {
 	reviewStatusText,
 } from './review-status.js';
 import type { FinalRefusal } from './review-status.js';
-import * as reviewStyles from './review.css.js';
 import type { PullRequestReview } from './use-pull-request-review.js';
 
 const MAX_NOTE_LENGTH = 500;
 const NO_FLAGS: ReadonlyArray<{ id: string; label: string }> = [];
 
-const REVIEW_SECTION_ID = 'pull-request-review';
+export const REVIEW_SECTION_ID = 'pull-request-review';
 
 type ReviewPanelProps = {
-	controls?: ReturnType<typeof useReviewControls>;
 	flags?: ReadonlyArray<{ id: string; label: string }>;
-	inDialog?: boolean;
 	isCompact: boolean;
 	onFlagSelect?: (captureId: string) => void;
-	/** Viewed and total captures. Never a condition for decisions. */
 	progress?: { total: number; viewed: number };
 	report: Report | undefined;
 	review: PullRequestReview | undefined;
 };
 
-export function useReviewControls() {
+function useReviewControls() {
 	const [state, dispatch] = useReducer(controlsReducer, INITIAL_CONTROLS_STATE);
 	const inFlightRef = useRef(false);
 
@@ -63,37 +59,29 @@ export function useReviewControls() {
 	return { dispatch, finish, start, state };
 }
 
-/** Capture progress and the pull request's visual review check. */
+/** Local flags and the pull request's visual review check. */
 export function ReviewPanel({
-	controls,
 	flags = NO_FLAGS,
-	inDialog = false,
 	isCompact,
 	onFlagSelect,
 	progress,
 	report,
 	review,
 }: ReviewPanelProps) {
-	const localControls = useReviewControls();
+	const controls = useReviewControls();
+	const reviewed = (progress?.viewed ?? 0) + flags.length;
 	const pullReview = review?.pullReview;
 	const currentReview = pullReview?.kind === 'loaded' ? pullReview.review : null;
 	let checkLabel = 'Checks on GitHub';
 	if (currentReview)
 		checkLabel = isCompact ? 'View check on GitHub' : 'Visual review check on GitHub';
-	const comparisonCounts = report
-		? (['changed', 'added', 'removed', 'unchanged'] as const)
-				.filter((status) => report.counts[status] > 0)
-				.map((status) => `${report.counts[status]} ${status}`)
-				.join(' · ')
-		: '';
 	return (
 		<Stack
 			aria-labelledby="review-panel-title"
 			className={styles.panel}
-			data-in-dialog={inDialog || undefined}
 			data-review-panel
 			elementType="section"
-			gap={inDialog ? 'space.12' : 'space.24'}
+			gap="space.24"
 			id={REVIEW_SECTION_ID}
 			tabIndex={-1}
 		>
@@ -115,43 +103,35 @@ export function ReviewPanel({
 				) : null}
 			</Cluster>
 			{progress ? (
-				<Stack gap="space.12">
-					<Stack gap="space.4">
-						<p className={styles.statusLine}>
-							{`${progress.viewed + flags.length} of ${progress.total} ${progress.total === 1 ? 'capture' : 'captures'} reviewed${inDialog && flags.length ? ` · ${flags.length} flagged` : ''}`}
-						</p>
-						{comparisonCounts ? <p className={styles.statusLine}>{comparisonCounts}</p> : null}
+				<p className={styles.statusLine}>
+					{`${reviewed} of ${progress.total} reviewed · ${progress.total - reviewed} unreviewed`}
+				</p>
+			) : null}
+			{flags.length > 0 && onFlagSelect ? (
+				<Stack gap="space.8">
+					<Heading level={3} typography="label">
+						Flagged captures
+					</Heading>
+					<p className={styles.statusLine}>Flags stay in this browser.</p>
+					<Stack
+						aria-label="Flagged captures"
+						className={styles.notes}
+						elementType="ul"
+						gap="space.4"
+					>
+						{flags.map((flag) => (
+							<li key={flag.id}>
+								<Button
+									aria-label={`Inspect ${flag.label}`}
+									className={styles.flagButton}
+									onPress={() => onFlagSelect(flag.id)}
+									prominence="low"
+								>
+									<span className={styles.flagLabel}>{flag.label}</span>
+								</Button>
+							</li>
+						))}
 					</Stack>
-					{flags.length > 0 && onFlagSelect ? (
-						<Stack
-							aria-label="Flagged captures"
-							className={styles.notes}
-							elementType="ul"
-							gap="space.4"
-						>
-							{flags.map((flag) => (
-								<li key={flag.id}>
-									<Button
-										aria-label={`Inspect ${flag.label}`}
-										className={styles.flagButton}
-										onPress={() => onFlagSelect(flag.id)}
-										prominence="low"
-									>
-										<span className={styles.flagLabel} title={flag.label}>
-											{flag.label}
-										</span>
-									</Button>
-								</li>
-							))}
-						</Stack>
-					) : null}
-					{!inDialog || flags.length > 0 ? (
-						<p className={styles.statusLine}>
-							{inDialog
-								? 'Flags stay in this browser.'
-								: 'Viewed captures and flags stay in this browser.'}
-						</p>
-					) : null}
 				</Stack>
 			) : null}
 			{pullReview?.kind === 'loading' ? (
@@ -166,8 +146,7 @@ export function ReviewPanel({
 			) : null}
 			{review && pullReview?.kind === 'loaded' ? (
 				<ReviewControls
-					controls={controls ?? localControls}
-					inDialog={inDialog}
+					controls={controls}
 					report={report}
 					review={pullReview.review}
 					reviewState={review}
@@ -179,14 +158,13 @@ export function ReviewPanel({
 
 type ReviewControlsProps = {
 	controls: ReturnType<typeof useReviewControls>;
-	inDialog: boolean;
 	report: Report | undefined;
 	review: Review | null;
 	reviewState: PullRequestReview;
 };
 
 function ReviewControls(props: ReviewControlsProps) {
-	const { controls, inDialog, report, review, reviewState } = props;
+	const { controls, report, review, reviewState } = props;
 	const { number, onReview, refreshSession, session } = reviewState;
 	const { dispatch, finish, start, state } = controls;
 	const { announcement, note, noteError, pending, refusal } = state;
@@ -286,14 +264,10 @@ function ReviewControls(props: ReviewControlsProps) {
 			{session.kind === 'loading' ? <LoadingSpinner aria-label="Checking sign-in status" /> : null}
 			{isReviewer ? (
 				<Box
-					className={styles.controlsForm}
 					display="grid"
 					gap="space.16"
 					renderRoot={(domProps) => <form {...domProps} noValidate onSubmit={submit} />}
 				>
-					{inDialog ? null : (
-						<p className={styles.statusLine}>Squint sends your decision and any note to GitHub.</p>
-					)}
 					<TextField
 						className={styles.note}
 						isDisabled={!canDecide || isBusy}
@@ -304,9 +278,7 @@ function ReviewControls(props: ReviewControlsProps) {
 					>
 						<Label className={styles.noteLabel}>Review note</Label>
 						<FieldText className={styles.noteHint} slot="description">
-							{inDialog
-								? 'Required to request changes. Sent to GitHub.'
-								: 'A note is required to request changes.'}
+							A note is required to request changes. Squint sends your decision and note to GitHub.
 						</FieldText>
 						<TextArea className={styles.textArea} ref={noteRef} />
 						<Box
@@ -315,10 +287,8 @@ function ReviewControls(props: ReviewControlsProps) {
 							gap="space.8"
 							justifyContent="space-between"
 						>
-							<span className={styles.error} role={noteError ? 'alert' : undefined}>
-								{noteError ?? ''}
-							</span>
-							<span className={reviewStyles.numeric}>{`${note.length}/${MAX_NOTE_LENGTH}`}</span>
+							<FieldError className={styles.error}>{noteError}</FieldError>
+							<span className={styles.noteLength}>{`${note.length}/${MAX_NOTE_LENGTH}`}</span>
 						</Box>
 					</TextField>
 					<Box
@@ -420,7 +390,13 @@ function controlsReducer(state: ControlsState, action: ControlsAction): Controls
 		case 'started':
 			return { ...state, announcement: '', pending: action.pending };
 		case 'decided':
-			return { ...state, announcement: action.announcement, note: '', pending: undefined };
+			return {
+				...state,
+				announcement: action.announcement,
+				note: '',
+				noteError: undefined,
+				pending: undefined,
+			};
 		case 'settled':
 			return {
 				...state,

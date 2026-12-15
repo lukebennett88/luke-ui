@@ -95,6 +95,8 @@ function Comparison({
 		expected: initialLoad,
 	});
 	const [scrollLeft, setScrollLeft] = useState(0);
+	const isRegionLoading =
+		capture.status === 'changed' && view.mode === 'region' && regions === undefined;
 	const isWipe = capture.status === 'changed' && view.layout === 'compare';
 	const isPair = view.layout === 'split';
 	const sizes = {
@@ -111,6 +113,11 @@ function Comparison({
 	}, [onScaleChange, scale, viewport.height, viewport.width]);
 	const width = crop.width * scale;
 	const height = crop.height * scale;
+	// Until regions arrive, keep the screenshots out of layout. They still load, then appear once at
+	// their final crop instead of moving from the full-capture scale.
+	const windowStyle = isRegionLoading
+		? { display: 'none' }
+		: { blockSize: height, inlineSize: width };
 	const isScrollable = width > viewport.width || height > viewport.height;
 	const visibleWidth = Math.min(width, viewport.width);
 	const cut = (() => {
@@ -215,7 +222,7 @@ function Comparison({
 						label={`${primaryLabel} screenshot viewport`}
 						onScroll={(source) => onScroll(source, secondCamera.current)}
 					>
-						<div className={styles.window} style={{ blockSize: height, inlineSize: width }}>
+						<div className={styles.window} style={windowStyle}>
 							{underneath ? <StageImage {...underneath} /> : null}
 							<StageImage {...primary} />
 							{!primary.missing ? (
@@ -223,11 +230,22 @@ function Comparison({
 							) : null}
 						</div>
 					</Camera>
-					{isWipe && primary.load.status === 'ready' && underneath?.load.status === 'ready' ? (
+					{!isRegionLoading &&
+					isWipe &&
+					primary.load.status === 'ready' &&
+					underneath?.load.status === 'ready' ? (
 						<WipeDivider onChange={onSplitChange} split={view.split} width={visibleWidth} />
 					) : null}
-					<ImageStatus {...primary} />
-					{primary.load.status === 'ready' && underneath ? <ImageStatus {...underneath} /> : null}
+					{isRegionLoading ? (
+						<div className={styles.imageStatus} role="status">
+							Loading changed regions…
+						</div>
+					) : (
+						<ImageStatus {...primary} />
+					)}
+					{!isRegionLoading && primary.load.status === 'ready' && underneath ? (
+						<ImageStatus {...underneath} />
+					) : null}
 				</div>
 			</div>
 			{secondary ? (
@@ -240,14 +258,20 @@ function Comparison({
 							label="After screenshot viewport"
 							onScroll={(source) => onScroll(source, firstCamera.current)}
 						>
-							<div className={styles.window} style={{ blockSize: height, inlineSize: width }}>
+							<div className={styles.window} style={windowStyle}>
 								<StageImage {...secondary} />
 								{!secondary.missing ? (
 									<Outlines active={active} bounds={crop} regions={outlines} scale={scale} />
 								) : null}
 							</div>
 						</Camera>
-						<ImageStatus {...secondary} />
+						{isRegionLoading ? (
+							<div className={styles.imageStatus} aria-hidden>
+								Loading changed regions…
+							</div>
+						) : (
+							<ImageStatus {...secondary} />
+						)}
 					</div>
 				</div>
 			) : null}
@@ -455,7 +479,7 @@ function WipeDivider({
 			<SliderTrack className={styles.dividerTrack} dir="ltr">
 				<SliderThumb className={styles.dividerThumb}>
 					<span aria-hidden className={styles.dividerHandle}>
-						<GripIcon />
+						<GripIcon size="xsmall" />
 					</span>
 				</SliderThumb>
 			</SliderTrack>

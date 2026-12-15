@@ -1,20 +1,21 @@
 import { breakpoints, vars } from '@luke-ui/react/theme';
-import { keyframes, style } from '@vanilla-extract/css';
+import { globalStyle, keyframes, style } from '@vanilla-extract/css';
 import { appVars } from '../styles/app-tokens.css.js';
-import { PHONE, REDUCED_MOTION } from '../styles/style-rules.js';
+import { focusRing, PHONE, REDUCED_MOTION } from '../styles/style-rules.js';
 
 const desktop = `(inline-size >= ${breakpoints.bp1024}px)`;
 const border = `1px solid ${vars.color.border.control.rest}`;
 
 export const app = style({
-	background: vars.color.background.surface.base,
+	background: vars.color.background.surface.subdued,
 	fontFamily: vars.font.label.fontFamily,
 	fontSize: vars.font.label.fontSize,
 	lineHeight: vars.font.label.lineHeight,
 	minBlockSize: '100dvh',
 });
 
-export const numeric = style({ fontVariantNumeric: 'tabular-nums' });
+// Keep the header and sidebar aligned when a short inspector replaces the longer overview.
+globalStyle(`html:has(.${app})`, { scrollbarGutter: 'stable' });
 
 export const status = style({
 	alignItems: 'center',
@@ -23,33 +24,7 @@ export const status = style({
 	whiteSpace: 'nowrap',
 });
 
-export const headerActions = style({
-	alignItems: 'center',
-	display: 'flex',
-	flexShrink: 0,
-	gap: vars.space['8'],
-});
-
-export const changeCount = style({
-	color: vars.color.foreground.secondary,
-	whiteSpace: 'nowrap',
-	'@container': { [PHONE]: { display: 'none' } },
-});
-
-export const repository = style({
-	alignItems: 'center',
-	borderInlineStart: border,
-	color: vars.color.foreground.secondary,
-	display: 'flex',
-	fontWeight: vars.font.weight.label,
-	gap: vars.space['8'],
-	paddingInlineStart: vars.space['12'],
-	whiteSpace: 'nowrap',
-	'@container': {
-		[PHONE]: { display: 'none' },
-		'(inline-size < 360px)': { display: 'none' },
-	},
-});
+export const reviewButton = style({ flexShrink: 0 });
 
 export const layout = style({
 	display: 'grid',
@@ -58,7 +33,7 @@ export const layout = style({
 	'@container': {
 		[desktop]: {
 			selectors: {
-				'&[data-contents-open]': { gridTemplateColumns: '224px minmax(0, 1fr)' },
+				'&[data-contents-open]': { gridTemplateColumns: '17rem minmax(0, 1fr)' },
 			},
 		},
 	},
@@ -68,7 +43,6 @@ export const sidebar = style({
 	alignSelf: 'start',
 	background: vars.color.background.surface.subdued,
 	blockSize: `calc(100dvh - ${appVars.topBarHeight})`,
-	borderInlineEnd: border,
 	boxSizing: 'border-box',
 	insetBlockStart: appVars.topBarHeight,
 	minInlineSize: 0,
@@ -76,11 +50,15 @@ export const sidebar = style({
 });
 
 export const main = style({
+	borderRadius: vars.radius.surface,
 	boxSizing: 'border-box',
 	inlineSize: '100%',
 	minInlineSize: 0,
 	paddingBlock: 'clamp(22px, 2vw, 32px) 64px',
 	paddingInline: 'clamp(15px, 2.75vw, 40px)',
+	'@container': {
+		[PHONE]: { paddingBlockEnd: vars.space['32'] },
+	},
 });
 
 export const empty = style({
@@ -92,16 +70,39 @@ export const empty = style({
 	textAlign: 'center',
 });
 
+export const reviewHeading = style({
+	alignItems: 'end',
+	display: 'grid',
+	gap: vars.space['16'],
+	gridTemplateColumns: 'minmax(0, 1fr) auto',
+	'@container': { [PHONE]: { gridTemplateColumns: 'minmax(0, 1fr)' } },
+});
+
+export const overviewTitle = style({
+	overflow: 'hidden',
+	textOverflow: 'ellipsis',
+	whiteSpace: 'nowrap',
+});
+
 export const overviewLink = style({
 	alignItems: 'center',
 	color: vars.color.foreground.accent.rest,
 	display: 'inline-flex',
-	fontWeight: vars.font.weight.heading,
+	fontWeight: vars.font.weight.label,
 	gap: vars.space['8'],
 	textDecoration: 'none',
 	selectors: {
+		'&:focus-visible': focusRing('2px'),
 		'&:hover': { textDecoration: 'underline' },
 	},
+});
+
+export const inspectorMetadata = style({
+	alignItems: 'center',
+	display: 'flex',
+	flexWrap: 'wrap',
+	fontSize: vars.font.caption.fontSize,
+	gap: vars.space['12'],
 });
 
 export const inspectorHeading = style({
@@ -109,51 +110,28 @@ export const inspectorHeading = style({
 	display: 'flex',
 	gap: vars.space['12'],
 	justifyContent: 'space-between',
-	marginBlock: '15px 18px',
-	'@container': { [PHONE]: { alignItems: 'start', paddingBlockStart: '2px' } },
+	marginBlock: `${vars.space['8']} ${vars.space['16']}`,
 });
 
 export const inspectorTitle = style({
-	fontSize: 'clamp(1.55rem, 2.55vw, 2.25rem)',
-	fontWeight: vars.font.weight.heading,
-	letterSpacing: '-0.035em',
-	lineHeight: 1.15,
-	margin: 0,
 	overflowWrap: 'anywhere',
 });
 
 export const inspectorGroup = style({
 	color: vars.color.foreground.secondary,
-	margin: '4px 0 0',
-});
-
-export const inspectorPager = style({
-	alignItems: 'center',
-	display: 'flex',
-	flexShrink: 0,
-	gap: vars.space['8'],
-	'@container': { [PHONE]: { gap: vars.space['4'] } },
-});
-
-export const pagerPosition = style({
-	color: vars.color.foreground.secondary,
-	fontSize: vars.font.label.fontSize,
-	fontVariantNumeric: 'tabular-nums',
-	textAlign: 'center',
-	whiteSpace: 'nowrap',
-	'@container': { [PHONE]: { fontSize: '0.75rem', minInlineSize: '40px' } },
 });
 
 export const inspectorFrame = style({
-	border,
+	border: `1px solid ${vars.color.border.decorative}`,
 	borderRadius: vars.radius.surface,
-	overflow: 'hidden',
 });
 
 export const inspectorTools = style({
 	alignItems: 'center',
 	background: vars.color.background.surface.subdued,
-	borderBlockEnd: border,
+	borderStartEndRadius: vars.radius.surface,
+	borderStartStartRadius: vars.radius.surface,
+	borderBlockEnd: `1px solid ${vars.color.border.decorative}`,
 	display: 'flex',
 	flexWrap: 'wrap',
 	gap: vars.space['4'],
@@ -172,19 +150,51 @@ export const toolsGroup = style({
 
 export const segmented = style({
 	background: vars.color.background.neutral.subtle,
-	border,
 	borderRadius: vars.radius.control,
-	display: 'flex',
+	display: 'grid',
+	gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
 	padding: '2px',
+	position: 'relative',
+	selectors: {
+		'&::before': {
+			background: vars.color.background.accent.subtle,
+			borderRadius: vars.radius.control,
+			content: '""',
+			insetBlock: '2px',
+			insetInlineStart: '2px',
+			inlineSize: 'calc((100% - 4px) / 2)',
+			position: 'absolute',
+		},
+		'&[data-full]::before': { transform: 'translateX(100%)' },
+	},
+	'@media': {
+		'(prefers-reduced-motion: no-preference)': {
+			selectors: {
+				'&[data-motion]::before': { transition: 'transform 160ms cubic-bezier(0.77, 0, 0.175, 1)' },
+			},
+		},
+	},
 });
 
 export const segment = style({
+	position: 'relative',
+	selectors: {
+		'&[aria-pressed="true"]': {
+			background: 'transparent',
+			color: vars.color.foreground.accent.rest,
+		},
+		'&:focus-visible': focusRing('-2px'),
+	},
+});
+
+export const toggle = style({
 	selectors: {
 		'&[aria-pressed="true"]': {
 			background: vars.color.background.accent.subtle,
 			boxShadow: `inset 0 0 0 1px ${vars.color.foreground.accent.rest}`,
 			color: vars.color.foreground.accent.rest,
 		},
+		'&:focus-visible': focusRing('-2px'),
 	},
 });
 
@@ -199,7 +209,7 @@ export const inlineControls = style({
 export const regionPosition = style({
 	color: vars.color.foreground.secondary,
 	fontSize: '0.75rem',
-	minInlineSize: '7ch',
+	minInlineSize: '13ch',
 	textAlign: 'center',
 });
 
@@ -223,6 +233,8 @@ export const inspectorActions = style({
 	gap: vars.space['8'],
 	marginInlineStart: 'auto',
 });
+
+export const flagAction = style({ minInlineSize: '8rem' });
 
 export const currentState = style({
 	alignItems: 'center',
@@ -261,41 +273,6 @@ export const drawerContent = style({
 	display: 'flex',
 	flexDirection: 'column',
 	minBlockSize: 0,
-});
-
-export const modalOverlay = style({
-	alignItems: 'center',
-	background: vars.color.background.backdrop,
-	boxSizing: 'border-box',
-	display: 'grid',
-	inset: 0,
-	justifyItems: 'center',
-	padding: vars.space['16'],
-	position: 'fixed',
-	zIndex: 60,
-});
-
-export const modal = style({
-	background: vars.color.background.surface.raised,
-	border,
-	borderRadius: vars.radius.surface,
-	boxShadow: vars.shadow.overlay,
-	boxSizing: 'border-box',
-	inlineSize: 'min(100%, 35rem)',
-	maxBlockSize: 'calc(100dvh - 32px)',
-	outline: 'none',
-	overflow: 'auto',
-	padding: vars.space['16'],
-});
-
-export const modalDialog = style({
-	display: 'grid',
-	gap: vars.space['8'],
-	outline: 'none',
-});
-
-export const modalClose = style({
-	justifySelf: 'end',
 });
 
 const rise = keyframes({ from: { opacity: 0, translate: '0 12px' } });

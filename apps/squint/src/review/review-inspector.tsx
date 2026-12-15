@@ -1,6 +1,8 @@
 import { Button } from '@luke-ui/react/button';
+import { Heading } from '@luke-ui/react/heading';
 import { Icon, createIcon } from '@luke-ui/react/icon';
 import { IconButton } from '@luke-ui/react/icon-button';
+import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import type { Capture } from '../report/schema.js';
 import { CaptureStateMark, FlagIcon, captureStateLabel } from './capture-state.js';
@@ -30,14 +32,11 @@ const ZOOM_LABELS: Record<Zoom, string> = {
 type ReviewInspectorProps = {
 	baseUrl: string;
 	capture: Capture;
-	count: number;
-	index: number;
 	isCompact: boolean;
 	isFlagged: boolean;
 	onFlag: () => void;
 	onOverview: () => void;
 	onScaleChange: (scale: number) => void;
-	onStep: (offset: number) => void;
 	onViewChange: (patch: Partial<CaptureView>) => void;
 	onViewed: () => void;
 	overviewHref: string;
@@ -52,14 +51,11 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 	const {
 		baseUrl,
 		capture,
-		count,
-		index,
 		isCompact,
 		isFlagged,
 		onFlag,
 		onOverview,
 		onScaleChange,
-		onStep,
 		onViewChange,
 		onViewed,
 		overviewHref,
@@ -70,6 +66,14 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 		willAdvance,
 	} = props;
 	const regionCount = regions?.length ?? 0;
+	let regionLabel = 'Region …';
+	if (regions !== undefined) {
+		regionLabel =
+			regionCount === 0
+				? 'No regions'
+				: `Region ${Math.min(view.activeRegion ?? 0, regionCount - 1) + 1} of ${regionCount}`;
+	}
+	const [animateSegment, setAnimateSegment] = useState(false);
 	const isRegionAvailable =
 		capture.status === 'changed' && (regions === undefined || regionCount > 0);
 	const activeRegion = Math.min(view.activeRegion ?? 0, Math.max(0, regionCount - 1));
@@ -82,61 +86,64 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 
 	return (
 		<>
-			<a
-				className={styles.overviewLink}
-				href={overviewHref}
-				onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-					if (
-						event.button !== 0 ||
-						event.metaKey ||
-						event.ctrlKey ||
-						event.shiftKey ||
-						event.altKey
-					)
-						return;
-					event.preventDefault();
-					onOverview();
-				}}
-			>
-				<Icon name="arrowLeft" size="small" />
-				Overview
-			</a>
+			<div className={styles.inspectorMetadata}>
+				<a
+					className={styles.overviewLink}
+					href={overviewHref}
+					onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+						if (
+							event.button !== 0 ||
+							event.metaKey ||
+							event.ctrlKey ||
+							event.shiftKey ||
+							event.altKey
+						)
+							return;
+						event.preventDefault();
+						onOverview();
+					}}
+				>
+					<Icon name="arrowLeft" size="small" />
+					Overview
+				</a>
+				<span className={styles.inspectorGroup}>{captureGroup(capture).label}</span>
+			</div>
 			<div className={styles.inspectorHeading}>
-				<div>
-					<h1 className={styles.inspectorTitle} id="review-heading" tabIndex={-1}>
-						{captureLabel(capture)}
-					</h1>
-					<p className={styles.inspectorGroup}>{captureGroup(capture).label}</p>
-				</div>
-				<div aria-label="Capture navigation" className={styles.inspectorPager} role="group">
-					<IconButton
-						aria-label="Previous capture"
-						icon="chevronLeft"
-						isDisabled={index <= 0}
-						onPress={() => onStep(-1)}
-						size={size}
-					/>
-					<span className={styles.pagerPosition}>
-						{index + 1} of {count}
-					</span>
-					<IconButton
-						aria-label="Next capture"
-						icon="chevronRight"
-						isDisabled={index >= count - 1}
-						onPress={() => onStep(1)}
-						size={size}
-					/>
-				</div>
+				<Heading
+					className={styles.inspectorTitle}
+					id="review-heading"
+					level={1}
+					shouldDisableTrim
+					tabIndex={-1}
+					typography="heading2"
+				>
+					{captureLabel(capture)}
+				</Heading>
 			</div>
 			<div className={styles.inspectorFrame}>
 				<div className={styles.inspectorTools}>
 					<div className={styles.toolsGroup}>
-						<div aria-label="Capture view" className={styles.segmented} role="group">
+						<div
+							aria-label="Capture view"
+							className={styles.segmented}
+							data-full={!isRegion || undefined}
+							data-motion={animateSegment || undefined}
+							onTransitionEnd={(event) => {
+								if (event.target === event.currentTarget && event.propertyName === 'transform')
+									setAnimateSegment(false);
+							}}
+							role="group"
+						>
 							<Button
 								aria-pressed={isRegion}
 								className={styles.segment}
 								isDisabled={!isRegionAvailable}
-								onPress={() => onViewChange({ mode: 'region' })}
+								onPress={(event) => {
+									setAnimateSegment(
+										event.pointerType !== 'keyboard' && event.pointerType !== 'virtual',
+									);
+									onViewChange({ mode: 'region' });
+								}}
 								prominence="low"
 								size="small"
 							>
@@ -145,7 +152,12 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 							<Button
 								aria-pressed={!isRegion}
 								className={styles.segment}
-								onPress={() => onViewChange({ mode: 'full' })}
+								onPress={(event) => {
+									setAnimateSegment(
+										event.pointerType !== 'keyboard' && event.pointerType !== 'virtual',
+									);
+									onViewChange({ mode: 'full' });
+								}}
 								prominence="low"
 								size="small"
 							>
@@ -156,7 +168,7 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 							<div aria-label="Comparison controls" className={styles.inlineControls} role="group">
 								<Button
 									aria-pressed={view.layout === 'compare'}
-									className={styles.segment}
+									className={styles.toggle}
 									onPress={() =>
 										onViewChange({ layout: view.layout === 'compare' ? 'split' : 'compare' })
 									}
@@ -167,7 +179,7 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 								</Button>
 								<Button
 									aria-pressed={view.highlight}
-									className={styles.segment}
+									className={styles.toggle}
 									onPress={() => onViewChange({ highlight: !view.highlight })}
 									prominence="low"
 									size="small"
@@ -176,23 +188,23 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 								</Button>
 							</div>
 						) : null}
-						{isRegion && regionCount > 1 ? (
+						{capture.status === 'changed' && view.mode === 'region' ? (
 							<div aria-label="Changed regions" className={styles.inlineControls} role="group">
 								<IconButton
 									aria-label="Previous region"
 									icon="chevronLeft"
-									isDisabled={activeRegion === 0}
+									isDisabled={regions === undefined || activeRegion === 0}
 									onPress={() => onViewChange({ activeRegion: activeRegion - 1 })}
 									prominence="low"
 									size="small"
 								/>
 								<span aria-live="polite" className={styles.regionPosition}>
-									Region {activeRegion + 1} of {regionCount}
+									{regionLabel}
 								</span>
 								<IconButton
 									aria-label="Next region"
 									icon="chevronRight"
-									isDisabled={activeRegion >= regionCount - 1}
+									isDisabled={regions === undefined || activeRegion >= regionCount - 1}
 									onPress={() => onViewChange({ activeRegion: activeRegion + 1 })}
 									prominence="low"
 									size="small"
@@ -244,15 +256,14 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 				</span>
 				<div className={styles.inspectorActions}>
 					<Button
-						aria-label="Flag capture"
-						aria-pressed={isFlagged}
+						className={styles.flagAction}
 						isDisabled={!capture.fingerprint}
 						onPress={onFlag}
 						size={size}
 						startContent={<FlagIcon size="small" />}
 						prominence={isFlagged ? 'standard' : 'low'}
 					>
-						{isFlagged ? 'Flagged' : 'Flag'}
+						{isFlagged ? 'Remove flag' : 'Flag for later'}
 					</Button>
 					<Button
 						endContent={willAdvance ? <Icon name="arrowRight" size="small" /> : undefined}
