@@ -217,19 +217,19 @@ catalogs:
       specifier: ^1.33.6
       version: 1.33.6
     '@tanstack/react-query':
-      specifier: ^5.108.4
-      version: 5.108.5
+      specifier: ^5.108.7
+      version: 5.108.7
     '@tanstack/react-router':
-      specifier: ^1.170.46
+      specifier: ^1.171.0
       version: 1.171.0
     '@tanstack/react-start':
-      specifier: ^1.170.0
+      specifier: ^1.170.1
       version: 1.170.1
     '@tanstack/router-cli':
-      specifier: ^1.168.1
+      specifier: ^1.168.2
       version: 1.168.2
     '@tanstack/start-static-server-functions':
-      specifier: ^1.167.44
+      specifier: ^1.167.45
       version: 1.167.45
     '@types/mdx':
       specifier: ^2.0.14
@@ -595,7 +595,7 @@ importers:
         version: link:../../packages/@luke-ui/react
       '@tanstack/react-query':
         specifier: 'catalog:'
-        version: 5.108.5(@types/react@19.3.3)(react@19.3.1)
+        version: 5.108.7(@types/react@19.3.3)(react@19.3.1)
       '@vanilla-extract/css':
         specifier: 'catalog:'
         version: 1.21.3
@@ -2893,8 +2893,8 @@ packages:
     resolution: {integrity: sha512-y/xtNPNt/YeyoVxE/JCx+T7yjEzpezmbb+toK8DDD1P4m7Kzs5YR956+7OKexG3f8aXgC3rLZl7b1V+yNUSy5w==}
     engines: {node: '>=18'}
 
-  '@tanstack/query-core@5.108.5':
-    resolution: {integrity: sha512-jdRxvdXnM+BnmwRtKUjeSeML/Tqi/Nwe4tzMe9OtnQAZNGDe3fi2W2OeC3Tj1v77o5BtOEJQgjMKXVz+OOxKFQ==}
+  '@tanstack/query-core@5.108.7':
+    resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
 
   '@tanstack/react-form@1.33.6':
     resolution: {integrity: sha512-4JRcQZ0uQrsvkVEd2uZ/d6xIb711Jj/+MQjBLCFpK29xvSIRzz1h6YrA+BsQ+ZjQZNYoOugp1idLmoWpelUSgQ==}
@@ -2905,8 +2905,8 @@ packages:
       '@tanstack/react-start':
         optional: true
 
-  '@tanstack/react-query@5.108.5':
-    resolution: {integrity: sha512-LdEDnALG7eaWKJ0qkkdU9RsT7DCsy4p4yepOsGbXETfiwI/mXQej3kwuFBQNDN5iJSC8gpmJB+JBI7nhCPooeg==}
+  '@tanstack/react-query@5.108.7':
+    resolution: {integrity: sha512-vM3UWn7Q+0GYWrYl3ijwJMr6M77tbZfxNZjnsgT2yYAbr3D5jL7JqfLS/yWCICeAc3TWLCIvshTxH0i3+vqL5A==}
     peerDependencies:
       '@types/react': ^18 || ^19
       react: ^18 || ^19
@@ -7512,7 +7512,7 @@ snapshots:
 
   '@tanstack/pacer-lite@0.1.1': {}
 
-  '@tanstack/query-core@5.108.5': {}
+  '@tanstack/query-core@5.108.7': {}
 
   '@tanstack/react-form@1.33.6(@tanstack/react-start@1.170.1(@types/react@19.3.3)(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rollup@4.70.0)(supports-color@7.2.0))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -7525,9 +7525,9 @@ snapshots:
       - '@types/react'
       - react-dom
 
-  '@tanstack/react-query@5.108.5(@types/react@19.3.3)(react@19.3.1)':
+  '@tanstack/react-query@5.108.7(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.5
+      '@tanstack/query-core': 5.108.7
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
