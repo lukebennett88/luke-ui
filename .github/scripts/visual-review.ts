@@ -6,7 +6,7 @@
 //   review     — record the `visual-review` check run for the commit and update the sticky pull
 //                request comment, both as the visual review GitHub App
 //   sweep      — fail every open pull request's passing check run whose comparison was never
-//                recorded or whose baseline is no longer current
+//                recorded, and re-run the comparison of one whose baseline is no longer current
 //
 // The publish workflow runs this file with plain `node` and no install, so it imports Node
 // built-ins only. It runs with secrets beside an artefact produced by pull request code. Treat
@@ -322,6 +322,13 @@ export const MAX_PUBLISHED_BYTES = 300 * 1024 * 1024;
  * comparison the check run does not record is taken as one whose every publication failed.
  */
 export const SWEEP_GRACE_MS = 30 * 60_000;
+
+/**
+ * The sweep restarts at most this many comparisons in one run. The rest keep reading `Comparing`
+ * and are restarted by the next sweep, so one baseline change cannot start every open pull
+ * request's comparison at once.
+ */
+export const MAX_RECOMPARES_PER_SWEEP = 5;
 
 /** The sweep reads at most this many open pull requests. */
 const MAX_SWEPT_PULL_PAGES = 3;
@@ -735,9 +742,17 @@ export type SweepPresentation = {
 	summary?: string;
 };
 
+/**
+ * - `none`: leave the check run alone
+ * - `write`: change how the check run reads. With `recompare`, the comparison it describes is
+ *   against a baseline that is no longer current, so the sweep also starts a new comparison.
+ * - `recompare`: the check run already reads `Comparing` for a stale comparison, so only start the
+ *   new comparison. It retries one that the cap or a failure left unstarted.
+ */
 export type SweepPlan =
 	| { action: 'none'; reason: string }
-	| ({ action: 'write' } & SweepPresentation);
+	| ({ action: 'write'; recompare?: boolean } & SweepPresentation)
+	| { action: 'recompare'; reason: string };
 
 /**
  * What the sweep writes for one check run. The sweep only invalidates: it stops a check run passing,
@@ -748,17 +763,22 @@ export type SweepPlan =
  * - the latest comparison is not the one recorded, so the recorded result no longer applies. Once it
  *   has finished for {@link SWEEP_GRACE_MS} without being recorded, every publication of it is taken
  *   to have failed.
- * - the recorded baseline is no longer the newest one, because `Visual baseline` was dispatched or
- *   re-run without `main` changing
+ * - the recorded baseline is no longer the newest one, because `Visual baseline` moved. The result
+ *   is not wrong, only out of date, so the check run reads `Comparing` and the sweep starts a new
+ *   comparison against the current baseline. A pass never describes an older baseline, and a
+ *   pull request that did not change passes again by itself.
  *
  * A check run that does not pass already blocks merging, so it is left alone. That also makes the
- * sweep idempotent. The one exception is a check run still waiting for a result long after the
- * latest comparison finished, which would otherwise never say that its publication failed.
+ * sweep idempotent. The exceptions are a check run still waiting for a result long after the
+ * latest comparison finished, which would otherwise never say that its publication failed, and a
+ * check run that waits on a stale baseline, which is restarted until its comparison exists.
  */
 export function planSweep(options: {
 	state: Partial<CheckState>;
 	/** The check run's conclusion, which a decision may have set whatever the record says. */
 	conclusion: string | null | undefined;
+	/** The title the check run currently shows. */
+	title?: string | null;
 	latest: LatestComparison | undefined;
 	newestBaseline: BaselineRun | undefined;
 	now: Date;
@@ -783,6 +803,23 @@ export function planSweep(options: {
 	};
 
 	if (options.conclusion !== 'success') {
+		// A comparison this sweep or an earlier one declared stale and has not replaced yet. The
+		// title is what the sweep wrote, so a pull request that needs review is not restarted.
+		const staleTitles = [statusText('pending'), FAILURE_TITLES['outdated-baseline']];
+		if (
+			recordsLatest &&
+			latest?.status === 'completed' &&
+			(state.kind === 'review' || state.kind === 'clean') &&
+			options.title !== undefined &&
+			options.title !== null &&
+			staleTitles.includes(options.title) &&
+			isStaleBaseline(state, options.newestBaseline)
+		) {
+			return {
+				action: 'recompare',
+				reason: `${run} is against a baseline that is no longer current.`,
+			};
+		}
 		// A check run that is in progress or needs action waits for a result of the latest
 		// comparison. Once that comparison has long finished, none is coming, so the check run
 		// says so instead of reading `Comparing` or an older attempt's `Needs review` for ever.
@@ -825,22 +862,31 @@ export function planSweep(options: {
 		return notRecorded;
 	}
 
-	// A clean result with no baseline is a skipped comparison, which compared nothing.
-	const baselineRunId = state.baselineRunId ?? null;
-	const baselineRunAttempt = state.baselineRunAttempt ?? null;
-	if (
-		baselineRunId !== null &&
-		!isCurrentBaseline(options.newestBaseline, baselineRunId, baselineRunAttempt)
-	) {
+	if (isStaleBaseline(state, options.newestBaseline)) {
+		// `action_required` is the check run's `Comparing`, which cannot pass. The new comparison
+		// records a new result, so no approval given against the old baseline carries over.
 		return {
 			action: 'write',
-			conclusion: 'failure',
-			historyEntry: `Baseline run ${baselineRunId} (attempt ${baselineRunAttempt ?? '?'}) is no longer current`,
-			title: FAILURE_TITLES['outdated-baseline'],
+			conclusion: 'action_required',
+			historyEntry: `Baseline run ${state.baselineRunId} (attempt ${state.baselineRunAttempt ?? '?'}) is no longer current. Comparing again`,
+			recompare: true,
+			title: statusText('pending'),
 		};
 	}
 
 	return { action: 'none', reason: `${run} is recorded against the current baseline.` };
+}
+
+/**
+ * Whether a recorded result was compared against a baseline that is no longer the newest. A result
+ * with no baseline is a skipped comparison, which compared nothing, so it never goes stale.
+ */
+function isStaleBaseline(state: Partial<CheckState>, newestBaseline: BaselineRun | undefined) {
+	const baselineRunId = state.baselineRunId ?? null;
+	return (
+		baselineRunId !== null &&
+		!isCurrentBaseline(newestBaseline, baselineRunId, state.baselineRunAttempt ?? null)
+	);
 }
 
 const STATUS_LINE_PATTERN = /^\*\*Status:\*\* .*$/m;
@@ -2456,8 +2502,28 @@ async function listOpenPulls(token: string, repository: string) {
 	return pulls;
 }
 
+/**
+ * Starts a new `Visual regression` run on a fresh merge of the pull request into the current
+ * `main`, by closing the pull request and reopening it. A re-run would reuse the merge commit of
+ * the run it repeats, and so the old base. The `reopened` event is a default `pull_request` trigger,
+ * and an App token's events start workflows, unlike the workflow token's. The sweep itself runs only
+ * on a baseline run, a schedule, and a dispatch, so this cannot start it again.
+ *
+ * The pull request is never left closed: a failed reopen is retried, and then fails loudly.
+ */
+async function reopenPull(options: { appToken: string; repository: string; number: number }) {
+	const url = `https://api.github.com/repos/${options.repository}/pulls/${options.number}`;
+	const setState = (state: 'closed' | 'open') => {
+		return githubRequest({ body: { state }, method: 'PATCH', token: options.appToken, url });
+	};
+	await setState('closed');
+	await withRetries(() => setState('open'));
+}
+
 /** Applies {@link planSweep} to one open pull request's check run. */
 async function sweepPull(options: {
+	/** Comparisons this sweep may still start. Decremented when one starts. */
+	budget: { recompares: number };
 	githubToken: string;
 	appToken: string;
 	appSlug: string;
@@ -2465,7 +2531,16 @@ async function sweepPull(options: {
 	newestBaseline: BaselineRun | undefined;
 	pull: PullRequestCandidate;
 }) {
-	const { githubToken, appToken, appSlug, repository, pull } = options;
+	const { budget, githubToken, appToken, appSlug, repository, pull } = options;
+	const recompare = async () => {
+		if (budget.recompares <= 0) {
+			info(`#${pull.number}: the comparison cap is reached. The next sweep starts it.`);
+			return;
+		}
+		budget.recompares -= 1;
+		await reopenPull({ appToken, number: pull.number, repository });
+		info(`#${pull.number}: reopened to compare against the current baseline.`);
+	};
 	const headSha = pull.head.sha;
 	if (!SHA_PATTERN.test(headSha)) throw new Error('GitHub returned an invalid head SHA.');
 	if (!Number.isSafeInteger(pull.number) || pull.number <= 0) {
@@ -2482,9 +2557,15 @@ async function sweepPull(options: {
 		newestBaseline: options.newestBaseline,
 		now: new Date(),
 		state,
+		title: existing.output?.title,
 	});
 	if (plan.action === 'none') {
 		info(`#${pull.number}: ${plan.reason}`);
+		return;
+	}
+	if (plan.action === 'recompare') {
+		info(`#${pull.number}: ${plan.reason}`);
+		await recompare();
 		return;
 	}
 
@@ -2505,25 +2586,34 @@ async function sweepPull(options: {
 	// The publication that landed in between writes its own comment.
 	if (result.restored) return;
 
-	// Only the status changes, so the comment keeps describing the report it links to.
-	const comments = await listComments(appToken, repository, pull.number);
-	const sticky = findStickyComment(comments, `${appSlug}[bot]`);
-	const body =
-		sticky === undefined ? undefined : replaceCommentStatus(sticky.body ?? '', result.title);
-	if (sticky === undefined || body === undefined) return;
-	await githubRequest({
-		body: { body },
-		method: 'PATCH',
-		token: appToken,
-		url: `https://api.github.com/repos/${repository}/issues/comments/${sticky.id}`,
-	});
-	info(`#${pull.number}: updated visual review comment ${sticky.id}.`);
+	const updateComment = async () => {
+		// Only the status changes, so the comment keeps describing the report it links to.
+		const comments = await listComments(appToken, repository, pull.number);
+		const sticky = findStickyComment(comments, `${appSlug}[bot]`);
+		const body =
+			sticky === undefined ? undefined : replaceCommentStatus(sticky.body ?? '', result.title);
+		if (sticky === undefined || body === undefined) return;
+		await githubRequest({
+			body: { body },
+			method: 'PATCH',
+			token: appToken,
+			url: `https://api.github.com/repos/${repository}/issues/comments/${sticky.id}`,
+		});
+		info(`#${pull.number}: updated visual review comment ${sticky.id}.`);
+	};
+	await updateComment();
+	// The check run already reads `Comparing`, so starting the comparison only now means no pass
+	// describes the old baseline while the new one runs. A comparison the cap leaves unstarted is
+	// planned again by the next sweep.
+	if (plan.recompare === true) await recompare();
 }
 
 /**
- * Fails each open pull request's passing check run that no longer describes its latest comparison
- * against the current baseline. It changes how a check run reads and never its record, so it cannot
- * replace a result the publisher wrote.
+ * Stops each open pull request's passing check run that no longer describes its latest comparison
+ * against the current baseline: it fails one whose publication was lost, and for a stale baseline it
+ * reads `Comparing` and starts a new comparison, at most {@link MAX_RECOMPARES_PER_SWEEP} per run.
+ * It changes how a check run reads and never its record, so it cannot replace a result the
+ * publisher wrote.
  */
 async function sweep() {
 	const githubToken = requireEnv('GITHUB_TOKEN');
@@ -2536,12 +2626,21 @@ async function sweep() {
 	const newestBaseline = await fetchNewestBaseline(githubToken, repository);
 	const pulls = await listOpenPulls(githubToken, repository);
 
+	const budget = { recompares: MAX_RECOMPARES_PER_SWEEP };
 	let failures = 0;
 	for (const pull of pulls) {
 		try {
 			// Sequential: a few requests per pull request stay well inside the rate limits.
 			// oxlint-disable-next-line no-await-in-loop
-			await sweepPull({ appSlug, appToken, githubToken, newestBaseline, pull, repository });
+			await sweepPull({
+				appSlug,
+				appToken,
+				budget,
+				githubToken,
+				newestBaseline,
+				pull,
+				repository,
+			});
 		} catch (error) {
 			failures += 1;
 			const reason = error instanceof Error ? error.message : String(error);

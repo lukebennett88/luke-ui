@@ -84,6 +84,15 @@ automatically when every capture matches, including when the pull request change
 infrastructure. Screenshot differences need approval. A new commit, a re-run, or a replaced baseline
 resets the check, so approval never carries over. Re-run the comparison to record a new result.
 
+When the baseline moves, `Visual review sweep` does not fail the check. It sets the check to
+`Comparing`, so it cannot pass, and then closes and reopens the pull request. The `reopened` event
+starts `Visual regression` on a fresh merge with the current `main`. A re-run would reuse the old
+merge commit and so the old base. An untouched pull request, such as an idle Renovate one, then
+passes again without a push. The sweep starts at most five comparisons per run, and its 30-minute
+schedule starts the rest. A pull request that is closed on purpose is never reopened, because the
+sweep reads only open ones. If a pull request stays on `Comparing`, dispatch the sweep or push a
+commit.
+
 Branch protection requires `visual-regression` and `visual-review`, with the visual review App as
 the source of `visual-review`, and requires branches to be up to date.
 

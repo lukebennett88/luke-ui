@@ -6,15 +6,22 @@ name: Visual review sweep
 #
 # - a comparison that finished while every publication of it failed, through a failed step, a
 #   dropped event, or a brief API outage
-# - a baseline that changed without `main` changing, through a dispatch or a re-run of
-#   `Visual baseline`
+# - a baseline that changed, through a merge to `main`, a dispatch, or a re-run of
+#   `Visual baseline`. The result is out of date, not wrong, so this case is repaired, not failed:
+#   the sweep sets the check run to `Comparing`, then closes and reopens the pull request. The
+#   `reopened` event starts `Visual regression` on a fresh merge of the pull request into current
+#   `main`, which a re-run would not give. The publisher records the new result, so an approval
+#   given against the old baseline does not carry over. At most five comparisons start per sweep.
+#   The rest keep reading `Comparing`, and the 30-minute schedule starts them. The sweep runs only
+#   on a baseline run, a schedule, and a dispatch, never on a comparison, so it cannot start itself.
 # - a check run that passes on a failed or `Comparing` record, because a review decision landed on
 #   a record written at the same moment and the review backend could not repair it
 # - a check run still in progress or needing action long after the latest comparison finished
 #   without a recorded result
 #
-# The sweep only fails check runs. It does not publish a report or record a result, so the remedy
-# for `Publishing the report failed` is to re-run the comparison.
+# The sweep only changes how check runs read, and reopens pull requests that need a new comparison.
+# It does not publish a report or record a result, so the remedy for `Publishing the report failed`
+# is to re-run the comparison.
 #
 # Only the publisher writes the check run's external id. The sweep writes how the check run reads
 # and nothing else, and sends no external id, so the response to its write names the record the
@@ -76,8 +83,9 @@ jobs:
           node-version-file: package.json
 
       # Scoped to this repository, because no `repositories` are named. A scheduled event has no
-      # repository in its payload to name. The token can write check runs and pull request comments
-      # and nothing else.
+      # repository in its payload to name. The token can write check runs and pull requests, which
+      # covers comments and reopening one, and nothing else. The App's events start workflows,
+      # which the workflow token's would not.
       - name: Create a visual review App token
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
