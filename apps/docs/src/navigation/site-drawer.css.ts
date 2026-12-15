@@ -165,9 +165,19 @@ export const segment = style({
 			paddingInline: vars.space['8'],
 			textAlign: 'center',
 			textDecoration: 'none',
+			'@media': {
+				'(hover: hover) and (pointer: fine)': {
+					selectors: {
+						'&:hover': {
+							...interactionState('hover'),
+							color: vars.color.foreground.primary,
+						},
+					},
+				},
+			},
 			selectors: {
-				'&:hover': {
-					...interactionState('hover'),
+				'&:active': {
+					...interactionState('pressed'),
 					color: vars.color.foreground.primary,
 				},
 				'&:focus-visible': {

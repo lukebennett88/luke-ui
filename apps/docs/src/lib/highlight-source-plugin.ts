@@ -13,17 +13,21 @@ import type { CollapsedLines } from './collapsed-source.js';
 import { COLLAPSED_HIDDEN_ATTRIBUTE, COLLAPSED_INDENT_PROPERTY } from './highlighted-source.js';
 import type { HighlightedSource } from './highlighted-source.js';
 import { SHIKI_THEME_REGISTRATIONS, SHIKI_THEMES } from './shiki-theme.js';
+import { prepareTwoslashSource } from './twoslash-source.js';
 
 type ElementContent = Parameters<NonNullable<ShikiTransformer['span']>>[0]['children'][number];
 
 const HIGHLIGHT_QUERY = '?highlight';
+const TWOSLASH_QUERY = '?twoslash';
 
 // Vanilla Extract compiles any ID whose path ends in `.css.ts`, whatever its query, so the resolved
 // ID carries the file path in its query instead.
 const RESOLVED_ID_PREFIX = '\0docs-highlight?file=';
+const RESOLVED_TWOSLASH_ID_PREFIX = '\0docs-twoslash?file=';
 
 /**
- * Converts a `?highlight` TSX import into a {@link HighlightedSource} module.
+ * Converts a `?highlight` TSX import into a {@link HighlightedSource} module. A `?twoslash` import
+ * also renders the compiler's errors inline. See `prepareTwoslashSource`.
  *
  * The module watches its source file, so Vite invalidates it when the file changes.
  */
@@ -34,16 +38,20 @@ export function highlightSourcePlugin(): Plugin {
 	return {
 		enforce: 'pre',
 		async resolveId(source, importer, options) {
-			if (!source.endsWith(HIGHLIGHT_QUERY)) return null;
+			const query = [HIGHLIGHT_QUERY, TWOSLASH_QUERY].find((suffix) => source.endsWith(suffix));
+			if (!query) return null;
 
-			const resolved = await this.resolve(source.slice(0, -HIGHLIGHT_QUERY.length), importer, {
+			const resolved = await this.resolve(source.slice(0, -query.length), importer, {
 				...options,
 				skipSelf: true,
 			});
-			return resolved ? `${RESOLVED_ID_PREFIX}${resolved.id}` : null;
+			if (!resolved) return null;
+			const prefix = query === TWOSLASH_QUERY ? RESOLVED_TWOSLASH_ID_PREFIX : RESOLVED_ID_PREFIX;
+			return `${prefix}${resolved.id}`;
 		},
 		async load(id) {
-			if (!id.startsWith(RESOLVED_ID_PREFIX)) return null;
+			const isTwoslash = id.startsWith(RESOLVED_TWOSLASH_ID_PREFIX);
+			if (!isTwoslash && !id.startsWith(RESOLVED_ID_PREFIX)) return null;
 
 			highlighter ??= createHighlighterCore({
 				engine: createJavaScriptRegexEngine(),
@@ -51,9 +59,11 @@ export function highlightSourcePlugin(): Plugin {
 				themes: SHIKI_THEME_REGISTRATIONS,
 			});
 
-			const path = id.slice(RESOLVED_ID_PREFIX.length);
+			const path = id.slice((isTwoslash ? RESOLVED_TWOSLASH_ID_PREFIX : RESOLVED_ID_PREFIX).length);
 			this.addWatchFile(path);
-			const source = (await readFile(path, 'utf8')).trim();
+			const original = (await readFile(path, 'utf8')).trim();
+			const twoslash = isTwoslash ? await prepareTwoslashSource(path, original) : null;
+			const source = twoslash?.code ?? original;
 
 			const collapsed = findCollapsedLines(path, source);
 			const highlighted: HighlightedSource = {
@@ -64,7 +74,11 @@ export function highlightSourcePlugin(): Plugin {
 					defaultColor: false,
 					lang: 'tsx',
 					themes: SHIKI_THEMES,
-					transformers: [unwrapPre(path, collapsed), hideCollapsedCode(collapsed)],
+					transformers: [
+						...(twoslash ? [twoslash.transformer] : []),
+						unwrapPre(path, collapsed),
+						hideCollapsedCode(collapsed),
+					],
 				}),
 				playgroundHash: canRunInPlayground(source, docsPlaygroundSpecifiers())
 					? encodeDocsPlaygroundHash(source)
