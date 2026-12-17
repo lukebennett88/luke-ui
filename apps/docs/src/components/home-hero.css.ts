@@ -1,11 +1,14 @@
 import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
 
-// At 320px with 200% text, a long word in the heading would otherwise break without a hyphen.
+// Hyphenate only words that cannot share a line at 390px, not "components", which fits on its own
+// line. At 320px with 200% text, a word that is still too wide breaks anywhere instead.
 export const title = style({
 	'@layer': {
 		components: {
+			hyphenateLimitChars: '11 4 4',
 			hyphens: 'auto',
+			overflowWrap: 'anywhere',
 		},
 	},
 });
