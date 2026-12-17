@@ -1,4 +1,5 @@
 import { Box } from '@luke-ui/react/box';
+import { cx } from '@luke-ui/react/utils';
 import type { ReactNode } from 'react';
 import * as styles from './story-wrapper.css.js';
 
@@ -28,19 +29,43 @@ type StoryWrapperProps = {
 	children: ReactNode;
 	layout?: Layout;
 	previewWidth?: PreviewWidth;
+	/**
+	 * Docs example stage: transparent and padded, because the host paints the surface. The
+	 * playground leaves it off.
+	 */
+	stage?: boolean;
 };
 
-export function StoryWrapper({ children, layout = 'flow', previewWidth }: StoryWrapperProps) {
+export function StoryWrapper({
+	children,
+	layout = 'flow',
+	previewWidth,
+	stage = false,
+}: StoryWrapperProps) {
+	const content =
+		previewWidth === 'narrow' ? (
+			<Box className={styles.narrowPreview} data-preview-width="narrow">
+				{children}
+			</Box>
+		) : (
+			children
+		);
+
+	if (stage && layout !== 'full-bleed') {
+		return (
+			<Box
+				className={cx(styles.stage, layout === 'centered' && styles.stageCentered)}
+				overflow="auto"
+			>
+				{layout === 'centered' ? content : <div className={styles.stageFlowInner}>{content}</div>}
+			</Box>
+		);
+	}
+
 	const boxProps = layoutToBoxProps[layout];
 	return (
 		<Box overflow="auto" {...boxProps}>
-			{previewWidth === 'narrow' ? (
-				<Box className={styles.narrowPreview} data-preview-width="narrow">
-					{children}
-				</Box>
-			) : (
-				children
-			)}
+			{content}
 		</Box>
 	);
 }

@@ -57,6 +57,8 @@ export function DocsCardLink({ align = 'start', children, href }: DocsCardLinkPr
 interface DocsCardProps {
 	description: ReactNode;
 	href: string;
+	/** A decorative miniature of the link's target, inert and hidden from assistive technology. */
+	preview?: ReactNode;
 	title: ReactNode;
 }
 
@@ -65,18 +67,71 @@ interface DocsCardProps {
  * The title is a heading so topic cards join the document outline; callers nest
  * `HeadingLevels` so the level sits under the section heading (usually h3 under an h2).
  */
-export function DocsCard({ description, href, title }: DocsCardProps) {
+export function DocsCard({ description, href, preview, title }: DocsCardProps) {
+	const text = (
+		<Stack gap="space.12">
+			<Heading fontWeight="label" typography="label">
+				{title}
+			</Heading>
+			<Text color="secondary" elementType="div" fontWeight="body" typography="label">
+				{description}
+			</Text>
+		</Stack>
+	);
+
+	if (preview == null) return <DocsCardLink href={href}>{text}</DocsCardLink>;
+
+	return <DocsPreviewCard description={description} href={href} preview={preview} title={title} />;
+}
+
+/**
+ * The miniature holds real controls, which cannot sit inside an anchor, so only the title is a
+ * link.
+ */
+function DocsPreviewCard({ description, href, preview, title }: Required<DocsCardProps>) {
+	const { hash, path } = splitHash(href);
+
 	return (
-		<DocsCardLink href={href}>
-			<Stack gap="space.12">
+		<Box
+			backgroundColor="surface.base"
+			blockSize="100%"
+			borderColor="decorative"
+			borderRadius="surface"
+			borderStyle="solid"
+			borderWidth="thin"
+			className={styles.previewCard}
+			display="flex"
+			flexDirection="column"
+			minInlineSize="0"
+			position="relative"
+		>
+			<Box
+				alignItems="center"
+				aria-hidden
+				backgroundColor="surface.subdued"
+				className={styles.preview}
+				display="flex"
+				flexGrow="0"
+				flexShrink="0"
+				inert
+				justifyContent="center"
+				overflow="hidden"
+				padding="space.16"
+				position="relative"
+			>
+				{preview}
+			</Box>
+			<Stack flexGrow="1" gap="space.12" padding="space.16">
 				<Heading fontWeight="label" typography="label">
-					{title}
+					<DocsLink appearance="text" className={styles.stretchedLink} hash={hash} to={path}>
+						{title}
+					</DocsLink>
 				</Heading>
 				<Text color="secondary" elementType="div" fontWeight="body" typography="label">
 					{description}
 				</Text>
 			</Stack>
-		</DocsCardLink>
+		</Box>
 	);
 }
 

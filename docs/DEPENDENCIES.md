@@ -67,6 +67,13 @@ the registry.
 
 Monthly `lockFileMaintenance` is the only update that moves transitive versions.
 
+Renovate rebases any of its branches that fall behind `main` (`rebaseWhen: 'behind-base-branch'`),
+including outside the weekly `schedule`, because `updateNotScheduled` defaults to true. Every merge
+to `main` moves the [visual baseline](VISUAL_TESTING.md#review-check), and a rebase gives the branch
+a new head SHA, so its comparison reruns against the current baseline. Renovate leaves a branch
+alone once anyone else has committed to it, other than the `Sync vite-plus pins` workflow. Rebase
+that branch by hand, or tick the rebase box in its pull request.
+
 Only the `type definitions` group automerges. Merge every other Renovate pull request by hand.
 Visual regression reports screenshot differences without failing, and some pull requests need an
 exclude list entry before they install.

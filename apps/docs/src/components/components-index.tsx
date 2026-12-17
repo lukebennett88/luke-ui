@@ -5,6 +5,7 @@ import { vars } from '@luke-ui/react/theme';
 import type { CSSProperties, JSX } from 'react';
 import { componentIndexGroups } from '../generated/components-index.generated.js';
 import type { ComponentIndexGroup } from '../generated/components-index.generated.js';
+import { thumbnailFor } from './component-thumbnails.js';
 import { DocsCard } from './docs-card.js';
 
 const subsequentGroupStyle = {
@@ -43,13 +44,14 @@ function CategoryGroup({ group, isFirst }: { group: ComponentIndexGroup; isFirst
 						bp768: 2,
 						bp1024: 3,
 					}}
-					gap="space.12"
+					gap="space.16"
 				>
 					{group.entries.map((entry) => (
 						<DocsCard
 							description={entry.description}
 							href={entry.url}
 							key={entry.url}
+							preview={thumbnailFor(entry.url)}
 							title={entry.name}
 						/>
 					))}

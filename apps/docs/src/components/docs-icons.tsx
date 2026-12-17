@@ -68,3 +68,53 @@ export const CodeBlockIcon = createIcon({
 		/>
 	),
 });
+
+// The homepage Accessibility overview: keyboard, screen reader, contrast, and preference glyphs.
+
+export const KeyboardIcon = createIcon({
+	path: (
+		<path
+			d="M3.75 6.75h16.5a1.5 1.5 0 0 1 1.5 1.5v7.5a1.5 1.5 0 0 1-1.5 1.5H3.75a1.5 1.5 0 0 1-1.5-1.5v-7.5a1.5 1.5 0 0 1 1.5-1.5ZM6 10.5h.01M9 10.5h.01M12 10.5h.01M15 10.5h.01M18 10.5h.01M8.25 13.5h7.5"
+			fill="none"
+			stroke="currentColor"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			strokeWidth={1.5}
+		/>
+	),
+});
+
+export const SpeakerIcon = createIcon({
+	path: (
+		<path
+			d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"
+			fill="none"
+			stroke="currentColor"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			strokeWidth={1.5}
+		/>
+	),
+});
+
+export const ContrastIcon = createIcon({
+	path: (
+		<>
+			<circle cx="12" cy="12" fill="none" r="8.25" stroke="currentColor" strokeWidth={1.5} />
+			<path d="M12 3.75a8.25 8.25 0 0 0 0 16.5Z" fill="currentColor" />
+		</>
+	),
+});
+
+export const AdjustmentsIcon = createIcon({
+	path: (
+		<path
+			d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75"
+			fill="none"
+			stroke="currentColor"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			strokeWidth={1.5}
+		/>
+	),
+});

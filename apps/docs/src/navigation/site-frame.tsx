@@ -1,13 +1,8 @@
 import { Box } from '@luke-ui/react/box';
 import type { ReactNode } from 'react';
-import * as styles from './site-frame.css.js';
 import { SiteHeader } from './site-header.js';
 
-/**
- * The frame for pages without the docs sidebar: the header on the page chrome, and the page in one
- * `main` panel inset by the header's inline-start gutter, with a rounded inline-start top corner,
- * running to the bottom.
- */
+/** The frame for pages without the docs sidebar: the header, then the page in one `main`. */
 export function SiteFrame({
 	children,
 	hideActiveDestination,
@@ -16,20 +11,9 @@ export function SiteFrame({
 	hideActiveDestination?: boolean;
 }) {
 	return (
-		<Box
-			backgroundColor="surface.subdued"
-			className={styles.frame}
-			display="flex"
-			flexDirection="column"
-			flexGrow="1"
-		>
+		<Box backgroundColor="surface.base" display="flex" flexDirection="column" flexGrow="1">
 			<SiteHeader hideActiveDestination={hideActiveDestination} />
-			<Box
-				backgroundColor="surface.base"
-				className={styles.insetPanel}
-				elementType="main"
-				flexGrow="1"
-			>
+			<Box elementType="main" flexGrow="1">
 				{children}
 			</Box>
 		</Box>

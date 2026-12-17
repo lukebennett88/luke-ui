@@ -1,32 +1,64 @@
 import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
-
-/** Concentric with the frame's `borderRadius="control"` after the 1px border. */
-const INNER_RADIUS = `max(0px, calc(${vars.radius.control} - 1px))`;
+import { specimenStage } from './specimen-surface.js';
 
 export const frame = style({
 	'@layer': {
 		components: {
 			isolation: 'isolate',
+			marginBlockEnd: vars.space['48'],
+			marginBlockStart: vars.space['32'],
+			overflow: 'hidden',
 		},
 	},
 });
 
-export const frameHeader = style({
+/** The 8px end padding keeps the action's focus ring clear of the frame's rounded corner. */
+export const header = style({
 	'@layer': {
 		components: {
-			borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-			borderStartEndRadius: INNER_RADIUS,
-			borderStartStartRadius: INNER_RADIUS,
+			alignItems: 'center',
+			backgroundColor: vars.color.background.surface.base,
+			columnGap: vars.space['8'],
+			display: 'flex',
+			paddingBlock: vars.space['8'],
+			paddingInlineEnd: vars.space['8'],
+			paddingInlineStart: vars.space['16'],
 		},
 	},
 });
 
-export const frameBody = style({
+/**
+ * Trimmed text has a box only as tall as its capitals, so the padding stops the ellipsis clip
+ * cutting descenders. The negative margin cancels it out.
+ */
+export const title = style({
 	'@layer': {
 		components: {
-			borderEndEndRadius: INNER_RADIUS,
-			borderEndStartRadius: INNER_RADIUS,
+			flex: '1 1 auto',
+			marginBlock: `calc(${vars.space['4']} * -1)`,
+			minInlineSize: 0,
+			overflow: 'hidden',
+			paddingBlock: vars.space['4'],
+			textOverflow: 'ellipsis',
+			whiteSpace: 'nowrap',
+		},
+	},
+});
+
+export const actions = style({
+	'@layer': {
+		components: {
+			display: 'flex',
+			flexShrink: 0,
+		},
+	},
+});
+
+export const stageLoading = style({
+	'@layer': {
+		components: {
+			...specimenStage,
 		},
 	},
 });

@@ -10,6 +10,14 @@ export const SIDEBAR_STORAGE_KEY = 'luke-ui-docs-sidebar';
 /** `<html>` carries `data-docs-sidebar="collapsed"` while the docs sidebar is hidden. */
 export const SIDEBAR_COLLAPSED_SELECTOR = 'html[data-docs-sidebar="collapsed"]';
 
+/**
+ * `<html>` carries `data-docs-sidebar-motion` briefly after the reader toggles the sidebar, so the
+ * docs shell animates that toggle and not the collapsed state a page loads with.
+ */
+export const SIDEBAR_MOTION_ATTRIBUTE = 'data-docs-sidebar-motion';
+export const SIDEBAR_MOTION_EASING = 'cubic-bezier(0.77, 0, 0.175, 1)';
+export const SIDEBAR_MOTION_MS = 240;
+
 /** Parses a stored value, treating a missing or unknown value as expanded. */
 export function parseIsSidebarCollapsed(value: string | null): boolean {
 	return value === 'collapsed';

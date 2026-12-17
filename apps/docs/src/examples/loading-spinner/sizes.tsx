@@ -3,7 +3,7 @@ import { Comparison, ComparisonItem } from '#docs';
 
 export default () => {
 	return (
-		<Comparison align="center">
+		<Comparison>
 			<ComparisonItem label="xsmall">
 				<LoadingSpinner aria-label="Loading" size="xsmall" />
 			</ComparisonItem>

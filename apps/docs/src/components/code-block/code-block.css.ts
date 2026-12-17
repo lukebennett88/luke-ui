@@ -53,8 +53,11 @@ export const mdxFence = style({
 export const flush = style({
 	'@layer': {
 		components: {
+			backgroundColor: vars.color.background.surface.base,
 			borderInlineWidth: 0,
-			borderRadius: 'inherit',
+			borderRadius: 0,
+			// The example's stage draws the divider above, so the code adds no second hairline.
+			borderBlockStartWidth: 0,
 			borderBlockEndWidth: 0,
 			overflow: 'visible',
 		},

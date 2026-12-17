@@ -42,6 +42,8 @@ export function DocsArticle({
 	tree,
 }: DocsArticleProps) {
 	const hasToc = toc.length > 0;
+	// An index page's section is its own title, so the eyebrow would only repeat the heading.
+	const showEyebrow = sectionName != null && sectionName !== title;
 
 	return (
 		<AnchorProvider toc={toc}>
@@ -70,13 +72,13 @@ export function DocsArticle({
 						<Stack
 							className={styles.header}
 							elementType="header"
-							gap="space.24"
-							marginBlockEnd="space.32"
-							paddingBlockEnd="space.24"
+							gap="space.32"
+							marginBlockEnd="space.48"
+							paddingBlockEnd="space.32"
 						>
-							<Stack gap="space.16">
-								<Stack gap="space.12">
-									{sectionName == null ? null : (
+							<Stack gap="space.24">
+								<Stack gap="space.16">
+									{showEyebrow ? (
 										<Text
 											className={styles.eyebrow}
 											color="accent"
@@ -86,7 +88,7 @@ export function DocsArticle({
 										>
 											{sectionName}
 										</Text>
-									)}
+									) : null}
 									<Heading level={1}>{title}</Heading>
 								</Stack>
 								{description ? (
