@@ -4,6 +4,7 @@ import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { HOME_SECTIONS, HOME_SECTIONS_INTRO, HOME_SECTIONS_TITLE } from '../lib/home-content.js';
 import { DocsCard } from './docs-card.js';
+import { heading } from './home-facts.css.js';
 
 /** The docs sections as the site's own cards, in the grid the components index uses. */
 export function HomeEntryPoints() {
@@ -11,7 +12,7 @@ export function HomeEntryPoints() {
 		<HeadingLevels>
 			<Stack aria-labelledby="entry-points-heading" elementType="section" gap="space.32">
 				<Stack gap="space.24" maxInlineSize="container.448">
-					<Heading id="entry-points-heading" typography="heading3">
+					<Heading className={heading} id="entry-points-heading" typography="heading2">
 						{HOME_SECTIONS_TITLE}
 					</Heading>
 					<Text color="secondary" elementType="p" textWrap="pretty">

@@ -1,4 +1,4 @@
-import { vars } from '@luke-ui/react/theme';
+import { breakpoints, vars } from '@luke-ui/react/theme';
 import { globalStyle, style } from '@vanilla-extract/css';
 
 export const clip = style({
@@ -23,6 +23,14 @@ export const heading = style({
 	'@layer': {
 		components: {
 			hyphens: 'auto',
+			'@container': {
+				[`(inline-size < ${breakpoints.bp640}px)`]: {
+					fontSize: vars.font.heading3.fontSize,
+					letterSpacing: vars.font.heading3.letterSpacing,
+					// Preserve heading2's trim proportions at the smaller size.
+					lineHeight: 40 / 32,
+				},
+			},
 		},
 	},
 });

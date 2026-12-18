@@ -75,7 +75,7 @@ export function HomeFacts() {
 					>
 						<Grid {...HOME_COLUMNS}>
 							<Stack gap="space.24" maxInlineSize="container.448">
-								<Heading className={styles.heading} typography="heading3">
+								<Heading className={styles.heading} typography="heading2">
 									{fact.title}
 								</Heading>
 								<Text color="secondary" elementType="p" textWrap="pretty">

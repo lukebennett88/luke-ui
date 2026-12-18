@@ -12,19 +12,47 @@ const MIN_TARGET_SIZE = 'max(1.5rem, 24px)';
 // Wrappers that stand in for a prose element repeat that spacing here. The `h2 + &` style selectors
 // out-rank Prose's `h2 + *` rule, so the heading gap stays the same however the cascade orders them.
 
-// Text and the page header sit in a narrower reading column. Other blocks keep the full article
-// width. The article's `Prose` is the only `div` directly inside the `article`.
-globalStyle(
-	'article > header, article > div > :is(p, ul, ol, dl, blockquote, hr, h1, h2, h3, h4, h5, h6)',
-	{
-		'@layer': {
-			components: {
-				marginInline: 'auto',
-				maxInlineSize: ARTICLE_MEASURE_INLINE_SIZE,
+// Limit the reading measure without narrowing examples, code blocks or tables.
+globalStyle('article > div > :is(p, ul, ol, dl, blockquote, hr, h1, h2, h3, h4, h5, h6)', {
+	'@layer': {
+		components: {
+			maxInlineSize: ARTICLE_MEASURE_INLINE_SIZE,
+		},
+	},
+});
+
+globalStyle('article > div > :is(p, ul, ol, dl)', {
+	'@layer': {
+		components: {
+			lineHeight: `calc(${vars.font.body.lineHeight} + 0.125rem)`,
+		},
+	},
+});
+
+globalStyle('article > header h1', {
+	'@layer': {
+		components: {
+			'@container': {
+				'(inline-size < 20rem)': {
+					fontSize: vars.font.heading2.fontSize,
+					// Keep heading1's line-height ratio so its em-based Capsize trims still fit.
+					lineHeight: 48 / 44,
+				},
 			},
 		},
 	},
-);
+});
+
+// Prefer word boundaries from the browser's dictionary when enlarged headings have to break.
+globalStyle('article > header h1, article > div > :is(h1, h2, h3, h4, h5, h6)', {
+	'@layer': {
+		components: {
+			'@container': {
+				'(inline-size < 20rem)': { hyphens: 'auto' },
+			},
+		},
+	},
+});
 
 export const heading = style({
 	'@layer': {

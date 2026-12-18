@@ -1,14 +1,19 @@
-import { vars } from '@luke-ui/react/theme';
+import { breakpoints, vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
 
-// Hyphenate only words that cannot share a line at 390px, not "components", which fits on its own
-// line. At 320px with 200% text, a word that is still too wide breaks anywhere instead.
 export const title = style({
 	'@layer': {
 		components: {
 			hyphenateLimitChars: '11 4 4',
 			hyphens: 'auto',
 			overflowWrap: 'anywhere',
+			'@container': {
+				[`(inline-size < ${breakpoints.bp640}px)`]: {
+					fontSize: vars.font.heading2.fontSize,
+					// Keep heading1's line-height ratio so its em-based Capsize trims still fit.
+					lineHeight: 48 / 44,
+				},
+			},
 		},
 	},
 });
@@ -38,6 +43,7 @@ export const command = style({
 			fontSize: vars.font.label.fontSize,
 			minInlineSize: 0,
 			overflowWrap: 'anywhere',
+			textWrap: 'balance',
 		},
 	},
 });

@@ -75,7 +75,7 @@ const areaDetails: Record<HomeAccessibilityAreaId, { detail: ReactNode; icon: Co
 export function HomeAccessibilityOverview() {
 	return (
 		<HeadingLevels>
-			<Stack elementType="ul" listStyle="none" paddingInlineStart="0">
+			<Stack elementType="ul" listStyle="none" marginBlock="0" paddingInlineStart="0">
 				{HOME_ACCESSIBILITY_AREAS.map((area) => {
 					const { detail, icon: AreaIcon } = areaDetails[area.id];
 					return (
@@ -85,10 +85,16 @@ export function HomeAccessibilityOverview() {
 							</LockupRail>
 							<LockupBody>
 								<Stack gap="space.12">
-									<Heading fontWeight="label" typography="label">
+									<Heading fontWeight="emphasis" typography="body">
 										{area.title}
 									</Heading>
-									<Text color="secondary" elementType="p" textWrap="pretty" typography="label">
+									<Text
+										color="secondary"
+										elementType="p"
+										fontWeight="body"
+										textWrap="pretty"
+										typography="label"
+									>
 										{area.description}
 									</Text>
 									<div aria-hidden className={styles.areaDetail}>
