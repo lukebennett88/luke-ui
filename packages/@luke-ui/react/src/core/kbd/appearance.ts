@@ -20,9 +20,12 @@ export const kbdAppearance = {
 	inlineSize: 'fit-content',
 	justifyContent: 'center',
 	lineHeight: 1.4,
+	// A chip wider than its container wraps instead of overflowing.
+	maxInlineSize: '100%',
 	minInlineSize: '1.75em',
+	overflowWrap: 'break-word',
 	paddingBlock: '0.1em',
 	paddingInline: '0.4em',
+	textAlign: 'center',
 	verticalAlign: 'middle',
-	whiteSpace: 'nowrap',
 } as const satisfies StyleRule;
