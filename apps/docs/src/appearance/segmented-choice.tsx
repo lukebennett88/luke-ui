@@ -56,7 +56,7 @@ export function SegmentedChoice<Value extends string>({
 		>
 			<Label className={styles.label}>{label}</Label>
 			<div className={styles.track} data-animated={hasChosen || undefined} style={trackStyle}>
-				<span aria-hidden="true" className={styles.indicator} />
+				<span aria-hidden="true" className={styles.indicator} data-segmented-indicator="" />
 				{options.map(({ icon: OptionIcon, label: optionLabel, value: optionValue }) => (
 					<Radio className={styles.segment} key={optionValue} value={optionValue}>
 						{/* The icon centres on the label's cap height, so it stays beside the first line. */}

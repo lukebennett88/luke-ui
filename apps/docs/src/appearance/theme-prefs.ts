@@ -106,12 +106,26 @@ function resolveColorMode(colorModePreference: ColorModePreference): ColorMode {
 }
 
 function emitChange() {
-	applyThemePrefs(
-		document.documentElement,
-		previewPrefs ?? readStoredThemePrefs(),
-		getThemeIdentityClassNames(),
-	);
+	const root = document.documentElement;
+	const prefs = previewPrefs ?? readStoredThemePrefs();
+	const identityClassNames = getThemeIdentityClassNames();
+	if (!root.classList.contains(identityClassNames[prefs.themeIdentity])) pauseTransitions(root);
+	applyThemePrefs(root, prefs, identityClassNames);
 	for (const listener of listeners) listener();
+}
+
+/**
+ * Stops transitions while a theme switch renders. Style changes become transitions at the next
+ * style recalculation, so the attribute stays until the frame after the one that painted the new
+ * theme. A colour mode change is not paused, so its transitions keep running.
+ */
+function pauseTransitions(root: HTMLElement) {
+	root.dataset.themeSwitching = '';
+	requestAnimationFrame(() => {
+		requestAnimationFrame(() => {
+			delete root.dataset.themeSwitching;
+		});
+	});
 }
 
 function handleStorage(event: StorageEvent) {
