@@ -86,13 +86,20 @@ globalStyle(`${typeError} figure`, {
 			counterReset: 'line',
 			gridArea: '1 / 1',
 			minInlineSize: 0,
+			// The version that appears shows at once and fades in. The other fades out, then leaves the
+			// tab order and the accessibility tree.
+			transition: `opacity ${vars.motion.enter.duration} ${vars.motion.enter.easing}, visibility 0s`,
 		},
 	},
 });
 
 globalStyle(`${typeError} figure[inert]`, {
 	'@layer': {
-		components: { visibility: 'hidden' },
+		components: {
+			opacity: 0,
+			transition: `opacity ${vars.motion.enter.duration} ${vars.motion.enter.easing}, visibility 0s linear ${vars.motion.enter.duration}`,
+			visibility: 'hidden',
+		},
 	},
 });
 
