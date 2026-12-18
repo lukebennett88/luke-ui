@@ -4,7 +4,7 @@ export const HOME_TITLE = 'React components built on React Aria';
 
 /** The homepage lead, also used as the page description and the `/llms.txt` summary. */
 export const HOME_INTRO =
-	'Luke UI is a React design system with accessible components, typed props and themes that compile to CSS.';
+	'Luke UI is a React design system with a focus on accessibility, type safety, flexibility, and developer experience.';
 
 export const INSTALL_COMMAND =
 	'pnpm add @luke-ui/react @luke-ui/theme-tactile react-aria-components';
