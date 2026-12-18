@@ -36,16 +36,14 @@ const areaDetails: Record<HomeAccessibilityAreaId, { detail: ReactNode; icon: Co
 	},
 	keyboard: {
 		detail: (
-			<Cluster alignItems="center" gap="space.12">
+			<Cluster alignItems="center" gap="space.8">
 				<Kbd>Tab</Kbd>
-				<Box
-					backgroundColor="surface.base"
-					borderColor="decorative"
-					borderRadius="control"
-					borderStyle="solid"
-					borderWidth="thin"
-					className={styles.focusSample}
-				/>
+				{/* Separate keys wrap, where one `Shift + Tab` chip would overflow at 320px with 200% text. */}
+				<Cluster alignItems="center" gap="space.4">
+					<Kbd>Shift</Kbd>
+					<Text typography="label">+</Text>
+					<Kbd>Tab</Kbd>
+				</Cluster>
 			</Cluster>
 		),
 		icon: KeyboardIcon,

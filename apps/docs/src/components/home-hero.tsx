@@ -39,7 +39,7 @@ export function HomeHero() {
 				</Box>
 			</Stack>
 			<Stack alignItems={{ bp640: 'center' }} gap="space.16" inlineSize="100%">
-				<Box inlineSize="100%" maxInlineSize={{ bp640: 'container.448' }}>
+				<Box inlineSize="100%" maxInlineSize={{ bp640: 'container.672' }}>
 					<InstallCommand />
 				</Box>
 				<Cluster gap="space.12" justifyContent={{ bp640: 'center' }} maxInlineSize="100%">

@@ -71,30 +71,28 @@ export const areaDetail = style({
 	},
 });
 
-// A control-shaped sample wearing the theme's focus ring, as the keyboard row's detail. Its fill
-// and border come from Box, so the surface stays managed.
-export const focusSample = style({
-	'@layer': {
-		components: {
-			blockSize: vars.space['24'],
-			inlineSize: vars.space['40'],
-			outline: `2px solid ${vars.color.focus}`,
-			outlineOffset: '2px',
-			'@media': {
-				'(forced-colors: active)': {
-					outlineColor: 'Highlight',
-				},
-			},
-		},
-	},
-});
-
 export const typeError = style({
 	'@layer': {
 		components: {
 			containerType: 'inline-size',
-			counterReset: 'line',
 		},
+	},
+});
+
+// Both versions size the same grid cell so wrapping the diagnostic never moves the button.
+globalStyle(`${typeError} figure`, {
+	'@layer': {
+		components: {
+			counterReset: 'line',
+			gridArea: '1 / 1',
+			minInlineSize: 0,
+		},
+	},
+});
+
+globalStyle(`${typeError} figure[inert]`, {
+	'@layer': {
+		components: { visibility: 'hidden' },
 	},
 });
 
