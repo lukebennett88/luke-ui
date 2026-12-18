@@ -12,6 +12,20 @@ export const title = style({
 					fontSize: vars.font.heading2.fontSize,
 					// Keep heading1's line-height ratio so its em-based Capsize trims still fit.
 					lineHeight: 48 / 44,
+					textAlign: 'start',
+				},
+			},
+		},
+	},
+});
+
+export const intro = style({
+	'@layer': {
+		components: {
+			'@container': {
+				[`(inline-size < ${breakpoints.bp640}px)`]: {
+					textAlign: 'start',
+					textWrap: 'wrap',
 				},
 			},
 		},
