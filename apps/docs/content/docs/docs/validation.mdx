@@ -97,6 +97,9 @@ move, then move focus yourself. See
 [React Aria's Form focus management](https://react-aria.adobe.com/Form#focus-management) for an
 error-summary pattern.
 
+With `validationBehavior="aria"`, the form does not move focus. After your own validation fails,
+render the errors and then focus the first invalid control, as the first example on this page does.
+
 Server errors from `validationErrors` appear after the Action returns. Move focus yourself if
 someone needs to be directed to those errors. See [Form libraries](/docs/form-libraries) for focus
 after library validation.
