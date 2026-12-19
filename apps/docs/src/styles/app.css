@@ -22,6 +22,28 @@ html[data-theme-switching] *::after {
 	transition: none !important;
 }
 
+/*
+ * A colour mode change fades the whole page from one image to the other (see `crossFade` in
+ * `theme-prefs.ts`). The fade stays under the pointer, so a second click during it still lands.
+ * Under reduced motion it is shorter, and it moves nothing, so it keeps its opacity.
+ */
+::view-transition {
+	pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 200ms;
+	animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation-duration: 100ms;
+	}
+}
+
 code > * {
 	tab-size: 2;
 }
