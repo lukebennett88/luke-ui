@@ -28,6 +28,12 @@ export const inlineFieldIndent = createVar();
 /** Gap between an inline control and its label text. */
 export const inlineControlGap = vars.space['8'];
 
+/**
+ * Field text comes from data and translations: a long compound word, or an email address quoted in
+ * an error, can be wider than the field. Break it, as `Text` does, rather than overflow the field.
+ */
+const fieldTextOverflowWrap = 'break-word';
+
 /** Gap between the error icon and the message text that follows it. */
 const errorIconGap = vars.space['8'];
 
@@ -77,6 +83,7 @@ const fieldConfig = {
 			color: contextualForeground('primary'),
 			...vars.font.label,
 			minInlineSize: 0,
+			overflowWrap: fieldTextOverflowWrap,
 
 			selectors: {
 				[`${dataDisabledSelector} &`]: {
@@ -96,6 +103,7 @@ const fieldConfig = {
 			font: 'inherit',
 			gap: inlineControlGap,
 			minInlineSize: 0,
+			overflowWrap: fieldTextOverflowWrap,
 			...pressFeedback,
 			selectors: {
 				[`&${dataDisabledSelector}`]: {
@@ -104,12 +112,17 @@ const fieldConfig = {
 				},
 			},
 		},
-		inlineLabelText: {},
+		// A flex item's automatic minimum is its longest word, so the text needs a zero minimum to
+		// wrap a word wider than the field.
+		inlineLabelText: {
+			minInlineSize: 0,
+		},
 		necessityMarker: {},
 		message: {
 			...vars.font.label,
 			fontWeight: vars.font.weight.body,
 			minInlineSize: 0,
+			overflowWrap: fieldTextOverflowWrap,
 		},
 		icon: {},
 	},

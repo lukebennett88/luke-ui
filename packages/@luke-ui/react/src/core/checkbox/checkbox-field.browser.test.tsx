@@ -345,6 +345,21 @@ for (const { accessibleName, label, necessityIndicator, ...fieldProps } of [
 	});
 }
 
+test('a label word wider than the field wraps beside the control', () => {
+	const label = 'Datenschutzeinstellungsbestätigungsbenachrichtigung';
+	render(
+		<div data-testid="frame" style={{ inlineSize: '10rem' }}>
+			<CheckboxField label={label} name="consent" />
+		</div>,
+	);
+
+	const frameEnd = page.getByTestId('frame').element().getBoundingClientRect().right;
+	const range = document.createRange();
+	range.selectNodeContents(page.getByText(label, { exact: true }).element());
+
+	expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(frameEnd + 0.5);
+});
+
 test('an errorMessage marks the checkbox invalid and shows the error under the label', () => {
 	render(<CheckboxField errorMessage="Choose an option." label="Terms" name="terms" />);
 	const input = checkbox('Terms');

@@ -327,6 +327,24 @@ test('the error icon is centred on the first line and wrapped lines align with t
 	expect(measurement.secondLineStart).toBeCloseTo(measurement.firstLineStart, 0);
 });
 
+test('a word wider than the field wraps inside its label and error', () => {
+	const label = 'Benachrichtigungseinstellungen';
+	const errorMessage = 'bartholomew.fitzgerald@northwindindustriesholdings.example.com is taken.';
+	render(
+		<div data-testid="frame" style={{ inlineSize: '10rem' }}>
+			<TextInputField errorMessage={errorMessage} label={label} name="email" />
+		</div>,
+	);
+
+	const frameEnd = page.getByTestId('frame').element().getBoundingClientRect().right;
+
+	for (const text of [label, errorMessage]) {
+		const range = document.createRange();
+		range.selectNodeContents(page.getByText(text, { exact: true }).element());
+		expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(frameEnd + 0.5);
+	}
+});
+
 test('a message with mixed inline content flows as one run beside the icon', () => {
 	render(
 		<Stack width="14rem">
