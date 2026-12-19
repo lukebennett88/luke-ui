@@ -301,6 +301,8 @@ function ReviewControls(props: ReviewControlsProps) {
 								className={styles.noteLength}
 								color="secondary"
 								fontVariantNumeric="tabular-nums"
+								// The count isn't a field slot, so opt out of TextField's slotted text context.
+								slot={null}
 								typography="label"
 							>{`${note.length}/${MAX_NOTE_LENGTH}`}</Text>
 						</Box>
