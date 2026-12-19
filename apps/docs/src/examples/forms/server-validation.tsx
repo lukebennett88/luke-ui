@@ -22,6 +22,7 @@ export default () => {
 			<Form action={formAction} necessityIndicator="required-label" validationErrors={state.errors}>
 				<Stack gap="space.16">
 					<TextInputField
+						autoComplete="username"
 						defaultValue={state.values?.username}
 						isRequired
 						label="Username"

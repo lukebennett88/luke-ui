@@ -22,8 +22,8 @@ interface IconButtonBaseProps extends IconButtonPresentationProps {
 	/** Icon name from the generated icon set, or a custom icon element such as a brand mark. */
 	icon: IconName | ReactElement;
 	/**
-	 * Externally owned pending state. When true, the button is non-interactive and shows a spinner
-	 * immediately. Prefer `pressAction` for IconButton-owned operations.
+	 * Externally owned pending state. When true, the button is non-interactive at once and shows a spinner after a
+	 * short delay. Prefer `pressAction` for IconButton-owned operations.
 	 * @default false
 	 */
 	isPending?: boolean;

@@ -22,8 +22,13 @@ export default () => {
 			<Form necessityIndicator="optional-label" onSubmit={handleSubmit}>
 				<Stack gap="space.16">
 					<Text elementType="p">All fields are required unless marked optional.</Text>
-					<TextInputField isRequired label="Family name" name="familyName" />
-					<TextInputField label="Middle name" name="middleName" />
+					<TextInputField
+						autoComplete="family-name"
+						isRequired
+						label="Family name"
+						name="familyName"
+					/>
+					<TextInputField autoComplete="additional-name" label="Middle name" name="middleName" />
 					<Cluster>
 						<Button type="submit">Save</Button>
 					</Cluster>

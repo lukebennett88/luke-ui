@@ -3,6 +3,7 @@ import { iconMaskUrls } from '../../../../.generated/icon-mask-data.js';
 import { vars } from '../../../theme/contract.css.js';
 import { ICON_SIZES } from '../../icon/icon-sizing.js';
 import { iconMaskStyle } from '../../icon/mask-style.js';
+import { style } from '../../styles/layered-style.css.js';
 import { pressFeedback } from '../../styles/press-feedback.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
@@ -27,6 +28,12 @@ export const inlineFieldIndent = createVar();
 
 /** Gap between an inline control and its label text. */
 export const inlineControlGap = vars.space['8'];
+
+/**
+ * Field text comes from data and translations: a long compound word, or an email address quoted in
+ * an error, can be wider than the field. Break it, as `Text` does, rather than overflow the field.
+ */
+const fieldTextOverflowWrap = 'break-word';
 
 /** Gap between the error icon and the message text that follows it. */
 const errorIconGap = vars.space['8'];
@@ -77,6 +84,7 @@ const fieldConfig = {
 			color: contextualForeground('primary'),
 			...vars.font.label,
 			minInlineSize: 0,
+			overflowWrap: fieldTextOverflowWrap,
 
 			selectors: {
 				[`${dataDisabledSelector} &`]: {
@@ -96,6 +104,7 @@ const fieldConfig = {
 			font: 'inherit',
 			gap: inlineControlGap,
 			minInlineSize: 0,
+			overflowWrap: fieldTextOverflowWrap,
 			...pressFeedback,
 			selectors: {
 				[`&${dataDisabledSelector}`]: {
@@ -104,12 +113,17 @@ const fieldConfig = {
 				},
 			},
 		},
-		inlineLabelText: {},
+		// A flex item's automatic minimum is its longest word, so the text needs a zero minimum to
+		// wrap a word wider than the field.
+		inlineLabelText: {
+			minInlineSize: 0,
+		},
 		necessityMarker: {},
 		message: {
 			...vars.font.label,
 			fontWeight: vars.font.weight.body,
 			minInlineSize: 0,
+			overflowWrap: fieldTextOverflowWrap,
 		},
 		icon: {},
 	},
@@ -175,3 +189,14 @@ const fieldConfig = {
  * .inlineLabelText() / .necessityMarker() / .message() / .icon()`.
  */
 export const fieldRecipe = recipe(fieldConfig);
+
+/**
+ * An error that arrives while a pointer is pressed. It stays in the document, so the control still
+ * names it as its description, but takes no space and draws nothing until the press ends.
+ */
+export const heldFieldErrorStyle = style({
+	blockSize: 0,
+	overflow: 'hidden',
+	position: 'absolute',
+	visibility: 'hidden',
+});

@@ -10,6 +10,10 @@ Pair an invalid field with a message that explains how to fix the value.
 Pass a non-empty `errorMessage` to mark a field invalid and show a controlled error. Leave
 `errorMessage` out to let a constraint or `validate` rule supply the message.
 
+A message that appears or clears while someone presses a control waits until the press ends.
+Pressing the submit button blurs the field, and the blur can change its message. Waiting keeps the
+button under the pointer, so the press still submits.
+
 ## Let the browser validate
 
 Set `isRequired` on a field or radio group to require a value before the form submits. Pass
@@ -92,6 +96,9 @@ Pass `onInvalid` on [`Form`](/components/forms/form) and call `preventDefault` t
 move, then move focus yourself. See
 [React Aria's Form focus management](https://react-aria.adobe.com/Form#focus-management) for an
 error-summary pattern.
+
+With `validationBehavior="aria"`, the form does not move focus. After your own validation fails,
+render the errors and then focus the first invalid control, as the first example on this page does.
 
 Server errors from `validationErrors` appear after the Action returns. Move focus yourself if
 someone needs to be directed to those errors. See [Form libraries](/docs/form-libraries) for focus

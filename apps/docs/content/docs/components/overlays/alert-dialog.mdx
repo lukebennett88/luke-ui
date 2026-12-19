@@ -42,7 +42,7 @@ dialog stays open so someone can try again. An unexpected error reaches the near
 
 When a mutation library tracks whether the confirmation is pending, start the mutation in
 `confirmAction`, pass the library's pending state to `isPending`, and call `close` when the mutation
-succeeds. The confirm button then shows a spinner immediately.
+succeeds. The confirm button turns pending as soon as `isPending` is set.
 
 ## Accessibility
 

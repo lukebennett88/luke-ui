@@ -24,6 +24,14 @@ component's API for the names it accepts. Checkbox, switch, and radio options al
 
 A placeholder disappears after someone enters a value. Do not use a placeholder as the only label.
 
+## Autofill and keyboards
+
+Pass `autoComplete` with the
+[HTML autofill token](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete)
+for each field that asks for personal details, such as `email`, `name`, or `username`, so the
+browser and password managers can fill it. Pass `type="email"` for an email address, so a phone
+shows the email keyboard.
+
 ## Descriptions
 
 Pass `description` for information someone needs to complete the field. Luke UI keeps the

@@ -1,9 +1,13 @@
-import { useRef, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import type { ButtonProps as RacButtonProps } from 'react-aria-components/Button';
 import { useSpinDoctor } from 'spin-doctor';
 
-/** Delay before an Action-owned spinner appears. Explicit `isPending` shows immediately. */
-const ACTION_SPINNER_DELAY = 300;
+/**
+ * Delay before a spinner appears, so a fast operation never flashes one. A button that mounts with
+ * explicit `isPending` shows its spinner at once, because its pending state did not start with a
+ * press.
+ */
+const SPINNER_DELAY = 300;
 
 type OnPress = NonNullable<RacButtonProps['onPress']>;
 
@@ -23,7 +27,7 @@ export interface UsePressActionResult {
 	isPendingState: boolean;
 	/** Composed press handler that runs `onPress` then starts `pressAction`. */
 	onPress: OnPress;
-	/** Whether the pending spinner should be visible. */
+	/** Whether the pending spinner should be visible. It appears after a short delay. */
 	showSpinner: boolean;
 }
 
@@ -31,7 +35,7 @@ export interface UsePressActionResult {
  * Shared Action/pending plumbing for `Button` and `IconButton`.
  *
  * Runs `pressAction` as a React Action via `useTransition`, fires once while pending, and delays
- * the Action-owned spinner so fast Actions never flash one.
+ * the spinner so a fast operation never flashes one.
  */
 export function usePressAction(options: UsePressActionOptions): UsePressActionResult {
 	const { isPending = false, onPress, pressAction } = options;
@@ -40,12 +44,15 @@ export function usePressAction(options: UsePressActionOptions): UsePressActionRe
 	const isStartingActionRef = useRef(false);
 
 	const isPendingState = isPending || isActionPending;
-	const showActionSpinner = useSpinDoctor(isActionPending, {
-		delay: ACTION_SPINNER_DELAY,
+	const [isPendingSinceMount, setIsPendingSinceMount] = useState(isPending);
+	if (isPendingSinceMount && !isPending) setIsPendingSinceMount(false);
+
+	const showDelayedSpinner = useSpinDoctor(isPendingState, {
+		delay: SPINNER_DELAY,
 		minDuration: 0,
 		showDuringHydration: false,
 	});
-	const showSpinner = isPending || showActionSpinner;
+	const showSpinner = isPendingSinceMount || showDelayedSpinner;
 
 	function handlePress(...args: Parameters<OnPress>) {
 		onPress?.(...args);
