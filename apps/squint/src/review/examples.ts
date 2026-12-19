@@ -1,22 +1,12 @@
 import type { Capture } from '../report/schema.js';
 
-/**
- * One component example, such as `checkbox-field/kitchen-sink`, with each theme it was captured in.
- * The review shows one section per example and its themes as tabs.
- */
-export type Example = {
+export type CaptureGroup = {
 	captures: Array<Capture>;
-	component: string;
-	/**
-	 * `component/name` for an example captured in themes. A capture with no theme suffix is an example
-	 * of its own, with the id `capture:<capture id>`, so it never joins a themed example of the same
-	 * name.
-	 */
 	id: string;
-	name: string;
+	label: string;
 };
 
-const THEME_PATTERN = /-(paper|tactile|flat)-(light|dark)$/;
+const THEME_PATTERN = /(?:^|-)(paper|tactile|flat)-(light|dark)$/;
 const THEME_ORDER = [
 	'paper-light',
 	'paper-dark',
@@ -25,55 +15,60 @@ const THEME_ORDER = [
 	'flat-light',
 	'flat-dark',
 ];
+const FORCED_COLORS = /^forced-colou?rs(?:-|$)/;
 
-/**
- * Groups captures by example. A capture named `primary-paper-dark` belongs to the `primary` example,
- * and its themes sort Paper before Tactile, light before dark. A capture with no theme suffix is an
- * example of its own. Examples keep the order of the captures they first appear in.
- */
-export function groupExamples(captures: ReadonlyArray<Capture>): Array<Example> {
-	const examples = new Map<string, Example>();
+export function captureGroup(capture: Capture): Omit<CaptureGroup, 'captures'> {
+	if (FORCED_COLORS.test(capture.name)) return { id: 'forced-colours', label: 'Forced colours' };
+	return { id: capture.component, label: readable(capture.component, true) };
+}
+
+export function captureLabel(capture: Capture): string {
+	if (FORCED_COLORS.test(capture.name)) {
+		const detail = capture.name.replace(FORCED_COLORS, '');
+		const component = readable(capture.component);
+		return detail === '' || detail === 'interactions'
+			? component
+			: `${component} · ${readable(detail)}`;
+	}
+	const theme = themeOf(capture);
+	if (!theme) return readable(capture.name);
+	const example = capture.name.replace(THEME_PATTERN, '');
+	const label = readable(theme, true);
+	return example === '' || example === 'kitchen-sink' ? label : `${readable(example)} · ${label}`;
+}
+
+export function groupCaptures(captures: ReadonlyArray<Capture>): Array<CaptureGroup> {
+	const groups = new Map<string, CaptureGroup>();
 	for (const capture of captures) {
-		const isThemed = THEME_PATTERN.test(capture.name);
-		const name = capture.name.replace(THEME_PATTERN, '');
-		const id = isThemed ? `${capture.component}/${name}` : `capture:${capture.id}`;
-		const example = examples.get(id);
-		if (example) example.captures.push(capture);
-		else examples.set(id, { captures: [capture], component: capture.component, id, name });
+		const info = captureGroup(capture);
+		const group = groups.get(info.id);
+		if (group) group.captures.push(capture);
+		else groups.set(info.id, { ...info, captures: [capture] });
 	}
-	for (const example of examples.values()) {
-		example.captures.sort((a, b) => themeRank(a) - themeRank(b));
+	for (const { captures: items } of groups.values()) {
+		items.sort((a, b) => {
+			if (a.component !== b.component) return a.component.localeCompare(b.component);
+			const exampleA = a.name.replace(THEME_PATTERN, '');
+			const exampleB = b.name.replace(THEME_PATTERN, '');
+			if (exampleA !== exampleB) return exampleA.localeCompare(exampleB);
+			return THEME_ORDER.indexOf(themeOf(a)) - THEME_ORDER.indexOf(themeOf(b));
+		});
 	}
-	return [...examples.values()];
+	return [...groups.values()];
 }
 
-/** `Paper dark` for `primary-paper-dark`, or the capture's name when it has no theme. */
-export function themeLabel(capture: Capture): string {
+function themeOf(capture: Capture) {
 	const match = THEME_PATTERN.exec(capture.name);
-	if (!match) return capture.name;
-	const [, family = '', mode = ''] = match;
-	return `${family.charAt(0).toUpperCase()}${family.slice(1)} ${mode}`;
+	return match ? `${match[1]}-${match[2]}` : '';
 }
 
-/** Whether an example's captures are themes of it, so the review names the theme in view. */
-export function hasThemes(example: Example): boolean {
-	return example.captures.length > 1 || example.captures.some((c) => THEME_PATTERN.test(c.name));
+function readable(name: string, titleCase = false) {
+	const value = name.replaceAll('-', ' ');
+	if (titleCase) return value.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+	return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-/** The example and theme, such as `primary · Paper dark`, or the name alone. */
-export function exampleLabel(example: Example, capture: Capture): string {
-	return hasThemes(example) ? `${example.name} · ${themeLabel(capture)}` : example.name;
-}
-
-function themeRank(capture: Capture) {
-	const match = THEME_PATTERN.exec(capture.name);
-	return match ? THEME_ORDER.indexOf(`${match[1]}-${match[2]}`) : -1;
-}
-
-/**
- * The first item after `index` that matches, searching round to the start and ending with the item
- * at `index`. An `index` of -1 searches from the start.
- */
+/** Finds the next matching capture, wrapping to the start of the report. */
 export function findFrom<T>(
 	list: ReadonlyArray<T>,
 	index: number,

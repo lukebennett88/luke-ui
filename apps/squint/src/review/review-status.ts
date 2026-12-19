@@ -85,7 +85,7 @@ export function isReportCurrent(report: Report | undefined, review: Review): boo
 	);
 }
 
-const SAVE_FAILED = 'The decision could not be saved. Try again.';
+const SAVE_FAILED = "Couldn't save your decision. Try again.";
 
 /**
  * What to tell a reviewer when the backend refuses a decision, by its error code. A code the
@@ -93,18 +93,18 @@ const SAVE_FAILED = 'The decision could not be saved. Try again.';
  */
 export const DECISION_ERROR_MESSAGES = {
 	'bad-origin': SAVE_FAILED,
-	forbidden: 'Reviewing needs write access to the repository.',
+	forbidden: 'You need write access to approve or request changes.',
 	internal: SAVE_FAILED,
 	invalid: SAVE_FAILED,
 	'method-not-allowed': SAVE_FAILED,
 	'not-found': SAVE_FAILED,
-	'not-reviewable': 'This comparison has nothing to review.',
-	stale: 'A newer commit or comparison exists. Reload the page to review it.',
+	'not-reviewable':
+		'The current check has no comparison to review. Open the check on GitHub for details.',
+	stale: 'This report is out of date. Reload the report to get the latest comparison.',
 	'stale-baseline': 'The baseline on main has changed. Update the branch to compare against it.',
-	unauthenticated: 'Your sign-in has ended. Sign in again to review.',
+	unauthenticated: 'Your session expired. Sign in with GitHub again.',
 	unconfigured: SAVE_FAILED,
-	'unverified-baseline':
-		'The baseline for this comparison could not be verified. Re-run the comparison.',
+	'unverified-baseline': "Couldn't verify this comparison's baseline. Re-run the comparison.",
 	upstream: SAVE_FAILED,
 } as const satisfies Record<ErrorCode, string>;
 
@@ -125,7 +125,7 @@ export function finalRefusal(code: string): FinalRefusal | undefined {
 /** What to tell a reviewer when a decision fails. */
 export function decisionErrorMessage(failure: ApiFailure): string {
 	if (failure.kind === 'unavailable') {
-		return 'The review service could not be reached. Try again.';
+		return "Couldn't reach the review service. Try again.";
 	}
 	if (failure.code === 'invalid-response' || failure.code === 'unknown') {
 		// A 401 means the session has ended, even without a code this app knows.

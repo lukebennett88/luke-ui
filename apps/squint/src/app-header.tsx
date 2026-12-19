@@ -8,7 +8,6 @@ import type { ReactNode } from 'react';
 import * as styles from './app-header.css.js';
 import logo from './assets/squint-logo.png';
 import { repository } from './config.js';
-import { TOP_BAR_ID } from './review/scroll-position.js';
 
 export function AppHeader({
 	actions,
@@ -20,11 +19,7 @@ export function AppHeader({
 	reportTitle?: ReactNode;
 }) {
 	const wordmark = (
-		<Link
-			className={reportTitle != null ? styles.reviewWordmark : undefined}
-			href={window.location.pathname}
-			prominence="low"
-		>
+		<Link href={window.location.pathname} prominence="low">
 			{/* A block-level Lockup keeps the link free of a line box, so the wordmark centres in the bar. */}
 			<Lockup gap="space.8" railAlignment="center">
 				<LockupRail>
@@ -42,22 +37,27 @@ export function AppHeader({
 
 	return (
 		<Box
+			alignItems="center"
 			backgroundColor="surface.subdued"
 			className={styles.header}
 			display="flex"
 			elementType="header"
-			id={TOP_BAR_ID}
+			gap="space.16"
+			id="top-bar"
+			insetBlockStart="0"
 			justifyContent="space-between"
+			paddingInline="space.16"
+			position="sticky"
 		>
 			{reportTitle != null ? (
 				<Lockup gap="space.12" minInlineSize="0" railAlignment="center">
-					<LockupRail className={children ? undefined : styles.reviewWordmark}>
+					<LockupRail>
 						<Cluster flexWrap="nowrap" gap="space.12">
 							{wordmark}
 							{children}
 						</Cluster>
 					</LockupRail>
-					<LockupBody>{reportTitle}</LockupBody>
+					<LockupBody className={styles.reportTitle}>{reportTitle}</LockupBody>
 				</Lockup>
 			) : (
 				<Box alignItems="center" display="flex" flexShrink="0" gap="space.12">

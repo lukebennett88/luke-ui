@@ -23,7 +23,14 @@ export function useReviewShortcuts(shortcuts: ReadonlyArray<Shortcut>, isEnabled
 	useEffect(() => {
 		if (!isEnabled) return;
 		function handleKeyDown(event: KeyboardEvent) {
-			if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+			if (
+				event.defaultPrevented ||
+				event.altKey ||
+				event.ctrlKey ||
+				event.metaKey ||
+				event.isComposing
+			)
+				return;
 			if (event.target instanceof Element && event.target.closest('[data-review-panel]')) return;
 			if (isTyping(event.target)) return;
 			const handler = shortcutFor(event.key);

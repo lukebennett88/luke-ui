@@ -8,17 +8,8 @@ import { focusRing, PHONE, SECTION_RADIUS } from '../styles/style-rules.js';
  * part of the same list. Its contents keep a readable measure.
  */
 export const panel = style({
-	background: vars.color.background.surface.subdued,
 	borderRadius: SECTION_RADIUS,
-	boxSizing: 'border-box',
-	minInlineSize: 0,
-	padding: vars.space['24'],
 	scrollMarginBlockStart: `calc(${appVars.topBarHeight} + ${vars.space['16']})`,
-	'@container': {
-		[PHONE]: {
-			padding: vars.space['16'],
-		},
-	},
 });
 
 globalStyle(`${panel} > *`, { maxInlineSize: '42rem' });
@@ -28,15 +19,19 @@ export const header = style({});
 
 globalStyle(`${panel} > ${header}`, { maxInlineSize: 'none' });
 
-export const statusLine = style({
-	color: vars.color.foreground.secondary,
-	margin: 0,
+export const flagButton = style({
+	inlineSize: '100%',
+	justifyContent: 'flex-start',
+	overflowWrap: 'anywhere',
+	textAlign: 'start',
 });
 
-export const announcement = style([
-	statusLine,
-	{ selectors: { '&:empty': { position: 'absolute' } } },
-]);
+export const flagLabel = style({
+	minInlineSize: 0,
+	whiteSpace: 'normal',
+});
+
+export const announcement = style({ selectors: { '&:empty': { position: 'absolute' } } });
 
 export const note = style({
 	display: 'grid',
@@ -44,16 +39,7 @@ export const note = style({
 });
 
 export const noteLabel = style({
-	display: 'flex',
-	flexWrap: 'wrap',
 	fontWeight: vars.font.weight.label,
-	gap: vars.space['8'],
-	justifyContent: 'space-between',
-});
-
-export const noteHint = style({
-	color: vars.color.foreground.secondary,
-	fontWeight: vars.font.weight.body,
 });
 
 /** Luke UI has no multi-line field, so the note is a React Aria text area styled like its fields. */
@@ -91,26 +77,17 @@ export const textArea = style({
 	},
 });
 
-export const noteMeta = style({
-	color: vars.color.foreground.secondary,
-	minBlockSize: '20px',
-});
+export const noteLength = style({ flexShrink: 0 });
 
 export const error = style({
 	color: vars.color.foreground.danger.rest,
 });
 
-export const actions = style({
-	'@container': {
-		[PHONE]: {
-			display: 'grid',
-			gridTemplateColumns: '1fr',
-		},
-	},
+export const overviewTrack = style({
+	background: vars.color.border.decorative,
+	blockSize: vars.space['4'],
 });
 
-export const notes = style({
-	margin: 0,
-	paddingInlineStart: 0,
-	listStyle: 'none',
-});
+export const overviewViewed = style({ background: vars.color.foreground.success.rest });
+
+export const overviewFlagged = style({ background: vars.color.foreground.warning.rest });
