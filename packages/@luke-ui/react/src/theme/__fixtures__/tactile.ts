@@ -5,7 +5,7 @@ import type { ThemeInput } from '../define-theme.js';
  * The visual-test copy of Tactile, the theme `@luke-ui/theme-tactile` publishes. The two inputs are
  * independent and may diverge, except that the packed-consumer harness requires matching solid
  * fills, on-solid text, and control finish. Tactile has a teal accent, a neutral near-white light
- * canvas, lighter chromatic dark surfaces, and a restrained material lit from above. Both modes are
+ * canvas, a near-neutral dark canvas, and a restrained material lit from above. Both modes are
  * authored explicitly, so `defineTheme` uses each side as written.
  */
 export const tactileTheme: ThemeInput = {
@@ -40,7 +40,7 @@ export const tactileTheme: ThemeInput = {
 	},
 	color: {
 		accent: { dark: 'oklch(0.45 0.1 200)', light: 'oklch(0.52 0.11 200)' },
-		neutral: { dark: 'oklch(0.25 0.015 210)', light: 'oklch(0.985 0 0)' },
+		neutral: { dark: 'oklch(0.22 0.006 235)', light: 'oklch(0.985 0 0)' },
 	},
 	// Raised rungs: a faint top highlight and blurred shadows; a zero-blur offset would read as a
 	// second edge. Inset: one soft shadow from above.

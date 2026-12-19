@@ -10,6 +10,10 @@ import type { SlottedConfigInput } from '../../styles/recipe.js';
 const notDisabled = ':not([data-disabled="true"])';
 const rootInvalid = `[data-invalid="true"] &${notDisabled}`;
 
+// A text input pads its text from inside a 1px border and the standard button has none, so the
+// trigger adds the border width to line its text up with a text input beside it.
+const textInset = (space: '8' | '12') => `calc(${vars.space[space]} + ${vars.borderWidth.thin})`;
+
 /**
  * Raw slotted config for the Select primitives.
  *
@@ -17,7 +21,8 @@ const rootInvalid = `[data-invalid="true"] &${notDisabled}`;
  * `value` (the selected value or placeholder), and `indicator` (the chevron). The listbox, item,
  * and popover surfaces come from the combobox recipe.
  *
- * The trigger uses the standard button appearance; these styles supply Select's layout and states.
+ * The trigger is a button, not a field, so it keeps the raised standard button appearance and these
+ * styles supply Select's layout and states. Raised is for acting, and a Select acts: it opens a list.
  */
 const selectConfig = {
 	slots: {
@@ -79,7 +84,7 @@ const selectConfig = {
 			whiteSpace: 'nowrap',
 
 			selectors: {
-				'&[data-placeholder="true"]': { color: vars.color.foreground.secondary },
+				'&[data-placeholder="true"]': { color: vars.color.foreground.placeholder },
 				[descendantDisabledSelector]: { color: vars.color.foreground.disabled },
 			},
 		},
@@ -104,7 +109,7 @@ const selectConfig = {
 				trigger: {
 					blockSize: vars.controlSize['40'],
 					fontSize: FONT_METRIC_SCALE[16].fontSize,
-					paddingInline: vars.space['12'],
+					paddingInline: textInset('12'),
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.medium),
 				},
 			},
@@ -114,7 +119,7 @@ const selectConfig = {
 					fontSize: FONT_METRIC_SCALE[14].fontSize,
 					letterSpacing: FONT_METRIC_SCALE[14].letterSpacing,
 					lineHeight: FONT_METRIC_SCALE[14].lineHeight,
-					paddingInline: vars.space['8'],
+					paddingInline: textInset('8'),
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.small),
 				},
 			},

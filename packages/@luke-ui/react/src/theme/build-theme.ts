@@ -13,6 +13,7 @@ import type {
 import type { ThemeFoundation, ThemeModeFoundation } from './foundation.js';
 import { solveInteractionTints } from './interaction-tints.js';
 import type { InteractionTintPair } from './interaction-tints.js';
+import { solvePlaceholderForeground } from './placeholder-foreground.js';
 import { generateFamilyWithDiagnostics, FAMILY_RUNG, ScaleGenerationError } from './scale.js';
 import type { FamilyRole, ScaleFamily } from './scale.js';
 import { solveStrongBorder } from './semantic-border.js';
@@ -231,6 +232,16 @@ function buildModeColors(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 		mode,
 		neutral: families.neutral,
 	});
+	const placeholder = solvePlaceholderForeground({
+		backgrounds: [
+			surfaces.base,
+			surfaces.subdued,
+			surfaces.raised,
+			...SEMANTIC_ROLES.map((role) => families[role][FAMILY_RUNG.subtle]),
+		],
+		mode,
+		neutral: families.neutral,
+	});
 	const strongBorders = {} as Record<FamilyRole, Oklch>;
 	for (const role of SEMANTIC_ROLES) {
 		strongBorders[role] = solveStrongBorder({
@@ -249,6 +260,7 @@ function buildModeColors(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 		families,
 		focus: source.focus,
 		backdrop: modeFoundation.color.backdrop,
+		placeholder,
 		strongBorders,
 		surfaces,
 	});

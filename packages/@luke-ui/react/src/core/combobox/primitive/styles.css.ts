@@ -8,6 +8,7 @@ import { iconSizeVars } from '../../icon/icon-sizing.js';
 import { iconMaskStyle } from '../../icon/mask-style.js';
 import { iconSizeVariants } from '../../icon/recipe.css.js';
 import { iconMask } from '../../icon/styles.css.js';
+import { standardButtonSurface } from '../../primitives/button/recipe.css.js';
 import {
 	autofilledDisabledInputSelector,
 	autofilledDisabledInputStyle,
@@ -19,7 +20,7 @@ import {
 } from '../../primitives/text-input/styles.css.js';
 import { FIELD_CONTROL_ICON_SIZE, MIN_TARGET_SIZE } from '../../sizing/control-size.js';
 import { classSelector } from '../../styles/class-selector.js';
-import { focusRing } from '../../styles/focus-ring.js';
+import { fieldChrome } from '../../styles/field-chrome.js';
 import {
 	composeInputStateSelectors,
 	descendantDisabledSelector,
@@ -51,7 +52,99 @@ const { disabled, focusWithin, hover, invalid, readOnly } = composeInputStateSel
 // The well ring tracks the text input so inner actions do not paint a second ring.
 const inputFocus = `${focusWithin}:has(input:focus)`;
 
-const comboboxActionStyles = {
+const chrome = fieldChrome({
+	disabled,
+	focus: inputFocus,
+	hover,
+	invalid,
+	readOnly,
+});
+
+const actionTransitions = {
+	transitionDuration: vars.motion.feedback.duration,
+	transitionProperty: `background-color, background-image, color, ${INTERACTION_STATE_LAYER_PROPERTY}`,
+	transitionTimingFunction: vars.motion.feedback.easing,
+} as const;
+
+const stateLayerGradient = `linear-gradient(${interactionStateLayer}, ${interactionStateLayer})`;
+
+// The toggle sits inside the control's border, so its outer corners follow the control's inner
+// radius. The inner corners stay square against the divider.
+const toggleRadius = `calc(${vars.radius.control} - ${vars.borderWidth.thin})`;
+
+// An invalid control paints the divider in the danger colour, so the cue covers the whole control.
+// Sibling and child combinators keep the match on this control, because `:has()` on an ancestor
+// would match every control in a form that holds one invalid input.
+const invalidControl = '[data-invalid="true"] > &, input[aria-invalid="true"] ~ &';
+
+/**
+ * The listbox toggle: a button segment attached to the trailing end of the control. It takes the
+ * standard Button's fill, finish, and state layers, and a full-height divider separates it from the
+ * input. It paints no drop shadow, because the control's border frames it and a shadow would spill
+ * over that border. The finish and the pressed inset carry the raised cue.
+ */
+const comboboxToggleStyles = {
+	...standardButtonSurface,
+	'@media': {
+		'(forced-colors: active)': {
+			backgroundColor: 'ButtonFace',
+			backgroundImage: 'none',
+			borderInlineStartColor: 'ButtonText',
+			boxShadow: 'none',
+			color: 'ButtonText',
+			forcedColorAdjust: 'auto',
+			selectors: {
+				'&[data-disabled="true"]': { color: 'GrayText', opacity: 1 },
+				'&[data-hovered="true"]:not([data-disabled="true"]):not([aria-disabled="true"])': {
+					backgroundColor: 'Highlight',
+					color: 'HighlightText',
+					outlineColor: 'Highlight',
+				},
+				'&[data-pressed="true"]:not([data-disabled="true"]):not([aria-disabled="true"])': {
+					backgroundColor: 'Highlight',
+					color: 'HighlightText',
+					outlineColor: 'Highlight',
+				},
+			},
+		},
+	},
+	alignItems: 'center',
+	alignSelf: 'stretch',
+	appearance: 'none',
+	border: 'none',
+	borderInlineStart: `${vars.borderWidth.thin} solid ${vars.color.border.control.rest}`,
+	borderRadius: 0,
+	borderEndEndRadius: toggleRadius,
+	borderStartEndRadius: toggleRadius,
+	boxShadow: 'none',
+	display: 'inline-flex',
+	flexShrink: 0,
+	fontFamily: 'inherit',
+	fontSize: 'inherit',
+	fontWeight: 'inherit',
+	justifyContent: 'center',
+	minInlineSize: MIN_TARGET_SIZE,
+	paddingBlock: 0,
+	paddingInline: 0,
+	...pressFeedback,
+	transform: 'none',
+	...actionTransitions,
+
+	selectors: {
+		...standardButtonSurface.selectors,
+		'&[data-disabled="true"]': { cursor: 'not-allowed' },
+		'&[data-pressed="true"]:not([data-disabled="true"])': { boxShadow: vars.shadow.inset },
+		[descendantDisabledSelector]: { color: vars.color.foreground.disabled },
+		[invalidControl]: { borderInlineStartColor: vars.color.border.danger.strong },
+	},
+} satisfies StyleRule;
+
+/**
+ * The clear button: a quiet inline icon button inside the input. It draws no fill or border at rest,
+ * and its cross keeps the secondary foreground, which clears 4.5:1 on every surface. Hover and press
+ * paint the adaptive state layer behind the icon. Its hit area is the whole button, never below 24px.
+ */
+const comboboxClearStyles = {
 	'@media': {
 		'(forced-colors: active)': {
 			backgroundColor: 'ButtonFace',
@@ -80,7 +173,7 @@ const comboboxActionStyles = {
 	alignItems: 'center',
 	appearance: 'none',
 	backgroundColor: 'transparent',
-	backgroundImage: `linear-gradient(${interactionStateLayer}, ${interactionStateLayer})`,
+	backgroundImage: stateLayerGradient,
 	border: 'none',
 	borderRadius: vars.radius.detail,
 	boxShadow: 'none',
@@ -91,14 +184,13 @@ const comboboxActionStyles = {
 	fontSize: 'inherit',
 	fontWeight: 'inherit',
 	justifyContent: 'center',
+	marginInlineEnd: vars.space['4'],
 	minBlockSize: MIN_TARGET_SIZE,
 	minInlineSize: MIN_TARGET_SIZE,
 	paddingBlock: 0,
 	...pressFeedback,
 	transform: 'none',
-	transitionDuration: vars.motion.feedback.duration,
-	transitionProperty: `background-color, background-image, color, ${INTERACTION_STATE_LAYER_PROPERTY}`,
-	transitionTimingFunction: vars.motion.feedback.easing,
+	...actionTransitions,
 
 	vars: { [interactionStateLayer]: 'transparent' },
 	selectors: {
@@ -109,11 +201,16 @@ const comboboxActionStyles = {
 	},
 } satisfies StyleRule;
 
-// The trigger and clear button share these dimensions. The medium size gives a 20px icon an 8px
-// inset from the control edge: (28px − 20px) ÷ 2 + the 4px trigger gap.
-const comboboxActionSizes = {
-	medium: { blockSize: COMBOBOX_ACTION_SIZE, inlineSize: COMBOBOX_ACTION_SIZE, paddingInline: 0 },
-	small: { blockSize: MIN_TARGET_SIZE, inlineSize: MIN_TARGET_SIZE, paddingInline: 0 },
+// The medium clear button is 28px square around a 20px icon. The toggle is as wide as the control
+// is tall, and as tall as the control's inner box.
+const comboboxClearSizes = {
+	medium: { blockSize: COMBOBOX_ACTION_SIZE, inlineSize: COMBOBOX_ACTION_SIZE },
+	small: { blockSize: MIN_TARGET_SIZE, inlineSize: MIN_TARGET_SIZE },
+} satisfies Record<string, StyleRule>;
+
+const comboboxToggleSizes = {
+	medium: { inlineSize: vars.controlSize['40'] },
+	small: { inlineSize: vars.controlSize['32'] },
 } satisfies Record<string, StyleRule>;
 
 /** Marker class on every combobox and select item, for rules that reach into its content. */
@@ -145,8 +242,8 @@ globalStyleInLayer(
  * `section`, `sectionHeading`, `emptyState`, `item`, then the tray-only parts.
  *
  * `control` and `listBox` use a `presentation` variant for tray styles. `trayTrigger` and
- * `trayValue` are tray-only slots. `trigger` and `clearButton` share `comboboxActionStyles` and
- * `comboboxActionSizes`.
+ * `trayValue` are tray-only slots. `trigger` is the attached toggle segment and `clearButton` the
+ * inline clear button.
  */
 const comboboxConfig = {
 	slots: {
@@ -157,26 +254,8 @@ const comboboxConfig = {
 			minInlineSize: 0,
 		},
 		control: {
-			'@media': {
-				'(forced-colors: active)': {
-					backgroundColor: 'Field',
-					borderColor: 'FieldText',
-					boxShadow: 'none',
-					color: 'FieldText',
-					forcedColorAdjust: 'auto',
-					selectors: {
-						[disabled]: { borderColor: 'GrayText', color: 'GrayText', opacity: 1 },
-						[inputFocus]: { outlineColor: 'Highlight' },
-					},
-				},
-			},
+			...chrome,
 			alignItems: 'center',
-			...surfaceStyle('surface.base'),
-			borderColor: vars.color.border.control.rest,
-			borderRadius: vars.radius.control,
-			borderStyle: 'solid',
-			borderWidth: vars.borderWidth.thin,
-			boxShadow: vars.shadow.inset,
 			cursor: 'text',
 			display: 'inline-flex',
 			fontFamily: vars.font.family.body,
@@ -186,24 +265,6 @@ const comboboxConfig = {
 			lineHeight: FONT_METRIC_SCALE[16].lineHeight,
 			minInlineSize: 0,
 			overflow: 'visible',
-			transitionDuration: vars.motion.feedback.duration,
-			transitionProperty: 'background-color, border-color, box-shadow, color',
-			transitionTimingFunction: vars.motion.feedback.easing,
-
-			// Precedence: invalid beats read-only and hover. Focus only adds the ring, so it composes
-			// with every state. Opening the popover adds no border state of its own.
-			selectors: {
-				[disabled]: { cursor: 'not-allowed', opacity: vars.interaction.disabledOpacity },
-				[inputFocus]: focusRing(),
-				[hover]: { borderColor: vars.color.border.control.hover },
-				// Read-only drops the inset shadow. The hover selector already excludes it.
-				[readOnly]: { boxShadow: 'none' },
-				// The field's error message carries the non-colour invalid cue, so the border keeps
-				// its resting width and only takes the danger colour.
-				[invalid]: {
-					borderColor: vars.color.border.danger.strong,
-				},
-			},
 		},
 		textInput: {
 			appearance: 'none',
@@ -223,7 +284,7 @@ const comboboxConfig = {
 			paddingBlock: 0,
 
 			selectors: {
-				'&::placeholder': { color: vars.color.foreground.secondary, opacity: 1 },
+				'&::placeholder': { color: vars.color.foreground.placeholder, opacity: 1 },
 				// Same contract as a text input: an external fill must not paint over the control.
 				[`&:where(${filledInputSelectors})`]: filledInputStyle,
 				[`&${autofilledInputSelector}`]: autofilledInputStyle,
@@ -234,12 +295,8 @@ const comboboxConfig = {
 				},
 			},
 		},
-		trigger: {
-			marginInlineEnd: vars.space['4'],
-			marginInlineStart: vars.space['4'],
-			...comboboxActionStyles,
-		},
-		clearButton: comboboxActionStyles,
+		trigger: comboboxToggleStyles,
+		clearButton: comboboxClearStyles,
 		// The popover is an overlay, so it takes the shared overlay motion roles. See
 		// `styles/overlay-motion.ts` for the roles and the reduced-motion rule that follows from them.
 		// A 4px slide is too short to carry the shared 250ms entry, so the popover enters in 150ms and
@@ -353,6 +410,7 @@ const comboboxConfig = {
 							'&[data-focused="true"][data-pressed="true"]:not([data-disabled="true"])',
 						].join(', ')]: {
 							backgroundColor: 'Highlight',
+							backgroundImage: 'none',
 							color: 'HighlightText',
 							forcedColorAdjust: 'none',
 							outline: '2px solid HighlightText',
@@ -363,10 +421,13 @@ const comboboxConfig = {
 			},
 			alignItems: 'center',
 			backgroundColor: 'transparent',
+			backgroundImage: `linear-gradient(${interactionStateLayer}, ${interactionStateLayer})`,
 			borderRadius: vars.radius.control,
 			color: vars.color.foreground.primary,
 			cursor: 'default',
 			display: 'flex',
+			fontFamily: vars.font.family.body,
+			fontWeight: vars.font.weight.body,
 			gap: vars.space['8'],
 			inlineSize: '100%',
 			minBlockSize: MIN_TARGET_SIZE,
@@ -375,12 +436,13 @@ const comboboxConfig = {
 			...pressFeedback,
 			transform: 'none',
 			transitionDuration: vars.motion.feedback.duration,
-			transitionProperty: 'background-color, color, opacity, outline-color',
+			transitionProperty: `background-color, background-image, color, opacity, outline-color, ${INTERACTION_STATE_LAYER_PROPERTY}`,
 			transitionTimingFunction: vars.motion.feedback.easing,
 
 			// React Aria moves the one active item (`data-focused`) with the pointer and the keyboard.
-			// The solid fill plus a 2px inset outline in the on-solid foreground mark focus. Selection
-			// shows only the check, and hover alone has no style. Select renders this item too.
+			// The neutral state layer marks it, and `data-focus-visible` adds the ring for keyboard use.
+			// Selection shows only the check. Select renders this item too.
+			vars: { [interactionStateLayer]: 'transparent' },
 			selectors: {
 				'&[data-disabled="true"]': {
 					color: vars.color.foreground.disabled,
@@ -395,14 +457,11 @@ const comboboxConfig = {
 					flexShrink: 0,
 					marginInlineStart: 'auto',
 				},
-				'&[data-focused="true"]:not([data-disabled="true"])': {
-					...surfaceStyle('accent.solid.rest'),
-					outline: `2px solid ${vars.color.foreground.accent.onSolid}`,
-					outlineOffset: '-2px',
-				},
-				'&[data-focused="true"][data-pressed="true"]:not([data-disabled="true"])': {
-					...surfaceStyle('accent.solid.pressed'),
-					outline: `2px solid ${vars.color.foreground.accent.onSolid}`,
+				'&[data-focused="true"]:not([data-disabled="true"])': adaptiveStateLayer('hover'),
+				'&[data-focused="true"][data-pressed="true"]:not([data-disabled="true"])':
+					adaptiveStateLayer('pressed'),
+				'&[data-focus-visible="true"]:not([data-disabled="true"])': {
+					outline: `2px solid ${vars.color.focus}`,
 					outlineOffset: '-2px',
 				},
 			},
@@ -436,6 +495,10 @@ const comboboxConfig = {
 			textAlign: 'start',
 			textOverflow: 'ellipsis',
 			whiteSpace: 'nowrap',
+
+			selectors: {
+				'&[data-placeholder="true"]': { color: vars.color.foreground.placeholder },
+			},
 		},
 	},
 	defaultVariants: { presentation: 'popover', size: 'medium' },
@@ -468,11 +531,11 @@ const comboboxConfig = {
 					paddingInlineStart: vars.space['12'],
 				},
 				trigger: {
-					...comboboxActionSizes.medium,
+					...comboboxToggleSizes.medium,
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.medium),
 				},
 				clearButton: {
-					...comboboxActionSizes.medium,
+					...comboboxClearSizes.medium,
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.medium),
 				},
 				loadMoreItem: {
@@ -486,8 +549,9 @@ const comboboxConfig = {
 					paddingInlineStart: vars.space['12'],
 				},
 				item: {
-					...vars.font.label,
-					fontWeight: vars.font.weight.body,
+					fontSize: FONT_METRIC_SCALE[16].fontSize,
+					letterSpacing: FONT_METRIC_SCALE[16].letterSpacing,
+					lineHeight: FONT_METRIC_SCALE[16].lineHeight,
 					minBlockSize: vars.controlSize['40'],
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.medium),
 					paddingBlock: vars.space['8'],
@@ -509,11 +573,11 @@ const comboboxConfig = {
 					paddingInlineStart: vars.space['8'],
 				},
 				trigger: {
-					...comboboxActionSizes.small,
+					...comboboxToggleSizes.small,
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.small),
 				},
 				clearButton: {
-					...comboboxActionSizes.small,
+					...comboboxClearSizes.small,
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.small),
 				},
 				loadMoreItem: {
@@ -527,8 +591,9 @@ const comboboxConfig = {
 					paddingInlineStart: vars.space['8'],
 				},
 				item: {
-					...vars.font.label,
-					fontWeight: vars.font.weight.body,
+					fontSize: FONT_METRIC_SCALE[14].fontSize,
+					letterSpacing: FONT_METRIC_SCALE[14].letterSpacing,
+					lineHeight: FONT_METRIC_SCALE[14].lineHeight,
 					minBlockSize: vars.controlSize['32'],
 					vars: iconSizeVars(FIELD_CONTROL_ICON_SIZE.small),
 					paddingBlock: vars.space['4'],

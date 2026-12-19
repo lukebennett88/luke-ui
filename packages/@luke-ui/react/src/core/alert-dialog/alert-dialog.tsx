@@ -153,7 +153,7 @@ function AlertDialogOpening(props: AlertDialogOpeningProps): JSX.Element {
 				<DialogContent {...contentProps} role="alertdialog">
 					<ControlSizeContext value="medium">
 						<PendingCloseSlot isPending={isPendingState}>
-							<Stack gap="space.24">
+							<Stack gap="space.40">
 								<DialogHeader description={description} title={title} />
 								{children}
 								<DialogActions>

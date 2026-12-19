@@ -337,6 +337,15 @@ function buttonAppearance(
 	];
 }
 
+/**
+ * The standard Button's fill, finish, and state layers, without its box, shadow, or size. A control
+ * that embeds a button segment, such as the Combobox toggle, spreads it so the segment stays in step
+ * with the standard Button.
+ */
+const [standardAppearance] = buttonAppearance('neutral', 'standard', 'subtle');
+if (!standardAppearance) throw new Error('The standard Button appearance is missing.');
+export const standardButtonSurface = standardAppearance.style;
+
 function buttonSize(size: 'medium' | 'small') {
 	const paddingInline = size === 'medium' ? vars.space['16'] : vars.space['12'];
 	// The extra 1px replaces the border. Forced colours draws the border, so it uses the plain padding.

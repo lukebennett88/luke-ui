@@ -4,7 +4,7 @@ import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
 import { iconSizeVars } from '../../icon/icon-sizing.js';
 import { FIELD_CONTROL_ICON_SIZE } from '../../sizing/control-size.js';
-import { focusRing } from '../../styles/focus-ring.js';
+import { fieldChrome } from '../../styles/field-chrome.js';
 import {
 	composeInputStateSelectors,
 	descendantDisabledSelector,
@@ -12,7 +12,6 @@ import {
 import { style } from '../../styles/layered-style.css.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
-import { surfaceStyle } from '../../styles/surface.js';
 
 /**
  * Resting inline padding of the input, set per `size`. A standalone input sets it on itself, and
@@ -85,7 +84,7 @@ export const textInputInputBase = {
 
 	selectors: {
 		'&::placeholder': {
-			color: vars.color.foreground.secondary,
+			color: vars.color.foreground.placeholder,
 			opacity: 1,
 		},
 		'&:where([data-disabled="true"], :disabled)': {
@@ -96,6 +95,14 @@ export const textInputInputBase = {
 } as const satisfies StyleRule;
 
 const control = composeInputStateSelectors();
+
+const chrome = fieldChrome({
+	disabled: control.disabled,
+	focus: control.focusWithin,
+	hover: control.hover,
+	invalid: control.invalid,
+	readOnly: control.readOnly,
+});
 
 /**
  * Typography for a small text-entry control on a coarse pointer. iOS Safari zooms into a focused
@@ -122,32 +129,8 @@ export const textInputPartsRecipe = recipe({
 			minInlineSize: 0,
 		},
 		control: {
-			'@media': {
-				'(forced-colors: active)': {
-					backgroundColor: 'Field',
-					borderColor: 'FieldText',
-					boxShadow: 'none',
-					color: 'FieldText',
-					forcedColorAdjust: 'auto',
-					selectors: {
-						[control.disabled]: {
-							borderColor: 'GrayText',
-							color: 'GrayText',
-							opacity: 1,
-						},
-						[control.focusWithin]: {
-							outlineColor: 'Highlight',
-						},
-					},
-				},
-			},
+			...chrome,
 			alignItems: 'center',
-			...surfaceStyle('surface.base'),
-			borderColor: vars.color.border.control.rest,
-			borderRadius: vars.radius.control,
-			borderStyle: 'solid',
-			borderWidth: vars.borderWidth.thin,
-			boxShadow: vars.shadow.inset,
 			cursor: 'text',
 			display: 'inline-flex',
 			fontFamily: vars.font.family.body,
@@ -157,31 +140,6 @@ export const textInputPartsRecipe = recipe({
 			lineHeight: FONT_METRIC_SCALE[16].lineHeight,
 			minInlineSize: 0,
 			overflow: 'visible',
-			transitionDuration: vars.motion.feedback.duration,
-			transitionProperty: 'background-color, border-color, box-shadow, color',
-			transitionTimingFunction: vars.motion.feedback.easing,
-
-			// Precedence: invalid beats read-only and hover. Focus only adds the ring, so it composes
-			// with every state.
-			selectors: {
-				[control.disabled]: {
-					cursor: 'not-allowed',
-					opacity: vars.interaction.disabledOpacity,
-				},
-				[control.focusWithin]: focusRing(),
-				[control.hover]: {
-					borderColor: vars.color.border.control.hover,
-				},
-				// Read-only drops the inset shadow. The hover selector already excludes it.
-				[control.readOnly]: {
-					boxShadow: 'none',
-				},
-				// The field's error message carries the non-colour invalid cue, so the border keeps
-				// its resting width and only takes the danger colour.
-				[control.invalid]: {
-					borderColor: vars.color.border.danger.strong,
-				},
-			},
 		},
 		prefix: {
 			alignItems: 'center',

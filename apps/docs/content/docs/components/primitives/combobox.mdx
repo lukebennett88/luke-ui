@@ -36,8 +36,9 @@ its items in `ComboboxPopover`.
 ## Control and options
 
 `ComboboxInput` opens the menu when someone clicks it and supplies the editable combobox input.
-`ComboboxTrigger` toggles the option menu. `ComboboxClearButton` renders only when the root has a
-selection and clears both the selection and input value.
+`ComboboxTrigger` toggles the option menu. It draws a button segment attached to the end of the
+control, behind a divider. `ComboboxClearButton` renders only when the root has a selection, clears
+both the selection and input value, and returns focus to the input.
 
 Use `ComboboxItem` for options. It adds a checkmark for the selected option. `ComboboxSection`
 groups related options and can render a heading. `ComboboxListBox` accepts static children or a

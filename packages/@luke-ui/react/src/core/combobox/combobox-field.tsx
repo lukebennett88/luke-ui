@@ -135,7 +135,6 @@ export function ComboboxField<T extends object>(props: ComboboxFieldProps<T>): J
 	const normalizedErrorMessage = normalizeErrorMessage(errorMessage);
 
 	const isMobileDevice = useIsMobileDevice();
-	const isAsync: boolean = loadingState != null;
 	const isInteractive: boolean =
 		comboboxRootProps.isDisabled !== true && comboboxRootProps.isReadOnly !== true;
 
@@ -152,7 +151,6 @@ export function ComboboxField<T extends object>(props: ComboboxFieldProps<T>): J
 
 	const resolvedEmptyState: ComboboxListBoxProps<T>['renderEmptyState'] = (() => {
 		if (listBoxProps?.renderEmptyState != null) return listBoxProps.renderEmptyState;
-		if (!isAsync) return;
 
 		return () => <ComboboxEmptyStateContent loadingState={loadingState} />;
 	})();

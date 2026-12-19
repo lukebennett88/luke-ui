@@ -1,10 +1,9 @@
 import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
-import { focusRing } from '../../styles/focus-ring.js';
+import { fieldChrome } from '../../styles/field-chrome.js';
 import { composeInputStateSelectors } from '../../styles/input-states.js';
 import type { RecipeSelection } from '../../styles/recipe-types.js';
 import { recipe } from '../../styles/recipe.js';
-import { surfaceStyle } from '../../styles/surface.js';
 import {
 	textInputInlinePadding,
 	textInputInputBase,
@@ -17,31 +16,32 @@ import {
 // where the defaults probe for a descendant input.
 const input = composeInputStateSelectors({ disabled: ':disabled', readOnly: ':read-only' });
 
+const chrome = fieldChrome({
+	disabled: input.disabled,
+	focus: input.focusWithin,
+	hover: input.hover,
+	invalid: input.invalid,
+	readOnly: input.readOnly,
+});
+const forcedChrome = chrome['@media']['(forced-colors: active)'];
+
 /**
  * Recipe for a standalone text input: `<input className={textInputRecipe({ size })} />`.
  *
- * The input draws its own well chrome. Its invalid cue is structural, because it may stand alone
- * with no error message: an inset danger ring doubles the border without changing the box, so the
+ * The input draws `fieldChrome` itself. It may stand alone with no error message, so its invalid
+ * cue is structural: an inset danger ring thickens the border without changing the box, so the
  * input does not shift when it turns invalid.
  */
 export const textInputRecipe = recipe({
 	base: {
+		...textInputInputBase,
+		...chrome,
+		// This `@media` replaces the one in `chrome`, so it spreads chrome's forced-colours rule first.
 		'@media': {
 			'(forced-colors: active)': {
-				backgroundColor: 'Field',
-				borderColor: 'FieldText',
-				boxShadow: 'none',
-				color: 'FieldText',
-				forcedColorAdjust: 'auto',
+				...forcedChrome,
 				selectors: {
-					[input.disabled]: {
-						borderColor: 'GrayText',
-						color: 'GrayText',
-						opacity: 1,
-					},
-					[input.focusWithin]: {
-						outlineColor: 'Highlight',
-					},
+					...forcedChrome.selectors,
 					// Forced colours drop `box-shadow`, so the invalid cue is a 2px border. The
 					// inline padding gives back the extra pixel, so the box and the text do not
 					// move, and `outline` stays free for the focus ring.
@@ -52,38 +52,11 @@ export const textInputRecipe = recipe({
 				},
 			},
 		},
-		...textInputInputBase,
-		...surfaceStyle('surface.base'),
-		borderColor: vars.color.border.control.rest,
-		borderRadius: vars.radius.control,
-		borderStyle: 'solid',
-		borderWidth: vars.borderWidth.thin,
-		boxShadow: vars.shadow.inset,
 		fontFamily: vars.font.family.body,
-		transitionDuration: vars.motion.feedback.duration,
-		transitionProperty: 'background-color, border-color, box-shadow, color',
-		transitionTimingFunction: vars.motion.feedback.easing,
 
-		// Precedence: invalid beats read-only and hover. Focus only adds the ring, so it composes with
-		// every state.
 		selectors: {
 			...textInputInputBase.selectors,
-			[input.disabled]: {
-				opacity: vars.interaction.disabledOpacity,
-			},
-			[input.focusWithin]: focusRing(),
-			[input.hover]: {
-				borderColor: vars.color.border.control.hover,
-			},
-			// Read-only drops the inset shadow. The hover selector already excludes it.
-			[input.readOnly]: {
-				boxShadow: 'none',
-			},
-			// After `readOnly`, so a read-only invalid input keeps its cue.
-			[input.invalid]: {
-				borderColor: vars.color.border.danger.strong,
-				boxShadow: `inset 0 0 0 1px ${vars.color.border.danger.strong}`,
-			},
+			...chrome.selectors,
 		},
 	},
 	defaultVariants: {

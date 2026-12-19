@@ -45,9 +45,8 @@ both modes and for custom themes.
   need no extra focus gate. See
   [Focus ring context](../../../../../docs/STYLING.md#focus-ring-context).
 - `color.foreground.accent.onSolid` reaches 3:1 against `color.background.accent.solid.rest` and
-  `color.background.accent.solid.pressed`, because the active Select or Combobox option draws a 2px
-  inset outline in it on those fills. The compiler never changes an authored accent to pass this
-  gate.
+  `color.background.accent.solid.pressed`, because a focus ring inside an accent solid paints it
+  beside those fills. The compiler never changes an authored accent to pass this gate.
 - `color.border.decorative` is advisory: a deliberately subtle separator below 3:1. Roles have no
   decorative border.
 

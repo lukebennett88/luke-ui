@@ -67,10 +67,10 @@ export const dialogSurface = style(
 			translate: 'none',
 			// Merge, not replace: the surface pairing's variables give a low Button the surface's own
 			// fill and reset the foreground context.
-			vars: { ...raisedSurface.vars, [dialogPadding]: vars.space['16'] },
+			vars: { ...raisedSurface.vars, [dialogPadding]: vars.space['24'] },
 			'@container': {
 				[`(inline-size >= ${breakpoints.bp640}px)`]: {
-					vars: { [dialogPadding]: vars.space['24'] },
+					vars: { [dialogPadding]: vars.space['32'] },
 				},
 			},
 			'@media': {
