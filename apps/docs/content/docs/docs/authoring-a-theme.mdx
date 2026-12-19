@@ -196,6 +196,11 @@ to your materials. If your surfaces leave no tint that is both visibly different
 `defineTheme` throws `ThemeInteractionTintError`, naming the mode and the limiting pair. Move the
 surface or subtle background it names.
 
+In light mode, a standard Button paints a fill darker than `neutral.subtle`, so it stays visible on
+every surface and subtle background. The compiler solves that fill from your neutral, and it keeps
+the Button's labels at 4.5:1 in every state. If no fill does both, the Button paints
+`neutral.subtle` and the theme still compiles. Dark mode always paints `neutral.subtle`.
+
 At 3:1, against every surface:
 
 - `color.border.control.rest`, `color.border.control.hover`, and `color.border.control.pressed`,

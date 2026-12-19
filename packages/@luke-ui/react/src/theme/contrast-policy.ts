@@ -68,6 +68,28 @@ export const INTERACTION_HOVER_TO_PRESSED_VISIBILITY = 0.025;
 export const VISIBILITY_MARGIN = 0.003;
 
 /**
+ * Minimum OKLab ΔE between a standard Button's light-mode fill and every surface and subtle fill,
+ * `neutral.subtle` included, before {@link VISIBILITY_MARGIN}. It equals
+ * {@link INTERACTION_HOVER_TO_PRESSED_VISIBILITY}, the smallest step the compiler already treats as
+ * visible between two states of one control.
+ */
+export const STANDARD_FILL_VISIBILITY = 0.025;
+
+/**
+ * Contrast a standard Button's labels keep above {@link TEXT_RATIO} over its fill and tints. The
+ * control finish is arbitrary CSS the compiler cannot read, so this reserves room for it. A darker
+ * fill leaves the finish less. 0.2 covers what Tactile's pressed finish costs a danger label. The
+ * rendered contrast test in the Button tests checks the finish itself.
+ */
+export const STANDARD_FILL_FINISH_HEADROOM = 0.2;
+
+/**
+ * The most a standard Button's light-mode fill may weigh against `surface.base`, as a share of the
+ * neutral solid's weight, both measured as OKLab ΔE. It keeps the fill below a high Button.
+ */
+export const STANDARD_FILL_MAX_WEIGHT = 0.5;
+
+/**
  * The canonical semantic roles, in contract order. Every role publishes the same visual slots —
  * background, foreground, on-solid, and border — so this one list drives family generation
  * (`scale.ts`), the semantic mapping (`semantic-map.ts`), the validation matrix

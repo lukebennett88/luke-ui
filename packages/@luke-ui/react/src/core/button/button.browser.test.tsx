@@ -8,8 +8,15 @@ import { act, Fragment } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { assert, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { page } from 'vite-plus/test/context';
-import { INTERACTION_HOVER_TO_PRESSED_VISIBILITY } from '../../theme/contrast-policy.js';
+import { parseColor } from '../../theme/color.js';
+import {
+	INTERACTION_HOVER_TO_PRESSED_VISIBILITY,
+	SEMANTIC_ROLES,
+	STANDARD_FILL_VISIBILITY,
+	TEXT_RATIO,
+} from '../../theme/contrast-policy.js';
 import { oklabDeltaE } from '../../theme/scale.js';
+import { STANDARD_FILL_VAR_NAME } from '../../theme/standard-fill-vars.js';
 import { INTERACTION_STATE_LAYER_PROPERTY } from '../styles/interaction-state-layer.js';
 import { watchSpinner } from '../test-utils/action-spinner.js';
 import { expectAxeContrastPasses, expectNoAxeViolations } from '../test-utils/axe.js';
@@ -590,7 +597,8 @@ const buttonFills = [
 		tone: 'neutral',
 	},
 	{
-		// Standard Buttons keep the resting subtle fill; hover and pressed add the state layer.
+		// Standard Buttons pair `neutral.subtle`'s foreground context and paint the private standard
+		// fill. Hover and pressed add the state layer.
 		fill: (_state: InteractionState) => 'neutral.subtle',
 		label: 'Neutral standard',
 		prominence: 'standard',
@@ -660,7 +668,16 @@ for (const appearance of visualAppearances) {
 						: pairedColors(button, background);
 				// A danger tone reads the context's danger colour instead of its primary.
 				const color = tone === 'danger' ? paired.foreground.danger : paired.color;
-				return { state, ...paired, color };
+				// A standard Button paints the private fill but keeps the subtle fill's foreground context.
+				return {
+					state,
+					...paired,
+					background:
+						prominence === 'standard'
+							? resolvedColor(`var(${STANDARD_FILL_VAR_NAME})`, button)
+							: paired.background,
+					color,
+				};
 			});
 
 			expect(actual).toEqual(expected);
@@ -980,6 +997,87 @@ for (const appearance of adaptiveAppearances) {
 	});
 }
 
+// A standard Button paints a private fill. In light mode it separates from every surface and subtle
+// fill, `neutral.subtle` included. In dark mode it is `neutral.subtle`. Its labels hold 4.5:1 in
+// every state.
+const standardFillSurfaces = [
+	'surface.base',
+	'surface.subdued',
+	'surface.raised',
+	...SEMANTIC_ROLES.map((role) => `${role}.subtle` as const),
+] as const;
+
+for (const appearance of visualAppearances) {
+	test(`standard Buttons paint their resting fill so it stays visible on every surface in ${appearance.theme} ${appearance.mode}`, () => {
+		const { locator } = render(
+			<>
+				{standardFillSurfaces.map((surface) => (
+					<Box key={surface} backgroundColor={surface} data-testid={surface} padding="space.8">
+						<Button>Neutral standard on {surface}</Button>
+						<Button tone="danger">Danger standard on {surface}</Button>
+					</Box>
+				))}
+			</>,
+			{ appearance },
+		);
+		const misses: Array<{ background: string; label: string; separation: number }> = [];
+		for (const surface of standardFillSurfaces) {
+			const region = locator.getByTestId(surface);
+			const box = region.element();
+			expect(settledSurfaceColors(box).background).toBe(pairedColors(box, surface).background);
+			for (const button of region.getByRole('button').elements()) {
+				const { background } = settledSurfaceColors(button);
+				const separation = oklabDeltaE(
+					parseColor(background),
+					parseColor(settledSurfaceColors(box).background),
+				);
+				// Dark keeps `neutral.subtle`. Light separates from the surface behind it.
+				const isMiss =
+					appearance.mode === 'dark'
+						? background !== resolvedColor(vars.color.background.neutral.subtle, button)
+						: separation < STANDARD_FILL_VISIBILITY;
+				if (isMiss) {
+					misses.push({
+						background,
+						label: button.textContent ?? '',
+						separation: Number(separation.toFixed(3)),
+					});
+				}
+			}
+		}
+		expect(misses).toEqual([]);
+	});
+}
+
+for (const appearance of adaptiveAppearances) {
+	test(`standard Button labels keep 4.5:1 over the painted fill in every state in ${appearance.theme} ${appearance.mode}`, async () => {
+		const { locator } = render(
+			<>
+				<Button>Neutral standard</Button>
+				<Button tone="danger">Danger standard</Button>
+			</>,
+			{ appearance },
+		);
+		const lowContrast: Array<{ contrast: number; label: string; state: InteractionState }> = [];
+		for (const button of locator.getByRole('button').elements()) {
+			assert(button instanceof HTMLElement);
+			for (const state of INTERACTION_STATES) {
+				setInteractionState(button, state);
+				settledSurfaceColors(button);
+				const contrast = await lowestRenderedTextContrast(button);
+				if (contrast < TEXT_RATIO) {
+					lowContrast.push({
+						contrast: Number(contrast.toFixed(2)),
+						label: button.textContent ?? '',
+						state,
+					});
+				}
+			}
+		}
+		expect(lowContrast).toEqual([]);
+	});
+}
+
 const finishRungs = { hover: 'raised', pressed: 'recessed', rest: 'resting' } as const;
 
 type FinishLayer = keyof typeof vars.controlFinish | 'none';
@@ -1273,7 +1371,8 @@ for (const appearance of visualAppearances) {
 		const outer = locator.getByTestId('outer').element();
 		const scoped = [
 			{ fill: vars.color.background.surface.base, name: 'Scoped low' },
-			{ fill: vars.color.background.neutral.subtle, name: 'Scoped standard' },
+			// A scoped standard Button paints the fill its own mode scope sets, not the outer mode's.
+			{ fill: `var(${STANDARD_FILL_VAR_NAME})`, name: 'Scoped standard' },
 		];
 		const layerOf = (button: Element) => {
 			return getComputedStyle(button).getPropertyValue(INTERACTION_STATE_LAYER_PROPERTY);

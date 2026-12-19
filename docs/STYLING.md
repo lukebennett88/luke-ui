@@ -377,7 +377,13 @@ reads:
   tint can break text contrast. The solid's pressed shadow repeats `shadow.inset` to strengthen the
   recess on a dark solid.
 - Solid and standard Buttons paint the control finish above their fill layers and under the label. A
-  standard Button paints the state layer over its subtle fill.
+  standard Button paints the state layer over its private standard fill, not `neutral.subtle`. The
+  compiler solves that fill per theme, and sets it in each mode rule as
+  `--luke-internal-standard-fill`, named in `theme/standard-fill-vars.ts`. In light mode it is
+  darker than `neutral.subtle`, so the Button stays visible on every surface and subtle fill. Dark
+  mode, and a theme with no valid fill, use `neutral.subtle`. Its pairing is still the neutral
+  subtle fill's. The public token and everything else that paints it do not change. See
+  [Standard Button fill](../packages/@luke-ui/react/src/theme/README.md#standard-button-fill).
 - Forced colours clear the state layer. See
   [Interaction states](../packages/@luke-ui/react/src/theme/README.md#interaction-states) for how
   the compiler gates state fills and tints.
