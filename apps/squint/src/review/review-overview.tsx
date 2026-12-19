@@ -1,4 +1,9 @@
+import { Box } from '@luke-ui/react/box';
+import { Cluster } from '@luke-ui/react/cluster';
+import { Grid } from '@luke-ui/react/grid';
 import { Icon } from '@luke-ui/react/icon';
+import { Stack } from '@luke-ui/react/stack';
+import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
 import { useRef, useState } from 'react';
 import { imageUrl } from '../report/schema.js';
@@ -20,6 +25,12 @@ import * as styles from './review-overview.css.js';
 import type { SeenState } from './seen-store.js';
 import { useRegions } from './stage.js';
 
+/** Capture, Before, After, and Status. Narrow screens put the name and status above the previews. */
+const COLUMNS = {
+	initial: 'repeat(2, minmax(0, 1fr))',
+	bp640: 'minmax(7rem, 1fr) repeat(2, minmax(0, 1.24fr)) 7rem',
+} as const;
+
 type ReviewOverviewProps = {
 	baseUrl: string;
 	groups: ReadonlyArray<CaptureGroup>;
@@ -37,27 +48,56 @@ export function ReviewOverview({
 	onOpen,
 	stateOf,
 }: ReviewOverviewProps) {
-	if (groups.length === 0) return <p className={styles.empty}>No captures match these filters.</p>;
+	if (groups.length === 0)
+		return (
+			<Box className={styles.sheet} padding="space.16">
+				<Text color="secondary" elementType="p" typography="label">
+					No captures match these filters.
+				</Text>
+			</Box>
+		);
 	return (
-		<div className={styles.sheet}>
-			<div aria-hidden className={styles.columns}>
-				<span>Capture</span>
-				<span>
-					Before <span className={styles.columnDetail}>Baseline</span>
-				</span>
-				<span>
-					After <span className={styles.columnDetail}>Pull request</span>
-				</span>
-				<span className={styles.statusHeading}>Status</span>
-			</div>
+		<Box backgroundColor="surface.raised" className={styles.sheet} marginBlockStart="space.24">
+			<Box
+				aria-hidden
+				backgroundColor="surface.subdued"
+				className={styles.columns}
+				display={{ initial: 'none', bp640: 'block' }}
+			>
+				<Grid
+					alignItems="center"
+					columns={COLUMNS.bp640}
+					gap="space.8"
+					paddingBlock="space.8"
+					paddingInline="space.12"
+				>
+					<ColumnHeading>Capture</ColumnHeading>
+					<ColumnHeading detail="Baseline">Before</ColumnHeading>
+					<ColumnHeading detail="Pull request">After</ColumnHeading>
+					<ColumnHeading textAlign="end">Status</ColumnHeading>
+				</Grid>
+			</Box>
 			{groups.map(({ captures, id, label }) => (
 				<section aria-label={label} key={id}>
-					<h2 className={styles.groupHeading}>
-						{label}
-						<span className={styles.groupCount}>
+					<Box
+						alignItems="baseline"
+						backgroundColor="surface.subdued"
+						className={styles.groupHeading}
+						display="flex"
+						flexWrap="wrap"
+						gap="space.8"
+						margin="0"
+						paddingBlock="space.8"
+						paddingInline="space.12"
+						renderRoot={({ children, ...domProps }) => <h2 {...domProps}>{children}</h2>}
+					>
+						<Text fontWeight="heading" typography="label">
+							{label}
+						</Text>
+						<Text color="secondary" fontVariantNumeric="tabular-nums" typography="caption">
 							{captures.length} {captures.length === 1 ? 'capture' : 'captures'}
-						</span>
-					</h2>
+						</Text>
+					</Box>
 					{captures.map((capture) => (
 						<CaptureRow
 							baseUrl={baseUrl}
@@ -71,7 +111,28 @@ export function ReviewOverview({
 					))}
 				</section>
 			))}
-		</div>
+		</Box>
+	);
+}
+
+function ColumnHeading({
+	children,
+	detail,
+	textAlign,
+}: {
+	children: string;
+	detail?: string;
+	textAlign?: 'end';
+}) {
+	return (
+		<Text fontWeight="heading" textAlign={textAlign} typography="caption">
+			{children}
+			{detail ? (
+				<Text color="secondary" fontWeight="label" typography="caption">
+					{` ${detail}`}
+				</Text>
+			) : null}
+		</Text>
 	);
 }
 
@@ -108,23 +169,40 @@ function CaptureRow({ baseUrl, capture, href, isFlagged, onOpen, state }: Captur
 	})();
 
 	return (
-		<a
-			aria-label={[label, detail, status].filter(Boolean).join(', ')}
-			className={styles.row}
-			href={href}
-			id={`capture-${capture.id}`}
-			onClick={(event) => {
-				if (event.defaultPrevented || event.button !== 0) return;
-				if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-				event.preventDefault();
-				onOpen(capture);
-			}}
-			ref={ref}
+		<Grid
+			alignItems="center"
+			columns={COLUMNS}
+			gap="space.8"
+			paddingBlock={{ initial: 'space.8', bp640: 'space.4' }}
+			paddingInline={{ initial: 'space.8', bp640: 'space.12' }}
+			renderRoot={(domProps) => (
+				<a
+					{...domProps}
+					aria-label={[label, detail, status].filter(Boolean).join(', ')}
+					className={cx(domProps.className, styles.row)}
+					href={href}
+					id={`capture-${capture.id}`}
+					onClick={(event) => {
+						if (event.defaultPrevented || event.button !== 0) return;
+						if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+						event.preventDefault();
+						onOpen(capture);
+					}}
+					ref={(node) => {
+						ref.current = node;
+						domProps.ref(node);
+					}}
+				/>
+			)}
 		>
-			<span className={styles.captureLabel}>
-				<strong className={styles.captureName}>{label}</strong>
-				<span className={styles.captureDetail}>{detail}</span>
-			</span>
+			<Stack className={styles.captureLabel} elementType="span" gap="space.4" minInlineSize="0">
+				<Text fontWeight="heading" typography="label">
+					{label}
+				</Text>
+				<Text className={styles.captureDetail} color="secondary" typography="caption">
+					{detail}
+				</Text>
+			</Stack>
 			{(['expected', 'actual'] as const).map((kind) => (
 				<Preview
 					capture={capture}
@@ -143,12 +221,20 @@ function CaptureRow({ baseUrl, capture, href, isFlagged, onOpen, state }: Captur
 					url={imageUrl(baseUrl, capture.id, kind)}
 				/>
 			))}
-			<span className={styles.rowState}>
+			<Cluster
+				className={styles.rowState}
+				elementType="span"
+				flexWrap="nowrap"
+				gap="space.4"
+				justifySelf="end"
+			>
 				<CaptureStateMark isFlagged={isFlagged} state={state} />
-				{status}
+				<Text color="secondary" typography="caption">
+					{status}
+				</Text>
 				<Icon className={styles.rowArrow} name="chevronRight" size="xsmall" />
-			</span>
-		</a>
+			</Cluster>
+		</Grid>
 	);
 }
 
@@ -168,8 +254,14 @@ function Preview({ capture, crops, isNear, kind, onLoad, size, url }: PreviewPro
 		missingScreenshot(capture, kind) ?? (hasError ? 'Preview unavailable' : undefined);
 	return (
 		<span aria-hidden className={cx(styles.preview, kind === 'actual' && styles.afterPreview)}>
-			<span className={styles.mobileLabel}>{SCREENSHOT_LABELS[kind]}</span>
-			{message ? <span className={styles.message}>{message}</span> : null}
+			<Text className={styles.mobileLabel} color="secondary" typography="caption">
+				{SCREENSHOT_LABELS[kind]}
+			</Text>
+			{message ? (
+				<Text className={styles.message} color="secondary" textAlign="center" typography="caption">
+					{message}
+				</Text>
+			) : null}
 			{isNear && !message
 				? crops.map(({ bounds: crop, key }) => (
 						<span className={styles.fragment} key={key}>

@@ -37,12 +37,17 @@ export function AppHeader({
 
 	return (
 		<Box
+			alignItems="center"
 			backgroundColor="surface.subdued"
 			className={styles.header}
 			display="flex"
 			elementType="header"
+			gap="space.16"
 			id="top-bar"
+			insetBlockStart="0"
 			justifyContent="space-between"
+			paddingInline="space.16"
+			position="sticky"
 		>
 			{reportTitle != null ? (
 				<Lockup gap="space.12" minInlineSize="0" railAlignment="center">

@@ -1,3 +1,5 @@
+import { Box } from '@luke-ui/react/box';
+import { Grid } from '@luke-ui/react/grid';
 import { Heading } from '@luke-ui/react/heading';
 import { Link } from '@luke-ui/react/link';
 import { Stack } from '@luke-ui/react/stack';
@@ -59,7 +61,11 @@ export function ReviewHeading({
 }) {
 	const pullTitle = source.kind === 'pull-request' ? title?.trim() : undefined;
 	return (
-		<div className={reviewStyles.reviewHeading}>
+		<Grid
+			alignItems="end"
+			columns={{ initial: 'minmax(0, 1fr)', bp768: 'minmax(0, 1fr) auto' }}
+			gap="space.16"
+		>
 			<Stack gap="space.8">
 				<Text color="secondary" elementType="p" typography="label">
 					<ReportTitle report={report} source={source} />
@@ -76,9 +82,15 @@ export function ReviewHeading({
 					{pullTitle || 'Overview'}
 				</Heading>
 			</Stack>
-			<Stack className={styles.overviewProgress} gap="space.8">
+			<Stack flexShrink="0" gap="space.8">
 				{total > 0 ? (
-					<div aria-hidden="true" className={styles.overviewTrack}>
+					<Box
+						aria-hidden="true"
+						borderRadius="full"
+						className={styles.overviewTrack}
+						display="flex"
+						overflow="hidden"
+					>
 						<span
 							className={styles.overviewViewed}
 							style={{ width: `${(viewed / total) * 100}%` }}
@@ -87,12 +99,17 @@ export function ReviewHeading({
 							className={styles.overviewFlagged}
 							style={{ width: `${(flagged / total) * 100}%` }}
 						/>
-					</div>
+					</Box>
 				) : null}
-				<Text color="secondary" elementType="p" typography="label">
+				<Text
+					color="secondary"
+					elementType="p"
+					fontVariantNumeric="tabular-nums"
+					typography="label"
+				>
 					{`${viewed + flagged} of ${total} reviewed`}
 				</Text>
 			</Stack>
-		</div>
+		</Grid>
 	);
 }

@@ -1,7 +1,10 @@
+import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
+import { Cluster } from '@luke-ui/react/cluster';
 import { Heading } from '@luke-ui/react/heading';
 import { Icon, createIcon } from '@luke-ui/react/icon';
 import { IconButton } from '@luke-ui/react/icon-button';
+import { Text } from '@luke-ui/react/text';
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import type { Capture } from '../report/schema.js';
@@ -86,7 +89,7 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 
 	return (
 		<>
-			<div className={styles.inspectorMetadata}>
+			<Cluster gap="space.12">
 				<a
 					className={styles.overviewLink}
 					href={overviewHref}
@@ -106,11 +109,12 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 					<Icon name="arrowLeft" size="small" />
 					Overview
 				</a>
-				<span className={styles.inspectorGroup}>{captureGroup(capture).label}</span>
-			</div>
-			<div className={styles.inspectorHeading}>
+				<Text color="secondary" typography="caption">
+					{captureGroup(capture).label}
+				</Text>
+			</Cluster>
+			<Box marginBlockEnd="space.16" marginBlockStart="space.8">
 				<Heading
-					className={styles.inspectorTitle}
 					id="review-heading"
 					level={1}
 					shouldDisableTrim
@@ -119,10 +123,28 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 				>
 					{captureLabel(capture)}
 				</Heading>
-			</div>
-			<div className={styles.inspectorFrame}>
-				<div className={styles.inspectorTools}>
-					<div className={styles.toolsGroup}>
+			</Box>
+			<Box borderColor="decorative" borderRadius="surface" borderStyle="solid" borderWidth="thin">
+				<Box
+					alignItems="center"
+					backgroundColor="surface.subdued"
+					borderBlockEndWidth="thin"
+					borderColor="decorative"
+					borderStyle="solid"
+					borderWidth="none"
+					className={styles.inspectorTools}
+					display="flex"
+					flexWrap="wrap"
+					gap="space.4"
+					justifyContent={{ initial: 'flex-start', bp768: 'space-between' }}
+					padding={{ initial: 'space.4', bp768: 'space.8' }}
+				>
+					<Box
+						alignItems="center"
+						display={{ initial: 'contents', bp768: 'flex' }}
+						flexWrap="wrap"
+						gap="space.8"
+					>
 						<div
 							aria-label="Capture view"
 							className={styles.segmented}
@@ -165,7 +187,12 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 							</Button>
 						</div>
 						{capture.status === 'changed' ? (
-							<div aria-label="Comparison controls" className={styles.inlineControls} role="group">
+							<Cluster
+								aria-label="Comparison controls"
+								flexWrap="nowrap"
+								gap="space.4"
+								role="group"
+							>
 								<Button
 									aria-pressed={view.layout === 'compare'}
 									className={styles.toggle}
@@ -186,10 +213,10 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 								>
 									Highlights
 								</Button>
-							</div>
+							</Cluster>
 						) : null}
 						{capture.status === 'changed' && view.mode === 'region' ? (
-							<div aria-label="Changed regions" className={styles.inlineControls} role="group">
+							<Cluster aria-label="Changed regions" flexWrap="nowrap" gap="space.4" role="group">
 								<IconButton
 									aria-label="Previous region"
 									icon="chevronLeft"
@@ -198,9 +225,16 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 									prominence="low"
 									size="small"
 								/>
-								<span aria-live="polite" className={styles.regionPosition}>
+								<Text
+									aria-live="polite"
+									className={styles.regionPosition}
+									color="secondary"
+									fontVariantNumeric="tabular-nums"
+									textAlign="center"
+									typography="caption"
+								>
 									{regionLabel}
-								</span>
+								</Text>
 								<IconButton
 									aria-label="Next region"
 									icon="chevronRight"
@@ -209,10 +243,10 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 									prominence="low"
 									size="small"
 								/>
-							</div>
+							</Cluster>
 						) : null}
-					</div>
-					<div aria-label="Zoom" className={styles.inlineControls} role="group">
+					</Box>
+					<Cluster aria-label="Zoom" flexWrap="nowrap" gap="space.4" role="group">
 						<IconButton
 							aria-label="Zoom out"
 							icon={<MinusIcon />}
@@ -238,8 +272,8 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 							prominence="low"
 							size="small"
 						/>
-					</div>
-				</div>
+					</Cluster>
+				</Box>
 				<ReviewImageStage
 					baseUrl={baseUrl}
 					capture={capture}
@@ -248,13 +282,15 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 					regions={regions}
 					view={{ ...view, activeRegion }}
 				/>
-			</div>
-			<div className={styles.inspectorFooter}>
-				<span className={styles.currentState}>
+			</Box>
+			<Cluster gap="space.8" marginBlockStart="space.12">
+				<Cluster flexWrap="nowrap" gap="space.8">
 					<CaptureStateMark isFlagged={isFlagged} state={state} />
-					{captureStateLabel(state, isFlagged)}
-				</span>
-				<div className={styles.inspectorActions}>
+					<Text color="secondary" fontWeight="label" typography="label">
+						{captureStateLabel(state, isFlagged)}
+					</Text>
+				</Cluster>
+				<Cluster gap="space.8" marginInlineStart="auto">
 					<Button
 						className={styles.flagAction}
 						isDisabled={!capture.fingerprint}
@@ -274,8 +310,8 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 					>
 						{viewedLabel}
 					</Button>
-				</div>
-			</div>
+				</Cluster>
+			</Cluster>
 		</>
 	);
 }

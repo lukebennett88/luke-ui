@@ -1,8 +1,11 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { Dialog } from '@luke-ui/react/dialog';
+import { Grid } from '@luke-ui/react/grid';
 import { Icon } from '@luke-ui/react/icon';
 import { IconButton } from '@luke-ui/react/icon-button';
+import { Stack } from '@luke-ui/react/stack';
+import { Text } from '@luke-ui/react/text';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Dialog as AriaDialog, Modal, ModalOverlay } from 'react-aria-components';
@@ -10,6 +13,7 @@ import { AppHeader } from '../app-header.js';
 import { hrefWithParams, useLocationSearch, useNavigateHref } from '../navigation/location.js';
 import type { ReportSource } from '../report/report-source.js';
 import type { Capture, Report } from '../report/schema.js';
+import { appVars } from '../styles/app-tokens.css.js';
 import { Contents, ContentsIcon, ReviewFilters } from './contents.js';
 import { captureLabel, findFrom, groupCaptures } from './examples.js';
 import { useIsCompact, useIsDrawer } from './layout-hooks.js';
@@ -326,7 +330,7 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 			: undefined;
 
 	return (
-		<div className={styles.app}>
+		<Box backgroundColor="surface.subdued" className={styles.app}>
 			<title>{`${capture ? captureLabel(capture) : 'Overview'} · ${sourceLabel(source)} · Squint`}</title>
 			<AppHeader
 				actions={
@@ -351,9 +355,33 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 					size="medium"
 				/>
 			</AppHeader>
-			<div className={styles.layout} data-contents-open={!isDrawer && isRailOpen ? '' : undefined}>
-				{!isDrawer && isRailOpen ? <aside className={styles.sidebar}>{contents}</aside> : null}
-				<Box backgroundColor="surface.base" className={styles.main} elementType="main">
+			<Grid
+				columns={!isDrawer && isRailOpen ? '17rem minmax(0, 1fr)' : 1}
+				style={{ minBlockSize: `calc(100dvh - ${appVars.topBarHeight})` }}
+			>
+				{!isDrawer && isRailOpen ? (
+					<Box
+						alignSelf="flex-start"
+						backgroundColor="surface.subdued"
+						elementType="aside"
+						minInlineSize="0"
+						position="sticky"
+						style={{
+							blockSize: `calc(100dvh - ${appVars.topBarHeight})`,
+							insetBlockStart: appVars.topBarHeight,
+						}}
+					>
+						{contents}
+					</Box>
+				) : null}
+				<Box
+					backgroundColor="surface.base"
+					borderRadius="surface"
+					className={styles.main}
+					elementType="main"
+					inlineSize="100%"
+					minInlineSize="0"
+				>
 					{capture ? (
 						<ReviewInspector
 							baseUrl={baseUrl}
@@ -392,14 +420,16 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 									stateOf={stateOf}
 								/>
 							) : (
-								<div className={styles.empty}>
-									<span role="status">No captures match the filters.</span>
+								<Stack alignItems="center" gap="space.12" paddingBlock="space.48">
+									<Text color="secondary" role="status" textAlign="center" typography="label">
+										No captures match the filters.
+									</Text>
 									<Button
 										onPress={() => changeParams({ hideViewed: false, query: '', status: 'all' })}
 									>
 										Clear filters
 									</Button>
-								</div>
+								</Stack>
 							)}
 						</>
 					)}
@@ -417,7 +447,7 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 						/>
 					</Box>
 				</Box>
-			</div>
+			</Grid>
 			<ModalOverlay
 				className={overlays.drawerOverlay}
 				isDismissable
@@ -427,9 +457,16 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 				}}
 			>
 				<Modal className={overlays.drawer}>
-					<AriaDialog aria-label="Review contents" className={styles.drawerContent}>
+					<Box
+						backgroundColor="surface.raised"
+						blockSize="100%"
+						display="flex"
+						flexDirection="column"
+						minBlockSize="0"
+						renderRoot={(domProps) => <AriaDialog {...domProps} aria-label="Review contents" />}
+					>
 						{contents}
-					</AriaDialog>
+					</Box>
 				</Modal>
 			</ModalOverlay>
 			<Dialog
@@ -454,8 +491,23 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 				/>
 			) : null}
 			{error ? (
-				<div className={styles.reviewError} role="alert">
-					<span>{error}</span>
+				<Box
+					alignItems="center"
+					backgroundColor="surface.raised"
+					borderColor="control"
+					borderRadius="surface"
+					borderStyle="solid"
+					borderWidth="thin"
+					boxShadow="floating"
+					className={styles.reviewError}
+					display="flex"
+					gap="space.8"
+					insetInlineEnd="space.16"
+					padding="space.8"
+					position="fixed"
+					role="alert"
+				>
+					<Text typography="label">{error}</Text>
 					<IconButton
 						aria-label="Dismiss error"
 						icon="close"
@@ -463,14 +515,14 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 						prominence="low"
 						size="small"
 					/>
-				</div>
+				</Box>
 			) : null}
 			<VisuallyHidden>
 				<span aria-live="polite" role="status">
 					{announcement}
 				</span>
 			</VisuallyHidden>
-		</div>
+		</Box>
 	);
 }
 

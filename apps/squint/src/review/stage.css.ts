@@ -5,36 +5,13 @@ import { focusRing, PHONE } from '../styles/style-rules.js';
 
 const rule = `${vars.borderWidth.thin} solid color-mix(in oklab, ${vars.color.border.decorative} 55%, ${vars.color.background.surface.raised})`;
 
-export const panels = style({
-	display: 'grid',
-	gridTemplateColumns: 'minmax(0, 1fr)',
-});
-
-export const paired = style({
-	gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-});
-
 export const panel = style({
-	minInlineSize: 0,
 	selectors: { '& + &': { borderInlineStart: rule } },
 });
 
-export const panelLabel = style({
-	background: vars.color.background.surface.raised,
-	borderBlock: rule,
-	color: vars.color.foreground.secondary,
-	fontSize: vars.font.caption.fontSize,
-	fontWeight: vars.font.weight.heading,
-	paddingBlock: vars.space['8'],
-	paddingInline: vars.space['12'],
-});
+export const panelLabel = style({ borderBlock: rule });
 
-export const afterLabel = style({ color: vars.color.foreground.accent.rest });
-
-export const cameraShell = style({
-	background: appVars.stage,
-	position: 'relative',
-});
+export const cameraShell = style({ background: appVars.stage });
 
 export const camera = style({
 	blockSize: 'clamp(18.75rem, 50dvh, 35rem)',
@@ -81,17 +58,8 @@ export const image = style({
 export const pixelated = style({ imageRendering: 'pixelated' });
 
 export const imageStatus = style({
-	alignContent: 'center',
 	color: vars.color.foreground.primary,
-	display: 'grid',
-	fontSize: vars.font.caption.fontSize,
-	gap: vars.space['8'],
-	inset: 0,
-	justifyItems: 'center',
-	paddingInline: vars.space['8'],
 	pointerEvents: 'none',
-	position: 'absolute',
-	textAlign: 'center',
 });
 
 export const retry = style({ pointerEvents: 'auto' });

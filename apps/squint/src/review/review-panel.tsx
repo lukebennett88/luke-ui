@@ -9,7 +9,7 @@ import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { useReducer, useRef } from 'react';
 import type { SubmitEvent } from 'react';
-import { FieldError, Label, Text as FieldText, TextArea, TextField } from 'react-aria-components';
+import { FieldError, Label, TextArea, TextField } from 'react-aria-components';
 import { loginHref, postDecision, postLogout } from '../api/review-api.js';
 import type { Decision, Review } from '../api/review-api.js';
 import { pullRequestUrl } from '../config.js';
@@ -76,13 +76,18 @@ export function ReviewPanel({
 	if (currentReview)
 		checkLabel = isCompact ? 'View check on GitHub' : 'Visual review check on GitHub';
 	return (
-		<Stack
+		<Box
 			aria-labelledby="review-panel-title"
+			backgroundColor="surface.subdued"
 			className={styles.panel}
 			data-review-panel
+			display="flex"
 			elementType="section"
+			flexDirection="column"
 			gap="space.24"
 			id={REVIEW_SECTION_ID}
+			minInlineSize="0"
+			padding={{ initial: 'space.16', bp768: 'space.24' }}
 			tabIndex={-1}
 		>
 			<Cluster className={styles.header} gap="space.12" justifyContent="space-between">
@@ -103,21 +108,25 @@ export function ReviewPanel({
 				) : null}
 			</Cluster>
 			{progress ? (
-				<p className={styles.statusLine}>
+				<Text color="secondary" elementType="p" typography="label">
 					{`${reviewed} of ${progress.total} reviewed · ${progress.total - reviewed} unreviewed`}
-				</p>
+				</Text>
 			) : null}
 			{flags.length > 0 && onFlagSelect ? (
 				<Stack gap="space.8">
 					<Heading level={3} typography="label">
 						Flagged captures
 					</Heading>
-					<p className={styles.statusLine}>Flags stay in this browser.</p>
+					<Text color="secondary" elementType="p" typography="label">
+						Flags stay in this browser.
+					</Text>
 					<Stack
 						aria-label="Flagged captures"
-						className={styles.notes}
 						elementType="ul"
 						gap="space.4"
+						listStyle="none"
+						margin="0"
+						paddingInlineStart="0"
 					>
 						{flags.map((flag) => (
 							<li key={flag.id}>
@@ -138,11 +147,11 @@ export function ReviewPanel({
 				<LoadingSpinner aria-label="Loading the review check" />
 			) : null}
 			{pullReview?.kind === 'unavailable' || pullReview?.kind === 'failed' ? (
-				<p className={styles.statusLine}>
+				<Text color="secondary" elementType="p" typography="label">
 					{pullReview.kind === 'unavailable'
 						? "Couldn't reach the review service. Open the checks on GitHub."
 						: "Couldn't load the review check. Reload the report to try again."}
-				</p>
+				</Text>
 			) : null}
 			{review && pullReview?.kind === 'loaded' ? (
 				<ReviewControls
@@ -152,7 +161,7 @@ export function ReviewPanel({
 					reviewState={review}
 				/>
 			) : null}
-		</Stack>
+		</Box>
 	);
 }
 
@@ -242,7 +251,7 @@ function ReviewControls(props: ReviewControlsProps) {
 	return (
 		<>
 			<Stack alignItems="start" gap="space.8">
-				<p className={styles.statusLine}>
+				<Text color="secondary" elementType="p" typography="label">
 					{'GitHub check · '}
 					<Text
 						color={review ? REVIEW_STATUSES[review.state].tone : 'secondary'}
@@ -250,13 +259,13 @@ function ReviewControls(props: ReviewControlsProps) {
 					>
 						{reviewStatusText(review)}
 					</Text>
-				</p>
+				</Text>
 				{notes.length > 0 ? (
-					<Stack className={styles.notes} elementType="ul" gap="space.4">
+					<Stack elementType="ul" gap="space.4" listStyle="none" margin="0" paddingInlineStart="0">
 						{notes.map((text) => (
-							<li className={styles.statusLine} key={text}>
+							<Text color="secondary" elementType="li" key={text} typography="label">
 								{text}
-							</li>
+							</Text>
 						))}
 					</Stack>
 				) : null}
@@ -277,24 +286,28 @@ function ReviewControls(props: ReviewControlsProps) {
 						value={note}
 					>
 						<Label className={styles.noteLabel}>Review note</Label>
-						<FieldText className={styles.noteHint} slot="description">
+						<Text color="secondary" slot="description" typography="label">
 							A note is required to request changes. Squint sends your decision and note to GitHub.
-						</FieldText>
+						</Text>
 						<TextArea className={styles.textArea} ref={noteRef} />
 						<Box
-							className={styles.noteMeta}
 							display="flex"
 							gap="space.8"
 							justifyContent="space-between"
+							style={{ minBlockSize: '20px' }}
 						>
 							<FieldError className={styles.error}>{noteError}</FieldError>
-							<span className={styles.noteLength}>{`${note.length}/${MAX_NOTE_LENGTH}`}</span>
+							<Text
+								className={styles.noteLength}
+								color="secondary"
+								fontVariantNumeric="tabular-nums"
+								typography="label"
+							>{`${note.length}/${MAX_NOTE_LENGTH}`}</Text>
 						</Box>
 					</TextField>
 					<Box
 						alignItems="center"
-						className={styles.actions}
-						display="flex"
+						display={{ initial: 'grid', bp768: 'flex' }}
 						flexWrap="wrap"
 						gap="space.8"
 					>
@@ -324,8 +337,10 @@ function ReviewControls(props: ReviewControlsProps) {
 				</Box>
 			) : null}
 			{user?.user ? (
-				<p className={styles.statusLine}>
-					{`Signed in as @${user.user.login}. `}
+				<Cluster gap="space.8">
+					<Text color="secondary" elementType="p" typography="label">
+						{`Signed in as @${user.user.login}.`}
+					</Text>
 					<Button
 						isDisabled={isBusy && pending !== 'sign-out'}
 						isPending={pending === 'sign-out'}
@@ -335,7 +350,7 @@ function ReviewControls(props: ReviewControlsProps) {
 					>
 						Sign out
 					</Button>
-				</p>
+				</Cluster>
 			) : null}
 			{user?.user === null ? (
 				<Stack alignItems="start" gap="space.12">
@@ -347,9 +362,16 @@ function ReviewControls(props: ReviewControlsProps) {
 					</Text>
 				</Stack>
 			) : null}
-			<p aria-live="polite" className={styles.announcement} role="status">
+			<Text
+				aria-live="polite"
+				className={styles.announcement}
+				color="secondary"
+				elementType="p"
+				role="status"
+				typography="label"
+			>
 				{announcement}
-			</p>
+			</Text>
 		</>
 	);
 }

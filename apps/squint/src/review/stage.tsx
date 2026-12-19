@@ -1,5 +1,8 @@
+import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
+import { Grid } from '@luke-ui/react/grid';
 import { createIcon } from '@luke-ui/react/icon';
+import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { PointerEvent, ReactNode, RefObject } from 'react';
@@ -212,10 +215,10 @@ function Comparison({
 	const primaryLabel = isWipe ? 'Before and After' : SCREENSHOT_LABELS[primaryKind];
 
 	return (
-		<div className={cx(styles.panels, isPair && styles.paired)}>
-			<div className={styles.panel}>
-				<div className={styles.panelLabel}>{primaryLabel}</div>
-				<div className={styles.cameraShell}>
+		<Grid columns={isPair ? 2 : 1}>
+			<Box className={styles.panel} minInlineSize="0">
+				<PanelLabel>{primaryLabel}</PanelLabel>
+				<Box className={styles.cameraShell} position="relative">
 					<Camera
 						cameraRef={firstCamera}
 						isScrollable={isScrollable}
@@ -237,21 +240,23 @@ function Comparison({
 						<WipeDivider onChange={onSplitChange} split={view.split} width={visibleWidth} />
 					) : null}
 					{isRegionLoading ? (
-						<div className={styles.imageStatus} role="status">
-							Loading changed regions…
-						</div>
+						<StatusOverlay>
+							<Text role="status" textAlign="center" typography="caption">
+								Loading changed regions…
+							</Text>
+						</StatusOverlay>
 					) : (
 						<ImageStatus {...primary} />
 					)}
 					{!isRegionLoading && primary.load.status === 'ready' && underneath ? (
 						<ImageStatus {...underneath} />
 					) : null}
-				</div>
-			</div>
+				</Box>
+			</Box>
 			{secondary ? (
-				<div className={styles.panel}>
-					<div className={cx(styles.panelLabel, styles.afterLabel)}>After</div>
-					<div className={styles.cameraShell}>
+				<Box className={styles.panel} minInlineSize="0">
+					<PanelLabel color="accent">After</PanelLabel>
+					<Box className={styles.cameraShell} position="relative">
 						<Camera
 							cameraRef={secondCamera}
 							isScrollable={isScrollable}
@@ -266,16 +271,58 @@ function Comparison({
 							</div>
 						</Camera>
 						{isRegionLoading ? (
-							<div className={styles.imageStatus} aria-hidden>
-								Loading changed regions…
-							</div>
+							<StatusOverlay aria-hidden>
+								<Text textAlign="center" typography="caption">
+									Loading changed regions…
+								</Text>
+							</StatusOverlay>
 						) : (
 							<ImageStatus {...secondary} />
 						)}
-					</div>
-				</div>
+					</Box>
+				</Box>
 			) : null}
-		</div>
+		</Grid>
+	);
+}
+
+function PanelLabel({
+	children,
+	color = 'secondary',
+}: {
+	children: string;
+	color?: 'accent' | 'secondary';
+}) {
+	return (
+		<Box
+			backgroundColor="surface.raised"
+			className={styles.panelLabel}
+			paddingBlock="space.8"
+			paddingInline="space.12"
+		>
+			<Text color={color} fontWeight="heading" typography="caption">
+				{children}
+			</Text>
+		</Box>
+	);
+}
+
+/** Centres loading and error messages over a camera without blocking it. */
+function StatusOverlay({ children, ...props }: { 'aria-hidden'?: boolean; children: ReactNode }) {
+	return (
+		<Box
+			{...props}
+			alignContent="center"
+			className={styles.imageStatus}
+			display="grid"
+			gap="space.8"
+			inset="0"
+			justifyItems="center"
+			paddingInline="space.8"
+			position="absolute"
+		>
+			{children}
+		</Box>
 	);
 }
 
@@ -413,16 +460,21 @@ function ImageStatus({ alt, load, missing, onRetry }: StageImageProps) {
 	const message =
 		missing ?? (load.status === 'failed' ? 'Screenshot unavailable' : 'Loading screenshot…');
 	return (
-		<div className={styles.imageStatus}>
-			<span aria-label={missing ? undefined : `${message} (${alt})`} role="status">
+		<StatusOverlay>
+			<Text
+				aria-label={missing ? undefined : `${message} (${alt})`}
+				role="status"
+				textAlign="center"
+				typography="caption"
+			>
 				{message}
-			</span>
+			</Text>
 			{!missing && load.status === 'failed' ? (
 				<Button className={styles.retry} onPress={onRetry} prominence="low" size="small">
 					Retry
 				</Button>
 			) : null}
-		</div>
+		</StatusOverlay>
 	);
 }
 

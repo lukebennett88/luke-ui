@@ -1,3 +1,4 @@
+import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
 import { Text } from '@luke-ui/react/text';
@@ -28,8 +29,17 @@ export function UndoToast({ onDismiss, onHeldChange, onUndo, undo }: UndoToastPr
 	}, [undo]);
 
 	return (
-		<div
+		<Box
+			backgroundColor="surface.raised"
+			borderColor="control"
+			borderRadius="surface"
+			borderStyle="solid"
+			borderWidth="thin"
+			boxShadow="floating"
 			className={styles.toast}
+			insetInlineEnd="space.16"
+			paddingInlineStart="space.12"
+			position="fixed"
 			onBlur={(event) => {
 				if (!event.currentTarget.contains(event.relatedTarget)) onHeldChange(false);
 			}}
@@ -47,6 +57,6 @@ export function UndoToast({ onDismiss, onHeldChange, onUndo, undo }: UndoToastPr
 					</Button>
 				</LockupRail>
 			</Lockup>
-		</div>
+		</Box>
 	);
 }

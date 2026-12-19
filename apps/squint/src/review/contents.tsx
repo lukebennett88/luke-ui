@@ -1,11 +1,16 @@
+import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { CheckboxField } from '@luke-ui/react/checkbox-field';
+import { Cluster } from '@luke-ui/react/cluster';
 import { Heading } from '@luke-ui/react/heading';
 import { Icon, createIcon } from '@luke-ui/react/icon';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { Kbd } from '@luke-ui/react/kbd';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
+import { Stack } from '@luke-ui/react/stack';
+import { Text } from '@luke-ui/react/text';
 import { TextInputField } from '@luke-ui/react/text-input-field';
+import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useEffect, useRef } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
@@ -93,7 +98,7 @@ export function Contents(props: ContentsProps) {
 		total,
 	} = props;
 	const current = useRef<HTMLAnchorElement>(null);
-	const list = useRef<HTMLDivElement>(null);
+	const list = useRef<HTMLElement>(null);
 	const flagged = groups.flatMap((group) =>
 		group.captures.filter(isFlagged).map((capture) => ({ capture, group: group.label })),
 	);
@@ -110,9 +115,19 @@ export function Contents(props: ContentsProps) {
 	}, [currentId]);
 
 	return (
-		<nav aria-label="Review contents" className={styles.contents}>
-			<div className={styles.top}>
-				<div className={styles.header}>
+		<Box
+			aria-label="Review contents"
+			blockSize="100%"
+			display="flex"
+			elementType="nav"
+			flexDirection="column"
+			minBlockSize="0"
+			paddingBlockEnd="space.12"
+			paddingBlockStart="space.16"
+			paddingInline="space.8"
+		>
+			<Stack gap="space.12" paddingInline="space.4">
+				<Cluster justifyContent="space-between">
 					<Heading level={2} typography="body">
 						Contents
 					</Heading>
@@ -125,24 +140,36 @@ export function Contents(props: ContentsProps) {
 							size="small"
 						/>
 					) : null}
-				</div>
-				<ContentsLink
-					current={currentId === undefined}
-					href={overviewHref}
-					onFollow={onOverview}
-					overview
-				>
+				</Cluster>
+				<ContentsLink current={currentId === undefined} href={overviewHref} onFollow={onOverview}>
 					<OverviewIcon size="small" />
 					<strong>Overview</strong>
-					<span className={styles.overviewCount}>{total}</span>
+					<Text
+						className={styles.overviewCount}
+						fontVariantNumeric="tabular-nums"
+						typography="caption"
+					>
+						{total}
+					</Text>
 				</ContentsLink>
 				{children}
-			</div>
-			<div className={styles.list} ref={list}>
+			</Stack>
+			<Box
+				className={styles.list}
+				flexBasis="0"
+				flexGrow="1"
+				minBlockSize="0"
+				overflow="auto"
+				overscrollBehavior="contain"
+				paddingBlockEnd="space.24"
+				paddingInline="space.4"
+				position="relative"
+				ref={list}
+			>
 				{flagged.length > 0 ? (
-					<div className={styles.group}>
-						<div className={styles.groupHeading}>Flagged</div>
-						<ul aria-label="Flagged" className={styles.groupItems}>
+					<Box marginBlockStart="space.8">
+						<GroupHeading>Flagged</GroupHeading>
+						<GroupItems aria-label="Flagged">
 							{flagged.map(({ capture, group }) => (
 								<li key={capture.id}>
 									<ContentsLink
@@ -155,29 +182,34 @@ export function Contents(props: ContentsProps) {
 									</ContentsLink>
 								</li>
 							))}
-						</ul>
-					</div>
+						</GroupItems>
+					</Box>
 				) : null}
 				{groups.length === 0 ? (
-					<div className={styles.empty} role="status">
-						No captures match the filter.
-					</div>
+					<Box padding="space.8" role="status">
+						<Text color="secondary" typography="label">
+							No captures match the filter.
+						</Text>
+					</Box>
 				) : null}
 				{groups.map(({ captures, id, label }) => (
-					<div className={styles.group} key={id}>
-						<div className={styles.groupHeading}>
-							<span>{label}</span>
-							<span
-								aria-label={`${captures.filter((capture) => stateOf(capture) === 'seen' || isFlagged(capture)).length} of ${captures.length} reviewed`}
-							>
-								{
-									captures.filter((capture) => stateOf(capture) === 'seen' || isFlagged(capture))
-										.length
-								}
-								/{captures.length}
-							</span>
-						</div>
-						<ul aria-label={label} className={styles.groupItems}>
+					<Box key={id} marginBlockStart="space.8">
+						<GroupHeading
+							count={
+								<span
+									aria-label={`${captures.filter((capture) => stateOf(capture) === 'seen' || isFlagged(capture)).length} of ${captures.length} reviewed`}
+								>
+									{
+										captures.filter((capture) => stateOf(capture) === 'seen' || isFlagged(capture))
+											.length
+									}
+									/{captures.length}
+								</span>
+							}
+						>
+							{label}
+						</GroupHeading>
+						<GroupItems aria-label={label}>
 							{captures.map((capture) => (
 								<li key={capture.id}>
 									<ContentsLink
@@ -192,11 +224,11 @@ export function Contents(props: ContentsProps) {
 									</ContentsLink>
 								</li>
 							))}
-						</ul>
-					</div>
+						</GroupItems>
+					</Box>
 				))}
-			</div>
-			<div className={styles.footer}>
+			</Box>
+			<Box marginBlockStart="space.8" paddingBlockStart="space.8">
 				<Button
 					aria-keyshortcuts="?"
 					className={styles.footerAction}
@@ -208,8 +240,49 @@ export function Contents(props: ContentsProps) {
 				>
 					Keyboard shortcuts
 				</Button>
-			</div>
-		</nav>
+			</Box>
+		</Box>
+	);
+}
+
+function GroupHeading({ children, count }: { children: ReactNode; count?: ReactNode }) {
+	return (
+		<Box
+			alignItems="start"
+			display="flex"
+			gap="space.8"
+			justifyContent="space-between"
+			paddingBlock="space.4"
+			paddingInline="space.8"
+		>
+			<Text color="secondary" fontWeight="heading" typography="caption">
+				{children}
+			</Text>
+			{count ? (
+				<Text
+					color="secondary"
+					fontVariantNumeric="tabular-nums"
+					fontWeight="heading"
+					typography="caption"
+				>
+					{count}
+				</Text>
+			) : null}
+		</Box>
+	);
+}
+
+function GroupItems({
+	'aria-label': label,
+	children,
+}: {
+	'aria-label': string;
+	children: ReactNode;
+}) {
+	return (
+		<Stack aria-label={label} elementType="ul" listStyle="none" margin="0" padding="0">
+			{children}
+		</Stack>
 	);
 }
 
@@ -219,14 +292,12 @@ function ContentsLink({
 	currentRef,
 	href,
 	onFollow,
-	overview = false,
 }: {
 	children: ReactNode;
 	current: boolean;
 	currentRef?: React.Ref<HTMLAnchorElement>;
 	href: string;
 	onFollow: () => void;
-	overview?: boolean;
 }) {
 	function follow(event: MouseEvent<HTMLAnchorElement>) {
 		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
@@ -235,16 +306,32 @@ function ContentsLink({
 		onFollow();
 	}
 	return (
-		<a
-			aria-current={current ? 'page' : undefined}
-			className={styles.item}
-			data-overview={overview || undefined}
-			href={href}
-			onClick={follow}
-			ref={currentRef}
+		<Box
+			alignItems="center"
+			borderRadius="control"
+			display="flex"
+			gap="space.8"
+			paddingBlock="space.4"
+			paddingInline="space.8"
+			renderRoot={({ children: content, ...domProps }) => (
+				<a
+					{...domProps}
+					aria-current={current ? 'page' : undefined}
+					className={cx(domProps.className, styles.item)}
+					href={href}
+					onClick={follow}
+					ref={(node) => {
+						domProps.ref(node);
+						if (typeof currentRef === 'function') currentRef(node);
+						else if (currentRef) currentRef.current = node;
+					}}
+				>
+					{content}
+				</a>
+			)}
 		>
 			{children}
-		</a>
+		</Box>
 	);
 }
 
@@ -275,7 +362,7 @@ export function ReviewFilters({
 	}, [autoFocus]);
 
 	return (
-		<div className={styles.filters}>
+		<Stack gap="space.8" minInlineSize="0">
 			<TextInputField
 				aria-label="Search captures"
 				inputId={id}
@@ -287,7 +374,7 @@ export function ReviewFilters({
 				type="search"
 				value={query}
 			/>
-			<div className={styles.filterOptions}>
+			<Cluster gap="space.8">
 				{hasStatuses || status !== 'all' ? (
 					<SelectField
 						aria-label="Status"
@@ -307,7 +394,7 @@ export function ReviewFilters({
 					onChange={onHideViewed}
 					size="small"
 				/>
-			</div>
-		</div>
+			</Cluster>
+		</Stack>
 	);
 }
