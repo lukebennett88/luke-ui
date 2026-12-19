@@ -3,6 +3,7 @@ import { iconMaskUrls } from '../../../../.generated/icon-mask-data.js';
 import { vars } from '../../../theme/contract.css.js';
 import { ICON_SIZES } from '../../icon/icon-sizing.js';
 import { iconMaskStyle } from '../../icon/mask-style.js';
+import { style } from '../../styles/layered-style.css.js';
 import { pressFeedback } from '../../styles/press-feedback.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
@@ -188,3 +189,14 @@ const fieldConfig = {
  * .inlineLabelText() / .necessityMarker() / .message() / .icon()`.
  */
 export const fieldRecipe = recipe(fieldConfig);
+
+/**
+ * An error that arrives while a pointer is pressed. It stays in the document, so the control still
+ * names it as its description, but takes no space and draws nothing until the press ends.
+ */
+export const heldFieldErrorStyle = style({
+	blockSize: 0,
+	overflow: 'hidden',
+	position: 'absolute',
+	visibility: 'hidden',
+});

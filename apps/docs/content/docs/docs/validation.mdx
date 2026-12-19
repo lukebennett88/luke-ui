@@ -10,6 +10,10 @@ Pair an invalid field with a message that explains how to fix the value.
 Pass a non-empty `errorMessage` to mark a field invalid and show a controlled error. Leave
 `errorMessage` out to let a constraint or `validate` rule supply the message.
 
+A message that appears or clears while someone presses a control waits until the press ends.
+Pressing the submit button blurs the field, and the blur can change its message. Waiting keeps the
+button under the pointer, so the press still submits.
+
 ## Let the browser validate
 
 Set `isRequired` on a field or radio group to require a value before the form submits. Pass

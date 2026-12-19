@@ -1,10 +1,13 @@
 import { Box } from '@luke-ui/react/box';
+import { Button } from '@luke-ui/react/button';
+import { Form } from '@luke-ui/react/form';
 import { Icon } from '@luke-ui/react/icon';
 import { TextInputField } from '@luke-ui/react/text-input-field';
 import { vars } from '@luke-ui/react/theme';
 import { createRef } from 'react';
+import type { SubmitEvent } from 'react';
 import { TextFieldContext } from 'react-aria-components/TextField';
-import { expect, test } from 'vite-plus/test';
+import { expect, test, vi } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
 import { expectAxeContrastPasses, expectNoAxeViolations } from '../test-utils/axe.js';
 import { expectAccessibleNameWords } from '../test-utils/expect-accessible-name-words.js';
@@ -164,6 +167,27 @@ test('a required field turns invalid only after a submit fails validation', asyn
 });
 
 // Required markers are hidden from assistive technology, so the name does not include them.
+test('a press below a field lands where it started when the press clears the field error', async () => {
+	const handleSubmit = vi.fn<(event: SubmitEvent<HTMLFormElement>) => void>((event) => {
+		event.preventDefault();
+	});
+	render(
+		<Form onSubmit={handleSubmit} validationErrors={{ username: 'That username is taken.' }}>
+			<Stack>
+				<TextInputField defaultValue="admin" label="Username" name="username" />
+				<Button type="submit">Create account</Button>
+			</Stack>
+		</Form>,
+	);
+
+	await userEvent.type(page.getByRole('textbox', { name: 'Username' }), '2');
+	// Pressing the button blurs the field, and the blur clears its server error.
+	await userEvent.click(page.getByRole('button', { name: 'Create account' }));
+
+	expect(handleSubmit).toHaveBeenCalledOnce();
+	await expect.element(page.getByText('That username is taken.')).not.toBeInTheDocument();
+});
+
 test('a required TextInputField marks its label with its necessityIndicator', () => {
 	render(
 		<>
