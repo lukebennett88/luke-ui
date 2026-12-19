@@ -83,8 +83,9 @@ Prefer a React form Action when the operation is a form submission. Pass the Act
 Use `pressAction` for Button-owned operations that are not form submissions. Combining `pressAction`
 with `type="submit"` is usually the wrong pattern, because both paths may run.
 
-`pressAction` creates pending state automatically. Explicit `isPending` shows a spinner immediately.
-An Action-owned spinner waits briefly so a fast Action never flashes one.
+`pressAction` creates pending state automatically. The button is pending, and ignores presses, as
+soon as either pending state starts. Its spinner waits briefly, so a fast operation never flashes
+one. A button that renders with `isPending` already set shows its spinner at once.
 
 <ExampleBlock src="button/pending" layout="centered" title="Button: Pending" />
 

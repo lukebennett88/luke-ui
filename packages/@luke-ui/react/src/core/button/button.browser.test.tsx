@@ -37,7 +37,7 @@ import {
 } from '../test-utils/visual.js';
 
 /** Intended Action spinner delay (~300ms). Kept in the test so production timing drifts fail. */
-const ACTION_SPINNER_DELAY_MS = 300;
+const SPINNER_DELAY_MS = 300;
 
 function ButtonScene() {
 	return (
@@ -340,10 +340,40 @@ test('shows no spinner for a fast Action', async () => {
 	release();
 	await expect.poll(() => fast.element().getAttribute('data-pending')).toBeNull();
 	act(() => {
-		vi.advanceTimersByTime(ACTION_SPINNER_DELAY_MS + 1);
+		vi.advanceTimersByTime(SPINNER_DELAY_MS + 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
 	expect(fast.element().querySelector('[role="status"]')).toBeNull();
+});
+
+test('delays the spinner when isPending turns on after mount, and shows it at once on mount', async () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const spinner = watchSpinner(button.element());
+
+	rerender(<Button isPending>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBe('true');
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
+	});
+	expect(spinner.appearedAt()).toBeUndefined();
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(spinner.appearedAt).toBeDefined();
+
+	rerender(
+		<Button key="remounted" isPending>
+			Submit
+		</Button>,
+	);
+	expect(button.element().querySelector('[role="status"]')).not.toBeNull();
 });
 
 test('shows a delayed spinner for a slow Action', async () => {
@@ -383,7 +413,7 @@ test('shows a delayed spinner for a slow Action', async () => {
 	expect(spinner.appearedAt()).toBeUndefined();
 
 	act(() => {
-		vi.advanceTimersByTime(ACTION_SPINNER_DELAY_MS - 1);
+		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
 	expect(slow.element().querySelector('[role="status"]')).toBeNull();
