@@ -37,6 +37,7 @@ export default () => {
 		<Form onSubmit={handleSubmit} validationBehavior="aria">
 			<Stack gap="space.16" style={{ maxInlineSize: '20rem' }}>
 				<TextInputField
+					autoComplete="email"
 					errorMessage={errors.email}
 					label="Email address"
 					name="emailAddress"

@@ -199,6 +199,14 @@ test('a text Button in a flex parent is not collapsed to a single character per 
 	expect(button.getBoundingClientRect().width).toBeGreaterThan(20);
 });
 
+test('a held touch does not select the label', () => {
+	render(<Button>Save changes</Button>);
+
+	const style = getComputedStyle(page.getByRole('button', { name: 'Save changes' }).element());
+
+	expect(style.userSelect).toBe('none');
+});
+
 test('runs onPress before pressAction and tracks Action pending', async () => {
 	const order: Array<string> = [];
 	let release: (() => void) | undefined;

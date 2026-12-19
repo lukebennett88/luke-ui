@@ -33,6 +33,7 @@ export default () => {
 						render={({ field, fieldState }) => {
 							return (
 								<TextInputField
+									autoComplete="name"
 									errorMessage={fieldState.error?.message}
 									inputRef={field.ref}
 									isRequired
@@ -51,6 +52,7 @@ export default () => {
 						render={({ field, fieldState }) => {
 							return (
 								<TextInputField
+									autoComplete="email"
 									errorMessage={fieldState.error?.message}
 									inputRef={field.ref}
 									isRequired
