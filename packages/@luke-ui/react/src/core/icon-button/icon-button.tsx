@@ -74,11 +74,13 @@ export function IconButton(props: IconButtonProps): JSX.Element {
 		isPendingState,
 		onPress: handlePress,
 		showSpinner,
+		spinnerDelayProps,
 	} = usePressAction({ isPending, onPress, pressAction });
 
 	return (
 		<Button
 			{...buttonProps}
+			{...spinnerDelayProps}
 			appearance="button"
 			className={composeRenderProps(props.className, (value) => {
 				return cx(iconButtonReset, iconButtonRecipe({ className: value, size }));

@@ -29,6 +29,11 @@ export interface UsePressActionResult {
 	onPress: OnPress;
 	/** Whether the pending spinner should be visible. It appears after a short delay. */
 	showSpinner: boolean;
+	/**
+	 * Spread onto the button. Marks a pending button whose spinner has not appeared yet, so the wait
+	 * cursor appears with the spinner rather than before it.
+	 */
+	spinnerDelayProps: { 'data-pending-delayed'?: 'true' };
 }
 
 /**
@@ -73,5 +78,6 @@ export function usePressAction(options: UsePressActionOptions): UsePressActionRe
 		isPendingState,
 		onPress: handlePress,
 		showSpinner,
+		spinnerDelayProps: isPendingState && !showSpinner ? { 'data-pending-delayed': 'true' } : {},
 	};
 }

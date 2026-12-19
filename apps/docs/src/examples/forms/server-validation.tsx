@@ -44,7 +44,7 @@ export default () => {
 
 async function createAccount(_previous: FormState, formData: FormData): Promise<FormState> {
 	await new Promise((resolve) => {
-		setTimeout(resolve, 400);
+		setTimeout(resolve, 1000);
 	});
 
 	const usernameValue = formData.get('username');

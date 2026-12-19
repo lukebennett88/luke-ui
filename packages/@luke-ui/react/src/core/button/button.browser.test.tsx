@@ -346,7 +346,7 @@ test('shows no spinner for a fast Action', async () => {
 	expect(fast.element().querySelector('[role="status"]')).toBeNull();
 });
 
-test('delays the spinner when isPending turns on after mount, and shows it at once on mount', async () => {
+test('delays the spinner and the wait cursor together when isPending turns on after mount', async () => {
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 	onTestFinished(() => {
 		vi.useRealTimers();
@@ -362,11 +362,13 @@ test('delays the spinner when isPending turns on after mount, and shows it at on
 		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
+	expect(getComputedStyle(button.element()).cursor).not.toBe('wait');
 
 	act(() => {
 		vi.advanceTimersByTime(1);
 	});
 	await expect.poll(spinner.appearedAt).toBeDefined();
+	expect(getComputedStyle(button.element()).cursor).toBe('wait');
 
 	rerender(
 		<Button key="remounted" isPending>
@@ -374,6 +376,7 @@ test('delays the spinner when isPending turns on after mount, and shows it at on
 		</Button>,
 	);
 	expect(button.element().querySelector('[role="status"]')).not.toBeNull();
+	expect(getComputedStyle(button.element()).cursor).toBe('wait');
 });
 
 test('shows a delayed spinner for a slow Action', async () => {

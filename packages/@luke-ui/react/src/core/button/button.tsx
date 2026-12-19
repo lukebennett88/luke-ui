@@ -96,13 +96,14 @@ export function ButtonView(props: ButtonViewProps): JSX.Element {
 		...restProps
 	} = props;
 	const presentationProps = getPrimitivePresentationProps(props);
-	const { isPendingState, onPress: handlePress, showSpinner } = pressState;
+	const { isPendingState, onPress: handlePress, showSpinner, spinnerDelayProps } = pressState;
 
 	if (appearance === 'text') {
 		return (
 			<PrimitiveButton
 				{...restProps}
 				{...presentationProps}
+				{...spinnerDelayProps}
 				isPending={isPendingState}
 				onPress={handlePress}
 			>
@@ -127,6 +128,7 @@ export function ButtonView(props: ButtonViewProps): JSX.Element {
 		<PrimitiveButton
 			{...restProps}
 			{...presentationProps}
+			{...spinnerDelayProps}
 			isPending={isPendingState}
 			onPress={handlePress}
 		>
