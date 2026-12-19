@@ -136,3 +136,15 @@ not help. Silence in this log is not evidence.
 - Problem: Agent-authored documentation and JSDoc stated defaults and behaviour that the code
   contradicts despite the required guidance. Correcting the pages does not establish that the
   workflow checks docs against the code.
+
+## Local `pnpm test:visual` fails in the pinned image because it has no corepack
+
+- Seen: 2026-12-09 (visual typography PR). `pnpm run test:visual` on `origin/main` tooling stopped
+  after downloading the baseline with `bash: line 7: corepack: command not found`. The pinned
+  `mcr.microsoft.com/playwright:v1.65.2-jammy` image runs Node v26.14.0 and ships `npm` and `yarn`
+  but no `corepack`. Replacing the call with `npm install --global pnpm@12.26.0` in a local,
+  uncommitted edit let the comparison run.
+- Where: `.github/scripts/visual-local.ts`, the generated container script's `corepack enable` line.
+  `docs/VISUAL_TESTING.md`, Run locally, says `pnpm test:visual` is the authoritative comparison.
+- Problem: The documented local comparison cannot run in a checkout with the pinned image, so the
+  authoritative visual check is unavailable until the script installs pnpm another way.

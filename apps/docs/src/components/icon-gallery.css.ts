@@ -47,16 +47,22 @@ export const copyButton = style({
 			transition: `${interactionStateTransitionProperty} ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}, color ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 			whiteSpace: 'nowrap',
 			selectors: {
-				'&:hover, &:focus-visible': {
+				'&:focus-visible': {
 					...interactionState('hover'),
 					color: vars.color.foreground.primary,
-				},
-				'&:focus-visible': {
 					outline: `2px solid ${vars.color.focus}`,
 					outlineOffset: '-2px',
 				},
 			},
 			'@media': {
+				'(hover: hover) and (pointer: fine)': {
+					selectors: {
+						'&:hover': {
+							...interactionState('hover'),
+							color: vars.color.foreground.primary,
+						},
+					},
+				},
 				'(prefers-reduced-motion: reduce)': {
 					transition: 'none',
 				},

@@ -1,8 +1,8 @@
 # @luke-ui/theme-tactile
 
 Tactile theme for [Luke UI](https://github.com/lukebennett88/luke-ui). It ships a precompiled
-stylesheet, its identity class, the `defineTheme` input it was compiled from, and the Inter font it
-uses.
+stylesheet, its identity class, the `defineTheme` input it was compiled from, and the Bricolage
+Grotesque, Public Sans, and DM Mono fonts it uses.
 
 ## Install
 
@@ -13,7 +13,7 @@ npm install @luke-ui/theme-tactile @luke-ui/react
 ## Use
 
 Import the Luke UI stylesheet, then the theme stylesheet. Import `fonts.css` to load the bundled
-Inter font, or load Inter another way.
+fonts (Bricolage Grotesque, Public Sans, and DM Mono), or load them another way.
 
 ```ts
 import '@luke-ui/react/stylesheet.css';
@@ -32,22 +32,36 @@ import { themeClassName } from '@luke-ui/theme-tactile';
 `@luke-ui/theme-tactile/input` exports `theme`, the input the stylesheet was compiled from. Compose
 it with ordinary TypeScript and compile the result with `defineTheme` from
 `@luke-ui/react/theme/compiler`. Your compiled stylesheet replaces this package's `stylesheet.css`,
-but it still names Inter, so keep importing `fonts.css`.
+but it still names Bricolage Grotesque, Public Sans, and DM Mono, so keep importing `fonts.css`.
 
 ## Exports
 
-| Export             | Contents                                      |
-| ------------------ | --------------------------------------------- |
-| `.`                | `themeClassName`                              |
-| `./input`          | `theme`, the `defineTheme` input              |
-| `./stylesheet.css` | The compiled theme stylesheet                 |
-| `./fonts.css`      | `@font-face` rules for the bundled Inter font |
+| Export             | Contents                                 |
+| ------------------ | ---------------------------------------- |
+| `.`                | `themeClassName`                         |
+| `./input`          | `theme`, the `defineTheme` input         |
+| `./stylesheet.css` | The compiled theme stylesheet            |
+| `./fonts.css`      | `@font-face` rules for the bundled fonts |
 
-## Font
+## Fonts
 
-`fonts.css` declares Inter 4.1 (version 4.001), the Latin subset of the variable `wght` axis from
-100 to 900. The file is `inter-latin-wght-normal.woff2` from
-[`@fontsource-variable/inter` 5.3.0](https://npmx.dev/package/@fontsource-variable/inter/v/5.3.0),
-which distributes the Google Fonts build of [Inter](https://github.com/rsms/inter) by The Inter
-Project Authors. It is licensed under the SIL Open Font License 1.1, included as
-`dist/fonts/OFL.txt`.
+Tactile sets headings in Bricolage Grotesque, body text in Public Sans, and code in DM Mono.
+`fonts.css` declares each as the Latin subset, with `font-display: swap`:
+
+| Family              | Weights                              | File                                            | Source                                                                                                                        |
+| ------------------- | ------------------------------------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Bricolage Grotesque | 200–800 (variable `wght` and `opsz`) | `bricolage-grotesque-latin-opsz-normal.woff2`   | [`@fontsource-variable/bricolage-grotesque` 5.3.0](https://npmx.dev/package/@fontsource-variable/bricolage-grotesque/v/5.3.0) |
+| Public Sans         | 100–900 (variable `wght`)            | `public-sans-latin-wght-normal.woff2`           | [`@fontsource-variable/public-sans` 5.3.0](https://npmx.dev/package/@fontsource-variable/public-sans/v/5.3.0)                 |
+| DM Mono             | 400, 500                             | `dm-mono-latin-400-normal.woff2`, `-500-normal` | [`@fontsource/dm-mono` 5.3.0](https://npmx.dev/package/@fontsource/dm-mono/v/5.3.0)                                           |
+
+Bricolage Grotesque's `opsz` axis follows the font size, because browsers apply
+`font-optical-sizing: auto` by default. Large headings get the tighter display cut and small ones
+the wider text cut. DM Mono has no variable build and no weight above 500, so code inside heavier
+text is synthesised bold.
+
+[Bricolage Grotesque](https://github.com/ateliertriay/bricolage) is by The Bricolage Grotesque
+Project Authors, [Public Sans](https://github.com/uswds/public-sans) by The Public Sans Project
+Authors, and [DM Mono](https://github.com/googlefonts/dm-mono) by The DM Mono Project Authors. All
+three are licensed under the SIL Open Font License 1.1, included as
+`dist/fonts/OFL-Bricolage-Grotesque.txt`, `dist/fonts/OFL-Public-Sans.txt`, and
+`dist/fonts/OFL-DM-Mono.txt`.

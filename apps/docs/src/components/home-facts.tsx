@@ -1,10 +1,14 @@
 import { Box } from '@luke-ui/react/box';
+import { Button } from '@luke-ui/react/button';
+import { Cluster } from '@luke-ui/react/cluster';
 import { Code } from '@luke-ui/react/code';
 import { Grid } from '@luke-ui/react/grid';
 import { Heading, HeadingLevels } from '@luke-ui/react/heading';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { ThemeControls } from '../appearance/theme-controls.js';
 import type { HighlightedSource } from '../lib/highlighted-source.js';
 import { HOME_FACTS } from '../lib/home-content.js';
 import type { HomeFactId } from '../lib/home-content.js';
@@ -18,7 +22,7 @@ import * as styles from './home-facts.css.js';
 // The samples are short enough to fit the code column at 1440px without scrolling.
 const highlightedSamples = {
 	...import.meta.glob<HighlightedSource>(
-		['../samples/home/*.{ts,tsx}', '!../samples/home/type-error.tsx'],
+		['../samples/home/*.tsx', '!../samples/home/type-error.tsx'],
 		{ eager: true, import: 'default', query: '?highlight' },
 	),
 	// Twoslash renders the compiler's own error for this sample at build time.
@@ -28,6 +32,8 @@ const highlightedSamples = {
 		query: '?twoslash',
 	}),
 };
+
+const notifications = getSample('../samples/home/notification-settings.tsx');
 
 /** What each fact shows beside its text. */
 const demonstrations: Record<HomeFactId, () => ReactNode> = {
@@ -44,16 +50,21 @@ const demonstrations: Record<HomeFactId, () => ReactNode> = {
 				<NotificationSettings />
 			</Box>
 			<div className={styles.exampleCode}>
-				<Sample isFlush path="../samples/home/notification-settings.tsx" />
+				<CodeBlock
+					copyText={notifications.source}
+					flush
+					html={notifications.html}
+					title="notifications.tsx"
+				/>
 			</div>
 		</Panel>
 	),
-	flexibility: () => <Sample path="../samples/home/theme.ts" />,
-	typeSafety: () => (
-		<div className={styles.typeError}>
-			<Sample path="../samples/home/type-error.tsx" title="save-button.tsx" />
-		</div>
+	flexibility: () => (
+		<Panel>
+			<ThemeControls />
+		</Panel>
 	),
+	typeSafety: () => <TypeSafetyExample />,
 };
 
 /** Four facts about Luke UI, each beside the thing that shows it. */
@@ -75,7 +86,7 @@ export function HomeFacts() {
 					>
 						<Grid {...HOME_COLUMNS}>
 							<Stack gap="space.24" maxInlineSize="container.448">
-								<Heading className={styles.heading} typography="heading3">
+								<Heading className={styles.heading} typography="heading2">
 									{fact.title}
 								</Heading>
 								<Text color="secondary" elementType="p" textWrap="pretty">
@@ -83,7 +94,16 @@ export function HomeFacts() {
 								</Text>
 								{fact.link ? (
 									<Text>
-										<DocsLink to={fact.link.href}>{fact.link.label}</DocsLink>
+										<DocsLink
+											hash={
+												fact.id === 'developerExperience'
+													? (notifications.playgroundHash ?? undefined)
+													: undefined
+											}
+											to={fact.link.href}
+										>
+											{fact.link.label}
+										</DocsLink>
 									</Text>
 								) : null}
 							</Stack>
@@ -120,18 +140,45 @@ function Panel({
 	);
 }
 
-function Sample({
-	isFlush = false,
-	path,
-	title,
-}: {
-	isFlush?: boolean;
-	path: string;
-	title?: string;
-}) {
+function TypeSafetyExample() {
+	const [isFixed, setIsFixed] = useState(false);
+	const error = getSample('../samples/home/type-error.tsx');
+	const fixed = getSample('../samples/home/type-correct.tsx');
+
+	return (
+		<Panel className={styles.clip} isFlush>
+			<Box className={styles.typeError} display="grid">
+				<CodeBlock
+					copyText={error.source}
+					flush
+					html={error.html}
+					inert={isFixed}
+					title="save-button.tsx"
+				/>
+				<CodeBlock
+					copyText={fixed.source}
+					flush
+					html={fixed.html}
+					inert={!isFixed}
+					title="save-button.tsx"
+				/>
+			</Box>
+			<Cluster alignItems="center" className={styles.exampleCode} gap="space.12" padding="space.12">
+				<Button onPress={() => setIsFixed(!isFixed)} size="small">
+					{isFixed ? 'Restore error' : 'Use “high”'}
+				</Button>
+				<Text color="secondary" role="status" typography="label">
+					{isFixed ? 'No type errors' : '1 type error'}
+				</Text>
+			</Cluster>
+		</Panel>
+	);
+}
+
+function getSample(path: string) {
 	const sample = highlightedSamples[path];
 	if (!sample) throw new Error(`Home sample not found: ${path}`);
-	return <CodeBlock copyText={sample.source} flush={isFlush} html={sample.html} title={title} />;
+	return sample;
 }
 
 /** Renders text between backticks as code, so the page and its Markdown twin share one string. */

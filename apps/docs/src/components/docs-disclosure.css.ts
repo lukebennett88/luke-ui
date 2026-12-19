@@ -11,10 +11,12 @@ export const trigger = style({
 			backgroundColor: 'transparent',
 			borderStyle: 'none',
 			color: 'inherit',
-			selectors: {
-				'&:hover': {
-					...interactionState('hover'),
+			'@media': {
+				'(hover: hover) and (pointer: fine)': {
+					selectors: { '&:hover': { ...interactionState('hover') } },
 				},
+			},
+			selectors: {
 				'&:focus-visible': {
 					outline: `2px solid ${vars.color.focus}`,
 					outlineOffset: '-2px',

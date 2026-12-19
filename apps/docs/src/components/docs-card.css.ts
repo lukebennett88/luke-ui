@@ -19,9 +19,6 @@ export const cardLink = style({
 			textDecoration: 'none',
 			transition: `${interactionStateTransitionProperty} ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 			selectors: {
-				'&:hover': {
-					...interactionState('hover'),
-				},
 				'&:active': {
 					...interactionState('pressed'),
 				},
@@ -31,6 +28,14 @@ export const cardLink = style({
 				},
 			},
 			'@media': {
+				// Touch has no hover, and a tap would leave the state stuck. Pressed follows hover so a
+				// click on a hovering pointer still shows it.
+				'(hover: hover) and (pointer: fine)': {
+					selectors: {
+						'&:hover': { ...interactionState('hover') },
+						'&:active': { ...interactionState('pressed') },
+					},
+				},
 				'(prefers-reduced-motion: reduce)': {
 					transition: 'none',
 				},
@@ -59,9 +64,6 @@ export const previewCard = style({
 			position: 'relative',
 			transition: `${interactionStateTransitionProperty} ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 			selectors: {
-				'&:hover': {
-					...interactionState('hover'),
-				},
 				'&:active': {
 					...interactionState('pressed'),
 				},
@@ -71,6 +73,12 @@ export const previewCard = style({
 				},
 			},
 			'@media': {
+				'(hover: hover) and (pointer: fine)': {
+					selectors: {
+						'&:hover': { ...interactionState('hover') },
+						'&:active': { ...interactionState('pressed') },
+					},
+				},
 				'(forced-colors: active)': {
 					selectors: {
 						'&:hover, &:has(:focus-visible)': {

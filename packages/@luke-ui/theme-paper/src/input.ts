@@ -1,11 +1,13 @@
-import interMetrics from '@capsizecss/metrics/inter';
+import geistMetrics from '@capsizecss/metrics/geist';
 import type { ThemeInput } from '@luke-ui/react/theme/compiler';
+import { geistSerifMetrics } from './geist-serif-metrics.js';
 import { THEME_NAME } from './name.js';
 
 /**
  * Paper is a flat, hairline-bordered theme with a blue accent. It authors light status colours
- * and derives dark info, success, and warning from the same hues. Compose this input with ordinary
- * TypeScript to start from Paper.
+ * and derives dark info, success, and warning from the same hues. Its text is Geist: Sans for body
+ * copy, Serif for headings, and Mono for code. Geist Serif has a single weight, so headings are set
+ * at 400. Compose this input with ordinary TypeScript to start from Paper.
  */
 export const theme: ThemeInput = {
 	color: {
@@ -37,10 +39,11 @@ export const theme: ThemeInput = {
 	radius: { control: 4 },
 	typography: {
 		fonts: {
-			body: {
-				family: "'Inter', system-ui, sans-serif",
-				metrics: interMetrics,
-			},
+			body: { family: "'Geist', system-ui, sans-serif", metrics: geistMetrics },
+			code: "'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+			display: { family: "'Geist Serif', Georgia, serif", metrics: geistSerifMetrics },
 		},
+		// Geist Serif has only a 400 face, so a heavier heading weight would be synthesised.
+		fontWeight: { heading: 400 },
 	},
 };

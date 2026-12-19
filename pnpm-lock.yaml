@@ -195,9 +195,24 @@ catalogs:
     '@changesets/cli':
       specifier: ^3.2.0
       version: 3.2.0
-    '@fontsource-variable/inter':
-      specifier: 5.3.1
-      version: 5.3.1
+    '@fontsource-variable/bricolage-grotesque':
+      specifier: 5.3.0
+      version: 5.3.0
+    '@fontsource-variable/geist':
+      specifier: 5.3.0
+      version: 5.3.0
+    '@fontsource-variable/geist-mono':
+      specifier: 5.3.0
+      version: 5.3.0
+    '@fontsource-variable/public-sans':
+      specifier: 5.3.0
+      version: 5.3.0
+    '@fontsource/dm-mono':
+      specifier: 5.3.0
+      version: 5.3.0
+    '@fontsource/geist-serif':
+      specifier: 5.2.2
+      version: 5.2.2
     '@hookform/resolvers':
       specifier: ^7.0.14
       version: 7.0.14
@@ -793,9 +808,24 @@ importers:
       '@capsizecss/metrics':
         specifier: 'catalog:'
         version: 4.5.0
-      '@fontsource-variable/inter':
+      '@fontsource-variable/bricolage-grotesque':
         specifier: 'catalog:'
-        version: 5.3.1
+        version: 5.3.0
+      '@fontsource-variable/geist':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/geist-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/public-sans':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource/dm-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource/geist-serif':
+        specifier: 'catalog:'
+        version: 5.2.2
       '@rolldown/pluginutils':
         specifier: 'catalog:'
         version: 1.1.2
@@ -892,9 +922,6 @@ importers:
 
   packages/@luke-ui/theme-build:
     dependencies:
-      '@fontsource-variable/inter':
-        specifier: 'catalog:'
-        version: 5.3.1
       '@luke-ui/react':
         specifier: workspace:*
         version: link:../react
@@ -917,6 +944,15 @@ importers:
       '@capsizecss/metrics':
         specifier: 'catalog:'
         version: 4.5.0
+      '@fontsource-variable/geist':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/geist-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource/geist-serif':
+        specifier: 'catalog:'
+        version: 5.2.2
       '@luke-ui/react':
         specifier: workspace:*
         version: link:../react
@@ -938,6 +974,15 @@ importers:
       '@capsizecss/metrics':
         specifier: 'catalog:'
         version: 4.5.0
+      '@fontsource-variable/bricolage-grotesque':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/public-sans':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource/dm-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
       '@luke-ui/react':
         specifier: workspace:*
         version: link:../react
@@ -1370,8 +1415,23 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@fontsource-variable/inter@5.3.1':
-    resolution: {integrity: sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ==}
+  '@fontsource-variable/bricolage-grotesque@5.3.0':
+    resolution: {integrity: sha512-TLi9Q4hJjS2UvoTMRSS2nHu6c4R56lAw60NR9QYtVRCHn0XtsFpiEhNffZ8Glsoxu6wEEwLKBP8lb94J52PNBA==}
+
+  '@fontsource-variable/geist-mono@5.3.0':
+    resolution: {integrity: sha512-vBbuwDEo9AkrqADMXOrlAR3DFcJi4/JxeuU43FoiQERnNwsfXNnvxvReZG02cQKmyk4DZkZdBZX3oTDvy2zBAw==}
+
+  '@fontsource-variable/geist@5.3.0':
+    resolution: {integrity: sha512-j0m+vLQuG5XAYoHtGCVu0spvlGreR3EzpECUVzkFmI1mTVnAO38l/NEPDCFgZ177JxzYJCLSmTQibIiYPilGrA==}
+
+  '@fontsource-variable/public-sans@5.3.0':
+    resolution: {integrity: sha512-AVfkmAt50BMXWpOO21FAntiJFKGX6xTc2dSL8dxtDteONe9IuRXJWGbs0EbG955vAMCq23ENeuopuW87cGWDSQ==}
+
+  '@fontsource/dm-mono@5.3.0':
+    resolution: {integrity: sha512-OINjI8C1S/wpchhQxl7njZdMn4+hnDCpQ4YtvvOpKNARo+0J8O1x1IcrChxNjHOhfVv1by8C/FQoy3hXK+C1Ug==}
+
+  '@fontsource/geist-serif@5.2.2':
+    resolution: {integrity: sha512-6aIajsuamG9cqs7kGnjzpsZO0LSiN2MaVyDcVq2BMFDrQoulDTcTfvOk616wxTnPS3zwNpFmBKw6FK831u9iAw==}
 
   '@fuma-translate/react@1.0.2':
     resolution: {integrity: sha512-uOiOtBx3nRXR8Nu1GzBf1tApgF1FErDBTHxRIAQeyQdyOoZbrNRN6H4kDCWObY4qyGeGbHydG0DHzgeUgFDMIw==}
@@ -6443,7 +6503,17 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@fontsource-variable/inter@5.3.1': {}
+  '@fontsource-variable/bricolage-grotesque@5.3.0': {}
+
+  '@fontsource-variable/geist-mono@5.3.0': {}
+
+  '@fontsource-variable/geist@5.3.0': {}
+
+  '@fontsource-variable/public-sans@5.3.0': {}
+
+  '@fontsource/dm-mono@5.3.0': {}
+
+  '@fontsource/geist-serif@5.2.2': {}
 
   '@fuma-translate/react@1.0.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

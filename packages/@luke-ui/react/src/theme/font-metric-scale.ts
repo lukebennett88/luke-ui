@@ -15,17 +15,21 @@ type FontMetric = {
 	lineHeight: string;
 };
 
-/** The private typography metric steps, from the smallest ancillary size to display. */
+/**
+ * The private typography metric steps, from the smallest ancillary size to display. Above 16px each
+ * step is 1.2 to 1.45 times the last, and the ratio is largest towards display. Tracking tightens
+ * as size grows, because spacing that suits body text looks loose at heading sizes. It stops at
+ * -0.015em from 32px, because a display face's optical size already tightens its own spacing.
+ */
 export const FONT_METRIC_SCALE = {
-	12: { fontSize: rem(12), letterSpacing: '0.0025em', lineHeight: rem(16) },
+	12: { fontSize: rem(12), letterSpacing: '0.01em', lineHeight: rem(16) },
 	14: { fontSize: rem(14), letterSpacing: '0', lineHeight: rem(20) },
 	16: { fontSize: rem(16), letterSpacing: '0', lineHeight: rem(24) },
-	18: { fontSize: rem(18), letterSpacing: '-0.0025em', lineHeight: rem(26) },
 	20: { fontSize: rem(20), letterSpacing: '-0.005em', lineHeight: rem(28) },
-	24: { fontSize: rem(24), letterSpacing: '-0.00625em', lineHeight: rem(30) },
-	28: { fontSize: rem(28), letterSpacing: '-0.0075em', lineHeight: rem(36) },
-	35: { fontSize: rem(35), letterSpacing: '-0.01em', lineHeight: rem(40) },
-	60: { fontSize: rem(60), letterSpacing: '-0.025em', lineHeight: rem(60) },
+	24: { fontSize: rem(24), letterSpacing: '-0.01em', lineHeight: rem(32) },
+	32: { fontSize: rem(32), letterSpacing: '-0.015em', lineHeight: rem(40) },
+	44: { fontSize: rem(44), letterSpacing: '-0.015em', lineHeight: rem(48) },
+	64: { fontSize: rem(64), letterSpacing: '-0.015em', lineHeight: rem(68) },
 } as const satisfies Record<number, FontMetric>;
 
 /** A key on the private typography metric scale. */

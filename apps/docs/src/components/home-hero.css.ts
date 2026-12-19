@@ -1,11 +1,33 @@
-import { vars } from '@luke-ui/react/theme';
+import { breakpoints, vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
 
-// At 320px with 200% text, a long word in the heading would otherwise break without a hyphen.
 export const title = style({
 	'@layer': {
 		components: {
+			hyphenateLimitChars: '11 4 4',
 			hyphens: 'auto',
+			overflowWrap: 'anywhere',
+			'@container': {
+				[`(inline-size < ${breakpoints.bp640}px)`]: {
+					fontSize: vars.font.heading2.fontSize,
+					// Keep heading1's line-height ratio so its em-based Capsize trims still fit.
+					lineHeight: 48 / 44,
+					textAlign: 'start',
+				},
+			},
+		},
+	},
+});
+
+export const intro = style({
+	'@layer': {
+		components: {
+			'@container': {
+				[`(inline-size < ${breakpoints.bp640}px)`]: {
+					textAlign: 'start',
+					textWrap: 'wrap',
+				},
+			},
 		},
 	},
 });
@@ -35,6 +57,7 @@ export const command = style({
 			fontSize: vars.font.label.fontSize,
 			minInlineSize: 0,
 			overflowWrap: 'anywhere',
+			textWrap: 'balance',
 		},
 	},
 });

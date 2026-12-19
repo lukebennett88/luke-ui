@@ -2,6 +2,7 @@ import { vars } from '@luke-ui/react/theme';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { docsTocMinInlineSize } from '../../navigation/docs-container-queries.js';
 import { SITE_HEADER_BLOCK_SIZE } from '../../navigation/site-header-size.js';
+import { ARTICLE_MEASURE_INLINE_SIZE } from './article-size.js';
 import { TOC_BAR_BLOCK_SIZE } from './docs-article.css.js';
 
 // WCAG 2.5.8 minimum target size: 24 CSS pixels, whatever the root font size.
@@ -10,6 +11,48 @@ const MIN_TARGET_SIZE = 'max(1.5rem, 24px)';
 // Prose spaces a block from the block before it with an element selector at `:where()` strength.
 // Wrappers that stand in for a prose element repeat that spacing here. The `h2 + &` style selectors
 // out-rank Prose's `h2 + *` rule, so the heading gap stays the same however the cascade orders them.
+
+// Limit the reading measure without narrowing examples, code blocks or tables.
+globalStyle('article > div > :is(p, ul, ol, dl, blockquote, hr, h1, h2, h3, h4, h5, h6)', {
+	'@layer': {
+		components: {
+			maxInlineSize: ARTICLE_MEASURE_INLINE_SIZE,
+		},
+	},
+});
+
+globalStyle('article > div > :is(p, ul, ol, dl)', {
+	'@layer': {
+		components: {
+			lineHeight: `calc(${vars.font.body.lineHeight} + 0.125rem)`,
+		},
+	},
+});
+
+globalStyle('article > header h1', {
+	'@layer': {
+		components: {
+			'@container': {
+				'(inline-size < 20rem)': {
+					fontSize: vars.font.heading2.fontSize,
+					// Keep heading1's line-height ratio so its em-based Capsize trims still fit.
+					lineHeight: 48 / 44,
+				},
+			},
+		},
+	},
+});
+
+// Prefer word boundaries from the browser's dictionary when enlarged headings have to break.
+globalStyle('article > header h1, article > div > :is(h1, h2, h3, h4, h5, h6)', {
+	'@layer': {
+		components: {
+			'@container': {
+				'(inline-size < 20rem)': { hyphens: 'auto' },
+			},
+		},
+	},
+});
 
 export const heading = style({
 	'@layer': {

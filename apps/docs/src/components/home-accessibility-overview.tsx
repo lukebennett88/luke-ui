@@ -36,16 +36,14 @@ const areaDetails: Record<HomeAccessibilityAreaId, { detail: ReactNode; icon: Co
 	},
 	keyboard: {
 		detail: (
-			<Cluster alignItems="center" gap="space.12">
+			<Cluster alignItems="center" gap="space.8">
 				<Kbd>Tab</Kbd>
-				<Box
-					backgroundColor="surface.base"
-					borderColor="decorative"
-					borderRadius="control"
-					borderStyle="solid"
-					borderWidth="thin"
-					className={styles.focusSample}
-				/>
+				{/* Separate keys wrap, where one `Shift + Tab` chip would overflow at 320px with 200% text. */}
+				<Cluster alignItems="center" gap="space.4">
+					<Kbd>Shift</Kbd>
+					<Text typography="label">+</Text>
+					<Kbd>Tab</Kbd>
+				</Cluster>
 			</Cluster>
 		),
 		icon: KeyboardIcon,
@@ -75,7 +73,7 @@ const areaDetails: Record<HomeAccessibilityAreaId, { detail: ReactNode; icon: Co
 export function HomeAccessibilityOverview() {
 	return (
 		<HeadingLevels>
-			<Stack elementType="ul" listStyle="none" paddingInlineStart="0">
+			<Stack elementType="ul" listStyle="none" marginBlock="0" paddingInlineStart="0">
 				{HOME_ACCESSIBILITY_AREAS.map((area) => {
 					const { detail, icon: AreaIcon } = areaDetails[area.id];
 					return (
@@ -85,10 +83,16 @@ export function HomeAccessibilityOverview() {
 							</LockupRail>
 							<LockupBody>
 								<Stack gap="space.12">
-									<Heading fontWeight="label" typography="label">
+									<Heading fontWeight="emphasis" typography="body">
 										{area.title}
 									</Heading>
-									<Text color="secondary" elementType="p" textWrap="pretty" typography="label">
+									<Text
+										color="secondary"
+										elementType="p"
+										fontWeight="body"
+										textWrap="pretty"
+										typography="label"
+									>
 										{area.description}
 									</Text>
 									<div aria-hidden className={styles.areaDetail}>

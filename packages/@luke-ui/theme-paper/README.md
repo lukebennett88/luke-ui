@@ -1,7 +1,7 @@
 # @luke-ui/theme-paper
 
 Paper theme for [Luke UI](https://github.com/lukebennett88/luke-ui). It ships a precompiled
-stylesheet, its identity class, the `defineTheme` input it was compiled from, and the Inter font it
+stylesheet, its identity class, the `defineTheme` input it was compiled from, and the Geist fonts it
 uses.
 
 ## Install
@@ -13,7 +13,7 @@ npm install @luke-ui/theme-paper @luke-ui/react
 ## Use
 
 Import the Luke UI stylesheet, then the theme stylesheet. Import `fonts.css` to load the bundled
-Inter font, or load Inter another way.
+fonts (Geist, Geist Serif, and Geist Mono), or load them another way.
 
 ```ts
 import '@luke-ui/react/stylesheet.css';
@@ -32,22 +32,32 @@ import { themeClassName } from '@luke-ui/theme-paper';
 `@luke-ui/theme-paper/input` exports `theme`, the input the stylesheet was compiled from. Compose it
 with ordinary TypeScript and compile the result with `defineTheme` from
 `@luke-ui/react/theme/compiler`. Your compiled stylesheet replaces this package's `stylesheet.css`,
-but it still names Inter, so keep importing `fonts.css`.
+but it still names Geist, Geist Serif, and Geist Mono, so keep importing `fonts.css`.
 
 ## Exports
 
-| Export             | Contents                                      |
-| ------------------ | --------------------------------------------- |
-| `.`                | `themeClassName`                              |
-| `./input`          | `theme`, the `defineTheme` input              |
-| `./stylesheet.css` | The compiled theme stylesheet                 |
-| `./fonts.css`      | `@font-face` rules for the bundled Inter font |
+| Export             | Contents                                 |
+| ------------------ | ---------------------------------------- |
+| `.`                | `themeClassName`                         |
+| `./input`          | `theme`, the `defineTheme` input         |
+| `./stylesheet.css` | The compiled theme stylesheet            |
+| `./fonts.css`      | `@font-face` rules for the bundled fonts |
 
-## Font
+## Fonts
 
-`fonts.css` declares Inter 4.1 (version 4.001), the Latin subset of the variable `wght` axis from
-100 to 900. The file is `inter-latin-wght-normal.woff2` from
-[`@fontsource-variable/inter` 5.3.0](https://npmx.dev/package/@fontsource-variable/inter/v/5.3.0),
-which distributes the Google Fonts build of [Inter](https://github.com/rsms/inter) by The Inter
-Project Authors. It is licensed under the SIL Open Font License 1.1, included as
-`dist/fonts/OFL.txt`.
+Paper sets body text in Geist, headings in Geist Serif, and code in Geist Mono. `fonts.css` declares
+each as the Latin subset, with `font-display: swap`:
+
+| Family      | Weights                   | Source                                                                                                      |
+| ----------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Geist       | 100–900 (variable `wght`) | [`@fontsource-variable/geist` 5.3.0](https://npmx.dev/package/@fontsource-variable/geist/v/5.3.0)           |
+| Geist Serif | 400                       | [`@fontsource/geist-serif` 5.2.2](https://npmx.dev/package/@fontsource/geist-serif/v/5.2.2)                 |
+| Geist Mono  | 100–900 (variable `wght`) | [`@fontsource-variable/geist-mono` 5.3.0](https://npmx.dev/package/@fontsource-variable/geist-mono/v/5.3.0) |
+
+Geist Serif has one weight and no `wght` axis, so Paper sets its heading weight to 400 and the
+browser never synthesises a bold. Its Capsize metrics come from the shipped font file, because
+`@capsizecss/metrics` has none for it. See `src/geist-serif-metrics.ts`.
+
+[Geist](https://github.com/vercel/geist-font) is by Vercel and The Geist Project Authors. It is
+licensed under the SIL Open Font License 1.1, included as `dist/fonts/OFL-Geist.txt`,
+`dist/fonts/OFL-Geist-Serif.txt`, and `dist/fonts/OFL-Geist-Mono.txt`.
