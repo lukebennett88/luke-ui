@@ -118,6 +118,8 @@ function emitChange({ shouldAnimate = false }: EmitOptions = {}) {
 	const isNewColorMode = resolveColorMode(prefs.colorModePreference) !== currentColorMode(root);
 	// Changing the theme is a clean cut. Its tokens change together, and a fade would show both.
 	if (isNewIdentity) {
+		// A colour fade still running would blend the old theme into the new one.
+		activeFade?.skipTransition();
 		pauseTransitions(root);
 		applyLatestPrefs(root);
 		return;
@@ -173,9 +175,7 @@ function crossFade(root: HTMLElement) {
 		.catch(() => {})
 		.finally(() => {
 			if (activeFade === transition) activeFade = null;
-			requestAnimationFrame(() => {
-				if (!activeFade) delete root.dataset.themeSwitching;
-			});
+			requestAnimationFrame(() => releaseThemeSwitching(root));
 		});
 }
 
@@ -185,12 +185,23 @@ function crossFade(root: HTMLElement) {
  * theme.
  */
 function pauseTransitions(root: HTMLElement) {
+	pendingPauses += 1;
 	root.dataset.themeSwitching = '';
 	requestAnimationFrame(() => {
 		requestAnimationFrame(() => {
-			delete root.dataset.themeSwitching;
+			pendingPauses -= 1;
+			releaseThemeSwitching(root);
 		});
 	});
+}
+
+/** Pauses whose frames have not passed yet. */
+let pendingPauses = 0;
+
+/** Lets transitions run again once no fade and no pause still needs them stopped. */
+function releaseThemeSwitching(root: HTMLElement) {
+	if (activeFade || pendingPauses > 0) return;
+	delete root.dataset.themeSwitching;
 }
 
 function handleSystemColorModeChange() {

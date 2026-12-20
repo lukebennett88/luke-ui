@@ -5,7 +5,17 @@ import type { Prettify } from '../types/prettify.js';
 import { blockquoteRecipe } from './recipe.css.js';
 
 // Blockquote always renders `<blockquote>`; it does not expose root replacement.
-type _BlockquoteProps = DistributiveOmit<TextElementProps, 'color' | 'elementType'>;
+type _BlockquoteProps = DistributiveOmit<
+	TextElementProps,
+	'color' | 'elementType' | 'typography'
+> & {
+	/**
+	 * Applies a complete typography style: family, size, weight, line height, letter spacing, and
+	 * trim.
+	 * @default 'lead'
+	 */
+	typography?: TextElementProps['typography'];
+};
 
 /** Props for the `Blockquote` component. */
 export type BlockquoteProps = Prettify<_BlockquoteProps>;

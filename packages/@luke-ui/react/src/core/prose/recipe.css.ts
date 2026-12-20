@@ -263,6 +263,8 @@ for (const [weightRole, elements] of groupElementsBy((entry) => entry.weightRole
 // the trims along with the size so the gaps stay exact.
 {
 	const lead = typeStyleTrimVars('lead');
+	// Text directly in a blockquote inherits this, and its paragraphs get the rule below.
+	proseStyle(`blockquote:not(.${textElementClassName})`, typeStyleFontDeclarations('lead'));
 	proseStyle(`blockquote:not(.${textElementClassName}) > ${plain(['p'])}`, {
 		...typeStyleFontDeclarations('lead'),
 		vars: { [baselineTrim]: lead.baselineTrim, [capHeightTrim]: lead.capHeightTrim },
