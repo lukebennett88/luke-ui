@@ -1,14 +1,14 @@
 import { useState, useSyncExternalStore } from 'react';
 
 /**
- * Returns the `value` from when the current press began, held while a pointer is pressed anywhere in
- * the document until the press has produced its click, or `null` when no press is held.
+ * Returns `value`, but holds the last value while a pointer is pressed anywhere in the document and
+ * returns the new one once the press has produced its click.
  *
  * A field message that appears or disappears moves everything below it. Pressing a control below
  * the field blurs the field first, and a blur commits validation. Without the hold, the control
  * moves between pointer down and up, and the click lands on something else or on nothing.
  */
-export function useHeldWhilePressed<T>(value: T): T | null {
+export function useHeldWhilePressed<T>(value: T): T {
 	const isPressed = useSyncExternalStore(subscribe, getIsPressed, getServerIsPressed);
 	// The store re-renders this component when a press starts, before the press blurs anything, so
 	// the value captured then is the one from before the press.
@@ -17,7 +17,7 @@ export function useHeldWhilePressed<T>(value: T): T | null {
 	if (isPressed && held === null) setHeld({ value });
 	if (!isPressed && held !== null) setHeld(null);
 
-	return isPressed && held !== null ? held.value : null;
+	return isPressed && held !== null ? held.value : value;
 }
 
 const listeners = new Set<() => void>();

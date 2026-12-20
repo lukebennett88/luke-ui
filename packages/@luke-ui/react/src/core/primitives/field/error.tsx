@@ -38,10 +38,16 @@ export type FieldErrorProps = Prettify<
 export function FieldError(props: FieldErrorProps): JSX.Element {
 	const { body, rail, root } = lockupRecipe();
 	const { icon, message } = fieldRecipe({ tone: 'error' });
-	const live: Message = { children: props.children, validation: use(FieldErrorContext) };
-	const display = resolveDisplay(live, useHeldWhilePressed(live));
-	const shown = display.mode === 'held' ? display.held : live;
-	const reserved = display.mode === 'replacing' ? display.reserved : null;
+	const live = { children: props.children, validation: use(FieldErrorContext) };
+	const held = useHeldWhilePressed(live);
+	const isHeldShown = held.validation?.isInvalid === true;
+	const isHeldBack = !isHeldShown && held !== live && live.validation?.isInvalid === true;
+	// A message that changes during the press shows its new text at once, over a hidden copy of the
+	// held message that keeps its space.
+	const heldContent =
+		isHeldShown && live.validation?.isInvalid === true ? messageContent(held) : null;
+	const reserved = heldContent !== messageContent(live) ? heldContent : null;
+	const shown = isHeldShown && reserved == null ? held : live;
 
 	return (
 		<FieldErrorContext value={shown.validation}>
@@ -53,10 +59,7 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
 				// run of text. React Aria also accepts a render function here, and a message with no
 				// children falls back to the field's native validation message.
 				className={composeRenderProps(props.className, (className) => {
-					return cx(
-						message({ className: root({ className }) }),
-						display.mode === 'heldBack' && heldFieldErrorStyle,
-					);
+					return cx(message({ className: root({ className }) }), isHeldBack && heldFieldErrorStyle);
 				})}
 			>
 				{composeRenderProps(shown.children, (children, { defaultChildren }) => {
@@ -84,37 +87,11 @@ export function FieldError(props: FieldErrorProps): JSX.Element {
 	);
 }
 
-interface Message {
+/** The content React Aria would render for a message: its children, or the native message. */
+function messageContent(message: {
 	children: FieldErrorProps['children'];
 	validation: ValidationResult | null;
-}
-
-/** How the message renders while a press holds it, or `live` when nothing is held. */
-type Display =
-	/** No press, or the field was and is valid. */
-	| { mode: 'live' }
-	/** The message from when the press began, kept in place. */
-	| { mode: 'held'; held: Message }
-	/** A new message, shown over a hidden copy of the held one that keeps its space. */
-	| { mode: 'replacing'; reserved: ReactNode }
-	/** A message that arrived mid-press: rendered, so the control stays described, but takes no space. */
-	| { mode: 'heldBack' };
-
-function resolveDisplay(live: Message, held: Message | null): Display {
-	if (held === null) return { mode: 'live' };
-	const isLiveInvalid = live.validation?.isInvalid === true;
-	if (held.validation?.isInvalid !== true) {
-		return isLiveInvalid ? { mode: 'heldBack' } : { mode: 'live' };
-	}
-	if (!isLiveInvalid) return { mode: 'held', held };
-	const reserved = messageContent(held);
-	return reserved === messageContent(live)
-		? { mode: 'held', held }
-		: { mode: 'replacing', reserved };
-}
-
-/** The content React Aria would render for a message: its children, or the native message. */
-function messageContent(message: Message): ReactNode {
+}): ReactNode {
 	const { children, validation } = message;
 	if (validation == null) return null;
 	const { validationErrors } = validation;
