@@ -146,6 +146,9 @@ export const buttonRecipeInternal = recipe({
 					[hovered]: {
 						boxShadow: vars.shadow.raised,
 					},
+					'&[data-pending="true"]': {
+						cursor: 'wait',
+					},
 					'&[data-pressed="true"]:not([data-disabled="true"]):not([data-pending="true"])': {
 						boxShadow: vars.shadow.inset,
 					},

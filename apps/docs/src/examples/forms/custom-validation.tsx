@@ -24,7 +24,6 @@ export default () => {
 		<Form onSubmit={handleSubmit}>
 			<Stack gap="space.16" style={{ maxInlineSize: '20rem' }}>
 				<TextInputField
-					autoComplete="username"
 					defaultValue="admin"
 					label="Username"
 					name="username"

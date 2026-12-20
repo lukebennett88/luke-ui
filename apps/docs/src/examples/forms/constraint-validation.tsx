@@ -8,13 +8,7 @@ export default () => {
 	return (
 		<Form necessityIndicator="required-label">
 			<Stack gap="space.16" style={{ maxInlineSize: '20rem' }}>
-				<TextInputField
-					autoComplete="email"
-					isRequired
-					label="Email address"
-					name="emailAddress"
-					type="email"
-				/>
+				<TextInputField isRequired label="Email address" name="emailAddress" type="email" />
 				<Cluster>
 					<Button type="submit">Create account</Button>
 				</Cluster>

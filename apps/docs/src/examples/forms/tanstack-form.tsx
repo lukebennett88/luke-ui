@@ -52,7 +52,6 @@ export default () => {
 						{(field) => {
 							return (
 								<TextInputField
-									autoComplete="name"
 									errorMessage={field.state.meta.errors[0]?.message}
 									isRequired
 									label="Name"
@@ -68,7 +67,6 @@ export default () => {
 						{(field) => {
 							return (
 								<TextInputField
-									autoComplete="email"
 									errorMessage={field.state.meta.errors[0]?.message}
 									isRequired
 									label="Email address"

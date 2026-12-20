@@ -14,7 +14,6 @@ export default () => {
 			<Form action={formAction} necessityIndicator="required-label">
 				<Stack gap="space.16">
 					<TextInputField
-						autoComplete="email"
 						description="We will send the receipt to this address."
 						isRequired
 						label="Email address"

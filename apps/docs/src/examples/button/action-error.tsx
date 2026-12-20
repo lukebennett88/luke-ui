@@ -17,7 +17,7 @@ export default () => {
 
 async function save() {
 	await new Promise((resolve) => {
-		setTimeout(resolve, 1000);
+		setTimeout(resolve, 400);
 	});
 	throw new Error('Your changes were not saved.');
 }

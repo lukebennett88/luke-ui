@@ -7,7 +7,6 @@ import { Stack } from '@luke-ui/react/stack';
 import { TextInputField } from '@luke-ui/react/text-input-field';
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
-import { flushSync } from 'react-dom';
 
 const countries = [
 	{ id: 'australia', label: 'Australia' },
@@ -18,43 +17,29 @@ const countries = [
 
 type Errors = { country?: string; email?: string; terms?: string };
 
-const FOCUSABLE_SELECTOR =
-	'input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
-
 export default () => {
 	const [errors, setErrors] = useState<Errors>({});
 
-	function clearError(field: keyof Errors) {
-		setErrors((current) => ({ ...current, [field]: undefined }));
-	}
-
 	function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
-		const form = event.currentTarget;
-		const data = new FormData(form);
+		const data = new FormData(event.currentTarget);
 		const emailValue = data.get('emailAddress');
 		const email = typeof emailValue === 'string' ? emailValue : '';
 
-		// Render the errors before moving focus, so the first invalid control is marked.
-		flushSync(() => {
-			setErrors({
-				country: data.get('country') ? undefined : 'Choose your work location.',
-				email: email.includes('@') ? undefined : 'Enter a valid email address.',
-				terms: data.get('terms') ? undefined : 'Accept the terms before you continue.',
-			});
+		setErrors({
+			country: data.get('country') ? undefined : 'Choose your work location.',
+			email: email.includes('@') ? undefined : 'Enter a valid email address.',
+			terms: data.get('terms') ? undefined : 'Accept the terms before you continue.',
 		});
-		focusFirstInvalidField(form);
 	}
 
 	return (
 		<Form onSubmit={handleSubmit} validationBehavior="aria">
 			<Stack gap="space.16" style={{ maxInlineSize: '20rem' }}>
 				<TextInputField
-					autoComplete="email"
 					errorMessage={errors.email}
 					label="Email address"
 					name="emailAddress"
-					onChange={() => clearError('email')}
 					placeholder="you@example.com"
 				/>
 				<ComboboxField
@@ -62,7 +47,6 @@ export default () => {
 					errorMessage={errors.country}
 					label="Work location"
 					name="country"
-					onChange={() => clearError('country')}
 					placeholder="Choose a country"
 				>
 					{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
@@ -71,7 +55,6 @@ export default () => {
 					errorMessage={errors.terms}
 					label="I accept the terms of service"
 					name="terms"
-					onChange={() => clearError('terms')}
 				/>
 				<Cluster>
 					<Button type="submit">Create account</Button>
@@ -80,12 +63,3 @@ export default () => {
 		</Form>
 	);
 };
-
-function focusFirstInvalidField(form: HTMLFormElement) {
-	const invalid = form.querySelector('[aria-invalid="true"]');
-	if (!invalid) return;
-	const control = invalid.matches(FOCUSABLE_SELECTOR)
-		? invalid
-		: invalid.querySelector(FOCUSABLE_SELECTOR);
-	if (control instanceof HTMLElement) control.focus();
-}
