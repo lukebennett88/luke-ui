@@ -37,7 +37,8 @@ import {
 } from '../test-utils/visual.js';
 
 /** Intended Action spinner delay (~300ms). Kept in the test so production timing drifts fail. */
-const ACTION_SPINNER_DELAY_MS = 300;
+const SPINNER_DELAY_MS = 300;
+const SPINNER_MIN_DURATION_MS = 500;
 
 function ButtonScene() {
 	return (
@@ -199,6 +200,14 @@ test('a text Button in a flex parent is not collapsed to a single character per 
 	expect(button.getBoundingClientRect().width).toBeGreaterThan(20);
 });
 
+test('a held touch does not select the label', () => {
+	render(<Button>Save changes</Button>);
+
+	const style = getComputedStyle(page.getByRole('button', { name: 'Save changes' }).element());
+
+	expect(style.userSelect).toBe('none');
+});
+
 test('runs onPress before pressAction and tracks Action pending', async () => {
 	const order: Array<string> = [];
 	let release: (() => void) | undefined;
@@ -332,10 +341,146 @@ test('shows no spinner for a fast Action', async () => {
 	release();
 	await expect.poll(() => fast.element().getAttribute('data-pending')).toBeNull();
 	act(() => {
-		vi.advanceTimersByTime(ACTION_SPINNER_DELAY_MS + 1);
+		vi.advanceTimersByTime(SPINNER_DELAY_MS + 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
 	expect(fast.element().querySelector('[role="status"]')).toBeNull();
+});
+
+test('a pending Button keeps the cursor of an idle one', () => {
+	render(
+		<>
+			<Button>Idle</Button>
+			<Button isPending>Pending</Button>
+		</>,
+	);
+
+	const idle = getComputedStyle(page.getByRole('button', { name: 'Idle' }).element()).cursor;
+	const pending = getComputedStyle(page.getByRole('button', { name: 'Pending' }).element()).cursor;
+
+	expect(pending).toBe(idle);
+});
+
+test('delays the spinner when isPending turns on after mount, and shows it at once on mount', async () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const spinner = watchSpinner(button.element());
+
+	rerender(<Button isPending>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBe('true');
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
+	});
+	expect(spinner.appearedAt()).toBeUndefined();
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(spinner.appearedAt).toBeDefined();
+
+	rerender(
+		<Button key="remounted" isPending>
+			Submit
+		</Button>,
+	);
+	expect(button.element().querySelector('[role="status"]')).not.toBeNull();
+});
+
+test('keeps a spinner for its minimum time after the work ends, while the button stops being pending', async () => {
+	// Spin Doctor measures the time shown with `performance.now()`, so fake it with the timers.
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+
+	rerender(<Button isPending>Submit</Button>);
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS);
+	});
+	await expect.poll(hasSpinner).toBe(true);
+
+	// The work ends 50ms after the spinner appears.
+	act(() => {
+		vi.advanceTimersByTime(50);
+	});
+	rerender(<Button>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBeNull();
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - 50 - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(hasSpinner).toBe(false);
+});
+
+test('keeps a spinner shown at mount for its minimum time when the work ends first', async () => {
+	// Spin Doctor measures the time shown with `performance.now()`, so fake it with the timers.
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { rerender } = render(<Button isPending>Submit</Button>);
+	// The render locator matches the text at mount, spinner label included, so query the page.
+	const button = page.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+	expect(hasSpinner()).toBe(true);
+
+	rerender(<Button>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBeNull();
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(hasSpinner).toBe(false);
+});
+
+test('counts the minimum of a spinner shown at mount from the mount, even when the work outlasts the delay', () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { rerender } = render(<Button isPending>Submit</Button>);
+	// The render locator matches the text at mount, spinner label included, so query the page.
+	const button = page.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS + 50);
+	});
+	rerender(<Button>Submit</Button>);
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - SPINNER_DELAY_MS - 50 - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	expect(hasSpinner()).toBe(false);
 });
 
 test('shows a delayed spinner for a slow Action', async () => {
@@ -375,7 +520,7 @@ test('shows a delayed spinner for a slow Action', async () => {
 	expect(spinner.appearedAt()).toBeUndefined();
 
 	act(() => {
-		vi.advanceTimersByTime(ACTION_SPINNER_DELAY_MS - 1);
+		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
 	expect(slow.element().querySelector('[role="status"]')).toBeNull();
