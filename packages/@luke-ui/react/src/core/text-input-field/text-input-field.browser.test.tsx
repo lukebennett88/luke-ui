@@ -224,6 +224,35 @@ test('an error that arrives mid-press does not move the control below, even afte
 	await expect.poll(() => button.getBoundingClientRect().top).toBeGreaterThan(top);
 });
 
+test('an error that changes mid-press shows its new message at once and keeps its old space until the press ends', async () => {
+	const newMessage =
+		'Use only letters, numbers, and underscores, between three and twenty characters long.';
+	function Scene({ errorMessage }: { errorMessage: string }) {
+		return (
+			<Stack width="12rem">
+				<TextInputField errorMessage={errorMessage} label="Username" name="username" />
+				<Button>Create account</Button>
+			</Stack>
+		);
+	}
+	const { rerender } = render(<Scene errorMessage="That username is taken." />);
+	const input = page.getByRole('textbox', { name: 'Username' });
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+	const top = button.getBoundingClientRect().top;
+
+	await pressPointer(button);
+	try {
+		rerender(<Scene errorMessage={newMessage} />);
+		await expect.element(input).toHaveAccessibleDescription(newMessage);
+		expect(button.getBoundingClientRect().top).toBe(top);
+	} finally {
+		await releasePointer();
+	}
+	await parkPointer();
+	// Once the press ends, the longer message takes its own space.
+	await expect.poll(() => button.getBoundingClientRect().top).toBeGreaterThan(top);
+});
+
 test('a required TextInputField marks its label with its necessityIndicator', () => {
 	render(
 		<>

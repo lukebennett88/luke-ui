@@ -200,3 +200,23 @@ export const heldFieldErrorStyle = style({
 	position: 'absolute',
 	visibility: 'hidden',
 });
+
+/**
+ * The body of an error whose message changed while a pointer is pressed. A hidden copy of the
+ * message shown when the press began keeps its space, and the new message is drawn over it.
+ */
+export const replacedFieldErrorBodyStyle = style({
+	position: 'relative',
+});
+
+/** The hidden copy that keeps the space of the message shown when the press began. */
+export const reservedFieldErrorStyle = style({
+	visibility: 'hidden',
+});
+
+/** The new message, drawn over the reserved space without adding to it. */
+export const replacingFieldErrorStyle = style({
+	insetBlockStart: 0,
+	insetInline: 0,
+	position: 'absolute',
+});
