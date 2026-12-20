@@ -12,6 +12,8 @@ npm install @luke-ui/theme-paper @luke-ui/react
 
 ## Use
 
+<!-- font families declared in src/fonts.css; import paths from package.json#exports -->
+
 Import the Luke UI stylesheet, then the theme stylesheet. Import `fonts.css` to load the bundled
 fonts (Geist, Geist Serif, and Geist Mono), or load them another way.
 
@@ -36,6 +38,8 @@ but it still names Geist, Geist Serif, and Geist Mono, so keep importing `fonts.
 
 ## Exports
 
+<!-- package.json#exports, excluding ./package.json -->
+
 | Export             | Contents                                 |
 | ------------------ | ---------------------------------------- |
 | `.`                | `themeClassName`                         |
@@ -44,6 +48,8 @@ but it still names Geist, Geist Serif, and Geist Mono, so keep importing `fonts.
 | `./fonts.css`      | `@font-face` rules for the bundled fonts |
 
 ## Fonts
+
+<!-- font roles from src/input.ts typography.fonts; families, weights, and versions from src/fonts.css, vite.config.ts fonts, and pnpm-workspace.yaml catalog; licence files from vite.config.ts fonts.licenses -->
 
 Paper sets body text in Geist, headings in Geist Serif, and code in Geist Mono. `fonts.css` declares
 each as the Latin subset, with `font-display: swap`:
