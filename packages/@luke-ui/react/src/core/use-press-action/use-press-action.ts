@@ -9,6 +9,13 @@ import { useSpinDoctor } from 'spin-doctor';
  */
 const SPINNER_DELAY = 300;
 
+/**
+ * Shortest time a spinner stays once it appears, so an operation that ends just after the delay
+ * does not flash one. The button stops being pending when the operation ends, and only the spinner
+ * stays.
+ */
+const SPINNER_MIN_DURATION = 500;
+
 type OnPress = NonNullable<RacButtonProps['onPress']>;
 
 export type PressAction = () => void | Promise<void>;
@@ -27,20 +34,18 @@ export interface UsePressActionResult {
 	isPendingState: boolean;
 	/** Composed press handler that runs `onPress` then starts `pressAction`. */
 	onPress: OnPress;
-	/** Whether the pending spinner should be visible. It appears after a short delay. */
-	showSpinner: boolean;
 	/**
-	 * Spread onto the button. Marks a pending button whose spinner has not appeared yet, so the wait
-	 * cursor appears with the spinner rather than before it.
+	 * Whether the pending spinner should be visible. It appears after a short delay and, once shown,
+	 * stays for a minimum time, which can outlast `isPendingState`.
 	 */
-	spinnerDelayProps: { 'data-pending-delayed'?: 'true' };
+	showSpinner: boolean;
 }
 
 /**
  * Shared Action/pending plumbing for `Button` and `IconButton`.
  *
- * Runs `pressAction` as a React Action via `useTransition`, fires once while pending, and delays
- * the spinner so a fast operation never flashes one.
+ * Runs `pressAction` as a React Action via `useTransition`, fires once while pending, and times the
+ * spinner so it never flashes: it appears after a delay and then stays for a minimum time.
  */
 export function usePressAction(options: UsePressActionOptions): UsePressActionResult {
 	const { isPending = false, onPress, pressAction } = options;
@@ -54,7 +59,7 @@ export function usePressAction(options: UsePressActionOptions): UsePressActionRe
 
 	const showDelayedSpinner = useSpinDoctor(isPendingState, {
 		delay: SPINNER_DELAY,
-		minDuration: 0,
+		minDuration: SPINNER_MIN_DURATION,
 		showDuringHydration: false,
 	});
 	const showSpinner = isPendingSinceMount || showDelayedSpinner;
@@ -78,6 +83,5 @@ export function usePressAction(options: UsePressActionOptions): UsePressActionRe
 		isPendingState,
 		onPress: handlePress,
 		showSpinner,
-		spinnerDelayProps: isPendingState && !showSpinner ? { 'data-pending-delayed': 'true' } : {},
 	};
 }

@@ -84,8 +84,10 @@ Use `pressAction` for Button-owned operations that are not form submissions. Com
 with `type="submit"` is usually the wrong pattern, because both paths may run.
 
 `pressAction` creates pending state automatically. The button is pending, and ignores presses, as
-soon as either pending state starts. Its spinner waits briefly, so a fast operation never flashes
-one. A button that renders with `isPending` already set shows its spinner at once.
+soon as either pending state starts. Its spinner waits 300ms, so a fast operation never shows one.
+Once the spinner appears, it stays for at least 500ms, so it never flashes. The button stops being
+pending when the operation ends, even while the spinner finishes that time. A button that renders
+with `isPending` already set shows its spinner at once.
 
 <ExampleBlock src="button/pending" layout="centered" title="Button: Pending" />
 

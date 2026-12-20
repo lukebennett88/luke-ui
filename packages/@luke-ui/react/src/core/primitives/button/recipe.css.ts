@@ -146,9 +146,7 @@ export const buttonRecipeInternal = recipe({
 					[hovered]: {
 						boxShadow: vars.shadow.raised,
 					},
-					// `Button` and `IconButton` delay their spinner. The wait cursor waits with it, so a
-					// fast operation shows neither.
-					'&[data-pending="true"]:not([data-pending-delayed="true"])': {
+					'&[data-pending="true"]': {
 						cursor: 'wait',
 					},
 					'&[data-pressed="true"]:not([data-disabled="true"]):not([data-pending="true"])': {

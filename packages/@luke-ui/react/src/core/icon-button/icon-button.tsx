@@ -23,7 +23,7 @@ interface IconButtonBaseProps extends IconButtonPresentationProps {
 	icon: IconName | ReactElement;
 	/**
 	 * Externally owned pending state. When true, the button is non-interactive at once and shows a spinner after a
-	 * short delay. Prefer `pressAction` for IconButton-owned operations.
+	 * short delay, which then stays for a minimum time. Prefer `pressAction` for IconButton-owned operations.
 	 * @default false
 	 */
 	isPending?: boolean;
@@ -74,13 +74,11 @@ export function IconButton(props: IconButtonProps): JSX.Element {
 		isPendingState,
 		onPress: handlePress,
 		showSpinner,
-		spinnerDelayProps,
 	} = usePressAction({ isPending, onPress, pressAction });
 
 	return (
 		<Button
 			{...buttonProps}
-			{...spinnerDelayProps}
 			appearance="button"
 			className={composeRenderProps(props.className, (value) => {
 				return cx(iconButtonReset, iconButtonRecipe({ className: value, size }));

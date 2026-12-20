@@ -42,7 +42,7 @@ type _ButtonProps = _ButtonOmit &
 	DocumentedPressProps & {
 		/**
 		 * Externally owned pending state. When true, the button is non-interactive at once and shows a spinner after a
-		 * short delay. Prefer `pressAction` for Button-owned operations.
+		 * short delay, which then stays for a minimum time. Prefer `pressAction` for Button-owned operations.
 		 * @default false
 		 */
 		isPending?: boolean;
@@ -96,14 +96,13 @@ export function ButtonView(props: ButtonViewProps): JSX.Element {
 		...restProps
 	} = props;
 	const presentationProps = getPrimitivePresentationProps(props);
-	const { isPendingState, onPress: handlePress, showSpinner, spinnerDelayProps } = pressState;
+	const { isPendingState, onPress: handlePress, showSpinner } = pressState;
 
 	if (appearance === 'text') {
 		return (
 			<PrimitiveButton
 				{...restProps}
 				{...presentationProps}
-				{...spinnerDelayProps}
 				isPending={isPendingState}
 				onPress={handlePress}
 			>
@@ -128,7 +127,6 @@ export function ButtonView(props: ButtonViewProps): JSX.Element {
 		<PrimitiveButton
 			{...restProps}
 			{...presentationProps}
-			{...spinnerDelayProps}
 			isPending={isPendingState}
 			onPress={handlePress}
 		>

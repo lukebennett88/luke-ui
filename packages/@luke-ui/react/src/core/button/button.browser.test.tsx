@@ -38,6 +38,7 @@ import {
 
 /** Intended Action spinner delay (~300ms). Kept in the test so production timing drifts fail. */
 const SPINNER_DELAY_MS = 300;
+const SPINNER_MIN_DURATION_MS = 500;
 
 function ButtonScene() {
 	return (
@@ -346,7 +347,7 @@ test('shows no spinner for a fast Action', async () => {
 	expect(fast.element().querySelector('[role="status"]')).toBeNull();
 });
 
-test('delays the spinner and the wait cursor together when isPending turns on after mount', async () => {
+test('delays the spinner when isPending turns on after mount, and shows it at once on mount', async () => {
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 	onTestFinished(() => {
 		vi.useRealTimers();
@@ -362,13 +363,11 @@ test('delays the spinner and the wait cursor together when isPending turns on af
 		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
-	expect(getComputedStyle(button.element()).cursor).not.toBe('wait');
 
 	act(() => {
 		vi.advanceTimersByTime(1);
 	});
 	await expect.poll(spinner.appearedAt).toBeDefined();
-	expect(getComputedStyle(button.element()).cursor).toBe('wait');
 
 	rerender(
 		<Button key="remounted" isPending>
@@ -376,7 +375,42 @@ test('delays the spinner and the wait cursor together when isPending turns on af
 		</Button>,
 	);
 	expect(button.element().querySelector('[role="status"]')).not.toBeNull();
-	expect(getComputedStyle(button.element()).cursor).toBe('wait');
+});
+
+test('keeps a spinner for its minimum time after the work ends, while the button stops being pending', async () => {
+	// Spin Doctor measures the time shown with `performance.now()`, so fake it with the timers.
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+
+	rerender(<Button isPending>Submit</Button>);
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS);
+	});
+	await expect.poll(hasSpinner).toBe(true);
+
+	// The work ends 50ms after the spinner appears.
+	act(() => {
+		vi.advanceTimersByTime(50);
+	});
+	rerender(<Button>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBeNull();
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - 50 - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(hasSpinner).toBe(false);
 });
 
 test('shows a delayed spinner for a slow Action', async () => {
