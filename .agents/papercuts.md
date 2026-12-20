@@ -100,8 +100,14 @@ not help. Silence in this log is not evidence.
 - Seen: 2026-11-30 (PR #1124). The local runner command in the pinned Playwright image failed with
   `corepack: command not found` while reproducing `combobox-field/open`. 2026-11-30 (PR #1087).
   `pnpm test:visual` failed the same way before capturing the Dialog and AlertDialog cases.
-- Where: `.github/scripts/visual-local.ts` and `.github/visual-playwright/Dockerfile`.
-  `docs/VISUAL_TESTING.md` documents the Docker runner under Run locally.
+  2026-12-09 (PR #1149). `pnpm run test:visual` stopped after downloading the baseline with
+  `bash: line 7: corepack: command not found`. The pinned
+  `mcr.microsoft.com/playwright:v1.65.2-jammy` image runs Node v26.14.0 and ships `npm` and `yarn`
+  but no `corepack`. Replacing the call with `npm install --global pnpm@12.26.0` in a local,
+  uncommitted edit let the comparison run.
+- Where: `.github/scripts/visual-local.ts`, the generated container script's `corepack enable` line,
+  and `.github/visual-playwright/Dockerfile`. `docs/VISUAL_TESTING.md`, Run locally, says
+  `pnpm test:visual` is the authoritative comparison.
 - Problem: The runner assumes the pinned image supplies Corepack, so a fresh container exits before
   installing dependencies or capturing screenshots.
 
@@ -126,8 +132,14 @@ not help. Silence in this log is not evidence.
   `confirmAction`. The Dialog primitives page said a description with its own `id` is not linked,
   but a browser probe showed it is linked once focus has moved into the dialog. Seen again:
   2026-12-10 (#1146). Newly authored guidance in `docs/DOCUMENTATION.md` said an `ExampleBlock`
-  `title` is not drawn, but the block renders it in its header.
+  `title` is not drawn, but the block renders it in its header. 2026-12-21 (PR #1149). Review of
+  `0821746e` found the Kbd guide and JSDoc still naming the body font after Kbd moved to the code
+  font, and Blockquote inheriting `Text`'s `@default 'body'` for `typography` after its default
+  became `lead`.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
+  `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
+  `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
+  `apps/docs/content/docs/components/typography/kbd.mdx`,
   `apps/docs/content/docs/components/overlays/alert-dialog.mdx`,
   `apps/docs/content/docs/components/primitives/dialog.mdx`, and `docs/DOCUMENTATION.md`, Writing
   style. `docs/DOCUMENTATION.md`, Review, asks whether the docs match the code, and Comments and
@@ -136,15 +148,3 @@ not help. Silence in this log is not evidence.
 - Problem: Agent-authored documentation and JSDoc stated defaults and behaviour that the code
   contradicts despite the required guidance. Correcting the pages does not establish that the
   workflow checks docs against the code.
-
-## Local `pnpm test:visual` fails in the pinned image because it has no corepack
-
-- Seen: 2026-12-09 (visual typography PR). `pnpm run test:visual` on `origin/main` tooling stopped
-  after downloading the baseline with `bash: line 7: corepack: command not found`. The pinned
-  `mcr.microsoft.com/playwright:v1.65.2-jammy` image runs Node v26.14.0 and ships `npm` and `yarn`
-  but no `corepack`. Replacing the call with `npm install --global pnpm@12.26.0` in a local,
-  uncommitted edit let the comparison run.
-- Where: `.github/scripts/visual-local.ts`, the generated container script's `corepack enable` line.
-  `docs/VISUAL_TESTING.md`, Run locally, says `pnpm test:visual` is the authoritative comparison.
-- Problem: The documented local comparison cannot run in a checkout with the pinned image, so the
-  authoritative visual check is unavailable until the script installs pnpm another way.
