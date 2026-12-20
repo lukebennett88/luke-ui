@@ -434,8 +434,9 @@ test('keeps a spinner shown at mount for its minimum time when the work ends fir
 		vi.useRealTimers();
 	});
 
-	const { locator, rerender } = render(<Button isPending>Submit</Button>);
-	const button = locator.getByRole('button', { name: 'Submit' });
+	const { rerender } = render(<Button isPending>Submit</Button>);
+	// The render locator matches the text at mount, spinner label included, so query the page.
+	const button = page.getByRole('button', { name: 'Submit' });
 	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
 	expect(hasSpinner()).toBe(true);
 
@@ -460,8 +461,9 @@ test('counts the minimum of a spinner shown at mount from the mount, even when t
 		vi.useRealTimers();
 	});
 
-	const { locator, rerender } = render(<Button isPending>Submit</Button>);
-	const button = locator.getByRole('button', { name: 'Submit' });
+	const { rerender } = render(<Button isPending>Submit</Button>);
+	// The render locator matches the text at mount, spinner label included, so query the page.
+	const button = page.getByRole('button', { name: 'Submit' });
 	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
 
 	act(() => {
