@@ -10,12 +10,6 @@ Pair an invalid field with a message that explains how to fix the value.
 Pass a non-empty `errorMessage` to mark a field invalid and show a controlled error. Leave
 `errorMessage` out to let a constraint or `validate` rule supply the message.
 
-While someone presses a control, each field message keeps the space it had when the press began.
-Pressing the submit button blurs the field, and the blur can change its message. Keeping the space
-keeps the button under the pointer, so the press still submits. A message that appears during the
-press describes its field at once but stays out of view, a message that changes shows its new text
-at once, and a message that clears stays until the press ends.
-
 ## Let the browser validate
 
 Set `isRequired` on a field or radio group to require a value before the form submits. Pass
@@ -50,6 +44,19 @@ appear after blur or submit, not between keystrokes.
 Return one actionable message, even when several conditions could fail. Check the most important
 condition first so the next message appears once that one is fixed. The field joins multiple
 messages with spaces rather than rendering a list.
+
+## Messages that change on blur
+
+Pressing a submit button below a field blurs the field, and the blur can add, change, or clear its
+message. If the message changed size, the button would move out from under the pointer and the press
+would miss it. So while a pointer is held down anywhere on the page, each field message keeps the
+space it had when the press began, and takes its own size once the click has fired.
+
+During the press:
+
+- A message that appears describes its field at once but stays out of view.
+- A message that changes shows its new text at once, in the space of the old one.
+- A message that clears stays until the press ends.
 
 ## Realtime validation
 

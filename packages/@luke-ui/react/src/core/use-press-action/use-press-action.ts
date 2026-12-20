@@ -2,18 +2,14 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import type { ButtonProps as RacButtonProps } from 'react-aria-components/Button';
 import { useSpinDoctor } from 'spin-doctor';
 
-/**
- * Delay before a spinner appears, so a fast operation never flashes one. A button that mounts with
- * explicit `isPending` shows its spinner at once, because its pending state did not start with a
- * press. That spinner has appeared at the mount, so its minimum counts from there.
- */
+/** Delay before a spinner appears, so a fast operation never shows one. */
 const SPINNER_DELAY = 300;
 
 /**
- * Shortest time a spinner stays once it appears, including one shown at mount, so an operation
- * that ends just after the spinner appears does not flash it. The spinner hides at the later of the
- * end of the operation and its appearance plus this time. The button stops being pending when the
- * operation ends, and only the spinner stays.
+ * Shortest time a spinner stays once it appears, so an operation that ends just after the delay
+ * does not flash it. The spinner hides at the later of the end of the operation and its appearance
+ * plus this time. The button stops being pending when the operation ends, and only the spinner
+ * stays.
  */
 const SPINNER_MIN_DURATION = 500;
 
@@ -35,11 +31,7 @@ export interface UsePressActionResult {
 	isPendingState: boolean;
 	/** Composed press handler that runs `onPress` then starts `pressAction`. */
 	onPress: OnPress;
-	/**
-	 * Whether the pending spinner should be visible. It appears after a short delay, or at once when
-	 * the button mounts pending, and once shown stays for a minimum time, which can outlast
-	 * `isPendingState`.
-	 */
+	/** Whether the pending spinner should be visible. It can stay after `isPendingState` ends. */
 	showSpinner: boolean;
 }
 
@@ -47,7 +39,7 @@ export interface UsePressActionResult {
  * Shared Action/pending plumbing for `Button` and `IconButton`.
  *
  * Runs `pressAction` as a React Action via `useTransition`, fires once while pending, and times the
- * spinner so it never flashes: it appears after a delay and then stays for a minimum time.
+ * spinner so it never flashes.
  */
 export function usePressAction(options: UsePressActionOptions): UsePressActionResult {
 	const { isPending = false, onPress, pressAction } = options;
@@ -56,9 +48,10 @@ export function usePressAction(options: UsePressActionOptions): UsePressActionRe
 	const isStartingActionRef = useRef(false);
 
 	const isPendingState = isPending || isActionPending;
-	// A button that mounts pending shows its spinner at once and keeps it until both pending has
-	// ended and the minimum has passed since the mount. Meanwhile the delayed spinner stays off, so
-	// the delay passing does not restart the minimum.
+	// A button that mounts pending shows its spinner at once, because its pending state did not start
+	// with a press. The spinner stays until pending has ended and the minimum has passed since the
+	// mount. Meanwhile the delayed spinner stays off, so the delay passing does not restart the
+	// minimum.
 	const [isMountSpinnerShown, setIsMountSpinnerShown] = useState(isPending);
 	const [isMountMinimumOver, setIsMountMinimumOver] = useState(!isPending);
 	useEffect(() => {

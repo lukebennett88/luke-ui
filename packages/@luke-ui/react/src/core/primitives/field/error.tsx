@@ -30,13 +30,10 @@ export type FieldErrorProps = Prettify<
  * Supports inline messages and structured content such as lists. The icon is centred on the first
  * line, and wrapped lines align with the message rather than the icon.
  *
- * The message never moves the layout while a pointer is pressed. Pressing a control below the
- * field blurs the field, and the blur can change its validity, so a message that appeared or
- * disappeared then would move the control out from under the pointer and lose the click. So the
- * message keeps the space it had when the press began until the press ends. A message that arrives
- * during the press renders straight away, so the control is described by it, but takes no space. A
- * message that changes shows its new text straight away, and the control is described by it, in
- * the space of the old one. A message that clears stays until the press ends.
+ * While a pointer is held down, the message keeps the space it had when the press began. Pressing
+ * a control below the field blurs the field and can change its message, and a change in size would
+ * move the control out from under the pointer. The Validation guide describes what someone sees
+ * when a message appears, changes, or clears during a press.
  */
 export function FieldError(props: FieldErrorProps): JSX.Element {
 	const { body, rail, root } = lockupRecipe();

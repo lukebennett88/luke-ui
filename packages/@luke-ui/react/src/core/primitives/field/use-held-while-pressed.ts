@@ -5,10 +5,8 @@ import { useState, useSyncExternalStore } from 'react';
  * returns the new one once the press has produced its click.
  *
  * A field message that appears or disappears moves everything below it. Pressing a control below
- * the field blurs the field first, and a blur commits validation, so without the hold the control
- * moves between pointer down and up and the click lands on something else, or on nothing. Holding
- * the message for the length of the press keeps the control under the pointer, and the message
- * updates as soon as the click has been dispatched.
+ * the field blurs the field first, and a blur commits validation. Without the hold, the control
+ * moves between pointer down and up, and the click lands on something else or on nothing.
  */
 export function useHeldWhilePressed<T>(value: T): T {
 	const isPressed = useSyncExternalStore(subscribe, getIsPressed, getServerIsPressed);

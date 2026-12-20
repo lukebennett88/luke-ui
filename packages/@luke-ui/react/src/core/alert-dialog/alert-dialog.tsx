@@ -53,9 +53,8 @@ interface _AlertDialogProps {
 	id?: string;
 	/**
 	 * Externally owned pending state, such as from a mutation library. Start the mutation in
-	 * `confirmAction` and pass its pending state here. The confirm button turns pending
-	 * immediately and shows a spinner after a short delay, or at once if it mounts pending. The
-	 * spinner then stays for a minimum time.
+	 * `confirmAction` and pass its pending state here. The confirm button turns pending at once, and
+	 * its spinner follows the same timing as `Button`'s `isPending`.
 	 * @default false
 	 */
 	isPending?: boolean;
