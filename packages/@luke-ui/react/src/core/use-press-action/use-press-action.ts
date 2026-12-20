@@ -15,6 +15,12 @@ const SPINNER_MIN_DURATION = 500;
 
 type OnPress = NonNullable<RacButtonProps['onPress']>;
 
+/**
+ * The spinner of a button that mounts pending: held for the minimum, then shown until pending ends,
+ * then handed to the delayed spinner for good.
+ */
+type MountSpinner = 'minimum' | 'untilIdle' | 'off';
+
 export type PressAction = () => void | Promise<void>;
 
 export interface UsePressActionOptions {
@@ -49,17 +55,16 @@ export function usePressAction(options: UsePressActionOptions): UsePressActionRe
 
 	const isPendingState = isPending || isActionPending;
 	// A button that mounts pending shows its spinner at once, because its pending state did not start
-	// with a press. The spinner stays until pending has ended and the minimum has passed since the
-	// mount. Meanwhile the delayed spinner stays off, so the delay passing does not restart the
-	// minimum.
-	const [isMountSpinnerShown, setIsMountSpinnerShown] = useState(isPending);
-	const [isMountMinimumOver, setIsMountMinimumOver] = useState(!isPending);
+	// with a press. The spinner holds for the minimum, then stays until pending ends. Meanwhile the
+	// delayed spinner stays off, so the delay passing does not restart the minimum.
+	const [mountSpinner, setMountSpinner] = useState<MountSpinner>(isPending ? 'minimum' : 'off');
 	useEffect(() => {
-		if (isMountMinimumOver) return;
-		const timer = setTimeout(() => setIsMountMinimumOver(true), SPINNER_MIN_DURATION);
+		if (mountSpinner !== 'minimum') return;
+		const timer = setTimeout(() => setMountSpinner('untilIdle'), SPINNER_MIN_DURATION);
 		return () => clearTimeout(timer);
-	}, [isMountMinimumOver]);
-	if (isMountSpinnerShown && isMountMinimumOver && !isPendingState) setIsMountSpinnerShown(false);
+	}, [mountSpinner]);
+	if (mountSpinner === 'untilIdle' && !isPendingState) setMountSpinner('off');
+	const isMountSpinnerShown = mountSpinner !== 'off';
 
 	const showDelayedSpinner = useSpinDoctor(isPendingState && !isMountSpinnerShown, {
 		delay: SPINNER_DELAY,
