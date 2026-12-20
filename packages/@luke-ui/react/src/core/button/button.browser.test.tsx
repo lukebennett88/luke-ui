@@ -347,6 +347,20 @@ test('shows no spinner for a fast Action', async () => {
 	expect(fast.element().querySelector('[role="status"]')).toBeNull();
 });
 
+test('a pending Button keeps the cursor of an idle one', () => {
+	render(
+		<>
+			<Button>Idle</Button>
+			<Button isPending>Pending</Button>
+		</>,
+	);
+
+	const idle = getComputedStyle(page.getByRole('button', { name: 'Idle' }).element()).cursor;
+	const pending = getComputedStyle(page.getByRole('button', { name: 'Pending' }).element()).cursor;
+
+	expect(pending).toBe(idle);
+});
+
 test('delays the spinner when isPending turns on after mount, and shows it at once on mount', async () => {
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 	onTestFinished(() => {
