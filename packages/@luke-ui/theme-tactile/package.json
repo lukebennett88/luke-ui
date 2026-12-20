@@ -45,6 +45,9 @@
 	},
 	"devDependencies": {
 		"@capsizecss/metrics": "catalog:",
+		"@fontsource-variable/bricolage-grotesque": "catalog:",
+		"@fontsource-variable/public-sans": "catalog:",
+		"@fontsource/dm-mono": "catalog:",
 		"@luke-ui/react": "workspace:*",
 		"@luke-ui/theme-build": "workspace:*",
 		"@types/node": "catalog:",

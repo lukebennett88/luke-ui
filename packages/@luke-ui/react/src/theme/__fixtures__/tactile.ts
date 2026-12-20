@@ -1,4 +1,5 @@
-import interMetrics from '@capsizecss/metrics/inter';
+import bricolageGrotesqueMetrics from '@capsizecss/metrics/bricolageGrotesque';
+import publicSansMetrics from '@capsizecss/metrics/publicSans';
 import type { ThemeInput } from '../define-theme.js';
 
 /**
@@ -70,6 +71,13 @@ export const tactileTheme: ThemeInput = {
 	},
 	name: 'tactile',
 	typography: {
-		fonts: { body: { family: "'Inter', system-ui, sans-serif", metrics: interMetrics } },
+		fonts: {
+			body: { family: "'Public Sans', system-ui, sans-serif", metrics: publicSansMetrics },
+			code: "'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+			display: {
+				family: "'Bricolage Grotesque', system-ui, sans-serif",
+				metrics: bricolageGrotesqueMetrics,
+			},
+		},
 	},
 };

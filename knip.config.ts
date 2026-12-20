@@ -62,10 +62,22 @@ export default {
 		},
 		'packages/@luke-ui/theme-paper': {
 			entry: ['src/index.ts', 'src/input.ts'],
+			// The build copies their font files by module specifier from `vite.config.ts`.
+			ignoreDependencies: [
+				'@fontsource-variable/geist',
+				'@fontsource-variable/geist-mono',
+				'@fontsource/geist-serif',
+			],
 			project: ['src/**/*.ts'],
 		},
 		'packages/@luke-ui/theme-tactile': {
 			entry: ['src/index.ts', 'src/input.ts'],
+			// The build copies their font files by module specifier from `vite.config.ts`.
+			ignoreDependencies: [
+				'@fontsource-variable/bricolage-grotesque',
+				'@fontsource-variable/public-sans',
+				'@fontsource/dm-mono',
+			],
 			project: ['src/**/*.ts'],
 		},
 		'packages/scaffolding': {

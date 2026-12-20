@@ -1,4 +1,3 @@
-import { Blockquote } from '@luke-ui/react/blockquote';
 import { Em } from '@luke-ui/react/em';
 import { Strong } from '@luke-ui/react/strong';
 import { createFileRoute, notFound } from '@tanstack/react-router';
@@ -14,6 +13,7 @@ import {
 	Card,
 	Cards,
 	createMdxHeading,
+	MdxBlockquote,
 	MdxCode,
 	MdxFence,
 	MdxImage,
@@ -43,7 +43,7 @@ const GITHUB_TREE_URL = `${GITHUB_REPO_URL}/tree/main`;
 // `remarkAutoTypeTable` converts `<auto-type-table>` to a static `<TypeTable>` during MDX compilation.
 const mdxComponents = {
 	a: MdxLink,
-	blockquote: Blockquote,
+	blockquote: MdxBlockquote,
 	Card,
 	Cards,
 	code: MdxCode,

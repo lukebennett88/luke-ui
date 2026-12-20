@@ -10,14 +10,11 @@ import { useCopyButton } from '../lib/use-copy-button.js';
 import { DocsLink } from './docs-link.js';
 import * as styles from './home-hero.css.js';
 
-/**
- * The top of the homepage, centred: what Luke UI is, the command that installs it, and two places to
- * go. The lead and the command share one width, so the hero reads as a single column.
- */
+/** Introduces Luke UI and offers the install command and links to the docs. */
 export function HomeHero() {
 	return (
-		<Stack alignItems="center" gap="space.40">
-			<Stack alignItems="center" gap="space.24">
+		<Stack alignItems={{ bp640: 'center' }} gap="space.40">
+			<Stack alignItems={{ bp640: 'center' }} gap="space.24">
 				<Box maxInlineSize="container.896">
 					<Heading
 						className={styles.title}
@@ -28,23 +25,24 @@ export function HomeHero() {
 						{HOME_TITLE}
 					</Heading>
 				</Box>
-				<Box maxInlineSize="container.448">
+				<Box style={{ maxInlineSize: '36rem' }}>
 					<Text
+						className={styles.intro}
 						color="secondary"
 						elementType="p"
 						textAlign="center"
-						textWrap="pretty"
+						textWrap="balance"
 						typography="lead"
 					>
 						{HOME_INTRO}
 					</Text>
 				</Box>
 			</Stack>
-			<Stack alignItems="center" gap="space.16" inlineSize="100%">
-				<Box inlineSize="100%" maxInlineSize="container.448">
+			<Stack alignItems={{ bp640: 'center' }} gap="space.16" inlineSize="100%">
+				<Box inlineSize="100%" maxInlineSize={{ bp640: 'container.672' }}>
 					<InstallCommand />
 				</Box>
-				<Cluster gap="space.12" justifyContent="center" maxInlineSize="100%">
+				<Cluster gap="space.12" justifyContent={{ bp640: 'center' }} maxInlineSize="100%">
 					<DocsLink appearance="button" prominence="high" to={HOME_LINKS.start.href}>
 						{HOME_LINKS.start.label}
 					</DocsLink>
@@ -69,6 +67,7 @@ function InstallCommand() {
 				onPress={copy}
 				prominence="standard"
 				size="small"
+				style={{ flexShrink: 0 }}
 			/>
 			<VisuallyHidden>
 				<span aria-live="polite">

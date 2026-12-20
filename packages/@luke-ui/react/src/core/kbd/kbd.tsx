@@ -11,8 +11,8 @@ interface _KbdProps extends _KbdOmit {}
 export type KbdProps = Prettify<_KbdProps>;
 
 /**
- * Represents keyboard input as `<kbd>`. Uses the body font at a size relative to surrounding text,
- * with its own weight, line height, and spacing.
+ * Represents keyboard input as `<kbd>`. Uses the code font at a size relative to surrounding text,
+ * on a key surface with a thicker bottom edge. A key wider than its container wraps.
  *
  * It never fills a React Aria text slot, so it renders inside a field's label, description, or
  * error message.

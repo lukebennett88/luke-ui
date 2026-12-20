@@ -2,11 +2,12 @@
 
 export const HOME_TITLE = 'React components built on React Aria';
 
-/** The homepage lead sentence, also used as the page description and the `/llms.txt` summary. */
+/** The homepage lead, also used as the page description and the `/llms.txt` summary. */
 export const HOME_INTRO =
 	'Luke UI is a React design system with a focus on accessibility, type safety, flexibility, and developer experience.';
 
-export const INSTALL_COMMAND = 'pnpm add @luke-ui/react react-aria-components';
+export const INSTALL_COMMAND =
+	'pnpm add @luke-ui/react @luke-ui/theme-tactile react-aria-components';
 
 interface HomeLink {
 	href: string;
@@ -43,7 +44,7 @@ interface HomeAccessibilityArea {
 	title: string;
 }
 
-/** The accessibility work the Accessibility fact lists, one plain sentence each. */
+/** The four areas in the accessibility overview. */
 export const HOME_ACCESSIBILITY_AREAS: ReadonlyArray<HomeAccessibilityArea> = [
 	{
 		description: 'Every control works from the keyboard and shows one visible focus ring.',
@@ -74,28 +75,28 @@ export const HOME_ACCESSIBILITY_AREAS: ReadonlyArray<HomeAccessibilityArea> = [
 export const HOME_FACTS: ReadonlyArray<HomeFact> = [
 	{
 		description:
-			'Luke UI builds on React Aria Components, which handle keyboard interaction, focus, and assistive technology support. Luke UI adds the component APIs, styling, focus rings, and the contrast checks every theme must pass.',
+			'Luke UI uses React Aria Components for keyboard interaction, focus management and support for assistive technology. It adds visible focus rings and checks colour contrast when you build a theme.',
 		id: 'accessibility',
 		title: 'Accessibility',
 	},
 	{
 		description:
-			'TypeScript flags invalid prop values as you write. For this `Button`, set `prominence` to `low`, `standard` or `high`.',
+			'A `Button` accepts `low`, `standard` or `high` for `prominence`. TypeScript catches `loud` before you run the code.',
 		id: 'typeSafety',
 		title: 'Type safety',
 	},
 	{
 		description:
-			'Write your own theme, or compose primitives when you need a different structure. Themes are checked for WCAG 2.2 AA contrast when they compile.',
+			'Switch between Tactile and Paper without changing your components, or write your own theme.',
 		id: 'flexibility',
 		link: { href: '/docs/authoring-a-theme', label: 'Authoring a theme' },
-		title: 'Flexibility',
+		title: 'Themes',
 	},
 	{
 		description:
 			'Import each component from its own path. Styles ship as static CSS, with no React provider to set up.',
 		id: 'developerExperience',
-		link: { href: '/playground', label: 'Open the playground' },
+		link: { href: '/playground', label: 'Edit this example in the playground' },
 		title: 'Developer experience',
 	},
 ];
@@ -114,34 +115,34 @@ export const HOME_SECTIONS: ReadonlyArray<HomeSection> = [
 		title: 'Installation',
 	},
 	{
-		description: 'Style components, build layouts, and compose primitives.',
+		description: 'Style components with props and build custom UI with semantic tokens.',
 		href: '/docs/styling',
-		title: 'Foundations',
+		title: 'Styling',
 	},
 	{
-		description: 'Start from an example theme, set the colour mode, or author your own.',
+		description: 'Choose a theme, then follow the system colour mode or set one yourself.',
 		href: '/docs/theming',
 		title: 'Theming',
 	},
 	{
-		description: 'Build forms with browser validation, React Hook Form, or TanStack Form.',
+		description: 'Build an accessible form from Form and the field components.',
 		href: '/docs/forms',
 		title: 'Forms',
 	},
 	{
-		description: 'Browse composed components, layout utilities, and their primitives.',
+		description: 'Find a component, try its examples and look up its props.',
 		href: HOME_LINKS.components.href,
 		title: 'Components',
 	},
 	{
-		description: 'Edit an example with autocomplete and type errors, and preview the result.',
+		description: 'Edit JSX with autocomplete and see the result in a live preview.',
 		href: '/playground',
 		title: 'Playground',
 	},
 ];
 
 /** Renders a Markdown version of the homepage. */
-export function homeMarkdown(): string {
+export function homeMarkdown(playgroundHash: string): string {
 	const lines = [`# ${HOME_TITLE}`, '', HOME_INTRO, '', '```sh', INSTALL_COMMAND, '```', ''];
 	for (const fact of HOME_FACTS) {
 		lines.push(`## ${fact.title}`, '', fact.description, '');
@@ -150,7 +151,10 @@ export function homeMarkdown(): string {
 				lines.push(`- ${area.title}: ${area.description}`);
 			lines.push('');
 		}
-		if (fact.link) lines.push(`[${fact.link.label}](${fact.link.href})`, '');
+		if (fact.link) {
+			const hash = fact.id === 'developerExperience' ? `#${playgroundHash}` : '';
+			lines.push(`[${fact.link.label}](${fact.link.href}${hash})`, '');
+		}
 	}
 	lines.push(`## ${HOME_SECTIONS_TITLE}`, '', HOME_SECTIONS_INTRO, '');
 	for (const section of HOME_SECTIONS) {

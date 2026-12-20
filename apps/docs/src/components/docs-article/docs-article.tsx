@@ -9,7 +9,7 @@ import { AnchorProvider } from 'fumadocs-core/toc';
 import type { TOCItemType } from 'fumadocs-core/toc';
 import type { ReactNode } from 'react';
 import { docsContentPaddingBlockStart } from '../../navigation/docs-nav.js';
-import { ARTICLE_MAX_INLINE_SIZE } from './article-size.js';
+import { ARTICLE_MAX_INLINE_SIZE, ARTICLE_MEASURE_INLINE_SIZE } from './article-size.js';
 import * as styles from './docs-article.css.js';
 import { DocsPager } from './docs-pager.js';
 import { DocsTocBar, DocsTocColumn } from './docs-toc.js';
@@ -42,8 +42,8 @@ export function DocsArticle({
 	tree,
 }: DocsArticleProps) {
 	const hasToc = toc.length > 0;
-	// An index page's section is its own title, so the eyebrow would only repeat the heading.
-	const showEyebrow = sectionName != null && sectionName !== title;
+	// An index page's section is its own title, so the section name would only repeat the heading.
+	const showSectionName = sectionName != null && sectionName !== title;
 
 	return (
 		<AnchorProvider toc={toc}>
@@ -57,7 +57,10 @@ export function DocsArticle({
 						initial: 'space.64',
 						bp768: 'space.96',
 					}}
-					paddingBlockStart={docsContentPaddingBlockStart}
+					paddingBlockStart={{
+						initial: 'space.32',
+						bp768: docsContentPaddingBlockStart,
+					}}
 					paddingInline={{
 						initial: 'space.16',
 						bp768: 'space.24',
@@ -72,27 +75,21 @@ export function DocsArticle({
 						<Stack
 							className={styles.header}
 							elementType="header"
-							gap="space.32"
-							marginBlockEnd="space.48"
-							paddingBlockEnd="space.32"
+							gap="space.16"
+							marginBlockEnd={{ initial: 'space.32', bp768: 'space.40' }}
+							paddingBlockEnd={{ initial: 'space.16', bp768: 'space.24' }}
 						>
-							<Stack gap="space.24">
+							<Stack gap="space.24" style={{ maxInlineSize: ARTICLE_MEASURE_INLINE_SIZE }}>
 								<Stack gap="space.16">
-									{showEyebrow ? (
-										<Text
-											className={styles.eyebrow}
-											color="accent"
-											elementType="p"
-											fontWeight="emphasis"
-											typography="label"
-										>
+									{showSectionName ? (
+										<Text color="secondary" elementType="p" fontWeight="label" typography="label">
 											{sectionName}
 										</Text>
 									) : null}
 									<Heading level={1}>{title}</Heading>
 								</Stack>
 								{description ? (
-									<Text color="secondary" elementType="p" typography="lead">
+									<Text color="secondary" elementType="p" textWrap="balance" typography="lead">
 										{description}
 									</Text>
 								) : null}

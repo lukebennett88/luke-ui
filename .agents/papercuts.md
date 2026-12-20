@@ -95,16 +95,6 @@ not help. Silence in this log is not evidence.
 - Problem: Agent-authored pure validation cases initially used the browser suite despite the
   required test-type guidance. Correcting the tests does not establish that the workflow applies it.
 
-## Local visual runner stops before installing dependencies
-
-- Seen: 2026-11-30 (PR #1124). The local runner command in the pinned Playwright image failed with
-  `corepack: command not found` while reproducing `combobox-field/open`. 2026-11-30 (PR #1087).
-  `pnpm test:visual` failed the same way before capturing the Dialog and AlertDialog cases.
-- Where: `.github/scripts/visual-local.ts` and `.github/visual-playwright/Dockerfile`.
-  `docs/VISUAL_TESTING.md` documents the Docker runner under Run locally.
-- Problem: The runner assumes the pinned image supplies Corepack, so a fresh container exits before
-  installing dependencies or capturing screenshots.
-
 ## Agent-authored docs state one rule in two places
 
 - Seen: 2026-11-14 (PR #1087, #799). Independent review of `fa6577d` found the Dialog guide's Forms
@@ -126,8 +116,14 @@ not help. Silence in this log is not evidence.
   `confirmAction`. The Dialog primitives page said a description with its own `id` is not linked,
   but a browser probe showed it is linked once focus has moved into the dialog. Seen again:
   2026-12-10 (#1146). Newly authored guidance in `docs/DOCUMENTATION.md` said an `ExampleBlock`
-  `title` is not drawn, but the block renders it in its header.
+  `title` is not drawn, but the block renders it in its header. 2026-12-21 (PR #1149). Review of
+  `0821746e` found the Kbd guide and JSDoc still naming the body font after Kbd moved to the code
+  font, and Blockquote inheriting `Text`'s `@default 'body'` for `typography` after its default
+  became `lead`.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
+  `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
+  `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
+  `apps/docs/content/docs/components/typography/kbd.mdx`,
   `apps/docs/content/docs/components/overlays/alert-dialog.mdx`,
   `apps/docs/content/docs/components/primitives/dialog.mdx`, and `docs/DOCUMENTATION.md`, Writing
   style. `docs/DOCUMENTATION.md`, Review, asks whether the docs match the code, and Comments and

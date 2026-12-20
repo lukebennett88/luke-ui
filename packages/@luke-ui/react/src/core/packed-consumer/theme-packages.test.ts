@@ -6,6 +6,26 @@ import { builtAssets, packageContentProblems, run, tryRun } from './environment.
 
 const { consumers, react, themes } = inject('packedConsumer');
 
+const THEME_FONT_FILES: Record<string, ReadonlyArray<string>> = {
+	'@luke-ui/theme-paper': [
+		'dist/fonts/geist-latin-wght-normal.woff2',
+		'dist/fonts/geist-mono-latin-wght-normal.woff2',
+		'dist/fonts/geist-serif-latin-400-normal.woff2',
+		'dist/fonts/OFL-Geist-Mono.txt',
+		'dist/fonts/OFL-Geist-Serif.txt',
+		'dist/fonts/OFL-Geist.txt',
+	],
+	'@luke-ui/theme-tactile': [
+		'dist/fonts/bricolage-grotesque-latin-opsz-normal.woff2',
+		'dist/fonts/dm-mono-latin-400-normal.woff2',
+		'dist/fonts/dm-mono-latin-500-normal.woff2',
+		'dist/fonts/public-sans-latin-wght-normal.woff2',
+		'dist/fonts/OFL-Bricolage-Grotesque.txt',
+		'dist/fonts/OFL-DM-Mono.txt',
+		'dist/fonts/OFL-Public-Sans.txt',
+	],
+};
+
 describe.skipIf(themes.length === 0)('the packed theme packages', () => {
 	for (const theme of themes) {
 		const { files, manifest } = theme;
@@ -17,8 +37,9 @@ describe.skipIf(themes.length === 0)('the packed theme packages', () => {
 				.map((target) => `${target.slice(2, -'.js'.length)}.d.ts`);
 			expect(declarations.filter((file) => !files.includes(file))).toEqual([]);
 			expect(files).toEqual(
-				expect.arrayContaining(['dist/fonts/inter-latin-wght-normal.woff2', 'dist/fonts/OFL.txt']),
+				expect.arrayContaining(['dist/fonts.css', ...(THEME_FONT_FILES[manifest.name] ?? [])]),
 			);
+			expect(THEME_FONT_FILES).toHaveProperty([manifest.name]);
 			expect(manifest.peerDependencies).toEqual({ '@luke-ui/react': `^${react.manifest.version}` });
 			expect(manifest.dependencies ?? {}).toEqual({});
 		});

@@ -1,3 +1,5 @@
+import { Blockquote } from '@luke-ui/react/blockquote';
+import type { BlockquoteProps } from '@luke-ui/react/blockquote';
 import { Code } from '@luke-ui/react/code';
 import { Grid } from '@luke-ui/react/grid';
 import { Heading, HeadingLevels } from '@luke-ui/react/heading';
@@ -164,6 +166,15 @@ const InheritTypographyContext = createContext(false);
  */
 export function InheritTypography({ children }: { children: ReactNode }) {
 	return <InheritTypographyContext value>{children}</InheritTypographyContext>;
+}
+
+/** A Markdown quotation. Its paragraphs take the Blockquote's lead type style. */
+export function MdxBlockquote({ children, ...props }: BlockquoteProps) {
+	return (
+		<Blockquote {...props}>
+			<InheritTypography>{children}</InheritTypography>
+		</Blockquote>
+	);
 }
 
 export function MdxParagraph({ children }: Pick<ComponentPropsWithoutRef<'p'>, 'children'>) {

@@ -1,4 +1,4 @@
-import interMetrics from '@capsizecss/metrics/inter';
+import geistMetrics from '@capsizecss/metrics/geist';
 import type { ThemeInput } from '../define-theme.js';
 
 /**
@@ -35,6 +35,14 @@ export const paperTheme: ThemeInput = {
 	name: 'paper',
 	radius: { control: 4 },
 	typography: {
-		fonts: { body: { family: "'Inter', system-ui, sans-serif", metrics: interMetrics } },
+		fonts: {
+			body: { family: "'Geist', system-ui, sans-serif", metrics: geistMetrics },
+			code: "'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+			// Geist Serif has the same ascent, descent, line gap, and cap height as Geist, so the fixture
+			// reuses Geist's metrics. The published theme carries metrics read from the Geist Serif file.
+			display: { family: "'Geist Serif', Georgia, serif", metrics: geistMetrics },
+		},
+		// Geist Serif has only a 400 face, so a heavier heading weight would be synthesised.
+		fontWeight: { heading: 400 },
 	},
 };

@@ -44,17 +44,6 @@ export const header = style({
 	},
 });
 
-// The section name above the page title. The DOM keeps its normal case for assistive technology
-// and copied text.
-export const eyebrow = style({
-	'@layer': {
-		components: {
-			letterSpacing: '0.05em',
-			textTransform: 'uppercase',
-		},
-	},
-});
-
 // A chevron points along the inline axis, so it flips with the writing direction.
 export const pagerIcon = style({
 	'@layer': {
@@ -184,10 +173,14 @@ export const tocLink = style({
 			lineHeight: vars.font.label.lineHeight,
 			marginInlineStart: '-1px',
 			textDecoration: 'none',
-			selectors: {
-				'&:hover': {
-					color: vars.color.foreground.primary,
+			'@media': {
+				'(hover: hover) and (pointer: fine)': {
+					selectors: {
+						'&:hover:not([aria-current="location"])': { color: vars.color.foreground.primary },
+					},
 				},
+			},
+			selectors: {
 				'&[aria-current="location"]': {
 					borderInlineStartColor: vars.color.border.accent.strong,
 					color: vars.color.foreground.accent.rest,

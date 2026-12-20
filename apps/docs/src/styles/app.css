@@ -7,8 +7,42 @@
 @import '@luke-ui/react/stylesheet.css';
 @import '@luke-ui/theme-paper/stylesheet.css';
 @import '@luke-ui/theme-tactile/stylesheet.css';
-/* Paper and Tactile declare the same Inter face. Load it once for both. */
+/* Each theme declares its own families. The browser fetches a face only when a theme uses it. */
+@import '@luke-ui/theme-paper/fonts.css';
 @import '@luke-ui/theme-tactile/fonts.css';
+
+/*
+ * A theme switch changes every token at once. `theme-prefs.ts` sets this attribute for the frame
+ * it happens in, so no colour or shadow tweens between the two themes. The selected tile's slide
+ * stays, because it runs in the new theme from its first frame.
+ */
+html[data-theme-switching] *:not([data-segmented-indicator]),
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+	transition: none !important;
+}
+
+/*
+ * A colour mode change fades the whole page from one image to the other (see `crossFade` in
+ * `theme-prefs.ts`). The fade stays under the pointer, so a second click during it still lands.
+ * Under reduced motion it is shorter, and it moves nothing, so it keeps its opacity.
+ */
+::view-transition {
+	pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 200ms;
+	animation-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation-duration: 100ms;
+	}
+}
 
 code > * {
 	tab-size: 2;
