@@ -95,22 +95,6 @@ not help. Silence in this log is not evidence.
 - Problem: Agent-authored pure validation cases initially used the browser suite despite the
   required test-type guidance. Correcting the tests does not establish that the workflow applies it.
 
-## Local visual runner stops before installing dependencies
-
-- Seen: 2026-11-30 (PR #1124). The local runner command in the pinned Playwright image failed with
-  `corepack: command not found` while reproducing `combobox-field/open`. 2026-11-30 (PR #1087).
-  `pnpm test:visual` failed the same way before capturing the Dialog and AlertDialog cases.
-  2026-12-09 (PR #1149). `pnpm run test:visual` stopped after downloading the baseline with
-  `bash: line 7: corepack: command not found`. The pinned
-  `mcr.microsoft.com/playwright:v1.65.2-jammy` image runs Node v26.14.0 and ships `npm` and `yarn`
-  but no `corepack`. Replacing the call with `npm install --global pnpm@12.26.0` in a local,
-  uncommitted edit let the comparison run.
-- Where: `.github/scripts/visual-local.ts`, the generated container script's `corepack enable` line,
-  and `.github/visual-playwright/Dockerfile`. `docs/VISUAL_TESTING.md`, Run locally, says
-  `pnpm test:visual` is the authoritative comparison.
-- Problem: The runner assumes the pinned image supplies Corepack, so a fresh container exits before
-  installing dependencies or capturing screenshots.
-
 ## Agent-authored docs state one rule in two places
 
 - Seen: 2026-11-14 (PR #1087, #799). Independent review of `fa6577d` found the Dialog guide's Forms
