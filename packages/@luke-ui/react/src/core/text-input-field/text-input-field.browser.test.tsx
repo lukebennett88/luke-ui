@@ -2,6 +2,8 @@ import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { Form } from '@luke-ui/react/form';
 import { Icon } from '@luke-ui/react/icon';
+import { FieldError, FieldLabel } from '@luke-ui/react/primitives/field';
+import { TextInput, TextInputRoot } from '@luke-ui/react/primitives/text-input';
 import { TextInputField } from '@luke-ui/react/text-input-field';
 import { vars } from '@luke-ui/react/theme';
 import { createRef } from 'react';
@@ -251,6 +253,69 @@ test('an error that changes mid-press shows its new message at once and keeps it
 	await parkPointer();
 	// Once the press ends, the longer message takes its own space.
 	await expect.poll(() => button.getBoundingClientRect().top).toBeGreaterThan(top);
+});
+
+test('a longer error that arrives mid-press clips to the old space, so the press below still clicks', async () => {
+	const handlePress = vi.fn<() => void>();
+	const longMessage =
+		'Use only letters, numbers, and underscores. Start with a letter, use between three and twenty characters, and choose a name nobody else has taken.';
+	function Scene({ errorMessage }: { errorMessage: string }) {
+		return (
+			<Stack width="12rem">
+				<TextInputField errorMessage={errorMessage} label="Username" name="username" />
+				{/* A control that is not positioned, so anything drawn over it takes its clicks. */}
+				<button onClick={handlePress} type="button">
+					Create account
+				</button>
+			</Stack>
+		);
+	}
+	const { rerender } = render(<Scene errorMessage="Taken." />);
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+
+	const point = await pressPointer(button);
+	try {
+		rerender(<Scene errorMessage={longMessage} />);
+		await expect.element(page.getByText(longMessage)).toBeInTheDocument();
+		// Nothing the new message draws covers the point being pressed.
+		expect(button.contains(document.elementFromPoint(point.x, point.y))).toBe(true);
+	} finally {
+		await releasePointer(point);
+	}
+	await parkPointer();
+
+	expect(handlePress).toHaveBeenCalledOnce();
+});
+
+test('a link in an error message receives its click', async () => {
+	const handleClick = vi.fn<() => void>();
+	render(
+		<TextInputRoot isInvalid name="username">
+			<FieldLabel>Username</FieldLabel>
+			<TextInput />
+			{/* A render function returns new elements on every render, including the press's own. */}
+			<FieldError>
+				{() => (
+					<>
+						That username is taken.{' '}
+						<a
+							href="#suggestions"
+							onClick={(event) => {
+								event.preventDefault();
+								handleClick();
+							}}
+						>
+							See suggestions
+						</a>
+					</>
+				)}
+			</FieldError>
+		</TextInputRoot>,
+	);
+
+	await userEvent.click(page.getByRole('link', { name: 'See suggestions' }));
+
+	expect(handleClick).toHaveBeenCalledOnce();
 });
 
 test('a required TextInputField marks its label with its necessityIndicator', () => {

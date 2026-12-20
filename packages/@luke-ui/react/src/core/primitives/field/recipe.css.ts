@@ -4,7 +4,7 @@ import { vars } from '../../../theme/contract.css.js';
 import { ICON_SIZES } from '../../icon/icon-sizing.js';
 import { iconMaskStyle } from '../../icon/mask-style.js';
 import { style } from '../../styles/layered-style.css.js';
-import { pressFeedback } from '../../styles/press-feedback.js';
+import { pressFeedback, unselectableLabel } from '../../styles/press-feedback.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { contextualDisabledForeground, contextualForeground } from '../../styles/surface.js';
@@ -106,6 +106,7 @@ const fieldConfig = {
 			minInlineSize: 0,
 			overflowWrap: fieldTextOverflowWrap,
 			...pressFeedback,
+			...unselectableLabel,
 			selectors: {
 				[`&${dataDisabledSelector}`]: {
 					color: contextualDisabledForeground(),
@@ -194,29 +195,22 @@ export const fieldRecipe = recipe(fieldConfig);
  * An error that arrives while a pointer is pressed. It stays in the document, so the control still
  * names it as its description, but takes no space and draws nothing until the press ends.
  */
-export const heldFieldErrorStyle = style({
+export const hiddenFieldErrorStyle = style({
 	blockSize: 0,
 	overflow: 'hidden',
 	position: 'absolute',
 	visibility: 'hidden',
 });
 
+/** The block size an error had when the current press began. */
+export const heldBlockSizeVar = createVar();
+
 /**
- * The body of an error whose message changed while a pointer is pressed. A hidden copy of the
- * message shown when the press began keeps its space, and the new message is drawn over it.
+ * An error held at the block size it had when the press began, or the empty space of one that
+ * cleared. A longer new message clips to the space instead of drawing over what follows.
  */
-export const replacedFieldErrorBodyStyle = style({
-	position: 'relative',
-});
-
-/** The hidden copy that keeps the space of the message shown when the press began. */
-export const reservedFieldErrorStyle = style({
-	visibility: 'hidden',
-});
-
-/** The new message, drawn over the reserved space without adding to it. */
-export const replacingFieldErrorStyle = style({
-	insetBlockStart: 0,
-	insetInline: 0,
-	position: 'absolute',
+export const heldFieldErrorSpaceStyle = style({
+	blockSize: heldBlockSizeVar,
+	boxSizing: 'border-box',
+	overflow: 'clip',
 });

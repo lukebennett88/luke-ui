@@ -50,13 +50,13 @@ messages with spaces rather than rendering a list.
 Pressing a submit button below a field blurs the field, and the blur can add, change, or clear its
 message. If the message changed size, the button would move out from under the pointer and the press
 would miss it. So while a pointer is held down anywhere on the page, each field message keeps the
-space it had when the press began, and takes its own size once the click has fired.
+height it had when the press began, and takes its own size once the click has fired.
 
 During the press:
 
 - A message that appears describes its field at once but stays out of view.
-- A message that changes shows its new text at once, in the space of the old one.
-- A message that clears stays until the press ends.
+- A message that changes shows its new text at once, cut off at the old message's height.
+- A message that clears leaves its space empty.
 
 ## Realtime validation
 

@@ -1,23 +1,29 @@
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { RefObject } from 'react';
 
 /**
- * Returns the `value` from when the current press began, held while a pointer is pressed anywhere in
- * the document until the press has produced its click, or `null` when no press is held.
+ * Returns the block size, in pixels, that `ref`'s element had when the current press began, or
+ * `null` when no press is held. A press lasts while a pointer is down anywhere in the document, and
+ * ends once it has produced its click. An element that was not rendered, or a component that mounts
+ * during the press, holds `0`.
  *
  * A field message that appears or disappears moves everything below it. Pressing a control below
  * the field blurs the field first, and a blur commits validation. Without the hold, the control
  * moves between pointer down and up, and the click lands on something else or on nothing.
  */
-export function useHeldWhilePressed<T>(value: T): T | null {
-	const isPressed = useSyncExternalStore(subscribe, getIsPressed, getServerIsPressed);
-	// The store re-renders this component when a press starts, before the press blurs anything, so
-	// the value captured then is the one from before the press.
-	const [held, setHeld] = useState<{ value: T } | null>(null);
+export function useHeldBlockSize(ref: RefObject<HTMLElement | null>): number | null {
+	const isPressHeld = useSyncExternalStore(subscribe, getIsPressed, getServerIsPressed);
+	const [pressStartBlockSize, setPressStartBlockSize] = useState<number | null>(null);
 
-	if (isPressed && held === null) setHeld({ value });
-	if (!isPressed && held !== null) setHeld(null);
+	useEffect(() => {
+		// Measure in the `pointerdown` listener, which runs before the press blurs anything.
+		return subscribe(() => {
+			if (isPressed) setPressStartBlockSize(ref.current?.getBoundingClientRect().height ?? 0);
+		});
+	}, [ref]);
 
-	return isPressed && held !== null ? held.value : null;
+	if (!isPressHeld) return null;
+	return pressStartBlockSize ?? 0;
 }
 
 const listeners = new Set<() => void>();

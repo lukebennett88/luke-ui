@@ -7,7 +7,7 @@ import { iconSizeVars } from '../../icon/icon-sizing.js';
 import { MIN_TARGET_SIZE } from '../../sizing/control-size.js';
 import { INTERACTION_STATE_LAYER_PROPERTY } from '../../styles/interaction-state-layer.js';
 import { style } from '../../styles/layered-style.css.js';
-import { pressFeedback } from '../../styles/press-feedback.js';
+import { pressFeedback, unselectableLabel } from '../../styles/press-feedback.js';
 import { recipe } from '../../styles/recipe.js';
 import { interactionStateLayer } from '../../styles/state-layer.css.js';
 import { adaptiveStateLayer } from '../../styles/state-layer.js';
@@ -75,6 +75,8 @@ export const buttonRecipeInternal = recipe({
 			transitionProperty: `background-color, border-color, box-shadow, color, opacity, text-decoration-color, ${INTERACTION_STATE_LAYER_PROPERTY}`,
 			transitionTimingFunction: vars.motion.feedback.easing,
 			selectors: {
+				// A Link renders `<a>`, whose text people select and whose callout opens the link.
+				'&:not(a)': unselectableLabel,
 				'&[data-disabled="true"]': {
 					cursor: 'not-allowed',
 					opacity: vars.interaction.disabledOpacity,

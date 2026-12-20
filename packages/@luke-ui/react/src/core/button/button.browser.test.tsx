@@ -1461,6 +1461,24 @@ test('a low Button inside a surface painted with raw vars paints the nearest man
 	expect(background).not.toBe(resolvedColor(vars.color.background.surface.raised, button));
 });
 
+test('a held Button selects none of its label, but a button-shaped Link keeps its text selectable', () => {
+	render(
+		<>
+			<Button>Save</Button>
+			<Link appearance="button" href="#docs">
+				Read the docs
+			</Link>
+		</>,
+	);
+
+	expect(getComputedStyle(page.getByRole('button', { name: 'Save' }).element()).userSelect).toBe(
+		'none',
+	);
+	expect(
+		getComputedStyle(page.getByRole('link', { name: 'Read the docs' }).element()).userSelect,
+	).not.toBe('none');
+});
+
 test('kitchen sink on overlay', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
 		const { locator } = render(
