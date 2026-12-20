@@ -427,6 +427,60 @@ test('keeps a spinner for its minimum time after the work ends, while the button
 	await expect.poll(hasSpinner).toBe(false);
 });
 
+test('keeps a spinner shown at mount for its minimum time when the work ends first', async () => {
+	// Spin Doctor measures the time shown with `performance.now()`, so fake it with the timers.
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button isPending>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+	expect(hasSpinner()).toBe(true);
+
+	rerender(<Button>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBeNull();
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(hasSpinner).toBe(false);
+});
+
+test('counts the minimum of a spinner shown at mount from the mount, even when the work outlasts the delay', () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button isPending>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS + 50);
+	});
+	rerender(<Button>Submit</Button>);
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - SPINNER_DELAY_MS - 50 - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	expect(hasSpinner()).toBe(false);
+});
+
 test('shows a delayed spinner for a slow Action', async () => {
 	// Advance a fake clock to the delay boundary instead of measuring
 	// wall-clock elapsed time, which depends on machine scheduling.

@@ -42,7 +42,8 @@ type _ButtonProps = _ButtonOmit &
 	DocumentedPressProps & {
 		/**
 		 * Externally owned pending state. When true, the button is non-interactive at once and shows a spinner after a
-		 * short delay, which then stays for a minimum time. Prefer `pressAction` for Button-owned operations.
+		 * short delay, or at once if it mounts pending. The spinner then stays for a minimum time. Prefer `pressAction`
+		 * for Button-owned operations.
 		 * @default false
 		 */
 		isPending?: boolean;
