@@ -25,15 +25,15 @@ export function useHeldWhilePressed<T>(value: T): T {
 const listeners = new Set<() => void>();
 const pressedPointers = new Set<number>();
 let isPressed = false;
+let isListening = false;
 let releaseTimer: ReturnType<typeof setTimeout> | undefined;
 
 function subscribe(listener: () => void) {
-	if (listeners.size === 0) addDocumentListeners();
+	addDocumentListeners();
 	listeners.add(listener);
 
 	return () => {
 		listeners.delete(listener);
-		if (listeners.size === 0) removeDocumentListeners();
 	};
 }
 
@@ -70,18 +70,16 @@ function releaseAll() {
 	setIsPressed(false);
 }
 
+/**
+ * The listeners stay once added, so a press is still known to a field that mounts while it lasts,
+ * even if every other field unmounted in the meantime.
+ */
 function addDocumentListeners() {
+	if (isListening) return;
+	isListening = true;
 	document.addEventListener('pointerdown', handlePointerDown, true);
 	document.addEventListener('pointerup', handlePointerEnd, true);
 	document.addEventListener('pointercancel', handlePointerEnd, true);
 	// A press that ends outside the window, or while the page is hidden, may never report `pointerup`.
 	window.addEventListener('blur', releaseAll);
-}
-
-function removeDocumentListeners() {
-	document.removeEventListener('pointerdown', handlePointerDown, true);
-	document.removeEventListener('pointerup', handlePointerEnd, true);
-	document.removeEventListener('pointercancel', handlePointerEnd, true);
-	window.removeEventListener('blur', releaseAll);
-	releaseAll();
 }

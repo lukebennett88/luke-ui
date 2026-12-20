@@ -20,6 +20,9 @@ import {
 	captureVisualAppearance,
 	emulateForcedColors,
 	focusViaKeyboard,
+	parkPointer,
+	pressPointer,
+	releasePointer,
 	Stack,
 } from '../test-utils/visual.js';
 
@@ -186,6 +189,39 @@ test('a press below a field lands where it started when the press clears the fie
 
 	expect(handleSubmit).toHaveBeenCalledOnce();
 	await expect.element(page.getByText('That username is taken.')).not.toBeInTheDocument();
+});
+
+test('an error that arrives mid-press does not move the control below, even after the field remounts', async () => {
+	function Scene({ errorMessage, fieldKey }: { errorMessage?: string; fieldKey: string }) {
+		return (
+			<Stack>
+				<TextInputField
+					key={fieldKey}
+					errorMessage={errorMessage}
+					label="Username"
+					name="username"
+				/>
+				<Button>Create account</Button>
+			</Stack>
+		);
+	}
+	const { rerender } = render(<Scene fieldKey="first" />);
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+	const top = button.getBoundingClientRect().top;
+
+	await pressPointer(button);
+	try {
+		// The only field unmounts and mounts again while the pointer is down, then its error arrives.
+		rerender(<Scene fieldKey="second" />);
+		rerender(<Scene errorMessage="That username is taken." fieldKey="second" />);
+		await expect.element(page.getByText('That username is taken.')).toBeInTheDocument();
+
+		expect(button.getBoundingClientRect().top).toBe(top);
+	} finally {
+		await releasePointer();
+	}
+	await parkPointer();
+	await expect.poll(() => button.getBoundingClientRect().top).toBeGreaterThan(top);
 });
 
 test('a required TextInputField marks its label with its necessityIndicator', () => {
