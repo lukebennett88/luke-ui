@@ -403,8 +403,8 @@ catalogs:
       specifier: ^7.1.2
       version: 7.1.2
     typescript-6:
-      specifier: npm:typescript@^6.0.3
-      version: 6.0.3
+      specifier: npm:typescript@^7.1.2
+      version: 7.1.2
     unbarrelify:
       specifier: ^1.2.0
       version: 1.2.0
@@ -610,7 +610,7 @@ importers:
         version: 7.1.2
       typescript-6:
         specifier: 'catalog:'
-        version: typescript@6.0.3
+        version: typescript@7.1.2
       unist-util-visit:
         specifier: 'catalog:'
         version: 5.2.0
