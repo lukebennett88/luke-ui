@@ -119,7 +119,9 @@ not help. Silence in this log is not evidence.
   `title` is not drawn, but the block renders it in its header. 2026-12-21 (PR #1149). Review of
   `0821746e` found the Kbd guide and JSDoc still naming the body font after Kbd moved to the code
   font, and Blockquote inheriting `Text`'s `@default 'body'` for `typography` after its default
-  became `lead`.
+  became `lead`. 2026-12-22 (PR #1148). Review of `9dbdc155` found a `ComboboxControl` comment still
+  saying its chrome duplicates `TextInputControl`'s after both moved to `fieldChrome`, and a JSDoc
+  block in `test-utils/visual.tsx` left above the wrong function after `isScrollDriven` moved.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
   `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
   `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
