@@ -85,8 +85,8 @@ the `Button` that started the action too, so it shows a spinner.
 
 The dialog fits within the viewport, and the header and actions stay in view. When the content is
 taller than the space between them, it scrolls in a [`ScrollFade`](/components/layout/scroll-fade)
-that fades its edges while there is more to scroll. Scrolling stops at its edges rather than moving
-the page behind it.
+that fades its edges while there is more to scroll. In a short viewport, such as a page at 400%
+zoom, the whole dialog scrolls instead. Scrolling never moves the page behind the dialog.
 
 <ExampleBlock src="dialog/long-content" layout="centered" title="Dialog: Long content" />
 

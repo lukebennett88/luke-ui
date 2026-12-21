@@ -143,6 +143,11 @@ export function formatOklch(color: Oklch, alpha?: number): string {
 	return `oklch(${l} ${c} ${h} / ${trimNumber(alpha, 3)})`;
 }
 
+/** The colour as the stylesheet emits it: rounded to the precision `formatOklch` writes. */
+export function emittedColor(color: Oklch): Oklch {
+	return parseColor(formatOklch(color));
+}
+
 /**
  * Composites opaque `source` over opaque `destination` at `alpha` in encoded sRGB, matching CSS
  * source-over for a translucent `background-image` over `background-color`. CSS does not linearise

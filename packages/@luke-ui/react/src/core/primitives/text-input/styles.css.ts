@@ -94,15 +94,7 @@ export const textInputInputBase = {
 	},
 } as const satisfies StyleRule;
 
-const control = composeInputStateSelectors();
-
-const chrome = fieldChrome({
-	disabled: control.disabled,
-	focus: control.focusWithin,
-	hover: control.hover,
-	invalid: control.invalid,
-	readOnly: control.readOnly,
-});
+const chrome = fieldChrome(composeInputStateSelectors());
 
 /**
  * Typography for a small text-entry control on a coarse pointer. iOS Safari zooms into a focused

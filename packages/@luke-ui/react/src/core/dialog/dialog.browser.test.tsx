@@ -625,15 +625,13 @@ test('Dialog actions stack in source order on a narrow screen and sit in a row a
 			</Dialog>,
 		);
 		await waitForOverlayEnter(overlayOf(dialogElement()));
-		const cancelButton = page.getByRole('button', { name: 'Cancel' }).element();
-		const cancel = cancelButton.getBoundingClientRect();
+		const cancel = page.getByRole('button', { name: 'Cancel' }).element().getBoundingClientRect();
 		const save = page.getByRole('button', { name: 'Save' }).element().getBoundingClientRect();
-		// The actions row spans the content box, inside the dialog's inline padding.
-		const box = (cancelButton.parentElement as HTMLElement).getBoundingClientRect();
-		const surfaceBox = (dialogElement().parentElement as HTMLElement).getBoundingClientRect();
-		expect(box.left).toBeGreaterThan(surfaceBox.left);
-		const contentEnd = box.right;
-		const contentWidth = box.width;
+		const content = dialogElement();
+		const style = getComputedStyle(content);
+		const box = content.getBoundingClientRect();
+		const contentEnd = box.right - Number.parseFloat(style.paddingInlineEnd);
+		const contentWidth = contentEnd - box.left - Number.parseFloat(style.paddingInlineStart);
 		view.unmount();
 		return { cancel, contentEnd, contentWidth, save };
 	}
@@ -692,6 +690,39 @@ test('a tall body scrolls in a named fade region while the header and actions st
 	expect(scrollport.scrollTop).toBeGreaterThan(0);
 	expect(title.getBoundingClientRect().top).toBe(titleTop);
 	expect(close.getBoundingClientRect().bottom).toBe(closeBottom);
+});
+
+// 320 by 256 is a 1280 by 1024 window at 400% zoom. The header and stacked actions fill it, so keeping
+// them in view would leave no room for the body.
+test('the whole dialog scrolls in a short viewport, so the body stays reachable', async () => {
+	await page.viewport(320, 256);
+	render(
+		<Dialog
+			actions={
+				<>
+					<Button slot="close">Cancel</Button>
+					<Button prominence="high">Save</Button>
+				</>
+			}
+			description="Review the details before you continue."
+			isOpen
+			onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+			title="Example dialog"
+		>
+			<Button>Body action</Button>
+		</Dialog>,
+	);
+	await waitForOverlayEnter(overlayOf(dialogElement()));
+
+	for (const name of ['Body action', 'Save']) {
+		const button = page.getByRole('button', { name }).element();
+		button.scrollIntoView({ block: 'center' });
+		const box = button.getBoundingClientRect();
+		for (const y of [box.top + 1, box.bottom - 1]) {
+			const hit = document.elementFromPoint(box.left + box.width / 2, y);
+			expect(button.contains(hit)).toBe(true);
+		}
+	}
 });
 
 test('announces only the description, not longer content in children', async () => {

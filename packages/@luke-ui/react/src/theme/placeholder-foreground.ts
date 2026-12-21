@@ -2,7 +2,7 @@
  * Solves `color.foreground.placeholder`, the hint text of an empty field.
  */
 
-import { contrastRatio, formatOklch, gamutMapOklch, parseColor } from './color.js';
+import { contrastRatio, emittedColor, gamutMapOklch } from './color.js';
 import type { Oklch } from './color.js';
 import { RATIO_HEADROOM, TEXT_RATIO } from './contrast-policy.js';
 import { lightnessCandidates } from './lightness-candidates.js';
@@ -39,11 +39,11 @@ export function solvePlaceholderForeground(params: SolvePlaceholderForegroundReq
 	const { backgrounds, mode, neutral } = params;
 	const seed = neutral[FAMILY_RUNG.foreground];
 	const target = TEXT_RATIO + RATIO_HEADROOM + FINISH_MARGIN;
-	const emittedBackgrounds = backgrounds.map(emitted);
+	const emittedBackgrounds = backgrounds.map(emittedColor);
 
-	let resolved = emitted(seed);
+	let resolved = emittedColor(seed);
 	for (const lightness of lightnessCandidates(seed.l, mode === 'light' ? 1 : 0)) {
-		const candidate = emitted(gamutMapOklch({ l: lightness, c: seed.c, h: seed.h }));
+		const candidate = emittedColor(gamutMapOklch({ l: lightness, c: seed.c, h: seed.h }));
 		const worst = Math.min(
 			...emittedBackgrounds.map((background) => contrastRatio(candidate, background)),
 		);
@@ -51,8 +51,4 @@ export function solvePlaceholderForeground(params: SolvePlaceholderForegroundReq
 		resolved = candidate;
 	}
 	return resolved;
-}
-
-function emitted(color: Oklch): Oklch {
-	return parseColor(formatOklch(color));
 }

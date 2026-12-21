@@ -1,4 +1,4 @@
-import { createVar } from '@vanilla-extract/css';
+import { createVar, fallbackVar } from '@vanilla-extract/css';
 import type { StyleRule } from '@vanilla-extract/css';
 import { iconMaskUrls } from '../../../../.generated/icon-mask-data.js';
 import { vars } from '../../../theme/contract.css.js';
@@ -20,7 +20,7 @@ import {
 } from '../../primitives/text-input/styles.css.js';
 import { FIELD_CONTROL_ICON_SIZE, MIN_TARGET_SIZE } from '../../sizing/control-size.js';
 import { classSelector } from '../../styles/class-selector.js';
-import { fieldChrome } from '../../styles/field-chrome.js';
+import { fieldChrome, fieldInvalidRing } from '../../styles/field-chrome.js';
 import {
 	composeInputStateSelectors,
 	descendantDisabledSelector,
@@ -47,61 +47,31 @@ export const popoverAvailableInlineSizeVar = createVar();
 
 // React Aria publishes disabled and invalid state on the group, so those states
 // do not need to probe descendants.
-const { disabled, focusWithin, hover, invalid, readOnly } = composeInputStateSelectors();
-
-// The well ring tracks the text input so inner actions do not paint a second ring.
-const inputFocus = `${focusWithin}:has(input:focus)`;
+const states = composeInputStateSelectors();
 
 const chrome = fieldChrome({
-	disabled,
-	focus: inputFocus,
-	hover,
-	invalid,
-	readOnly,
+	...states,
+	// The ring tracks the text input so inner actions do not paint a second ring.
+	focusWithin: `${states.focusWithin}:has(input:focus)`,
 });
-
-const actionTransitions = {
-	transitionDuration: vars.motion.feedback.duration,
-	transitionProperty: `background-color, background-image, color, ${INTERACTION_STATE_LAYER_PROPERTY}`,
-	transitionTimingFunction: vars.motion.feedback.easing,
-} as const;
 
 const stateLayerGradient = `linear-gradient(${interactionStateLayer}, ${interactionStateLayer})`;
 
-// The toggle sits inside the control's border, so its outer corners follow the control's inner
-// radius. The inner corners stay square against the divider.
-const toggleRadius = `calc(${vars.radius.control} - ${vars.borderWidth.thin})`;
-
-// An invalid control paints the divider in the danger colour, so the cue covers the whole control.
-// Sibling and child combinators keep the match on this control, because `:has()` on an ancestor
-// would match every control in a form that holds one invalid input.
-const invalidControl = '[data-invalid="true"] > &, input[aria-invalid="true"] ~ &';
-
-/**
- * The listbox toggle: a button segment attached to the trailing end of the control. It takes the
- * standard Button's fill, finish, and state layers, and a full-height divider separates it from the
- * input. It paints no drop shadow, because the control's border frames it and a shadow would spill
- * over that border. The finish and the pressed inset carry the raised cue.
- */
-const comboboxToggleStyles = {
-	...standardButtonSurface,
+/** What the toggle and the clear button share: a bare, centred icon button. */
+const comboboxButtonBase = {
 	'@media': {
 		'(forced-colors: active)': {
 			backgroundColor: 'ButtonFace',
 			backgroundImage: 'none',
-			borderInlineStartColor: 'ButtonText',
 			boxShadow: 'none',
 			color: 'ButtonText',
 			forcedColorAdjust: 'auto',
 			selectors: {
 				'&[data-disabled="true"]': { color: 'GrayText', opacity: 1 },
-				'&[data-hovered="true"]:not([data-disabled="true"]):not([aria-disabled="true"])': {
+				'&:is([data-hovered="true"], [data-pressed="true"]):not([data-disabled="true"])': {
 					backgroundColor: 'Highlight',
-					color: 'HighlightText',
-					outlineColor: 'Highlight',
-				},
-				'&[data-pressed="true"]:not([data-disabled="true"]):not([aria-disabled="true"])': {
-					backgroundColor: 'Highlight',
+					backgroundImage: 'none',
+					boxShadow: 'none',
 					color: 'HighlightText',
 					outlineColor: 'Highlight',
 				},
@@ -109,13 +79,8 @@ const comboboxToggleStyles = {
 		},
 	},
 	alignItems: 'center',
-	alignSelf: 'stretch',
 	appearance: 'none',
 	border: 'none',
-	borderInlineStart: `${vars.borderWidth.thin} solid ${vars.color.border.control.rest}`,
-	borderRadius: 0,
-	borderEndEndRadius: toggleRadius,
-	borderStartEndRadius: toggleRadius,
 	boxShadow: 'none',
 	display: 'inline-flex',
 	flexShrink: 0,
@@ -124,81 +89,59 @@ const comboboxToggleStyles = {
 	fontWeight: 'inherit',
 	justifyContent: 'center',
 	minInlineSize: MIN_TARGET_SIZE,
-	paddingBlock: 0,
-	paddingInline: 0,
+	padding: 0,
 	...pressFeedback,
-	transform: 'none',
-	...actionTransitions,
-
+	...unselectableLabel,
+	transitionDuration: vars.motion.feedback.duration,
+	transitionProperty: `background-color, background-image, color, ${INTERACTION_STATE_LAYER_PROPERTY}`,
+	transitionTimingFunction: vars.motion.feedback.easing,
 	selectors: {
-		...standardButtonSurface.selectors,
 		'&[data-disabled="true"]': { cursor: 'not-allowed' },
-		'&[data-pressed="true"]:not([data-disabled="true"])': { boxShadow: vars.shadow.inset },
 		[descendantDisabledSelector]: { color: vars.color.foreground.disabled },
-		[invalidControl]: { borderInlineStartColor: vars.color.border.danger.strong },
 	},
 } satisfies StyleRule;
 
+// The toggle sits inside the control's border, so its outer corners follow the inner radius.
+const toggleRadius = `calc(${vars.radius.control} - ${vars.borderWidth.thin})`;
+
 /**
- * The clear button: a quiet inline icon button inside the input. It draws no fill or border at rest,
- * and its cross keeps the secondary foreground, which clears 4.5:1 on every surface. Hover and press
- * paint the adaptive state layer behind the icon. Its hit area is the whole button, never below 24px.
+ * The listbox toggle: a standard Button segment attached to the trailing end of the control, behind
+ * a full-height divider. It paints no drop shadow, which would spill over the control's border.
  */
-const comboboxClearStyles = {
-	'@media': {
-		'(forced-colors: active)': {
-			backgroundColor: 'ButtonFace',
-			boxShadow: 'none',
-			color: 'ButtonText',
-			forcedColorAdjust: 'auto',
-			selectors: {
-				'&[data-disabled="true"]': { color: 'GrayText', opacity: 1 },
-				'&[data-hovered="true"]:not([data-disabled="true"]):not([aria-disabled="true"])': {
-					backgroundColor: 'Highlight',
-					boxShadow: 'none',
-					color: 'HighlightText',
-					outlineColor: 'Highlight',
-					transform: 'none',
-				},
-				'&[data-pressed="true"]:not([data-disabled="true"]):not([aria-disabled="true"])': {
-					backgroundColor: 'Highlight',
-					boxShadow: 'none',
-					color: 'HighlightText',
-					outlineColor: 'Highlight',
-					transform: 'none',
-				},
-			},
-		},
+const comboboxToggleStyles = {
+	...standardButtonSurface,
+	...comboboxButtonBase,
+	alignSelf: 'stretch',
+	borderEndEndRadius: toggleRadius,
+	borderEndStartRadius: 0,
+	// The divider inherits the control's border colour, so the two match in every state.
+	borderInlineStart: `${vars.borderWidth.thin} solid`,
+	borderInlineStartColor: 'inherit',
+	borderStartEndRadius: toggleRadius,
+	borderStartStartRadius: 0,
+	// The opaque toggle covers its end of the control's invalid ring, so it repeats the ring.
+	boxShadow: fallbackVar(fieldInvalidRing, 'none'),
+	selectors: {
+		...standardButtonSurface.selectors,
+		...comboboxButtonBase.selectors,
+		'&[data-pressed="true"]:not([data-disabled="true"])': { boxShadow: vars.shadow.inset },
 	},
-	alignItems: 'center',
-	appearance: 'none',
+} satisfies StyleRule;
+
+/** The clear button: a quiet icon button inside the input, with a fill only on hover and press. */
+const comboboxClearStyles = {
+	...comboboxButtonBase,
 	backgroundColor: 'transparent',
 	backgroundImage: stateLayerGradient,
-	border: 'none',
 	borderRadius: vars.radius.detail,
-	boxShadow: 'none',
 	color: vars.color.foreground.secondary,
-	display: 'inline-flex',
-	flexShrink: 0,
-	fontFamily: 'inherit',
-	fontSize: 'inherit',
-	fontWeight: 'inherit',
-	justifyContent: 'center',
 	marginInlineEnd: vars.space['4'],
 	minBlockSize: MIN_TARGET_SIZE,
-	minInlineSize: MIN_TARGET_SIZE,
-	paddingBlock: 0,
-	...pressFeedback,
-	...unselectableLabel,
-	transform: 'none',
-	...actionTransitions,
-
 	vars: { [interactionStateLayer]: 'transparent' },
 	selectors: {
-		'&[data-disabled="true"]': { cursor: 'not-allowed' },
+		...comboboxButtonBase.selectors,
 		'&[data-hovered="true"]:not([data-disabled="true"])': adaptiveStateLayer('hover'),
 		'&[data-pressed="true"]:not([data-disabled="true"])': adaptiveStateLayer('pressed'),
-		[descendantDisabledSelector]: { color: vars.color.foreground.disabled },
 	},
 } satisfies StyleRule;
 
@@ -422,7 +365,7 @@ const comboboxConfig = {
 			},
 			alignItems: 'center',
 			backgroundColor: 'transparent',
-			backgroundImage: `linear-gradient(${interactionStateLayer}, ${interactionStateLayer})`,
+			backgroundImage: stateLayerGradient,
 			borderRadius: vars.radius.control,
 			color: vars.color.foreground.primary,
 			cursor: 'default',

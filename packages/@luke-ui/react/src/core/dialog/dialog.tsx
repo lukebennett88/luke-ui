@@ -1,6 +1,4 @@
 import type { CSSProperties, JSX, ReactNode, Ref } from 'react';
-import { HeadingContext as RacHeadingContext } from 'react-aria-components/Heading';
-import { useSlottedContext } from 'react-aria-components/slots';
 import { cx } from '../../shared/utils/utils.js';
 import { ScrollFade } from '../scroll-fade/scroll-fade.js';
 import { ControlSizeContext } from '../sizing/control-size-context.js';
@@ -13,15 +11,8 @@ import { DialogContent } from './primitive/content.js';
 import { DialogHeader } from './primitive/header.js';
 import { DialogOverlay } from './primitive/overlay.js';
 import type { DialogOverlayProps } from './primitive/overlay.js';
-import {
-	dialogLayout,
-	dialogLayoutActions,
-	dialogLayoutBody,
-	dialogLayoutHeader,
-} from './primitive/styles.css.js';
+import { dialogBody, dialogLayout } from './primitive/styles.css.js';
 import { DialogSurface } from './primitive/surface.js';
-
-type DialogRenderProps = { close: () => void };
 
 interface _DialogProps {
 	/**
@@ -36,7 +27,7 @@ interface _DialogProps {
 	 * taller than the space left for it. Pass a function to receive `close`, for example to close the
 	 * dialog after an async action finishes.
 	 */
-	children: ReactNode | ((renderProps: DialogRenderProps) => ReactNode);
+	children: ReactNode | ((renderProps: { close: () => void }) => ReactNode);
 	/** Class name for the dialog element. */
 	className?: string;
 	/**
@@ -113,38 +104,22 @@ export function Dialog(props: DialogProps): JSX.Element {
 					{(renderProps) => (
 						<ControlSizeContext value="medium">
 							<PendingCloseSlot isPending={isPending}>
-								<div className={dialogLayoutHeader}>
-									<DialogHeader
-										description={description}
-										showCloseButton={showCloseButton}
-										title={title}
-									/>
-								</div>
-								<DialogBody title={title}>
-									{typeof children === 'function' ? children(renderProps) : children}
-								</DialogBody>
-								{actions == null ? null : (
-									<div className={dialogLayoutActions}>
-										<DialogActions>{actions}</DialogActions>
-									</div>
-								)}
+								<DialogHeader
+									description={description}
+									showCloseButton={showCloseButton}
+									title={title}
+								/>
+								<ScrollFade aria-label={title} axis="block" className={dialogBody}>
+									<Stack gap="space.16">
+										{typeof children === 'function' ? children(renderProps) : children}
+									</Stack>
+								</ScrollFade>
+								{actions == null ? null : <DialogActions>{actions}</DialogActions>}
 							</PendingCloseSlot>
 						</ControlSizeContext>
 					)}
 				</DialogContent>
 			</DialogSurface>
 		</DialogOverlay>
-	);
-}
-
-/** The scrolling body, named by the dialog's title while it overflows and takes focus. */
-function DialogBody({ children, title }: { children: ReactNode; title: string }): JSX.Element {
-	const titleId = useSlottedContext(RacHeadingContext, 'title')?.id;
-	const name = titleId ? { 'aria-labelledby': titleId } : { 'aria-label': title };
-
-	return (
-		<ScrollFade {...name} axis="block" className={dialogLayoutBody}>
-			<Stack gap="space.16">{children}</Stack>
-		</ScrollFade>
 	);
 }

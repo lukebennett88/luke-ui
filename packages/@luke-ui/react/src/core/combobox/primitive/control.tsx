@@ -33,8 +33,6 @@ export function ComboboxControl(props: ComboboxControlProps): JSX.Element {
 	const size = useComboboxSize(sizeProp);
 	const inputGroupRef = useComboboxInputGroupRef();
 
-	// The well chrome in `comboboxRecipe`'s `control` slot duplicates `TextInputControl`'s
-	// (`primitives/text-input/recipe.css.ts`). Change the two together until they share one source.
 	// Same icon size as `TextInputControl`, including icons a caller puts in the control.
 	return (
 		<RacGroup

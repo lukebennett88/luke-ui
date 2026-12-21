@@ -93,39 +93,26 @@ export const dialogContent = style({
 	padding: dialogPadding,
 });
 
-// `Dialog` keeps its header and actions in view and scrolls only its body, in a `ScrollFade`
-// between them. The content shrinks to the surface, and the body takes the space left.
-const focusRingGutter = vars.space['4'];
-
+// `Dialog` scrolls only its body, in a `ScrollFade` between the header and actions. A short viewport,
+// such as a zoomed page, has no room left for the body, so there the whole surface scrolls instead.
 export const dialogLayout = style({
 	display: 'flex',
 	flexDirection: 'column',
+	gap: vars.space['24'],
 	minBlockSize: 0,
-	paddingBlock: dialogPadding,
-	paddingInline: 0,
+	'@media': {
+		'(height < 30rem)': { flexShrink: 0 },
+	},
 });
 
-export const dialogLayoutHeader = style({
-	flexShrink: 0,
-	paddingInline: dialogPadding,
-});
+// The scrollport clips its content, so it reaches the surface's inline edges and past the content's
+// block edges by the width of a focus ring. The negative margins keep the content in place.
+const focusRingGutter = vars.space['4'];
 
-// The scrollport clips what overflows it, so the body pads its content by the focus ring's width
-// and pulls back by the same amount, keeping a focused control's ring in view without moving it.
-// The gap below the header is smaller than Alert dialog's, because the edge fade adds to it while
-// the body scrolls.
-export const dialogLayoutBody = style({
-	flexGrow: 1,
-	flexShrink: 1,
-	marginBlockEnd: `calc(${focusRingGutter} * -1)`,
-	marginBlockStart: `calc(${vars.space['24']} - ${focusRingGutter})`,
+export const dialogBody = style({
+	marginBlock: `calc(${focusRingGutter} * -1)`,
+	marginInline: `calc(${dialogPadding} * -1)`,
 	paddingBlock: focusRingGutter,
-	paddingInline: dialogPadding,
-});
-
-export const dialogLayoutActions = style({
-	flexShrink: 0,
-	marginBlockStart: vars.space['24'],
 	paddingInline: dialogPadding,
 });
 

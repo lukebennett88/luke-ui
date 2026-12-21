@@ -669,7 +669,7 @@ for (const appearance of visualAppearances) {
 		await expectAxeContrastPasses(container);
 	});
 
-	test(`a placeholder reads lighter than an entered value in ${name}`, () => {
+	test(`a placeholder paints its own colour, not an entered value’s, in ${name}`, () => {
 		render(<TextInputField label="Email" name="email" placeholder="you@example.com" />, {
 			appearance,
 		});

@@ -87,11 +87,6 @@ function animationTarget(animation: Animation): Element | null {
 	return effect && 'target' in effect ? (effect.target as Element | null) : null;
 }
 
-/**
- * Whether `animation` follows a scroll or view timeline instead of the document clock. Its progress
- * is the scroll position, so a capture must leave it alone: `finish()` jumps it to the end of its
- * scroll range, and a zero `animation-duration` collapses its range to the end state.
- */
 function readInlineProperty(element: HTMLElement, property: string): InlinePropertySnapshot {
 	const value = element.style.getPropertyValue(property);
 	const priority = element.style.getPropertyPriority(property) === 'important' ? 'important' : '';

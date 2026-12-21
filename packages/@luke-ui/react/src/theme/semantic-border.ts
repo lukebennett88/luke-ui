@@ -2,7 +2,7 @@
  * Solves `color.border.<role>.strong`, the functional semantic boundary every role publishes.
  */
 
-import { contrastRatio, formatOklch, gamutMapOklch, parseColor } from './color.js';
+import { contrastRatio, emittedColor, gamutMapOklch } from './color.js';
 import type { Oklch } from './color.js';
 import { RATIO_HEADROOM, UI_RATIO } from './contrast-policy.js';
 import { lightnessCandidates } from './lightness-candidates.js';
@@ -31,19 +31,15 @@ export function solveStrongBorder(params: SolveStrongBorderRequest): Oklch {
 	const { family, backgrounds, mode } = params;
 	const seed = family[FAMILY_RUNG.border];
 	const target = UI_RATIO + RATIO_HEADROOM;
-	const emittedBackgrounds = backgrounds.map(emitted);
+	const emittedBackgrounds = backgrounds.map(emittedColor);
 
-	let resolved = emitted(seed);
+	let resolved = emittedColor(seed);
 	for (const lightness of lightnessCandidates(seed.l, mode === 'light' ? 0 : 1)) {
-		resolved = emitted(gamutMapOklch({ l: lightness, c: seed.c, h: seed.h }));
+		resolved = emittedColor(gamutMapOklch({ l: lightness, c: seed.c, h: seed.h }));
 		const worst = Math.min(
 			...emittedBackgrounds.map((background) => contrastRatio(resolved, background)),
 		);
 		if (worst >= target) return resolved;
 	}
 	return resolved;
-}
-
-function emitted(color: Oklch): Oklch {
-	return parseColor(formatOklch(color));
 }

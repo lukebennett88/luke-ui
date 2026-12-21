@@ -16,21 +16,14 @@ import {
 // where the defaults probe for a descendant input.
 const input = composeInputStateSelectors({ disabled: ':disabled', readOnly: ':read-only' });
 
-const chrome = fieldChrome({
-	disabled: input.disabled,
-	focus: input.focusWithin,
-	hover: input.hover,
-	invalid: input.invalid,
-	readOnly: input.readOnly,
-});
+const chrome = fieldChrome(input);
 const forcedChrome = chrome['@media']['(forced-colors: active)'];
 
 /**
  * Recipe for a standalone text input: `<input className={textInputRecipe({ size })} />`.
  *
- * The input draws `fieldChrome` itself. It may stand alone with no error message, so its invalid
- * cue is structural: an inset danger ring thickens the border without changing the box, so the
- * input does not shift when it turns invalid.
+ * The input draws `fieldChrome` itself. It may stand alone with no error message, so forced colours
+ * keep a structural invalid cue too.
  */
 export const textInputRecipe = recipe({
 	base: {

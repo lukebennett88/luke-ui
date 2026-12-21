@@ -149,12 +149,6 @@ export function ComboboxField<T extends object>(props: ComboboxFieldProps<T>): J
 		);
 	})();
 
-	const resolvedEmptyState: ComboboxListBoxProps<T>['renderEmptyState'] = (() => {
-		if (listBoxProps?.renderEmptyState != null) return listBoxProps.renderEmptyState;
-
-		return () => <ComboboxEmptyStateContent loadingState={loadingState} />;
-	})();
-
 	const resolvedStyle: ComboboxPopoverProps['style'] = (() => {
 		if (menuWidth === undefined) return popoverProps?.style;
 
@@ -165,7 +159,10 @@ export function ComboboxField<T extends object>(props: ComboboxFieldProps<T>): J
 		<ComboboxListBox<T>
 			{...listBoxProps}
 			loadMoreItem={loadMoreItem}
-			renderEmptyState={resolvedEmptyState}
+			renderEmptyState={
+				listBoxProps?.renderEmptyState ??
+				(() => <ComboboxEmptyStateContent loadingState={loadingState} />)
+			}
 		>
 			{children}
 		</ComboboxListBox>
