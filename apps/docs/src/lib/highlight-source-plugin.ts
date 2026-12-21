@@ -73,6 +73,7 @@ export function highlightSourcePlugin(): Plugin {
 				html: (await highlighter).codeToHtml(source, {
 					defaultColor: false,
 					lang: 'tsx',
+					meta: twoslash?.meta,
 					themes: SHIKI_THEMES,
 					transformers: [
 						...(twoslash ? [twoslash.transformer] : []),

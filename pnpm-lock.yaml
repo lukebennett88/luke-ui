@@ -228,9 +228,6 @@ catalogs:
     '@shikijs/monaco':
       specifier: ^4.6.1
       version: 4.6.1
-    '@shikijs/twoslash':
-      specifier: ^4.6.1
-      version: 4.6.1
     '@tanstack/react-form':
       specifier: ^1.33.6
       version: 1.33.6
@@ -306,6 +303,9 @@ catalogs:
     fumadocs-mdx:
       specifier: ^16.1.4
       version: 16.1.4
+    fumadocs-twoslash:
+      specifier: ^4.0.8
+      version: 4.0.8
     fumadocs-typescript:
       specifier: ^6.0.0
       version: 6.0.0
@@ -396,15 +396,9 @@ catalogs:
     turbo:
       specifier: ^2.11.17
       version: 2.11.17
-    twoslash:
-      specifier: ^0.3.9
-      version: 0.3.9
     typescript:
       specifier: ^7.1.2
       version: 7.1.2
-    typescript-6:
-      specifier: npm:typescript@^6.0.3
-      version: 6.0.3
     unbarrelify:
       specifier: ^1.2.0
       version: 1.2.0
@@ -566,9 +560,6 @@ importers:
       '@capsizecss/metrics':
         specifier: 'catalog:'
         version: 4.5.0
-      '@shikijs/twoslash':
-        specifier: 'catalog:'
-        version: 4.6.1(supports-color@7.2.0)(typescript@7.1.2)
       '@tanstack/router-cli':
         specifier: 'catalog:'
         version: 1.168.2(supports-color@7.2.0)
@@ -590,6 +581,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(@voidzero-dev/vite-plus-core@8.4.4000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.1))(oxc-transform-react@0.163.0)
+      fumadocs-twoslash:
+        specifier: 'catalog:'
+        version: 4.0.8(94005204657049ecbe530c1c5cae6d0b)
       schema-dts:
         specifier: 'catalog:'
         version: 2.1.0
@@ -602,15 +596,9 @@ importers:
       tsx:
         specifier: 'catalog:'
         version: 4.23.16
-      twoslash:
-        specifier: 'catalog:'
-        version: 0.3.9(supports-color@7.2.0)(typescript@7.1.2)
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      typescript-6:
-        specifier: 'catalog:'
-        version: typescript@6.0.3
       unist-util-visit:
         specifier: 'catalog:'
         version: 5.2.0
@@ -2605,12 +2593,6 @@ packages:
     resolution: {integrity: sha512-o2HwYlLvvxmVug8UGrCTrMhgRhNSya393fgH5gZR2KKthhAUCmTHmUdME/qIGtSKlmWCtyoi8CCTjtpFEdTJJA==}
     engines: {node: '>=20'}
 
-  '@shikijs/twoslash@4.6.1':
-    resolution: {integrity: sha512-eenETJslGxyMvJptUr8NstPeqXgYU59OgIvVdXrG33H5lqYKiFpaguFLvRSfIS+Uzxz1stLwBTeIx4w18jHFSQ==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      typescript: '>=5.5.0'
-
   '@shikijs/types@4.6.1':
     resolution: {integrity: sha512-0YTw9HSOBrPd+z8JzPr/z5HUWd8MqDDnud3zPtovcjtn+qxdEr03eWNRIN63PFDPZHfWeDEsi1J8r15LuENaPA==}
     engines: {node: '>=20'}
@@ -3221,11 +3203,6 @@ packages:
     engines: {node: '>=16.20.0'}
     cpu: [x64]
     os: [win32]
-
-  '@typescript/vfs@1.6.6':
-    resolution: {integrity: sha512-gXw0+tpchiQUjTcbnNIPnyLFIhbwJ7M1VaxLQ1vXhjQxtTBK3sdDLY1ih0jxCu1I5K3V0dDxq8CkVZtIMspC3A==}
-    peerDependencies:
-      typescript: '*'
 
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
@@ -4143,6 +4120,21 @@ packages:
       satteri:
         optional: true
       vite:
+        optional: true
+
+  fumadocs-twoslash@4.0.8:
+    resolution: {integrity: sha512-yfPG3Ck46dPR9obJkVv2znRs6qBKJIdnljv/umSeRxLMqQppdg83y5+k3AXFhER9eX2wCttPxxEUBQ2n+EFQ0w==}
+    peerDependencies:
+      '@types/hast': '*'
+      '@types/react': '*'
+      fumadocs-core: ^16.15.7 || ^17.0.0
+      fumadocs-ui: ^16.7.16 || ^17.0.0
+      react: ^19.2.0
+      react-dom: ^19.2.0
+    peerDependenciesMeta:
+      '@types/hast':
+        optional: true
+      '@types/react':
         optional: true
 
   fumadocs-typescript@6.0.0:
@@ -5449,14 +5441,6 @@ packages:
   turbo@2.11.17:
     resolution: {integrity: sha512-ISA2d/v3zKaj1OCzV+KX6kAzjU44x0+1p6YrP+NYWzxm7L4CoXwxFAJhzpWEsMmTwOs8bFiV8ms8olpu8QTY0w==}
     hasBin: true
-
-  twoslash-protocol@0.3.9:
-    resolution: {integrity: sha512-9/iwp+CXOnjFMPQuPL5PkuRbZnDoNpBvtJCLs9t8kDYkL3YHujbvnHfZA1i5fApDftVEdBw+T/4F+dH5kIzpYQ==}
-
-  twoslash@0.3.9:
-    resolution: {integrity: sha512-rDclk+OtzuTX+tnea7DYLCkqGQ3eP0IyfD+kzUJ7t46X/NzlaxwrhecmEBNuSCuEn3V+n1PhcjUUQQ7gUJzX5Q==}
-    peerDependencies:
-      typescript: ^5.5.0 || ^6.0.0
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -6880,15 +6864,6 @@ snapshots:
     dependencies:
       '@shikijs/types': 4.6.1
 
-  '@shikijs/twoslash@4.6.1(supports-color@7.2.0)(typescript@7.1.2)':
-    dependencies:
-      '@shikijs/core': 4.6.1
-      '@shikijs/types': 4.6.1
-      twoslash: 0.3.9(supports-color@7.2.0)(typescript@7.1.2)
-      typescript: 7.1.2
-    transitivePeerDependencies:
-      - supports-color
-
   '@shikijs/types@4.6.1':
     dependencies:
       '@shikijs/vscode-textmate': 10.1.0
@@ -7417,13 +7392,6 @@ snapshots:
 
   '@typescript/typescript-win32-x64@7.1.2':
     optional: true
-
-  '@typescript/vfs@1.6.6(supports-color@7.2.0)(typescript@7.1.2)':
-    dependencies:
-      debug: 4.4.3(supports-color@7.2.0)
-      typescript: 7.1.2
-    transitivePeerDependencies:
-      - supports-color
 
   '@ungap/structured-clone@1.4.0': {}
 
@@ -8493,6 +8461,26 @@ snapshots:
       vite: '@voidzero-dev/vite-plus-core@8.4.4000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(tsx@4.23.16)(typescript@7.1.2)(yaml@2.9.1)'
     transitivePeerDependencies:
       - '@oxc-project/types'
+      - supports-color
+
+  fumadocs-twoslash@4.0.8(94005204657049ecbe530c1c5cae6d0b):
+    dependencies:
+      '@base-ui/react': 1.9.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@shikijs/types': 4.6.1
+      cn: 0.5.2
+      fumadocs-core: 17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.163.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@7.2.0)(zod@4.6.7)
+      fumadocs-ui: 17.0.1(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@17.0.1(@fumari/oxc-wasm@0.1.0(@oxc-project/types@0.163.0))(@mdx-js/mdx@3.1.1(supports-color@7.2.0))(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react-router@8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(shiki@4.6.1)(supports-color@7.2.0)(zod@4.6.7))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      mdast-util-from-markdown: 2.1.0(supports-color@7.2.0)
+      mdast-util-to-hast: 13.2.2
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      typescript: 7.1.2
+    optionalDependencies:
+      '@types/hast': 3.0.5
+      '@types/react': 19.3.4
+    transitivePeerDependencies:
+      - '@date-fns/tz'
+      - date-fns
       - supports-color
 
   fumadocs-typescript@6.0.0(00d1cd4a4997ff62f4d3544812b4edd7):
@@ -10130,16 +10118,6 @@ snapshots:
       '@turbo/linux-arm64': 2.11.17
       '@turbo/windows-64': 2.11.17
       '@turbo/windows-arm64': 2.11.17
-
-  twoslash-protocol@0.3.9: {}
-
-  twoslash@0.3.9(supports-color@7.2.0)(typescript@7.1.2):
-    dependencies:
-      '@typescript/vfs': 1.6.6(supports-color@7.2.0)(typescript@7.1.2)
-      twoslash-protocol: 0.3.9
-      typescript: 7.1.2
-    transitivePeerDependencies:
-      - supports-color
 
   type-check@0.4.0:
     dependencies:
