@@ -201,7 +201,6 @@
 		"docs#generate": {
 			"dependsOn": [
 				"clean:generated-props",
-				"generate:mdx",
 				"generate:routes",
 				"generate:components-index",
 				"generate:token-reference",
@@ -237,10 +236,6 @@
 		"generate:icons": {
 			"inputs": ["icons/**", "scripts/build-icons.ts", "package.json"],
 			"outputs": [".generated/**"]
-		},
-		"generate:mdx": {
-			"dependsOn": ["clean:generated-props"],
-			"outputs": [".source/**"]
 		},
 		"generate:playground:scope": {
 			"dependsOn": ["^build"],

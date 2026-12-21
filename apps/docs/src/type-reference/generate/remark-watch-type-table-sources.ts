@@ -30,7 +30,7 @@ interface CompilerWithDependencies {
 export function remarkWatchTypeTableSources({ basePath }: { basePath: string }) {
 	return (tree: unknown, file: { cwd?: string; data?: unknown; path?: string }) => {
 		const compiler = (file.data as { _compiler?: CompilerWithDependencies } | undefined)?._compiler;
-		const addDependency = compiler?.addDependency;
+		const addDependency = compiler?.addDependency?.bind(compiler);
 		if (addDependency === undefined) return;
 
 		visit(tree as never, 'mdxJsxFlowElement', (node: MdxJsxFlowElement) => {

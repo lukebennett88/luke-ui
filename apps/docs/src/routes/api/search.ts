@@ -14,7 +14,7 @@ const server = createFromSource(source, {
 			}),
 			description: page.data.description,
 			id: page.url,
-			structuredData: cleanStructuredData(page.data.structuredData),
+			structuredData: cleanStructuredData(await page.data.structuredData()),
 			title,
 			url: page.url,
 		};
