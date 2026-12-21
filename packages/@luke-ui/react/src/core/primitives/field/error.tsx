@@ -30,22 +30,38 @@ export type FieldErrorProps = Prettify<
  * While a pointer is held down, the message keeps the block size it had when the press began.
  * Pressing a control below the field blurs the field and can change its message, and a change in
  * size would move the control out from under the pointer. The Validation guide describes what
- * someone sees when a message appears, changes, or clears during a press.
+ * someone sees when a message appears, changes, or clears during a press, and when it holds.
  */
 export function FieldError(props: FieldErrorProps): JSX.Element | null {
 	const { body, rail, root } = lockupRecipe();
 	const { icon, message } = fieldRecipe({ tone: 'error' });
 	const ref = useRef<HTMLDivElement>(null);
 	const heldBlockSize = useHeldBlockSize(ref);
-	const isInvalid = use(FieldErrorContext)?.isInvalid === true;
+	const validation = use(FieldErrorContext);
 	const heldSpace =
 		heldBlockSize != null && heldBlockSize > 0
 			? assignInlineVars({ [heldBlockSizeVar]: `${heldBlockSize}px` })
 			: null;
 
-	// The message cleared during the press. Its space stays, empty, until the press ends.
-	if (heldSpace && !isInvalid) {
-		return <div aria-hidden="true" className={heldFieldErrorSpaceStyle} style={heldSpace} />;
+	// The message cleared during the press. Its space stays, empty, until the press ends. The
+	// spacer keeps the message's classes and style, so margins and placement still count.
+	if (heldSpace && validation && !validation.isInvalid) {
+		const className =
+			typeof props.className === 'function'
+				? props.className({ ...validation, defaultClassName: undefined })
+				: props.className;
+		const style =
+			typeof props.style === 'function'
+				? props.style({ ...validation, defaultStyle: {} })
+				: props.style;
+
+		return (
+			<div
+				aria-hidden="true"
+				className={cx(message({ className: root({ className }) }), heldFieldErrorSpaceStyle)}
+				style={{ ...style, ...heldSpace }}
+			/>
+		);
 	}
 
 	return (

@@ -2,10 +2,13 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { RefObject } from 'react';
 
 /**
- * Returns the block size, in pixels, that `ref`'s element had when the current press began, or
- * `null` when no press is held. A press lasts while a pointer is down anywhere in the document, and
- * ends once it has produced its click. An element that was not rendered, or a component that mounts
- * during the press, holds `0`.
+ * Returns the border-box block size, in pixels, that `ref`'s element had when the current press
+ * began, or `null` when no press is held. A press lasts while a pointer is down anywhere in the
+ * document, and ends once it has produced its click. An element that was not rendered, or a
+ * component that mounts during the press, holds `0`.
+ *
+ * Presses are tracked from the first time any component calls this hook. If that first call happens
+ * during a press, the press is not known, and returns `null` until the next one.
  *
  * A field message that appears or disappears moves everything below it. Pressing a control below
  * the field blurs the field first, and a blur commits validation. Without the hold, the control
@@ -18,12 +21,33 @@ export function useHeldBlockSize(ref: RefObject<HTMLElement | null>): number | n
 	useEffect(() => {
 		// Measure in the `pointerdown` listener, which runs before the press blurs anything.
 		return subscribe(() => {
-			if (isPressed) setPressStartBlockSize(ref.current?.getBoundingClientRect().height ?? 0);
+			if (isPressed) setPressStartBlockSize(measureBorderBlockSize(ref.current));
 		});
 	}, [ref]);
 
 	if (!isPressHeld) return null;
 	return pressStartBlockSize ?? 0;
+}
+
+/**
+ * The element's laid-out border-box block size. Unlike `getBoundingClientRect`, this ignores
+ * transforms on the element and its ancestors, and follows the writing mode, as `block-size` does.
+ */
+function measureBorderBlockSize(element: HTMLElement | null): number {
+	if (element == null) return 0;
+	const style = getComputedStyle(element);
+	// An element that is not rendered resolves to `auto`.
+	const blockSize = Number.parseFloat(style.blockSize);
+	if (Number.isNaN(blockSize)) return 0;
+	if (style.boxSizing === 'border-box') return blockSize;
+
+	return (
+		blockSize +
+		Number.parseFloat(style.paddingBlockStart) +
+		Number.parseFloat(style.paddingBlockEnd) +
+		Number.parseFloat(style.borderBlockStartWidth) +
+		Number.parseFloat(style.borderBlockEndWidth)
+	);
 }
 
 const listeners = new Set<() => void>();

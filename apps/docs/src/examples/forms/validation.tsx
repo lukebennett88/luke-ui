@@ -19,7 +19,7 @@ const countries = [
 type Errors = { country?: string; email?: string; terms?: string };
 
 const FOCUSABLE_SELECTOR =
-	'input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])';
+	'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export default () => {
 	const [errors, setErrors] = useState<Errors>({});
@@ -81,8 +81,10 @@ export default () => {
 	);
 };
 
+// React Aria marks each invalid field's root with `data-invalid`. On a touch device, a Combobox
+// is a button that opens a tray, and a button cannot carry `aria-invalid`.
 function focusFirstInvalidField(form: HTMLFormElement) {
-	const invalid = form.querySelector('[aria-invalid="true"]');
+	const invalid = form.querySelector('[data-invalid]');
 	if (!invalid) return;
 	const control = invalid.matches(FOCUSABLE_SELECTOR)
 		? invalid

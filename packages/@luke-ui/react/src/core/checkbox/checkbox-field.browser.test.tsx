@@ -1,4 +1,10 @@
 import { CheckboxField } from '@luke-ui/react/checkbox-field';
+import {
+	CheckboxControl,
+	CheckboxIndicator,
+	CheckboxLabel,
+	CheckboxRoot,
+} from '@luke-ui/react/primitives/checkbox';
 import { Strong } from '@luke-ui/react/strong';
 import { Text } from '@luke-ui/react/text';
 import { createRef } from 'react';
@@ -356,6 +362,28 @@ test('a label word wider than the field wraps beside the control', () => {
 	const frameEnd = page.getByTestId('frame').element().getBoundingClientRect().right;
 	const range = document.createRange();
 	range.selectNodeContents(page.getByText(label, { exact: true }).element());
+
+	expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(frameEnd + 0.5);
+});
+
+test('a word wider than the field wraps in a primitive label with bare text', () => {
+	const label = 'Datenschutzeinstellungsbestätigungsbenachrichtigung';
+	render(
+		<div data-testid="frame" style={{ inlineSize: '10rem' }}>
+			<CheckboxRoot name="consent">
+				<CheckboxLabel>
+					<CheckboxControl>
+						<CheckboxIndicator />
+					</CheckboxControl>
+					{label}
+				</CheckboxLabel>
+			</CheckboxRoot>
+		</div>,
+	);
+
+	const frameEnd = page.getByTestId('frame').element().getBoundingClientRect().right;
+	const range = document.createRange();
+	range.selectNodeContents(page.getByText(label).element());
 
 	expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(frameEnd + 0.5);
 });

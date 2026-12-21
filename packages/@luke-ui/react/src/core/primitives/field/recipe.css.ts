@@ -104,7 +104,9 @@ const fieldConfig = {
 			font: 'inherit',
 			gap: inlineControlGap,
 			minInlineSize: 0,
-			overflowWrap: fieldTextOverflowWrap,
+			// Bare label text is an anonymous flex item, whose minimum is its longest word.
+			// `anywhere`, unlike `break-word`, also lowers that minimum, so the word can wrap.
+			overflowWrap: 'anywhere',
 			...pressFeedback,
 			...unselectableLabel,
 			selectors: {

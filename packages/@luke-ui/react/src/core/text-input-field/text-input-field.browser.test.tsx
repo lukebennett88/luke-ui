@@ -287,6 +287,62 @@ test('a longer error that arrives mid-press clips to the old space, so the press
 	expect(handlePress).toHaveBeenCalledOnce();
 });
 
+test('a styled error that clears mid-press keeps its margin and padding until the press ends', async () => {
+	function Scene({ isInvalid }: { isInvalid: boolean }) {
+		return (
+			<Stack>
+				<TextInputRoot isInvalid={isInvalid} name="username">
+					<FieldLabel>Username</FieldLabel>
+					<TextInput />
+					<FieldError style={{ marginBlockStart: 24, paddingBlock: 8 }}>
+						That username is taken.
+					</FieldError>
+				</TextInputRoot>
+				<Button>Create account</Button>
+			</Stack>
+		);
+	}
+	const { rerender } = render(<Scene isInvalid />);
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+	const top = button.getBoundingClientRect().top;
+
+	await pressPointer(button);
+	try {
+		rerender(<Scene isInvalid={false} />);
+		await expect.element(page.getByText('That username is taken.')).not.toBeInTheDocument();
+		expect(button.getBoundingClientRect().top).toBe(top);
+	} finally {
+		await releasePointer();
+	}
+	await parkPointer();
+	await expect.poll(() => button.getBoundingClientRect().top).toBeLessThan(top);
+});
+
+test('an error that clears mid-press inside a scaled container keeps its unscaled size', async () => {
+	function Scene({ errorMessage }: { errorMessage?: string }) {
+		return (
+			<div style={{ transform: 'scale(0.5)', transformOrigin: 'top left' }}>
+				<Stack width="12rem">
+					<TextInputField errorMessage={errorMessage} label="Username" name="username" />
+					<Button>Create account</Button>
+				</Stack>
+			</div>
+		);
+	}
+	const { rerender } = render(<Scene errorMessage={wrappingErrorMessage} />);
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+	const top = button.getBoundingClientRect().top;
+
+	await pressPointer(button);
+	try {
+		rerender(<Scene />);
+		await expect.element(page.getByText(wrappingErrorMessage)).not.toBeInTheDocument();
+		expect(button.getBoundingClientRect().top).toBe(top);
+	} finally {
+		await releasePointer();
+	}
+});
+
 test('a link in an error message receives its click', async () => {
 	const handleClick = vi.fn<() => void>();
 	render(
