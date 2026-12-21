@@ -41,8 +41,9 @@ type _ButtonOmit = DistributiveOmit<
 type _ButtonProps = _ButtonOmit &
 	DocumentedPressProps & {
 		/**
-		 * Externally owned pending state. When true, the button is non-interactive and shows a spinner
-		 * immediately. Prefer `pressAction` for Button-owned operations.
+		 * Externally owned pending state. When true, the button ignores presses at once. Its spinner
+		 * waits briefly before it appears, unless the button mounts pending, and then stays for a
+		 * minimum time. Prefer `pressAction` for Button-owned operations.
 		 * @default false
 		 */
 		isPending?: boolean;

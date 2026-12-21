@@ -36,8 +36,9 @@ import {
 	Stack,
 } from '../test-utils/visual.js';
 
-/** Intended Action spinner delay (~300ms). Kept in the test so production timing drifts fail. */
-const ACTION_SPINNER_DELAY_MS = 300;
+/** Intended spinner timing, kept in the test so a change to the production values fails. */
+const SPINNER_DELAY_MS = 300;
+const SPINNER_MIN_DURATION_MS = 500;
 
 function ButtonScene() {
 	return (
@@ -332,10 +333,146 @@ test('shows no spinner for a fast Action', async () => {
 	release();
 	await expect.poll(() => fast.element().getAttribute('data-pending')).toBeNull();
 	act(() => {
-		vi.advanceTimersByTime(ACTION_SPINNER_DELAY_MS + 1);
+		vi.advanceTimersByTime(SPINNER_DELAY_MS + 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
 	expect(fast.element().querySelector('[role="status"]')).toBeNull();
+});
+
+test('a pending Button keeps the cursor of an idle one', () => {
+	render(
+		<>
+			<Button>Idle</Button>
+			<Button isPending>Pending</Button>
+		</>,
+	);
+
+	const idle = getComputedStyle(page.getByRole('button', { name: 'Idle' }).element()).cursor;
+	const pending = getComputedStyle(page.getByRole('button', { name: 'Pending' }).element()).cursor;
+
+	expect(pending).toBe(idle);
+});
+
+test('delays the spinner when isPending turns on after mount, and shows it at once on mount', async () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const spinner = watchSpinner(button.element());
+
+	rerender(<Button isPending>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBe('true');
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
+	});
+	expect(spinner.appearedAt()).toBeUndefined();
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(spinner.appearedAt).toBeDefined();
+
+	rerender(
+		<Button key="remounted" isPending>
+			Submit
+		</Button>,
+	);
+	expect(button.element().querySelector('[role="status"]')).not.toBeNull();
+});
+
+test('keeps a spinner for its minimum time after the work ends, while the button stops being pending', async () => {
+	// Spin Doctor measures the time shown with `performance.now()`, so fake it with the timers.
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+
+	rerender(<Button isPending>Submit</Button>);
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS);
+	});
+	await expect.poll(hasSpinner).toBe(true);
+
+	// The work ends 50ms after the spinner appears.
+	act(() => {
+		vi.advanceTimersByTime(50);
+	});
+	rerender(<Button>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBeNull();
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - 50 - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(hasSpinner).toBe(false);
+});
+
+test('keeps a spinner shown at mount for its minimum time when the work ends first', async () => {
+	// Spin Doctor measures the time shown with `performance.now()`, so fake it with the timers.
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { rerender } = render(<Button isPending>Submit</Button>);
+	// The render locator matches the text at mount, spinner label included, so query the page.
+	const button = page.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+	expect(hasSpinner()).toBe(true);
+
+	rerender(<Button>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBeNull();
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(hasSpinner).toBe(false);
+});
+
+test('counts the minimum of a spinner shown at mount from the mount, even when the work outlasts the delay', () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { rerender } = render(<Button isPending>Submit</Button>);
+	// The render locator matches the text at mount, spinner label included, so query the page.
+	const button = page.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS + 50);
+	});
+	rerender(<Button>Submit</Button>);
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - SPINNER_DELAY_MS - 50 - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	expect(hasSpinner()).toBe(false);
 });
 
 test('shows a delayed spinner for a slow Action', async () => {
@@ -375,7 +512,7 @@ test('shows a delayed spinner for a slow Action', async () => {
 	expect(spinner.appearedAt()).toBeUndefined();
 
 	act(() => {
-		vi.advanceTimersByTime(ACTION_SPINNER_DELAY_MS - 1);
+		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
 	expect(slow.element().querySelector('[role="status"]')).toBeNull();
@@ -1314,6 +1451,24 @@ test('a low Button inside a surface painted with raw vars paints the nearest man
 
 	expect(background).toBe(resolvedColor(vars.color.background.surface.base, button));
 	expect(background).not.toBe(resolvedColor(vars.color.background.surface.raised, button));
+});
+
+test('a held Button selects none of its label, but a button-shaped Link keeps its text selectable', () => {
+	render(
+		<>
+			<Button>Save</Button>
+			<Link appearance="button" href="#docs">
+				Read the docs
+			</Link>
+		</>,
+	);
+
+	expect(getComputedStyle(page.getByRole('button', { name: 'Save' }).element()).userSelect).toBe(
+		'none',
+	);
+	expect(
+		getComputedStyle(page.getByRole('link', { name: 'Read the docs' }).element()).userSelect,
+	).not.toBe('none');
 });
 
 test('kitchen sink on overlay', { tags: ['visual'] }, async () => {
