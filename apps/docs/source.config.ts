@@ -1,9 +1,7 @@
 import { fileURLToPath } from 'node:url';
-import { pageSchema } from 'fumadocs-core/source/schema';
-import { defineConfig, defineDocs } from 'fumadocs-mdx/config';
+import { defineConfig } from 'fumadocs-mdx/config';
 import { createFileSystemGeneratorCache, remarkAutoTypeTable } from 'fumadocs-typescript';
 import type { RemarkAutoTypeTableOptions } from 'fumadocs-typescript';
-import * as z from 'zod';
 import { rehypeServerOnlyMarkdown } from './src/lib/rehype-server-only-markdown.js';
 import { remarkInlineExampleSource } from './src/lib/remark-inline-example-source.js';
 import { remarkValidateExamples } from './src/lib/remark-validate-examples';
@@ -35,27 +33,6 @@ function plainTypeText(type: string) {
 	};
 }
 
-export const docs = defineDocs({
-	dir: 'content/docs',
-	docs: {
-		postprocess: {
-			// String output preserves the Markdown plugins record with `replaceSource`.
-			includeProcessedMarkdown: { output: 'string' },
-		},
-		schema: pageSchema.extend({
-			/**
-			 * Which page-action links to show. `edit` keeps only Edit on GitHub on generated indexes,
-			 * hiding React Aria, Source, and Markdown actions.
-			 */
-			pageActions: z.enum(['all', 'edit']).optional(),
-			/** Full URL to this component's React Aria Components docs page, when it genuinely wraps one. */
-			reactAria: z.string().optional(),
-			/** Repo-relative path to this component's public module, e.g. `packages/@luke-ui/react/src/exports/button.ts`. */
-			source: z.string().optional(),
-		}),
-	},
-});
-
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 const typeDefinitionsDir = fileURLToPath(new URL('.source/type-definitions', import.meta.url));
 
@@ -75,7 +52,7 @@ export default defineConfig({
 	mdxOptions: {
 		// MDX fences and source modules use the same themes.
 		rehypeCodeOptions: {
-			themes: SHIKI_THEMES,
+			themes: { dark: SHIKI_THEMES.dark!, light: SHIKI_THEMES.light! },
 		},
 		// Page modules carry processed Markdown for the server only. See `rehypeServerOnlyMarkdown`.
 		rehypePlugins: (v) => [...v, rehypeServerOnlyMarkdown],
