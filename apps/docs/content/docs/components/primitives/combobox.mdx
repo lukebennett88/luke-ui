@@ -36,8 +36,9 @@ its items in `ComboboxPopover`.
 ## Control and options
 
 `ComboboxInput` opens the menu when someone clicks it and supplies the editable combobox input.
-`ComboboxTrigger` toggles the option menu. `ComboboxClearButton` renders only when the root has a
-selection and clears both the selection and input value.
+`ComboboxTrigger` toggles the option menu. Place it last in `ComboboxControl`, because it draws a
+button segment attached to the control's trailing end. `ComboboxClearButton` renders only when the
+root has a selection, clears both the selection and input value, and returns focus to the input.
 
 Use `ComboboxItem` for options. It adds a checkmark for the selected option. `ComboboxSection`
 groups related options and can render a heading. `ComboboxListBox` accepts static children or a
@@ -54,6 +55,12 @@ nested `Icon` the same way `TextInputControl` does at the same control size.
 
 Use `ComboboxLoadMoreItem` as the listbox's load-more sentinel. Use `ComboboxEmptyState` for custom
 empty content, including a loading message or spinner.
+
+## Validation
+
+Set `isInvalid` or a validation prop on `ComboboxRoot`. `ComboboxControl` takes a danger border. Add
+a `FieldError` inside `Field` to show the message and the error icon, because the border signals the
+error by colour alone. See [Validation](/docs/validation).
 
 ## Tray presentation
 

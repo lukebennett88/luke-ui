@@ -1,5 +1,5 @@
 import { Button } from '@luke-ui/react/button';
-import { Dialog, DialogActions, DialogTrigger } from '@luke-ui/react/dialog';
+import { Dialog, DialogTrigger } from '@luke-ui/react/dialog';
 import { Prose } from '@luke-ui/react/prose';
 import { Text } from '@luke-ui/react/text';
 
@@ -7,7 +7,14 @@ export default () => {
 	return (
 		<DialogTrigger>
 			<Button>Open dialog</Button>
-			<Dialog title="Example dialog">
+			<Dialog
+				actions={
+					<Button prominence="high" slot="close">
+						Close
+					</Button>
+				}
+				title="Example dialog"
+			>
 				<Prose>
 					{['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'].map(
 						(ordinal) => (
@@ -18,11 +25,6 @@ export default () => {
 						),
 					)}
 				</Prose>
-				<DialogActions>
-					<Button prominence="high" slot="close">
-						Close
-					</Button>
-				</DialogActions>
 			</Dialog>
 		</DialogTrigger>
 	);

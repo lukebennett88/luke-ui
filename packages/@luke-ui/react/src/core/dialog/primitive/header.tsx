@@ -41,7 +41,7 @@ export function DialogHeader(props: DialogHeaderProps): JSX.Element {
 	const { description, isCloseButtonDisabled, showCloseButton = false, title } = props;
 
 	return (
-		<Stack gap="space.16">
+		<Stack gap="space.24">
 			{/* Lockup centres the close button on the title's first line, measured with the typography
 				it inherits, so its root renders as Text with the title's typography. The rail
 				overhangs the padding so the button does not move the title. */}

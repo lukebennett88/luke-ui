@@ -1,12 +1,12 @@
 import { Button } from '@luke-ui/react/button';
-import { Dialog, DialogActions, DialogTrigger } from '@luke-ui/react/dialog';
+import { Dialog, DialogTrigger } from '@luke-ui/react/dialog';
 import { Icon } from '@luke-ui/react/icon';
 import { Prose } from '@luke-ui/react/prose';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { TextInputField } from '@luke-ui/react/text-input-field';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { Button as RacButton } from 'react-aria-components/Button';
 import { settingsApi, settingsMutationErrorMessage } from '../settings-api.js';
@@ -17,6 +17,7 @@ import { profileSchema } from './schema.js';
 const EMAIL_MUTATION_KEY = [...settingsQueryKey, 'profile-field', 'email'] as const;
 
 export function ChangeEmailDialog({ email }: { email: string }) {
+	const formId = useId();
 	const queryClient = useQueryClient();
 	const inputRef = useRef<HTMLInputElement>(null);
 	const [isOpen, setIsOpen] = useState(false);
@@ -68,12 +69,22 @@ export function ChangeEmailDialog({ email }: { email: string }) {
 				<Icon aria-hidden="true" name="edit" size="xsmall" />
 			</RacButton>
 			<Dialog
+				actions={
+					<>
+						<Button prominence="low" slot="close">
+							Cancel
+						</Button>
+						<Button form={formId} isPending={isSaving} prominence="high" type="submit">
+							Check for existing account
+						</Button>
+					</>
+				}
 				description="We’ll send a verification link to your new email address."
 				isDismissable
 				isPending={isSaving}
 				title="Change email"
 			>
-				<form onSubmit={save}>
+				<form id={formId} onSubmit={save}>
 					<Stack gap="space.16">
 						<Prose>
 							<Text color="secondary" elementType="p">
@@ -87,24 +98,24 @@ export function ChangeEmailDialog({ email }: { email: string }) {
 								Enter the new email address you’d like to use.
 							</Text>
 						</Prose>
-						<TextInputField
-							aria-label="New email address"
-							errorMessage={errorMessage ? <span role="alert">{errorMessage}</span> : undefined}
-							inputRef={inputRef}
-							isReadOnly={isSaving}
-							name="email"
-							onChange={(nextDraft) => {
-								if (isSaving) return;
-								setDraft(nextDraft);
-								setValidationError(undefined);
-								mutation.reset();
-							}}
-							placeholder="New email address"
-							size="small"
-							validationBehavior="aria"
-							value={draft}
-						/>
-						<Stack gap={isSaving ? 'space.8' : '0'}>
+						<Stack gap={isSaving ? 'space.16' : '0'}>
+							<TextInputField
+								aria-label="New email address"
+								errorMessage={errorMessage ? <span role="alert">{errorMessage}</span> : undefined}
+								inputRef={inputRef}
+								isReadOnly={isSaving}
+								name="email"
+								onChange={(nextDraft) => {
+									if (isSaving) return;
+									setDraft(nextDraft);
+									setValidationError(undefined);
+									mutation.reset();
+								}}
+								placeholder="New email address"
+								size="small"
+								validationBehavior="aria"
+								value={draft}
+							/>
 							<Text
 								color="secondary"
 								elementType="p"
@@ -115,14 +126,6 @@ export function ChangeEmailDialog({ email }: { email: string }) {
 							>
 								{isSaving ? 'Saving…' : null}
 							</Text>
-							<DialogActions>
-								<Button prominence="low" slot="close">
-									Cancel
-								</Button>
-								<Button isPending={isSaving} prominence="high" type="submit">
-									Check for existing account
-								</Button>
-							</DialogActions>
 						</Stack>
 					</Stack>
 				</form>

@@ -76,6 +76,21 @@ export function pairedColors(element: Element, background: PairedBackground) {
 }
 
 /**
+ * The colours a field control's well pairs with: the subdued pairing, with a fill half a step from
+ * the base surface toward the subdued one.
+ */
+export function pairedWellColors(element: Element) {
+	const { surface } = vars.color.background;
+	return {
+		...pairedColors(element, 'surface.subdued'),
+		background: resolvedColor(
+			`color-mix(in oklab, ${surface.subdued} 50%, ${surface.base})`,
+			element,
+		),
+	};
+}
+
+/**
  * `surfaceColors` once running colour transitions finish. Controls transition their fill and text
  * colour, so a state change reads the end value rather than an interpolated one.
  */

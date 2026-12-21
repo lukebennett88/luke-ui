@@ -182,8 +182,8 @@ sit on any surface, so every surface check covers all three: `base`, `subdued`, 
 
 At 4.5:1:
 
-- `color.foreground.primary` and `color.foreground.secondary` against every standard surface and all
-  six roles' subtle resting backgrounds.
+- `color.foreground.primary`, `color.foreground.secondary`, and `color.foreground.placeholder`
+  against every standard surface and all six roles' subtle resting backgrounds.
 - Each role's rest, hover, and pressed foreground against every standard surface and every role's
   subtle resting backgrounds, including cross-role combinations.
 - Each role's `onSolid` against its solid rest, hover, and pressed backgrounds.
@@ -210,7 +210,7 @@ At 3:1, against every surface and all six roles' subtle backgrounds:
   default for that mode. To fix a default, set `color.focus`. Luke UI never changes an authored
   focus colour.
 
-At 3:1, for the active Select or Combobox option's inset outline:
+At 3:1, for a focus ring inside an accent solid:
 
 - `color.foreground.accent.onSolid` against `color.background.accent.solid.rest` and
   `color.background.accent.solid.pressed`. The same pairs already clear 4.5:1 as on-solid text.

@@ -229,12 +229,21 @@ import { composeInputStateSelectors, descendantDisabledSelector } from './input-
 const { disabled, focusWithin, hover, invalid, readOnly } = composeInputStateSelectors();
 ```
 
+Text Input and Combobox spread the recessed well that `fieldChrome` in `core/styles/field-chrome.ts`
+draws from those selectors. Raised is for acting and recessed is for entering, so a button inside or
+beside a field stays a button. The Select trigger is a standard Button with a Text Input's height,
+radius, and text inset. The Combobox toggle spreads `standardButtonSurface`. A placeholder paints
+`color.foreground.placeholder`, never `foreground.secondary`.
+
 Every field control follows one model:
 
 - Hover paints `border.control.hover`, never while read-only or disabled.
 - Focus adds the ring and leaves the border alone.
-- Invalid comes last, so its danger border survives hover, focus, and read-only.
-- Read-only keeps the base surface and `border.control.rest` and drops the inset shadow.
+- Invalid comes last, so its danger border survives hover, focus, and read-only. The border keeps
+  its width, because the field's error message carries the non-colour cue. A standalone `TextInput`
+  may have no message, so it adds an inset ring.
+- Read-only comes up flush: the base surface and `border.control.rest`, with no inset shadow or
+  finish.
 
 Pass `extraStates` for a state the defaults miss, such as a bare `<input>` that is itself
 `:read-only`. Use the group's data attributes, such as `data-disabled` and `data-invalid`, rather

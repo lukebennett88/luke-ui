@@ -6,14 +6,7 @@
  * `defineTheme`'s accent pre-conditioner calls rather than reimplementing.
  */
 
-import {
-	clampUnit,
-	contrastRatio,
-	formatOklch,
-	gamutMapOklch,
-	mixOklab,
-	parseColor,
-} from './color.js';
+import { clampUnit, contrastRatio, emittedColor, gamutMapOklch, mixOklab } from './color.js';
 import type { Oklch } from './color.js';
 import {
 	INTERACTION_HOVER_TO_PRESSED_VISIBILITY,
@@ -621,11 +614,6 @@ function stepSolidState(
 		const candidate = gamutMapOklch({ l: lightness, c: character.c, h: character.h });
 		if (oklabDeltaE(from, emittedColor(candidate)) >= target) return candidate;
 	}
-}
-
-/** The colour as the stylesheet emits it: rounded to the precision `formatOklch` writes. */
-function emittedColor(color: Oklch): Oklch {
-	return parseColor(formatOklch(color));
 }
 
 function oklabAxes(color: Oklch): [number, number] {

@@ -2,13 +2,7 @@
  * Solves `color.border.control.{rest,hover,pressed}`, the contrast boundary for form controls.
  */
 
-import {
-	compositeEncodedSrgb,
-	contrastRatio,
-	formatOklch,
-	gamutMapOklch,
-	parseColor,
-} from './color.js';
+import { compositeEncodedSrgb, contrastRatio, emittedColor, gamutMapOklch } from './color.js';
 import type { Oklch } from './color.js';
 import {
 	CONTROL_BORDER_HOVER_STRENGTH,
@@ -53,12 +47,12 @@ export function solveControlBorder(params: SolveControlBorderRequest): ControlBo
 	const { neutral, backgrounds, foreground, mode } = params;
 	const seed = neutral[FAMILY_RUNG.border];
 	const target = UI_RATIO + RATIO_HEADROOM;
-	const emittedBackgrounds = backgrounds.map(emitted);
-	const emittedForeground = emitted(foreground);
+	const emittedBackgrounds = backgrounds.map(emittedColor);
+	const emittedForeground = emittedColor(foreground);
 
-	let resolved = controlBorderStates(emitted(seed), emittedForeground);
+	let resolved = controlBorderStates(emittedColor(seed), emittedForeground);
 	for (const lightness of lightnessCandidates(seed.l, mode === 'light' ? 0 : 1)) {
-		const rest = emitted(gamutMapOklch({ l: lightness, c: seed.c, h: seed.h }));
+		const rest = emittedColor(gamutMapOklch({ l: lightness, c: seed.c, h: seed.h }));
 		resolved = controlBorderStates(rest, emittedForeground);
 		const worst = Math.min(
 			...[resolved.rest, resolved.hover, resolved.pressed].flatMap((state) => {
@@ -79,9 +73,5 @@ function controlBorderStates(rest: Oklch, foreground: Oklch): ControlBorderState
 }
 
 function mixToward(rest: Oklch, foreground: Oklch, strength: number): Oklch {
-	return emitted(compositeEncodedSrgb(foreground, rest, strength));
-}
-
-function emitted(color: Oklch): Oklch {
-	return parseColor(formatOklch(color));
+	return emittedColor(compositeEncodedSrgb(foreground, rest, strength));
 }

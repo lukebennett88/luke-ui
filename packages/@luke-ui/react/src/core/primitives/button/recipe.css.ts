@@ -29,6 +29,7 @@ const enabled = ':not([data-disabled="true"]):not([data-pending="true"])';
 // the hover finish on a pressed, open trigger.
 const hovered = `&[data-hovered="true"]${enabled}, &:where(.${expandedButtonClassName}[aria-expanded="true"])${enabled}`;
 const pressed = `&[data-pressed="true"]${enabled}`;
+const layerGradient = `linear-gradient(${interactionStateLayer}, ${interactionStateLayer})`;
 
 const textBase = [
 	textRecipe({ shouldDisableTrim: true, shouldInheritFont: true }),
@@ -228,7 +229,6 @@ function buttonAppearance(
 		'color' in toneColor && toneColor.color !== undefined
 			? toneColor.color
 			: contextualForeground('primary');
-	const layerGradient = `linear-gradient(${interactionStateLayer}, ${interactionStateLayer})`;
 
 	if (surface === 'transparent') {
 		return [
@@ -271,8 +271,6 @@ function buttonAppearance(
 		];
 	}
 
-	// A subtle button always uses the neutral fill; only its text takes the tone.
-	const fill = surface === 'subtle' ? 'neutral' : backgroundTone;
 	if (surface === 'solid') {
 		return [
 			{
@@ -280,17 +278,17 @@ function buttonAppearance(
 					'@media': {
 						'(forced-colors: active)': { backgroundImage: 'none' },
 					},
-					...surfaceStyle(`${fill}.solid.rest`),
+					...surfaceStyle(`${backgroundTone}.solid.rest`),
 					...toneColor,
 					backgroundImage: vars.controlFinish.resting,
 					selectors: {
 						[hovered]: {
-							...surfaceStyle(`${fill}.solid.hover`),
+							...surfaceStyle(`${backgroundTone}.solid.hover`),
 							...toneColor,
 							backgroundImage: vars.controlFinish.raised,
 						},
 						[pressed]: {
-							...surfaceStyle(`${fill}.solid.pressed`),
+							...surfaceStyle(`${backgroundTone}.solid.pressed`),
 							...toneColor,
 							backgroundImage: vars.controlFinish.recessed,
 						},
@@ -301,40 +299,44 @@ function buttonAppearance(
 		];
 	}
 
+	return [{ style: standardSurface(toneColor), variants }];
+}
+
+/**
+ * A standard Button's fill, finish, and state layers. It always uses the neutral fill, and only its
+ * text takes the tone.
+ */
+function standardSurface(toneColor: { color?: string }) {
 	// Merge the adaptive layer's vars into the resting subtle pairing. A later `vars` object would
 	// replace the pairing's foreground resets, so a danger standard Button on a solid would keep
 	// inherited on-solid text over its light subtle fill.
-	const subtleRest = surfaceStyle(`${fill}.subtle`);
-	const hoverLayer = adaptiveStateLayer('hover');
-	const pressedLayer = adaptiveStateLayer('pressed');
-	return [
-		{
-			style: {
-				'@media': {
-					'(forced-colors: active)': { backgroundImage: 'none' },
-				},
-				...subtleRest,
-				...toneColor,
-				backgroundImage: `${vars.controlFinish.resting}, ${layerGradient}`,
-				vars: {
-					...subtleRest.vars,
-					[interactionStateLayer]: 'transparent',
-				},
-				selectors: {
-					[hovered]: {
-						...hoverLayer,
-						backgroundImage: `${vars.controlFinish.raised}, ${layerGradient}`,
-					},
-					[pressed]: {
-						...pressedLayer,
-						backgroundImage: `${vars.controlFinish.recessed}, ${layerGradient}`,
-					},
-				},
-			},
-			variants,
+	const subtleRest = surfaceStyle('neutral.subtle');
+	return {
+		'@media': {
+			'(forced-colors: active)': { backgroundImage: 'none' },
 		},
-	];
+		...subtleRest,
+		...toneColor,
+		backgroundImage: `${vars.controlFinish.resting}, ${layerGradient}`,
+		vars: {
+			...subtleRest.vars,
+			[interactionStateLayer]: 'transparent',
+		},
+		selectors: {
+			[hovered]: {
+				...adaptiveStateLayer('hover'),
+				backgroundImage: `${vars.controlFinish.raised}, ${layerGradient}`,
+			},
+			[pressed]: {
+				...adaptiveStateLayer('pressed'),
+				backgroundImage: `${vars.controlFinish.recessed}, ${layerGradient}`,
+			},
+		},
+	};
 }
+
+/** The standard Button's surface, for a control that embeds a button segment. */
+export const standardButtonSurface = standardSurface({});
 
 function buttonSize(size: 'medium' | 'small') {
 	const paddingInline = size === 'medium' ? vars.space['16'] : vars.space['12'];
