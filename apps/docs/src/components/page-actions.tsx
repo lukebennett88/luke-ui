@@ -13,7 +13,7 @@ import { GithubMark } from './github-mark.js';
 import * as styles from './page-actions.css.js';
 import { ReactAriaMark } from './react-aria-mark.js';
 
-export type PageActionsMode = 'all' | 'edit';
+type PageActionsMode = 'all' | 'edit';
 
 interface PageActionsProps {
 	githubUrl: string;
