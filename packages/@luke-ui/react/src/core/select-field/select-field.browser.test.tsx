@@ -738,9 +738,11 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 
 test('open popover', { tags: ['visual'] }, async () => {
 	render(
-		<SelectField defaultValue="light" items={themeItems} label="Theme" name="theme">
-			{renderThemeItem}
-		</SelectField>,
+		<Box padding="space.16">
+			<SelectField defaultValue="light" items={themeItems} label="Theme" name="theme">
+				{renderThemeItem}
+			</SelectField>
+		</Box>,
 	);
 
 	await userEvent.click(trigger(/Theme/));
@@ -808,9 +810,11 @@ test('after the pointer leaves a SelectField list, Enter selects the option it l
 
 test('active option by keyboard', { tags: ['visual'] }, async () => {
 	render(
-		<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
-			{renderThemeItem}
-		</SelectField>,
+		<Box padding="space.16">
+			<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
+				{renderThemeItem}
+			</SelectField>
+		</Box>,
 	);
 
 	await focusViaKeyboard(page.getByRole('button', { name: /Theme/ }));
@@ -830,9 +834,11 @@ test(
 	{ tags: ['visual'] },
 	async () => {
 		render(
-			<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
-				{renderThemeItem}
-			</SelectField>,
+			<Box padding="space.16">
+				<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
+					{renderThemeItem}
+				</SelectField>
+			</Box>,
 		);
 
 		await userEvent.click(trigger(/Theme/));

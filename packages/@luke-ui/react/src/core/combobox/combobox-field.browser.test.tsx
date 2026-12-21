@@ -613,6 +613,52 @@ test('a ComboboxField popover matches the trigger width when the viewport has ro
 	);
 });
 
+const longOption = 'Saint Vincent and the Grenadines';
+
+test('a ComboboxField popover grows past a narrow trigger to fit an option on one line', async () => {
+	render(
+		<Box padding="space.16">
+			<Stack width="12rem">
+				<ComboboxField label="Country">
+					<ComboboxItem id="vc">{longOption}</ComboboxItem>
+				</ComboboxField>
+			</Stack>
+		</Box>,
+	);
+
+	const control = page.getByRole('group').element().getBoundingClientRect();
+	const popover = (await openPopover()).getBoundingClientRect();
+
+	expect(popover.left).toBeCloseTo(control.left, 0);
+	expect(popover.width).toBeGreaterThan(control.width);
+	expect(option(longOption).element().getBoundingClientRect().height).toBe(40);
+});
+
+test('ComboboxField menuWidth can exceed the width the popover grows to by itself', async () => {
+	render(
+		<Box padding="space.16">
+			<Stack width="12rem">
+				<ComboboxField label="Country" menuWidth={360}>
+					<ComboboxItem id="vc">{longOption.repeat(4)}</ComboboxItem>
+				</ComboboxField>
+			</Stack>
+		</Box>,
+	);
+
+	expect((await openPopover()).getBoundingClientRect().width).toBe(360);
+});
+
+async function openPopover() {
+	await userEvent.tab();
+	await userEvent.keyboard('{ArrowDown}');
+	const listbox = page.getByRole('listbox');
+	await expect.element(listbox).toBeVisible();
+	const popover = listbox.element().closest('[data-trigger="ComboBox"]');
+	if (popover == null) throw new Error('Expected the Combobox popover.');
+	await waitForOverlayEnter(popover);
+	return popover;
+}
+
 for (const containerPadding of [0, 40] as const) {
 	test(`a ComboboxField popover respects containerPadding ${containerPadding}`, async () => {
 		render(
@@ -753,7 +799,7 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 
 test('open popover', { tags: ['visual'] }, async () => {
 	render(
-		<Stack>
+		<Box padding="space.16">
 			<ComboboxField
 				defaultItems={sceneCountryItems}
 				defaultValue="ca"
@@ -762,7 +808,7 @@ test('open popover', { tags: ['visual'] }, async () => {
 			>
 				{renderCountryItem}
 			</ComboboxField>
-		</Stack>,
+		</Box>,
 	);
 
 	await userEvent.click(page.getByRole('combobox', { name: 'Country' }));
@@ -860,14 +906,16 @@ for (const appearance of visualAppearances) {
 		{ tags: ['visual'] },
 		async () => {
 			render(
-				<ComboboxField
-					defaultItems={sceneCountryItems}
-					defaultValue="ca"
-					label="Country"
-					name="country"
-				>
-					{renderCountryItem}
-				</ComboboxField>,
+				<Box padding="space.16">
+					<ComboboxField
+						defaultItems={sceneCountryItems}
+						defaultValue="ca"
+						label="Country"
+						name="country"
+					>
+						{renderCountryItem}
+					</ComboboxField>
+				</Box>,
 				{ appearance },
 			);
 			const suffix = `${appearance.theme}-${appearance.mode}`;

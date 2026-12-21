@@ -40,6 +40,9 @@ import { COMBOBOX_ACTION_SIZE, COMBOBOX_CHECK_ICON_SIZE } from '../combobox-sizi
 // publishes the resolved placement, so a flipped popover slides in from the flipped side.
 const POPOVER_SLIDE_DISTANCE = '4px';
 const popoverSlideVar = createVar();
+
+// The popover is at least as wide as its trigger, and grows to fit its options up to this width.
+const POPOVER_MAX_GROWTH = '20rem';
 const raisedSurface = surfaceStyle('surface.raised');
 
 /** Set by Select/Combobox popovers to the usable overlay inline size. */
@@ -267,9 +270,9 @@ const comboboxConfig = {
 				boxShadow: vars.shadow.floating,
 				display: 'flex',
 				flexDirection: 'column',
-				inlineSize: 'var(--trigger-width)',
+				inlineSize: 'max-content',
 				isolation: 'isolate',
-				maxInlineSize: popoverAvailableInlineSizeVar,
+				maxInlineSize: `min(max(var(--trigger-width), ${POPOVER_MAX_GROWTH}), ${popoverAvailableInlineSizeVar})`,
 				// CSS min wins over max when they conflict, so the floor needs the same cap.
 				minInlineSize: `min(var(--trigger-width), ${popoverAvailableInlineSizeVar})`,
 				overflow: 'hidden',

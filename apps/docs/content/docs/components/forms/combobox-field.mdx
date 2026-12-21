@@ -86,6 +86,10 @@ Pass `onLoadMore` for incremental results. It adds the built-in load-more row an
 `loadMoreItem` when that row needs custom content. `listBoxProps` configures the underlying listbox.
 `popoverProps` and `menuWidth` configure the desktop popover, which mobile replaces with a tray.
 
+The desktop popover is at least as wide as the control and grows to fit longer options, up to 20rem.
+Text in a longer option wraps. Set `menuWidth` for a fixed width, such as when filtering would
+otherwise resize the popover.
+
 ## Mobile behaviour
 
 `ComboboxField` checks the device screen width, not the browser viewport width. Narrowing a desktop
