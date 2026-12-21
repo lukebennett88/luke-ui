@@ -4,6 +4,7 @@ import { cdp, page, userEvent } from 'vite-plus/test/context';
 import type { Locator } from 'vite-plus/test/context';
 import { setEmulatedMediaFeature } from './emulate-media.js';
 import { peekEmulatedMediaFeatures } from './emulated-media.js';
+import { isScrollDriven } from './is-scroll-driven.js';
 import { loadFixtureFonts } from './load-fixture-fonts.js';
 import { DESKTOP_SCREEN_WIDTH } from './mock-screen-width.js';
 import type { VisualAppearance } from './render.js';
@@ -91,10 +92,6 @@ function animationTarget(animation: Animation): Element | null {
  * is the scroll position, so a capture must leave it alone: `finish()` jumps it to the end of its
  * scroll range, and a zero `animation-duration` collapses its range to the end state.
  */
-function isScrollDriven(animation: Animation): boolean {
-	return animation.timeline !== null && !(animation.timeline instanceof DocumentTimeline);
-}
-
 function readInlineProperty(element: HTMLElement, property: string): InlinePropertySnapshot {
 	const value = element.style.getPropertyValue(property);
 	const priority = element.style.getPropertyPriority(property) === 'important' ? 'important' : '';

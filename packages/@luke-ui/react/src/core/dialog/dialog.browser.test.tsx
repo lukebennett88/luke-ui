@@ -58,14 +58,19 @@ function PendingDialog({
 	onOpenChange: (isOpen: boolean) => void;
 	save: () => Promise<boolean>;
 }) {
+	const [isOpen, setIsOpen] = useState(false);
 	const [isPending, setIsPending] = useState(false);
+	function changeOpen(nextIsOpen: boolean) {
+		setIsOpen(nextIsOpen);
+		onOpenChange(nextIsOpen);
+	}
 
 	return (
-		<DialogTrigger onOpenChange={onOpenChange}>
+		<DialogTrigger isOpen={isOpen} onOpenChange={changeOpen}>
 			<Button>Open pending</Button>
-			<Dialog isDismissable isPending={isPending} showCloseButton title="Pending dialog">
-				{({ close }) => (
-					<DialogActions>
+			<Dialog
+				actions={
+					<>
 						<Button slot="close">Cancel</Button>
 						<Button
 							isPending={isPending}
@@ -73,15 +78,21 @@ function PendingDialog({
 								setIsPending(true);
 								void save().then((isSaved) => {
 									// Closes while still pending, which the caller is allowed to do.
-									if (isSaved) close();
+									if (isSaved) changeOpen(false);
 									setIsPending(false);
 								});
 							}}
 						>
 							Save
 						</Button>
-					</DialogActions>
-				)}
+					</>
+				}
+				isDismissable
+				isPending={isPending}
+				showCloseButton
+				title="Pending dialog"
+			>
+				Body
 			</Dialog>
 		</DialogTrigger>
 	);
@@ -311,7 +322,7 @@ test('the surface transitions only opacity under reduced motion', async () => {
 	expect(surface.translate).toBe('none');
 });
 
-test('the surface fits a narrow viewport and scrolls tall content', async () => {
+test('the surface fits a narrow viewport and its body scrolls tall content', async () => {
 	await page.viewport(320, 480);
 	render(
 		<Dialog isOpen onOpenChange={vi.fn<(isOpen: boolean) => void>()} title="Example dialog">
@@ -328,7 +339,8 @@ test('the surface fits a narrow viewport and scrolls tall content', async () => 
 	expect(box.left).toBeGreaterThanOrEqual(0);
 	expect(box.bottom).toBeLessThanOrEqual(window.innerHeight);
 	expect(box.right).toBeLessThanOrEqual(window.innerWidth);
-	expect(surface.scrollHeight).toBeGreaterThan(surface.clientHeight);
+	const body = page.getByRole('region', { name: 'Example dialog' }).element();
+	expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
 });
 
 test('the surface paints the document raised colour in dark mode from its first frame', async () => {
@@ -368,15 +380,14 @@ test('the surface paints the document raised colour in dark mode from its first 
 test('has no axe violations when open', async () => {
 	render(
 		<Dialog
+			actions={<Button slot="close">Cancel</Button>}
 			description="Review the details before you continue."
 			isOpen
 			onOpenChange={vi.fn<(isOpen: boolean) => void>()}
 			showCloseButton
 			title="Example dialog"
 		>
-			<DialogActions>
-				<Button slot="close">Cancel</Button>
-			</DialogActions>
+			<div style={{ blockSize: '1200px' }}>Tall content</div>
 		</Dialog>,
 	);
 	await waitForOverlayEnter(overlayOf(dialogElement()));
@@ -596,24 +607,33 @@ test('isPending blocks every dismissal until it ends or the caller closes the di
 	await expect.element(page.elementLocator(triggerElement)).toHaveFocus();
 });
 
-test('DialogActions stack in source order on a narrow screen and sit in a row at the inline end otherwise', async () => {
+test('Dialog actions stack in source order on a narrow screen and sit in a row at the inline end otherwise', async () => {
 	async function measure() {
 		const view = render(
-			<Dialog isOpen onOpenChange={vi.fn<(isOpen: boolean) => void>()} title="Example dialog">
-				<DialogActions>
-					<Button slot="close">Cancel</Button>
-					<Button prominence="high">Save</Button>
-				</DialogActions>
+			<Dialog
+				actions={
+					<>
+						<Button slot="close">Cancel</Button>
+						<Button prominence="high">Save</Button>
+					</>
+				}
+				isOpen
+				onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+				title="Example dialog"
+			>
+				Body
 			</Dialog>,
 		);
 		await waitForOverlayEnter(overlayOf(dialogElement()));
-		const cancel = page.getByRole('button', { name: 'Cancel' }).element().getBoundingClientRect();
+		const cancelButton = page.getByRole('button', { name: 'Cancel' }).element();
+		const cancel = cancelButton.getBoundingClientRect();
 		const save = page.getByRole('button', { name: 'Save' }).element().getBoundingClientRect();
-		const content = dialogElement();
-		const style = getComputedStyle(content);
-		const box = content.getBoundingClientRect();
-		const contentEnd = box.right - Number.parseFloat(style.paddingInlineEnd);
-		const contentWidth = contentEnd - box.left - Number.parseFloat(style.paddingInlineStart);
+		// The actions row spans the content box, inside the dialog's inline padding.
+		const box = (cancelButton.parentElement as HTMLElement).getBoundingClientRect();
+		const surfaceBox = (dialogElement().parentElement as HTMLElement).getBoundingClientRect();
+		expect(box.left).toBeGreaterThan(surfaceBox.left);
+		const contentEnd = box.right;
+		const contentWidth = box.width;
 		view.unmount();
 		return { cancel, contentEnd, contentWidth, save };
 	}
@@ -631,6 +651,47 @@ test('DialogActions stack in source order on a narrow screen and sit in a row at
 	expect(wide.save.left).toBeGreaterThan(wide.cancel.right);
 	expect(wide.save.right).toBeCloseTo(wide.contentEnd, 0);
 	expect(wide.save.width).toBeLessThan(wide.contentWidth / 2);
+});
+
+test('a tall body scrolls in a named fade region while the header and actions stay in view', async () => {
+	await page.viewport(360, 480);
+	render(
+		<Dialog
+			actions={
+				<Button prominence="high" slot="close">
+					Close
+				</Button>
+			}
+			isOpen
+			onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+			title="Example dialog"
+		>
+			<div style={{ blockSize: '1200px' }}>Tall content</div>
+		</Dialog>,
+	);
+	const content = dialogElement();
+	await waitForOverlayEnter(overlayOf(content));
+	const surface = content.parentElement as HTMLElement;
+	const title = page.getByRole('heading', { name: 'Example dialog' }).element();
+	const close = page.getByRole('button', { name: 'Close' }).element();
+	const body = page.getByRole('region', { name: 'Example dialog' });
+	await expect.element(body).toBeInTheDocument();
+	const scrollport = body.element() as HTMLElement;
+
+	// The surface fits the viewport without scrolling, and only the body scrolls.
+	expect(surface.scrollHeight).toBe(surface.clientHeight);
+	expect(scrollport.scrollHeight).toBeGreaterThan(scrollport.clientHeight);
+	const surfaceBox = surface.getBoundingClientRect();
+	expect(surfaceBox.bottom).toBeLessThanOrEqual(window.innerHeight);
+
+	const titleTop = title.getBoundingClientRect().top;
+	const closeBottom = close.getBoundingClientRect().bottom;
+	expect(closeBottom).toBeLessThanOrEqual(surfaceBox.bottom);
+
+	scrollport.scrollTop = scrollport.scrollHeight;
+	expect(scrollport.scrollTop).toBeGreaterThan(0);
+	expect(title.getBoundingClientRect().top).toBe(titleTop);
+	expect(close.getBoundingClientRect().bottom).toBe(closeBottom);
 });
 
 test('announces only the description, not longer content in children', async () => {
@@ -768,16 +829,19 @@ for (const appearance of visualAppearances) {
 	test(`theme matrix: ${appearance.theme} ${appearance.mode}`, { tags: ['visual'] }, async () => {
 		render(
 			<Dialog
+				actions={
+					<>
+						<Button slot="close">Cancel</Button>
+						<Button prominence="high">Save</Button>
+					</>
+				}
 				description="Review the details before you continue."
 				isOpen
 				onOpenChange={vi.fn<(isOpen: boolean) => void>()}
 				showCloseButton
 				title="Example dialog"
 			>
-				<DialogActions>
-					<Button slot="close">Cancel</Button>
-					<Button prominence="high">Save</Button>
-				</DialogActions>
+				Body
 			</Dialog>,
 			{ appearance },
 		);

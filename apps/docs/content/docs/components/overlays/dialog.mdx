@@ -55,16 +55,16 @@ focus order, is named "Close", and closes the dialog like a `Button` with `slot=
 
 ## Actions
 
-Put the dialog's buttons in `DialogActions`, with the primary action last. On wider screens they sit
-in a row at the inline end. On narrow screens they stack at full width in the same order, so the
-order someone sees matches the order they reach by keyboard.
+Pass the dialog's buttons to `actions`, with the primary action last. On wider screens they sit in a
+row at the inline end. On narrow screens they stack at full width in the same order, so the order
+someone sees matches the order they reach by keyboard.
 
 ## Forms
 
-Put a [`Form`](/components/forms/form) inside the dialog for input, with `DialogActions` inside the
-`Form` so a `Button` with `type="submit"` submits it. Controls inside a dialog default to the
-`medium` size and do not inherit the `controlSize` of a `Form` outside it. Set `controlSize` on the
-`Form` inside the dialog to change it.
+Put a [`Form`](/components/forms/form) inside the dialog for input. The actions sit outside the
+`Form`, so give the `Form` an `id` and pass it to the `form` of the `Button` with `type="submit"`.
+Controls inside a dialog default to the `medium` size and do not inherit the `controlSize` of a
+`Form` outside it. Set `controlSize` on the `Form` inside the dialog to change it.
 
 Pass the form's pending state to the dialog's [`isPending`](#pending-actions). Close the dialog when
 the submission succeeds, here by setting the trigger's `isOpen`. Show validation and submission
@@ -83,8 +83,10 @@ the `Button` that started the action too, so it shows a spinner.
 
 ## Long content
 
-The dialog fits within the viewport. When its content is taller than the viewport, the dialog
-scrolls, and scrolling stops at its edges rather than moving the page behind it.
+The dialog fits within the viewport, and the header and actions stay in view. When the content is
+taller than the space between them, it scrolls in a [`ScrollFade`](/components/layout/scroll-fade)
+that fades its edges while there is more to scroll. Scrolling stops at its edges rather than moving
+the page behind it.
 
 <ExampleBlock src="dialog/long-content" layout="centered" title="Dialog: Long content" />
 

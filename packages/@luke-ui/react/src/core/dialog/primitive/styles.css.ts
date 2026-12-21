@@ -58,6 +58,10 @@ export const dialogSurface = style(
 			borderWidth: vars.borderWidth.thin,
 			boxShadow: vars.shadow.overlay,
 			boxSizing: 'border-box',
+			// A column, so `Dialog` can shrink its content to fit and scroll only the body. Content that
+			// does not shrink keeps its height, and the surface scrolls it.
+			display: 'flex',
+			flexDirection: 'column',
 			inlineSize: '28rem',
 			maxBlockSize: '100%',
 			maxInlineSize: '100%',
@@ -87,6 +91,40 @@ export const dialogSurface = style(
 export const dialogContent = style({
 	outline: 'none',
 	padding: dialogPadding,
+});
+
+// `Dialog` keeps its header and actions in view and scrolls only its body, in a `ScrollFade`
+// between them. The content shrinks to the surface, and the body takes the space left.
+const focusRingGutter = vars.space['4'];
+
+export const dialogLayout = style({
+	display: 'flex',
+	flexDirection: 'column',
+	minBlockSize: 0,
+	paddingBlock: dialogPadding,
+	paddingInline: 0,
+});
+
+export const dialogLayoutHeader = style({
+	flexShrink: 0,
+	paddingInline: dialogPadding,
+});
+
+// The scrollport clips what overflows it, so the body pads its content by the focus ring's width
+// and pulls back by the same amount, keeping a focused control's ring in view without moving it.
+export const dialogLayoutBody = style({
+	flexGrow: 1,
+	flexShrink: 1,
+	marginBlockEnd: `calc(${focusRingGutter} * -1)`,
+	marginBlockStart: `calc(${vars.space['40']} - ${focusRingGutter})`,
+	paddingBlock: focusRingGutter,
+	paddingInline: dialogPadding,
+});
+
+export const dialogLayoutActions = style({
+	flexShrink: 0,
+	marginBlockStart: vars.space['24'],
+	paddingInline: dialogPadding,
 });
 
 // The close button is taller than the title's cap height, so in the Lockup row it would push the

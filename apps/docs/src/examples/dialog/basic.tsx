@@ -1,18 +1,22 @@
 import { Button } from '@luke-ui/react/button';
-import { Dialog, DialogActions, DialogTrigger } from '@luke-ui/react/dialog';
+import { Dialog, DialogTrigger } from '@luke-ui/react/dialog';
 import { Text } from '@luke-ui/react/text';
 
 export default () => {
 	return (
 		<DialogTrigger>
 			<Button>Open dialog</Button>
-			<Dialog description="Dialog description." isDismissable title="Example dialog">
-				<Text elementType="p">Dialog content.</Text>
-				<DialogActions>
+			<Dialog
+				actions={
 					<Button prominence="high" slot="close">
 						Close
 					</Button>
-				</DialogActions>
+				}
+				description="Dialog description."
+				isDismissable
+				title="Example dialog"
+			>
+				<Text elementType="p">Dialog content.</Text>
 			</Dialog>
 		</DialogTrigger>
 	);
