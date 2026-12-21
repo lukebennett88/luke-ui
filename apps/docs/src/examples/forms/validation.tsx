@@ -19,7 +19,7 @@ const countries = [
 type Errors = { country?: string; email?: string; terms?: string };
 
 const FOCUSABLE_SELECTOR =
-	'button:not(:disabled), input:not([type="hidden"]):not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])';
+	':is(button, input:not([type="hidden"]), select, textarea):not(:disabled), [tabindex]:not([tabindex="-1"])';
 
 export default () => {
 	const [errors, setErrors] = useState<Errors>({});
