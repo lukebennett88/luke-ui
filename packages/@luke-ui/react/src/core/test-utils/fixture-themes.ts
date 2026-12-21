@@ -93,8 +93,8 @@ const FIXTURE_THEMES_STYLE_ID = 'luke-ui-fixture-themes';
 
 /**
  * Compiles every fixture theme and adds the stylesheets to the document once. The fixtures name
- * Inter; browser setup loads that face before each test so mounts and captures share its metrics.
- * Metric-sensitive tests can also call `loadInter()`.
+ * the families the theme packages ship; browser setup loads those faces before each test so mounts
+ * and captures share their metrics. Metric-sensitive tests can also call `loadFixtureFonts()`.
  */
 export function installFixtureThemes(): void {
 	if (document.getElementById(FIXTURE_THEMES_STYLE_ID) !== null) return;

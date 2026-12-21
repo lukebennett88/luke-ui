@@ -1,10 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { notFoundMarkdown } from '../lib/agent-negotiation.js';
 import { getLLMText } from '../lib/get-llm-text';
-import { homeMarkdown } from '../lib/home-content';
+import { homeMarkdown } from '../lib/home-content.js';
 import { slugsFromMarkdownRequest } from '../lib/markdown-page-path.js';
 import { siteUrl } from '../lib/site-url.js';
 import { source } from '../lib/source';
+import { encodeDocsPlaygroundHash } from '../playground/docs-playground-hash.js';
+import notificationSettings from '../samples/home/notification-settings.tsx?raw';
 
 export const Route = createFileRoute('/{$}.md')({
 	server: {
@@ -12,7 +14,8 @@ export const Route = createFileRoute('/{$}.md')({
 			GET: async ({ params }) => {
 				const splat = params._splat ?? '';
 				if (splat === 'index') {
-					return new Response(homeMarkdown(), {
+					const hash = encodeDocsPlaygroundHash(notificationSettings.trim());
+					return new Response(homeMarkdown(hash), {
 						headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
 					});
 				}

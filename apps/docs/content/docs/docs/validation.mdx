@@ -45,6 +45,21 @@ Return one actionable message, even when several conditions could fail. Check th
 condition first so the next message appears once that one is fixed. The field joins multiple
 messages with spaces rather than rendering a list.
 
+## Messages that change on blur
+
+Pressing a submit button below a field blurs the field, and the blur can add, change, or clear its
+message. If the message changed size, the button would move out from under the pointer and the press
+would miss it. So while a pointer is held down anywhere on the page, each field message keeps the
+height it had when the press began, and takes its own size once the click has fired.
+
+During the press:
+
+- A message that appears describes its field at once but stays out of view.
+- A message that changes shows its new text at once, cut off at the old message's height.
+- A message that clears leaves its space empty.
+
+A press that began before the page's first field appeared is not held.
+
 ## Realtime validation
 
 For feedback on each keystroke, control the field with `value` and `onChange` and compute
@@ -92,6 +107,9 @@ Pass `onInvalid` on [`Form`](/components/forms/form) and call `preventDefault` t
 move, then move focus yourself. See
 [React Aria's Form focus management](https://react-aria.adobe.com/Form#focus-management) for an
 error-summary pattern.
+
+With `validationBehavior="aria"`, the form does not move focus. After your own validation fails,
+render the errors and then focus the first invalid control, as the first example on this page does.
 
 Server errors from `validationErrors` appear after the Action returns. Move focus yourself if
 someone needs to be directed to those errors. See [Form libraries](/docs/form-libraries) for focus

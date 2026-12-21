@@ -121,7 +121,7 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 		</Link>
 	) : null;
 	return (
-		<div className={styles.app}>
+		<Box backgroundColor="surface.subdued" className={styles.app}>
 			<title>{`${sourceLabel(source)} · Squint`}</title>
 			<AppHeader
 				actions={null}
@@ -182,7 +182,7 @@ function MessagePage({ children, report, source, title }: MessagePageProps) {
 					</Box>
 				</Stack>
 			</Box>
-		</div>
+		</Box>
 	);
 }
 

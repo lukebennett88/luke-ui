@@ -9,7 +9,7 @@ import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { useReducer, useRef } from 'react';
 import type { SubmitEvent } from 'react';
-import { Label, TextArea, TextField } from 'react-aria-components';
+import { FieldError, Label, TextArea, TextField } from 'react-aria-components';
 import { loginHref, postDecision, postLogout } from '../api/review-api.js';
 import type { Decision, Review } from '../api/review-api.js';
 import { pullRequestUrl } from '../config.js';
@@ -24,84 +24,159 @@ import {
 	reviewStatusText,
 } from './review-status.js';
 import type { FinalRefusal } from './review-status.js';
-import * as reviewStyles from './review.css.js';
 import type { PullRequestReview } from './use-pull-request-review.js';
 
 const MAX_NOTE_LENGTH = 500;
+const NO_FLAGS: ReadonlyArray<{ id: string; label: string }> = [];
 
 export const REVIEW_SECTION_ID = 'pull-request-review';
 
 type ReviewPanelProps = {
+	flags?: ReadonlyArray<{ id: string; label: string }>;
 	isCompact: boolean;
-	/** Viewed and total captures. Never a condition for decisions. */
+	onFlagSelect?: (captureId: string) => void;
 	progress?: { total: number; viewed: number };
 	report: Report | undefined;
-	review: PullRequestReview;
+	review: PullRequestReview | undefined;
 };
 
-/** The pull request's review status, access and decisions. */
-export function ReviewPanel({ isCompact, progress, report, review }: ReviewPanelProps) {
-	const { number, pullReview } = review;
-	const currentReview = pullReview.kind === 'loaded' ? pullReview.review : null;
+function useReviewControls() {
+	const [state, dispatch] = useReducer(controlsReducer, INITIAL_CONTROLS_STATE);
+	const inFlightRef = useRef(false);
+
+	function start(pending: Decision | 'sign-out') {
+		if (inFlightRef.current || state.pending !== undefined) return false;
+		inFlightRef.current = true;
+		dispatch({ pending, type: 'started' });
+		return true;
+	}
+
+	function finish(action: Extract<ControlsAction, { type: 'decided' | 'settled' }>) {
+		dispatch(action);
+		inFlightRef.current = false;
+	}
+
+	return { dispatch, finish, start, state };
+}
+
+/** Local flags and the pull request's visual review check. */
+export function ReviewPanel({
+	flags = NO_FLAGS,
+	isCompact,
+	onFlagSelect,
+	progress,
+	report,
+	review,
+}: ReviewPanelProps) {
+	const controls = useReviewControls();
+	const reviewed = (progress?.viewed ?? 0) + flags.length;
+	const pullReview = review?.pullReview;
+	const currentReview = pullReview?.kind === 'loaded' ? pullReview.review : null;
+	let checkLabel = 'Checks on GitHub';
+	if (currentReview)
+		checkLabel = isCompact ? 'View check on GitHub' : 'Visual review check on GitHub';
 	return (
-		<Stack
+		<Box
 			aria-labelledby="review-panel-title"
+			backgroundColor="surface.subdued"
 			className={styles.panel}
 			data-review-panel
+			display="flex"
 			elementType="section"
+			flexDirection="column"
 			gap="space.24"
 			id={REVIEW_SECTION_ID}
+			minInlineSize="0"
+			padding={{ initial: 'space.16', bp768: 'space.24' }}
 			tabIndex={-1}
 		>
 			<Cluster className={styles.header} gap="space.12" justifyContent="space-between">
 				<Heading id="review-panel-title" level={2} typography="heading3">
-					Review
+					Review summary
 				</Heading>
-				<Link
-					appearance="button"
-					endContent={<Icon name="externalLink" size="xsmall" />}
-					href={currentReview?.checkUrl ?? `${pullRequestUrl(number)}/checks`}
-					prominence="low"
-					size={isCompact ? 'medium' : 'small'}
-					target="_blank"
-				>
-					{currentReview ? 'Check on GitHub' : 'Checks on GitHub'}
-				</Link>
+				{review ? (
+					<Link
+						appearance="button"
+						endContent={<Icon name="externalLink" size="xsmall" />}
+						href={currentReview?.checkUrl ?? `${pullRequestUrl(review.number)}/checks`}
+						prominence="low"
+						size={isCompact ? 'medium' : 'small'}
+						target="_blank"
+					>
+						{checkLabel}
+					</Link>
+				) : null}
 			</Cluster>
-			{pullReview.kind === 'loading' ? <LoadingSpinner aria-label="Loading the review" /> : null}
-			{pullReview.kind === 'unavailable' || pullReview.kind === 'failed' ? (
-				<p className={styles.statusLine}>
-					{pullReview.kind === 'unavailable'
-						? 'Review actions are only available on the deployed app.'
-						: 'The review status could not be loaded.'}
-				</p>
+			{progress ? (
+				<Text color="secondary" elementType="p" typography="label">
+					{`${reviewed} of ${progress.total} reviewed · ${progress.total - reviewed} unreviewed`}
+				</Text>
 			) : null}
-			{pullReview.kind === 'loaded' ? (
+			{flags.length > 0 && onFlagSelect ? (
+				<Stack gap="space.8">
+					<Heading level={3} typography="label">
+						Flagged captures
+					</Heading>
+					<Text color="secondary" elementType="p" typography="label">
+						Flags stay in this browser.
+					</Text>
+					<Stack
+						aria-label="Flagged captures"
+						elementType="ul"
+						gap="space.4"
+						listStyle="none"
+						margin="0"
+						paddingInlineStart="0"
+					>
+						{flags.map((flag) => (
+							<li key={flag.id}>
+								<Button
+									aria-label={`Inspect ${flag.label}`}
+									className={styles.flagButton}
+									onPress={() => onFlagSelect(flag.id)}
+									prominence="low"
+								>
+									<span className={styles.flagLabel}>{flag.label}</span>
+								</Button>
+							</li>
+						))}
+					</Stack>
+				</Stack>
+			) : null}
+			{pullReview?.kind === 'loading' ? (
+				<LoadingSpinner aria-label="Loading the review check" />
+			) : null}
+			{pullReview?.kind === 'unavailable' || pullReview?.kind === 'failed' ? (
+				<Text color="secondary" elementType="p" typography="label">
+					{pullReview.kind === 'unavailable'
+						? "Couldn't reach the review service. Open the checks on GitHub."
+						: "Couldn't load the review check. Reload the report to try again."}
+				</Text>
+			) : null}
+			{review && pullReview?.kind === 'loaded' ? (
 				<ReviewControls
-					progress={progress}
+					controls={controls}
 					report={report}
 					review={pullReview.review}
 					reviewState={review}
 				/>
 			) : null}
-		</Stack>
+		</Box>
 	);
 }
 
 type ReviewControlsProps = {
-	progress: { total: number; viewed: number } | undefined;
+	controls: ReturnType<typeof useReviewControls>;
 	report: Report | undefined;
 	review: Review | null;
 	reviewState: PullRequestReview;
 };
 
 function ReviewControls(props: ReviewControlsProps) {
-	const { progress, report, review, reviewState } = props;
+	const { controls, report, review, reviewState } = props;
 	const { number, onReview, refreshSession, session } = reviewState;
-	const [{ announcement, note, noteError, pending, refusal }, dispatch] = useReducer(
-		controlsReducer,
-		INITIAL_CONTROLS_STATE,
-	);
+	const { dispatch, finish, start, state } = controls;
+	const { announcement, note, noteError, pending, refusal } = state;
 	const noteRef = useRef<HTMLTextAreaElement>(null);
 
 	const isCurrent = review ? isReportCurrent(report, review) && refusal !== 'stale' : false;
@@ -125,7 +200,7 @@ function ReviewControls(props: ReviewControlsProps) {
 			noteRef.current?.focus();
 			return;
 		}
-		dispatch({ pending: decision, type: 'started' });
+		if (!start(decision)) return;
 		const result = await postDecision(number, {
 			decision,
 			headSha: review.headSha,
@@ -135,13 +210,13 @@ function ReviewControls(props: ReviewControlsProps) {
 		});
 		if (result.kind === 'ok') {
 			onReview(result.data.review);
-			dispatch({
-				announcement: `Saved. ${reviewStatusText(result.data.review)}.`,
+			finish({
+				announcement: `${reviewStatusText(result.data.review)}. The visual review check was updated on GitHub.`,
 				type: 'decided',
 			});
 			return;
 		}
-		dispatch({
+		finish({
 			announcement: decisionErrorMessage(result),
 			refusal: result.kind === 'error' ? finalRefusal(result.code) : undefined,
 			type: 'settled',
@@ -157,10 +232,10 @@ function ReviewControls(props: ReviewControlsProps) {
 	}
 
 	async function signOut() {
-		dispatch({ pending: 'sign-out', type: 'started' });
+		if (!start('sign-out')) return;
 		const isSignedOut = await postLogout();
-		dispatch({
-			announcement: isSignedOut ? 'Signed out.' : 'Signing out failed. Try again.',
+		finish({
+			announcement: isSignedOut ? 'Signed out.' : "Couldn't sign out. Try again.",
 			refusal: undefined,
 			type: 'settled',
 		});
@@ -176,21 +251,21 @@ function ReviewControls(props: ReviewControlsProps) {
 	return (
 		<>
 			<Stack alignItems="start" gap="space.8">
-				<p className={styles.statusLine}>
+				<Text color="secondary" elementType="p" typography="label">
+					{'GitHub check · '}
 					<Text
 						color={review ? REVIEW_STATUSES[review.state].tone : 'secondary'}
 						fontWeight="label"
 					>
 						{reviewStatusText(review)}
 					</Text>
-					{progress ? ` · ${progressText(progress)}` : null}
-				</p>
+				</Text>
 				{notes.length > 0 ? (
-					<Stack className={styles.notes} elementType="ul" gap="space.4">
+					<Stack elementType="ul" gap="space.4" listStyle="none" margin="0" paddingInlineStart="0">
 						{notes.map((text) => (
-							<li className={styles.statusLine} key={text}>
+							<Text color="secondary" elementType="li" key={text} typography="label">
 								{text}
-							</li>
+							</Text>
 						))}
 					</Stack>
 				) : null}
@@ -210,27 +285,31 @@ function ReviewControls(props: ReviewControlsProps) {
 						onChange={(value) => dispatch({ note: value, type: 'noteChanged' })}
 						value={note}
 					>
-						<Label className={styles.noteLabel}>
-							Note
-							<span className={styles.noteHint}>required to request changes</span>
-						</Label>
+						<Label className={styles.noteLabel}>Review note</Label>
+						<Text color="secondary" slot="description" typography="label">
+							A note is required to request changes. Squint sends your decision and note to GitHub.
+						</Text>
 						<TextArea className={styles.textArea} ref={noteRef} />
 						<Box
-							className={styles.noteMeta}
 							display="flex"
 							gap="space.8"
 							justifyContent="space-between"
+							style={{ minBlockSize: '20px' }}
 						>
-							<span className={styles.error} role={noteError ? 'alert' : undefined}>
-								{noteError ?? ''}
-							</span>
-							<span className={reviewStyles.numeric}>{`${note.length}/${MAX_NOTE_LENGTH}`}</span>
+							<FieldError className={styles.error}>{noteError}</FieldError>
+							<Text
+								className={styles.noteLength}
+								color="secondary"
+								fontVariantNumeric="tabular-nums"
+								// The count isn't a field slot, so opt out of TextField's slotted text context.
+								slot={null}
+								typography="label"
+							>{`${note.length}/${MAX_NOTE_LENGTH}`}</Text>
 						</Box>
 					</TextField>
 					<Box
 						alignItems="center"
-						className={styles.actions}
-						display="flex"
+						display={{ initial: 'grid', bp768: 'flex' }}
 						flexWrap="wrap"
 						gap="space.8"
 					>
@@ -253,15 +332,17 @@ function ReviewControls(props: ReviewControlsProps) {
 						</Button>
 						{report && !isCurrent ? (
 							<Button onPress={() => window.location.reload()} prominence="low" size="medium">
-								Reload
+								Reload report
 							</Button>
 						) : null}
 					</Box>
 				</Box>
 			) : null}
 			{user?.user ? (
-				<p className={styles.statusLine}>
-					{`Signed in as @${user.user.login}. `}
+				<Cluster gap="space.8">
+					<Text color="secondary" elementType="p" typography="label">
+						{`Signed in as @${user.user.login}.`}
+					</Text>
 					<Button
 						isDisabled={isBusy && pending !== 'sign-out'}
 						isPending={pending === 'sign-out'}
@@ -271,21 +352,28 @@ function ReviewControls(props: ReviewControlsProps) {
 					>
 						Sign out
 					</Button>
-				</p>
+				</Cluster>
 			) : null}
 			{user?.user === null ? (
 				<Stack alignItems="start" gap="space.12">
 					<Link appearance="button" href={loginHref(returnPath)} prominence="high" size="medium">
-						Sign in with GitHub to review
+						Sign in with GitHub
 					</Link>
 					<Text color="secondary" elementType="p" typography="label">
-						Approving or requesting changes needs write access to the repository.
+						You need write access to approve or request changes.
 					</Text>
 				</Stack>
 			) : null}
-			<p aria-live="polite" className={styles.announcement} role="status">
+			<Text
+				aria-live="polite"
+				className={styles.announcement}
+				color="secondary"
+				elementType="p"
+				role="status"
+				typography="label"
+			>
 				{announcement}
-			</p>
+			</Text>
 		</>
 	);
 }
@@ -326,7 +414,13 @@ function controlsReducer(state: ControlsState, action: ControlsAction): Controls
 		case 'started':
 			return { ...state, announcement: '', pending: action.pending };
 		case 'decided':
-			return { ...state, announcement: action.announcement, note: '', pending: undefined };
+			return {
+				...state,
+				announcement: action.announcement,
+				note: '',
+				noteError: undefined,
+				pending: undefined,
+			};
 		case 'settled':
 			return {
 				...state,
@@ -353,39 +447,27 @@ function reviewNotes({
 }): Array<string> {
 	const notes: Array<string> = [];
 	if (!review) {
-		notes.push(
-			'No visual-review check ran for this commit, so there is nothing to approve. Re-run the visual regression workflow on the pull request, or push a new commit.',
-		);
+		notes.push('Run the visual regression workflow on this pull request or push a new commit.');
 	} else if (review.kind === 'failed') {
-		notes.push('The comparison failed, so there are no changes to decide on. Re-run it.');
+		notes.push('Re-run the visual regression workflow on GitHub.');
 	} else if (review.kind === 'pending') {
-		notes.push('The comparison is still running. Decisions open when it finishes.');
-	} else if (review.kind === 'clean') {
-		notes.push('This comparison found no visual changes, so there is nothing to decide.');
+		notes.push('Reload the report when the comparison finishes.');
 	}
 	if (review?.kind === 'review' && review.reasons.includes('infrastructure')) {
 		notes.push('This pull request changes visual testing infrastructure.');
 	}
 	if (review?.kind === 'review' && !report) {
-		notes.push('There is no report for this comparison yet, so it cannot be reviewed here.');
+		notes.push("The report isn't ready. Open the visual review check on GitHub for details.");
 	} else if (report && review && review.kind !== 'failed' && !isCurrent) {
-		notes.push(
-			'This report is out of date: a newer commit or comparison exists. Reload the page to review it.',
-		);
+		notes.push('This report is out of date. Reload the report to get the latest comparison.');
 	} else if (refusal) {
 		notes.push(DECISION_ERROR_MESSAGES[refusal]);
 	}
 	if (review?.kind === 'review' && session.kind === 'ok' && session.data.user) {
-		if (!session.data.canReview) notes.push('Reviewing needs write access to the repository.');
+		if (!session.data.canReview) notes.push(DECISION_ERROR_MESSAGES.forbidden);
 	}
 	if (session.kind !== 'ok' && session.kind !== 'loading' && review?.kind === 'review') {
-		notes.push('Sign-in is unavailable right now.');
+		notes.push("Couldn't check your sign-in. Reload the report to try again.");
 	}
 	return notes;
-}
-
-function progressText({ total, viewed }: { total: number; viewed: number }) {
-	const remaining = total - viewed;
-	if (remaining === 0) return `You have viewed all ${total} captures.`;
-	return `${viewed} of ${total} viewed. You can decide before viewing the rest.`;
 }

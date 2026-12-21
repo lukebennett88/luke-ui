@@ -1,16 +1,8 @@
 import { breakpoints, vars } from '@luke-ui/react/theme';
-import { createVar, keyframes, style } from '@vanilla-extract/css';
+import { globalStyle, keyframes, style } from '@vanilla-extract/css';
 import { appVars } from '../styles/app-tokens.css.js';
-import {
-	MAIN_PADDING,
-	MAIN_RADIUS,
-	noTransitionWhenReduced,
-	PHONE,
-	REDUCED_MOTION,
-	touchTargetSize,
-} from '../styles/style-rules.js';
+import { focusRing, PHONE, REDUCED_MOTION } from '../styles/style-rules.js';
 
-/** The review reads at label size: 14px, the smallest size the app uses for anything a reviewer reads. */
 export const app = style({
 	fontFamily: vars.font.label.fontFamily,
 	fontSize: vars.font.label.fontSize,
@@ -18,17 +10,8 @@ export const app = style({
 	minBlockSize: '100dvh',
 });
 
-export const numeric = style({
-	fontVariantNumeric: 'tabular-nums',
-});
-
-/* ----------------------------------------------------------------- top bar */
-
-export const reportTitle = style({ maxInlineSize: '32ch' });
-
-export const progress = style({
-	whiteSpace: 'nowrap',
-});
+// Keep the header and sidebar aligned when a short inspector replaces the longer overview.
+globalStyle(`html:has(.${app})`, { scrollbarGutter: 'stable' });
 
 export const status = style({
 	alignItems: 'center',
@@ -37,154 +20,143 @@ export const status = style({
 	whiteSpace: 'nowrap',
 });
 
-export const differences = style({
-	alignItems: 'center',
-	display: 'flex',
-	gap: vars.space['8'],
-});
-
-/** Wide enough for `9 of 12`, so the arrows stay put as the position changes. */
-export const differencesPosition = style({
-	minInlineSize: '6ch',
-	textAlign: 'center',
-	whiteSpace: 'nowrap',
-});
-
-/** Wide enough for `9/12`, so the phone's arrows stay put as the position changes. */
-export const differencesPositionCompact = style({
-	minInlineSize: '4ch',
-	textAlign: 'center',
-	whiteSpace: 'nowrap',
-});
-
-/** Wide enough for `Fit width`, so the zoom steps stay put as the level changes. */
-export const zoomLevel = style({
-	fontVariantNumeric: 'tabular-nums',
-	minInlineSize: '9ch',
-});
-
-/** Touch targets on phones. */
-export const touchTarget = style({
-	'@container': { [PHONE]: touchTargetSize },
-});
-
-/* ------------------------------------------------------------------ layout */
-
-const sidebarMotion = '300ms ease-in-out';
-const sidebarWidth = '300px';
-const sidebarOffset = createVar();
-
-const WIDE = `(inline-size >= ${breakpoints.bp1280}px)`;
-
-/** One column, or on wide screens with Contents, a sidebar column beside the comparisons. */
-export const layout = style({
-	display: 'grid',
-	gridTemplateColumns: 'minmax(0, 1fr)',
-	minBlockSize: `calc(100dvh - ${appVars.topBarHeight})`,
-	'@container': {
-		[WIDE]: {
-			selectors: {
-				'&[data-has-sidebar]': {
-					gridTemplateColumns: `${vars.space['24']} minmax(0, 1fr)`,
-					transition: `grid-template-columns ${sidebarMotion}`,
-				},
-				'&[data-has-sidebar][data-contents-open]': {
-					gridTemplateColumns: `${sidebarWidth} minmax(0, 1fr)`,
-				},
-			},
-			...noTransitionWhenReduced,
-		},
-	},
-});
-
-export const sidebar = style({
-	alignSelf: 'start',
-	gridColumn: 1,
-	gridRow: 1,
-	inlineSize: sidebarWidth,
-	insetBlockStart: appVars.topBarHeight,
-	position: 'sticky',
-	transition: `translate ${sidebarMotion}, opacity ${sidebarMotion}, visibility 0s`,
-	translate: '0 0',
-	vars: { [sidebarOffset]: '-100%' },
-	selectors: {
-		'&:dir(rtl)': { vars: { [sidebarOffset]: '100%' } },
-		'&[inert]': {
-			opacity: 0,
-			transition: `translate ${sidebarMotion}, opacity ${sidebarMotion}, visibility 0s 300ms`,
-			translate: `${sidebarOffset} 0`,
-			visibility: 'hidden',
-		},
-	},
-	'@media': {
-		[REDUCED_MOTION]: {
-			transition: 'opacity 100ms ease-in-out, visibility 0s',
-			selectors: {
-				'&[inert]': {
-					transition: 'opacity 100ms ease-in-out, visibility 0s 100ms',
-					translate: 'none',
-				},
-			},
-		},
-	},
-});
+export const reviewButton = style({ flexShrink: 0 });
 
 export const main = style({
-	boxSizing: 'border-box',
-	gridColumn: 1,
-	gridRow: 1,
-	minInlineSize: 0,
-	overflow: 'clip',
-	padding: MAIN_PADDING,
+	paddingBlock: 'clamp(22px, 2vw, 32px) 64px',
+	paddingInline: 'clamp(15px, 2.75vw, 40px)',
 	'@container': {
-		[PHONE]: {
-			paddingBlock: `0 ${vars.space['16']}`,
-			paddingInline: 0,
+		[PHONE]: { paddingBlockEnd: vars.space['32'] },
+	},
+});
+
+export const overviewTitle = style({
+	overflow: 'hidden',
+	textOverflow: 'ellipsis',
+	whiteSpace: 'nowrap',
+});
+
+export const overviewLink = style({
+	alignItems: 'center',
+	color: vars.color.foreground.accent.rest,
+	display: 'inline-flex',
+	fontSize: vars.font.caption.fontSize,
+	fontWeight: vars.font.weight.label,
+	gap: vars.space['8'],
+	textDecoration: 'none',
+	selectors: {
+		'&:focus-visible': focusRing('2px'),
+		'&:hover': { textDecoration: 'underline' },
+	},
+});
+
+/** Box has no per-corner radius, so the tool bar rounds the frame's top corners itself. */
+export const inspectorTools = style({
+	borderStartEndRadius: vars.radius.surface,
+	borderStartStartRadius: vars.radius.surface,
+});
+
+export const segmented = style({
+	background: vars.color.background.neutral.subtle,
+	borderRadius: vars.radius.control,
+	display: 'grid',
+	gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+	padding: '2px',
+	position: 'relative',
+	selectors: {
+		'&::before': {
+			background: vars.color.background.accent.subtle,
+			borderRadius: vars.radius.control,
+			content: '""',
+			insetBlock: '2px',
+			insetInlineStart: '2px',
+			inlineSize: 'calc((100% - 4px) / 2)',
+			position: 'absolute',
 		},
-		[WIDE]: {
+		'&[data-full]::before': { transform: 'translateX(100%)' },
+	},
+	'@media': {
+		'(prefers-reduced-motion: no-preference)': {
 			selectors: {
-				// Only a sidebar beside it gives the comparisons a corner to round.
-				[`${layout}[data-has-sidebar] > &`]: {
-					borderEndStartRadius: MAIN_RADIUS,
-					borderStartStartRadius: MAIN_RADIUS,
-					gridColumn: 2,
-				},
+				'&[data-motion]::before': { transition: 'transform 160ms cubic-bezier(0.77, 0, 0.175, 1)' },
 			},
 		},
 	},
 });
 
-export const empty = style({
-	color: vars.color.foreground.secondary,
-});
-
-/* ------------------------------------------------------------------- toast */
-
-const rise = keyframes({
-	from: { opacity: 0, translate: '0 24px' },
-});
-
-/** The undo offer after marking viewed: transient, bottom centre. */
-export const toast = style({
-	animation: `${rise} 220ms cubic-bezier(0.16, 1, 0.3, 1)`,
-	background: vars.color.background.surface.raised,
-	borderRadius: vars.radius.surface,
-	boxShadow: vars.shadow.floating,
-	boxSizing: 'border-box',
-	insetBlockEnd: `calc(${vars.space['16']} + env(safe-area-inset-bottom))`,
-	insetInlineStart: '50%',
-	maxInlineSize: `calc(100vw - ${vars.space['32']})`,
-	paddingBlock: '6px',
-	paddingInline: `${vars.space['16']} 6px`,
-	position: 'fixed',
-	translate: '-50% 0',
-	zIndex: 40,
-	'@media': {
-		[REDUCED_MOTION]: { animation: 'none' },
+export const segment = style({
+	position: 'relative',
+	selectors: {
+		'&[aria-pressed="true"]': {
+			background: 'transparent',
+			color: vars.color.foreground.accent.rest,
+		},
+		'&:focus-visible': focusRing('-2px'),
 	},
 });
 
-/* --------------------------------------------------------- message pages */
+export const toggle = style({
+	selectors: {
+		'&[aria-pressed="true"]': {
+			background: vars.color.background.accent.subtle,
+			boxShadow: `inset 0 0 0 1px ${vars.color.foreground.accent.rest}`,
+			color: vars.color.foreground.accent.rest,
+		},
+		'&:focus-visible': focusRing('-2px'),
+	},
+});
+
+export const regionPosition = style({
+	minInlineSize: '13ch',
+	whiteSpace: 'nowrap',
+});
+
+export const zoomControl = style({
+	fontVariantNumeric: 'tabular-nums',
+	minInlineSize: '5ch',
+});
+
+export const flagAction = style({ minInlineSize: '8rem' });
+
+export const captureStateMark = style({
+	alignItems: 'center',
+	blockSize: '14px',
+	border: '1px dashed currentColor',
+	borderRadius: '50%',
+	boxSizing: 'border-box',
+	color: vars.color.foreground.secondary,
+	display: 'inline-flex',
+	flexShrink: 0,
+	inlineSize: '14px',
+	justifyContent: 'center',
+	selectors: {
+		'&[data-state="unseen"]': { color: vars.color.border.control.rest },
+		'&[data-state="seen"]': { border: 'none', color: vars.color.foreground.success.rest },
+		'&[data-state="flagged"]': { border: 'none', color: vars.color.foreground.warning.rest },
+		'&[data-state="changed"]': {
+			borderStyle: 'solid',
+			color: vars.color.foreground.warning.rest,
+		},
+	},
+});
+
+const rise = keyframes({ from: { opacity: 0, translate: '0 12px' } });
+
+export const toast = style({
+	animation: `${rise} 180ms cubic-bezier(0.16, 1, 0.3, 1)`,
+	bottom: `calc(${vars.space['16']} + env(safe-area-inset-bottom))`,
+	maxInlineSize: `calc(100vw - ${vars.space['32']})`,
+	paddingBlock: '6px',
+	paddingInlineEnd: '6px',
+	zIndex: 40,
+	'@media': { [REDUCED_MOTION]: { animation: 'none' } },
+});
+
+export const reviewError = style({
+	insetBlockStart: `calc(${appVars.topBarHeight} + ${vars.space['8']})`,
+	maxInlineSize: 'calc(100vw - 32px)',
+	zIndex: 50,
+});
 
 export const messagePanel = style({
 	borderStartStartRadius: vars.radius.surface,

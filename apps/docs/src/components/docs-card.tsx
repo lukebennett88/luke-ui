@@ -70,7 +70,7 @@ interface DocsCardProps {
 export function DocsCard({ description, href, preview, title }: DocsCardProps) {
 	const text = (
 		<Stack gap="space.12">
-			<Heading fontWeight="label" typography="label">
+			<Heading fontWeight="emphasis" typography="body">
 				{title}
 			</Heading>
 			<Text color="secondary" elementType="div" fontWeight="body" typography="label">
@@ -122,8 +122,14 @@ function DocsPreviewCard({ description, href, preview, title }: Required<DocsCar
 				{preview}
 			</Box>
 			<Stack flexGrow="1" gap="space.12" padding="space.16">
-				<Heading fontWeight="label" typography="label">
-					<DocsLink appearance="text" className={styles.stretchedLink} hash={hash} to={path}>
+				<Heading fontWeight="emphasis" typography="body">
+					<DocsLink
+						appearance="text"
+						className={styles.stretchedLink}
+						hash={hash}
+						style={{ fontWeight: 'inherit' }}
+						to={path}
+					>
 						{title}
 					</DocsLink>
 				</Heading>

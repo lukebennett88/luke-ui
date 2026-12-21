@@ -1,19 +1,17 @@
-import { Blockquote } from '@luke-ui/react/blockquote';
 import { Em } from '@luke-ui/react/em';
 import { Strong } from '@luke-ui/react/strong';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { createServerFn } from '@tanstack/react-start';
 import { staticFunctionMiddleware } from '@tanstack/start-static-server-functions';
-import type { Root as PageTree } from 'fumadocs-core/page-tree';
 import { useFumadocsLoader } from 'fumadocs-core/source/client';
-import { Suspense } from 'react';
+import { Suspense, use } from 'react';
 import * as z from 'zod';
-import browserCollections from '../../.source/browser';
 import { DocsArticle } from '../components/docs-article/docs-article.js';
 import {
 	Card,
 	Cards,
 	createMdxHeading,
+	MdxBlockquote,
 	MdxCode,
 	MdxFence,
 	MdxImage,
@@ -24,9 +22,9 @@ import {
 import { ExampleBlock } from '../components/example-block';
 import { IconGallery } from '../components/icon-gallery';
 import { PageActions } from '../components/page-actions';
-import type { PageActionsMode } from '../components/page-actions';
 import { SourceCodeBlock } from '../components/source-code-block';
 import { withBasePath } from '../lib/base-path.js';
+import { docs } from '../lib/collections';
 import { GITHUB_REPO_URL } from '../lib/github.js';
 import { markdownUrlForPage } from '../lib/markdown-page-path.js';
 import { resolvePageHeadMeta } from '../lib/page-head.js';
@@ -43,7 +41,7 @@ const GITHUB_TREE_URL = `${GITHUB_REPO_URL}/tree/main`;
 // `remarkAutoTypeTable` converts `<auto-type-table>` to a static `<TypeTable>` during MDX compilation.
 const mdxComponents = {
 	a: MdxLink,
-	blockquote: Blockquote,
+	blockquote: MdxBlockquote,
 	Card,
 	Cards,
 	code: MdxCode,
@@ -71,7 +69,7 @@ export const Route = createFileRoute('/$')({
 	loader: async ({ params }) => {
 		const slugs = params._splat?.split('/') ?? [];
 		const data = await fetchPageData(slugs);
-		await clientLoader.preload(data.path);
+		await clientDocs.getPage(data.path)?.preload();
 		return data;
 	},
 	head: ({ loaderData, match }) => ({
@@ -127,6 +125,7 @@ const loader = createServerFn({
 
 		return {
 			description: page.data.description ?? null,
+			pageTitle: page.data.title,
 			githubUrl: `${GITHUB_DOCS_URL}/${page.path}`,
 			markdownUrl: withBasePath(markdownPath, import.meta.env.BASE_URL),
 			pageActions: page.data.pageActions ?? 'all',
@@ -140,59 +139,45 @@ const loader = createServerFn({
 		};
 	});
 
-const clientLoader = browserCollections.docs.createClientLoader({
-	component(
-		{ toc, frontmatter, default: MDX },
-		props: {
-			githubUrl: string;
-			markdownUrl: string;
-			pageActions: PageActionsMode;
-			reactAriaUrl: string | null;
-			sectionName: string | null;
-			sourceUrl: string | null;
-			tree: PageTree;
-		},
-	) {
-		const { githubUrl, markdownUrl, pageActions, reactAriaUrl, sectionName, sourceUrl, tree } =
-			props;
-		return (
-			<DocsArticle
-				actions={
-					<PageActions
-						githubUrl={githubUrl}
-						markdownUrl={markdownUrl}
-						mode={pageActions}
-						reactAriaUrl={reactAriaUrl}
-						sourceUrl={sourceUrl}
-					/>
-				}
-				description={frontmatter.description}
-				sectionName={sectionName}
-				title={frontmatter.title}
-				toc={toc}
-				tree={tree}
-			>
-				<MDX components={mdxComponents} />
-			</DocsArticle>
-		);
-	},
-});
+const clientDocs = docs.client();
+
+function PageContent({ data }: { data: ReturnType<typeof usePageData> }) {
+	const page = clientDocs.getPage(data.path);
+	if (!page) throw notFound();
+	const { toc, body: MDX } = use(page.load());
+	return (
+		<DocsArticle
+			actions={
+				<PageActions
+					githubUrl={data.githubUrl}
+					markdownUrl={data.markdownUrl}
+					mode={data.pageActions}
+					reactAriaUrl={data.reactAriaUrl}
+					sourceUrl={data.sourceUrl}
+				/>
+			}
+			description={data.description ?? undefined}
+			sectionName={data.sectionName}
+			title={data.pageTitle}
+			toc={toc}
+			tree={data.pageTree}
+		>
+			<MDX components={mdxComponents} />
+		</DocsArticle>
+	);
+}
+
+function usePageData() {
+	return useFumadocsLoader(Route.useLoaderData());
+}
 
 function Page() {
-	const data = useFumadocsLoader(Route.useLoaderData());
+	const data = usePageData();
 
 	return (
 		<DocsShell tree={data.pageTree}>
 			<Suspense>
-				{clientLoader.useContent(data.path, {
-					githubUrl: data.githubUrl,
-					markdownUrl: data.markdownUrl,
-					pageActions: data.pageActions,
-					reactAriaUrl: data.reactAriaUrl,
-					sectionName: data.sectionName,
-					sourceUrl: data.sourceUrl,
-					tree: data.pageTree,
-				})}
+				<PageContent data={data} />
 			</Suspense>
 		</DocsShell>
 	);

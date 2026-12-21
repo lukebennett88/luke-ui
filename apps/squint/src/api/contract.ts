@@ -63,6 +63,7 @@ export type Review = z.infer<typeof reviewSchema>;
 export const pullReviewResponseSchema = z.object({
 	headSha: shaSchema,
 	review: reviewSchema.nullable(),
+	title: z.string().optional(),
 });
 
 export type PullReviewResponse = z.infer<typeof pullReviewResponseSchema>;

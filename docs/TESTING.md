@@ -17,9 +17,10 @@ break consumers:
 Visual coverage is separate from behavioural coverage. A component can have a capture-only test file
 with no behaviour or axe tests.
 
-The docs site, the reference app, Squint, the playground, scaffolding, and workflow scripts have no
-tests. Type checks, lint, Knip, and the build cover them. Add a test only when a contract on this
-list, or a new one of the same weight, needs it. Do not add tests for coverage.
+Search unit tests cover result ranking and how the docs extract searchable text from MDX. Type
+checks, lint, Knip, and the build cover the rest of the docs site, the reference app, Squint, the
+playground, scaffolding, and workflow scripts. Add a test only when a contract on this list, or a
+new one of the same weight, needs it. Do not add tests for coverage.
 
 ## Test types
 
@@ -81,9 +82,11 @@ concrete elements and values.
 - **Screen width:** Vitest's 414px iframe would make `useIsMobileDevice` report a phone, so
   `@luke-ui/react` browser setup pins a desktop `screen.width`. Call `mockScreenWidth` for tray or
   mobile-modal cases. The docs app setup does not pin it.
-- **Fonts:** Setup loads the shipped Inter. Do not override component font styles in the harness.
-  For layout that depends on font metrics, `await loadInter()` and compare with
-  `INTER_CAP_HEIGHT_EM` and measured baselines, not the CSS under test.
+- **Fonts:** Setup loads the fonts the theme packages ship: Geist, Geist Serif, and Geist Mono for
+  the Paper fixture, and Bricolage Grotesque, Public Sans, and DM Mono for Tactile. Do not override
+  component font styles in the harness. For layout that depends on font metrics,
+  `await loadFixtureFonts()` and compare with the family's Capsize cap height and measured
+  baselines, not the CSS under test.
 - **Private custom properties:** Tests use the built stylesheet, but their own `.css.ts` imports
   compile with debug identifiers, so an imported `createVar` names a different property. Give the
   property a stable name in source, as `core/styles/surface.ts` does for
@@ -169,4 +172,5 @@ fixture copies.
 
 ## Docs
 
-Docs examples must type-check and build. They are not another test corpus.
+Docs examples must type-check and build. Run the Node unit tests for search in
+`apps/docs/src/components/search-*.test.ts` with `pnpm --filter docs test`.

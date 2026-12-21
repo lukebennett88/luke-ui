@@ -344,10 +344,11 @@ for (const size of ['small', 'medium'] as const) {
 		const textBox = label.lastElementChild?.getBoundingClientRect();
 
 		expect(textBox?.height).toBeGreaterThan(indicatorBox.height * 1.5);
-		expect(indicatorBox.top + indicatorBox.height / 2).toBeCloseTo(
-			firstLineCentre(label, 'Wrapping'),
-			0,
-		);
+		// Chromium rounds half-leading to whole pixels, so a text rect whose content area has an odd
+		// height sits up to half a pixel off the line box's centre.
+		expect(
+			Math.abs(indicatorBox.top + indicatorBox.height / 2 - firstLineCentre(label, 'Wrapping')),
+		).toBeLessThanOrEqual(0.5);
 		expect(markBox.left + markBox.width / 2).toBeCloseTo(
 			indicatorBox.left + indicatorBox.width / 2,
 			1,

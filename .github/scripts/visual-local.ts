@@ -96,7 +96,8 @@ export function containerCommand(command: VisualLocalCommand): string {
 		'cd /work',
 		'mkdir -p /work/.artifacts',
 		'ln -sfn /artifacts /work/.artifacts/visual-regression',
-		'corepack enable',
+		// The pinned image has no Corepack, so install the pnpm version `packageManager` pins.
+		`npm install --global --no-fund --no-audit "$(node -p 'require("./package.json").packageManager')"`,
 		dependencyInstallCommand(),
 		'pnpm build:packages',
 		captureOrCompare,

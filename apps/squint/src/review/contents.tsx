@@ -1,27 +1,66 @@
 import { Box } from '@luke-ui/react/box';
-import { buttonRecipe } from '@luke-ui/react/button';
+import { Button } from '@luke-ui/react/button';
 import { CheckboxField } from '@luke-ui/react/checkbox-field';
+import { Cluster } from '@luke-ui/react/cluster';
 import { Heading } from '@luke-ui/react/heading';
-import { Icon } from '@luke-ui/react/icon';
+import { Icon, createIcon } from '@luke-ui/react/icon';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { Kbd } from '@luke-ui/react/kbd';
-import { Link } from '@luke-ui/react/link';
-import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { TextInputField } from '@luke-ui/react/text-input-field';
+import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useEffect, useRef } from 'react';
-import type { RefObject } from 'react';
-import { Button as AriaButton } from 'react-aria-components';
+import type { MouseEvent, ReactNode } from 'react';
 import type { Capture } from '../report/schema.js';
+import { CaptureStateMark, FlagIcon, captureStateLabel } from './capture-state.js';
 import * as styles from './contents.css.js';
-import type { Example } from './examples.js';
+import { captureLabel } from './examples.js';
+import type { CaptureGroup } from './examples.js';
 import { STATUS_FILTERS, STATUS_LABELS } from './review-params.js';
 import type { StatusFilter } from './review-params.js';
-import { touchTarget } from './review.css.js';
 import type { SeenState } from './seen-store.js';
+
+export const ContentsIcon = createIcon({
+	path: (
+		<path
+			d="M3 5h18v14H3zm6 0v14"
+			fill="none"
+			stroke="currentColor"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			strokeWidth={1.5}
+		/>
+	),
+});
+
+const OverviewIcon = createIcon({
+	path: (
+		<path
+			d="M4 4h7v7H4zm9 0h7v4h-7zm0 6h7v10h-7zM4 13h7v7H4z"
+			fill="none"
+			stroke="currentColor"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			strokeWidth={1.5}
+		/>
+	),
+});
+
+const KeyboardIcon = createIcon({
+	path: (
+		<path
+			d="M3 6h18v12H3zm3 4h1m3 0h1m3 0h1m3 0h0M6 14h1m3 0h7"
+			fill="none"
+			stroke="currentColor"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			strokeWidth={1.5}
+		/>
+	),
+});
 
 const STATUS_ITEMS = STATUS_FILTERS.map((id) => ({
 	id,
@@ -29,232 +68,333 @@ const STATUS_ITEMS = STATUS_FILTERS.map((id) => ({
 }));
 
 type ContentsProps = {
-	changedCount: number;
+	children?: ReactNode;
 	currentId: string | undefined;
-	examples: ReadonlyArray<Example>;
-	filterRef: RefObject<HTMLInputElement | null>;
-	/** Whether the report mixes changed, added and removed captures, so a status filter has a use. */
-	hasStatuses: boolean;
-	hideViewed: boolean;
-	isCompact: boolean;
-	/** Whether Contents sits in a drawer or sheet rather than beside the captures. */
-	isOverlay: boolean;
-	onClose: () => void;
-	onHideViewed: (isHidden: boolean) => void;
-	onQuery: (query: string) => void;
-	onSelect: (exampleId: string) => void;
-	onStatus: (status: StatusFilter) => void;
-	query: string;
+	groups: ReadonlyArray<CaptureGroup>;
+	hrefForCapture: (capture: Capture) => string;
+	isFlagged: (capture: Capture) => boolean;
+	onClose?: () => void;
+	onOpen: (capture: Capture) => void;
+	onOverview: () => void;
+	onShortcuts: () => void;
+	overviewHref: string;
 	stateOf: (capture: Capture) => SeenState;
-	status: StatusFilter;
+	total: number;
 };
 
-/**
- * Every example in the report, grouped by component, with each one's progress, and the filters
- * that find the work left.
- */
 export function Contents(props: ContentsProps) {
-	const { changedCount, currentId, examples, filterRef } = props;
-	const { hasStatuses, hideViewed } = props;
-	const { isCompact, isOverlay, onClose, onHideViewed } = props;
-	const { onQuery, onSelect, onStatus, query, stateOf, status } = props;
-	const size = isCompact ? 'medium' : 'small';
-	const areKeysShown = !isCompact;
+	const {
+		children,
+		currentId,
+		groups,
+		hrefForCapture,
+		isFlagged,
+		onClose,
+		onOpen,
+		onOverview,
+		onShortcuts,
+		overviewHref,
+		stateOf,
+		total,
+	} = props;
+	const current = useRef<HTMLAnchorElement>(null);
+	const list = useRef<HTMLElement>(null);
+	const flagged = groups.flatMap((group) =>
+		group.captures.filter(isFlagged).map((capture) => ({ capture, group: group.label })),
+	);
+
+	useEffect(() => {
+		const item = current.current;
+		const container = list.current;
+		if (!item || !container) return;
+		const itemRect = item.getBoundingClientRect();
+		const listRect = container.getBoundingClientRect();
+		if (itemRect.top < listRect.top) container.scrollTop += itemRect.top - listRect.top;
+		else if (itemRect.bottom > listRect.bottom)
+			container.scrollTop += itemRect.bottom - listRect.bottom;
+	}, [currentId]);
 
 	return (
 		<Box
-			aria-labelledby="review-contents-title"
+			aria-label="Review contents"
+			blockSize="100%"
 			display="flex"
-			flexDirection="column"
 			elementType="nav"
+			flexDirection="column"
+			minBlockSize="0"
+			paddingBlockEnd="space.12"
+			paddingBlockStart="space.16"
+			paddingInline="space.8"
 		>
-			<Box
-				alignItems="flex-start"
-				paddingBlockStart="space.16"
-				paddingInlineStart="space.16"
-				paddingInlineEnd="space.8"
-				display="flex"
-				gap="space.8"
-				justifyContent="space-between"
-			>
-				{/* Progress is in the top bar. Only what it leaves out is said here. */}
-				<Stack gap="space.4" minInlineSize="0">
-					<Heading id="review-contents-title" level={2} typography="body">
+			<Stack gap="space.12" paddingInline="space.4">
+				<Cluster justifyContent="space-between">
+					<Heading level={2} typography="body">
 						Contents
 					</Heading>
-					{changedCount > 0 ? (
-						<Text color="secondary" fontVariantNumeric="tabular-nums" typography="label">
-							{`${changedCount} changed since viewed`}
-						</Text>
-					) : null}
-				</Stack>
-				{isOverlay ? (
-					<IconButton
-						aria-label="Close contents"
-						className={touchTarget}
-						icon="close"
-						onPress={onClose}
-						prominence="low"
-						size={size}
-					/>
-				) : null}
-			</Box>
-			<Stack gap="space.12" paddingBlock="space.16" paddingInline="space.16">
-				<TextInputField
-					aria-label="Filter captures"
-					inputRef={filterRef}
-					onChange={onQuery}
-					placeholder="Filter captures"
-					prefix={<Icon name="search" size="small" />}
-					size={size}
-					suffix={areKeysShown ? <Kbd aria-hidden>/</Kbd> : undefined}
-					type="search"
-					value={query}
-				/>
-				<Lockup gap="space.12" railAlignment="center">
-					{/* A linked status filter stays, so it can be cleared. */}
-					{hasStatuses || status !== 'all' ? (
-						<LockupBody>
-							<SelectField
-								aria-label="Status"
-								items={STATUS_ITEMS}
-								onChange={(value) => onStatus(STATUS_FILTERS.find((id) => id === value) ?? 'all')}
-								size={size}
-								value={status}
-							>
-								{(item) => <SelectItem id={item.id}>{item.label}</SelectItem>}
-							</SelectField>
-						</LockupBody>
-					) : null}
-					<LockupRail>
-						<CheckboxField
-							isSelected={hideViewed}
-							label="Hide viewed"
-							onChange={onHideViewed}
-							size={size}
+					{onClose ? (
+						<IconButton
+							aria-label="Close contents"
+							icon="close"
+							onPress={onClose}
+							prominence="low"
+							size="small"
 						/>
-					</LockupRail>
-				</Lockup>
+					) : null}
+				</Cluster>
+				<ContentsLink current={currentId === undefined} href={overviewHref} onFollow={onOverview}>
+					<OverviewIcon size="small" />
+					<strong>Overview</strong>
+					<Text
+						className={styles.overviewCount}
+						fontVariantNumeric="tabular-nums"
+						typography="caption"
+					>
+						{total}
+					</Text>
+				</ContentsLink>
+				{children}
 			</Stack>
 			<Box
 				className={styles.list}
+				flexBasis="0"
 				flexGrow="1"
 				minBlockSize="0"
-				overflowY="auto"
+				overflow="auto"
 				overscrollBehavior="contain"
 				paddingBlockEnd="space.24"
-				paddingInline="space.8"
+				paddingInline="space.4"
 				position="relative"
+				ref={list}
 			>
-				{examples.length === 0 ? (
+				{flagged.length > 0 ? (
+					<Box marginBlockStart="space.8">
+						<GroupHeading>Flagged</GroupHeading>
+						<GroupItems aria-label="Flagged">
+							{flagged.map(({ capture, group }) => (
+								<li key={capture.id}>
+									<ContentsLink
+										current={false}
+										href={hrefForCapture(capture)}
+										onFollow={() => onOpen(capture)}
+									>
+										<FlagIcon size="small" />
+										<span>{`${group} · ${captureLabel(capture)}`}</span>
+									</ContentsLink>
+								</li>
+							))}
+						</GroupItems>
+					</Box>
+				) : null}
+				{groups.length === 0 ? (
 					<Box padding="space.8" role="status">
 						<Text color="secondary" typography="label">
 							No captures match the filter.
 						</Text>
 					</Box>
 				) : null}
-				{groupByComponent(examples).map(([component, items]) => (
-					<Stack
-						aria-label={component}
-						className={styles.group}
-						elementType="ul"
-						gap="0"
-						key={component}
-						marginBlockEnd="space.12"
-						padding="0"
-					>
-						<Box aria-hidden elementType="li" paddingBlock="space.4" paddingInline="space.8">
-							<Text color="secondary" fontWeight="emphasis" typography="label">
-								{component}
-							</Text>
-						</Box>
-						{items.map((example) => (
-							<ContentsItem
-								example={example}
-								isCurrent={example.id === currentId}
-								key={example.id}
-								onSelect={onSelect}
-								stateOf={stateOf}
-							/>
-						))}
-					</Stack>
+				{groups.map(({ captures, id, label }) => (
+					<Box key={id} marginBlockStart="space.8">
+						<GroupHeading
+							count={
+								<span
+									aria-label={`${captures.filter((capture) => stateOf(capture) === 'seen' || isFlagged(capture)).length} of ${captures.length} reviewed`}
+								>
+									{
+										captures.filter((capture) => stateOf(capture) === 'seen' || isFlagged(capture))
+											.length
+									}
+									/{captures.length}
+								</span>
+							}
+						>
+							{label}
+						</GroupHeading>
+						<GroupItems aria-label={label}>
+							{captures.map((capture) => (
+								<li key={capture.id}>
+									<ContentsLink
+										current={currentId === capture.id}
+										href={hrefForCapture(capture)}
+										onFollow={() => onOpen(capture)}
+										currentRef={currentId === capture.id ? current : undefined}
+									>
+										<CaptureStateMark isFlagged={isFlagged(capture)} state={stateOf(capture)} />
+										<span>{captureLabel(capture)}</span>
+										<VisuallyHidden>{`, ${captureStateLabel(stateOf(capture), isFlagged(capture))}`}</VisuallyHidden>
+									</ContentsLink>
+								</li>
+							))}
+						</GroupItems>
+					</Box>
 				))}
 			</Box>
-			<Box paddingBlock="space.12" paddingInline="space.16">
-				<Link href={window.location.pathname}>All open pull requests</Link>
+			<Box marginBlockStart="space.8" paddingBlockStart="space.8">
+				<Button
+					aria-keyshortcuts="?"
+					className={styles.footerAction}
+					endContent={<Kbd aria-hidden>?</Kbd>}
+					onPress={onShortcuts}
+					prominence="low"
+					size="small"
+					startContent={<KeyboardIcon size="small" />}
+				>
+					Keyboard shortcuts
+				</Button>
 			</Box>
 		</Box>
 	);
 }
 
-type ContentsItemProps = {
-	example: Example;
-	isCurrent: boolean;
-	onSelect: (exampleId: string) => void;
-	stateOf: (capture: Capture) => SeenState;
-};
-
-function ContentsItem({ example, isCurrent, onSelect, stateOf }: ContentsItemProps) {
-	const total = example.captures.length;
-	const seen = example.captures.filter((capture) => stateOf(capture) === 'seen').length;
-	const hasChanged = example.captures.some((capture) => stateOf(capture) === 'changed');
-	const ref = useRef<HTMLLIElement>(null);
-
-	// The example in view stays in sight as the page scrolls through the report.
-	useEffect(() => {
-		if (isCurrent) ref.current?.scrollIntoView({ block: 'nearest' });
-	}, [isCurrent]);
-
+function GroupHeading({ children, count }: { children: ReactNode; count?: ReactNode }) {
 	return (
-		<li ref={ref}>
-			<Lockup
-				className={buttonRecipe({
-					className: styles.item,
-					prominence: isCurrent ? 'standard' : 'low',
-					size: 'small',
-				})}
-				gap="space.8"
-				paddingInline="space.8"
-				railAlignment="center"
-				renderRoot={(domProps) => {
-					return (
-						<AriaButton
-							{...domProps}
-							aria-current={isCurrent ? 'true' : undefined}
-							onPress={() => onSelect(example.id)}
-						/>
-					);
-				}}
-			>
-				<LockupBody renderRoot={(domProps) => <Text {...domProps} lineClamp />}>
-					{example.name}
-					<VisuallyHidden>
-						{`, ${seen} of ${total} viewed${hasChanged ? ', changed since viewed' : ''}`}
-					</VisuallyHidden>
-				</LockupBody>
-				<LockupRail aria-hidden className={styles.itemState} elementType="span">
-					{hasChanged ? <span className={styles.changedDot} /> : null}
-					{seen === total ? <Icon name="check" size="xsmall" /> : null}
-					{/* A count helps only when there is more than one theme to get through. */}
-					{seen < total && total > 1 ? (
-						<Text
-							color="secondary"
-							fontVariantNumeric="tabular-nums"
-							typography="label"
-						>{`${seen}/${total}`}</Text>
-					) : null}
-				</LockupRail>
-			</Lockup>
-		</li>
+		<Box
+			alignItems="start"
+			display="flex"
+			gap="space.8"
+			justifyContent="space-between"
+			paddingBlock="space.4"
+			paddingInline="space.8"
+		>
+			<Text color="secondary" fontWeight="heading" typography="caption">
+				{children}
+			</Text>
+			{count ? (
+				<Text
+					color="secondary"
+					fontVariantNumeric="tabular-nums"
+					fontWeight="heading"
+					typography="caption"
+				>
+					{count}
+				</Text>
+			) : null}
+		</Box>
 	);
 }
 
-function groupByComponent(examples: ReadonlyArray<Example>): Array<[string, Array<Example>]> {
-	const groups = new Map<string, Array<Example>>();
-	for (const example of examples) {
-		const group = groups.get(example.component);
-		if (group) group.push(example);
-		else groups.set(example.component, [example]);
+function GroupItems({
+	'aria-label': label,
+	children,
+}: {
+	'aria-label': string;
+	children: ReactNode;
+}) {
+	return (
+		<Stack aria-label={label} elementType="ul" listStyle="none" margin="0" padding="0">
+			{children}
+		</Stack>
+	);
+}
+
+function ContentsLink({
+	children,
+	current,
+	currentRef,
+	href,
+	onFollow,
+}: {
+	children: ReactNode;
+	current: boolean;
+	currentRef?: React.Ref<HTMLAnchorElement>;
+	href: string;
+	onFollow: () => void;
+}) {
+	function follow(event: MouseEvent<HTMLAnchorElement>) {
+		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+			return;
+		event.preventDefault();
+		onFollow();
 	}
-	return [...groups];
+	return (
+		<Box
+			alignItems="center"
+			borderRadius="control"
+			display="flex"
+			gap="space.8"
+			paddingBlock="space.4"
+			paddingInline="space.8"
+			renderRoot={({ children: content, ...domProps }) => (
+				<a
+					{...domProps}
+					aria-current={current ? 'page' : undefined}
+					className={cx(domProps.className, styles.item)}
+					href={href}
+					onClick={follow}
+					ref={(node) => {
+						domProps.ref(node);
+						if (typeof currentRef === 'function') currentRef(node);
+						else if (currentRef) currentRef.current = node;
+					}}
+				>
+					{content}
+				</a>
+			)}
+		>
+			{children}
+		</Box>
+	);
+}
+
+export function ReviewFilters({
+	autoFocus = false,
+	hasStatuses = true,
+	hideViewed,
+	id,
+	onHideViewed,
+	onQuery,
+	onStatus,
+	query,
+	status,
+}: {
+	autoFocus?: boolean;
+	hasStatuses?: boolean;
+	hideViewed: boolean;
+	id: string;
+	onHideViewed: (value: boolean) => void;
+	onQuery: (value: string) => void;
+	onStatus: (value: StatusFilter) => void;
+	query: string;
+	status: StatusFilter;
+}) {
+	const input = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		if (autoFocus) input.current?.focus();
+	}, [autoFocus]);
+
+	return (
+		<Stack gap="space.8" minInlineSize="0">
+			<TextInputField
+				aria-label="Search captures"
+				inputId={id}
+				inputRef={input}
+				onChange={onQuery}
+				placeholder="Search captures"
+				prefix={<Icon name="search" size="small" />}
+				size="small"
+				type="search"
+				value={query}
+			/>
+			<Cluster gap="space.8">
+				{hasStatuses || status !== 'all' ? (
+					<SelectField
+						aria-label="Status"
+						items={STATUS_ITEMS}
+						onChange={(value) =>
+							onStatus(STATUS_FILTERS.find((filter) => filter === value) ?? 'all')
+						}
+						size="small"
+						value={status}
+					>
+						{(item) => <SelectItem id={item.id}>{item.label}</SelectItem>}
+					</SelectField>
+				) : null}
+				<CheckboxField
+					isSelected={hideViewed}
+					label="Hide reviewed"
+					onChange={onHideViewed}
+					size="small"
+				/>
+			</Cluster>
+		</Stack>
+	);
 }

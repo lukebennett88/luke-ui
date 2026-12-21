@@ -1,10 +1,15 @@
 import { Box } from '@luke-ui/react/box';
+import { Button } from '@luke-ui/react/button';
+import { Form } from '@luke-ui/react/form';
 import { Icon } from '@luke-ui/react/icon';
+import { FieldError, FieldLabel } from '@luke-ui/react/primitives/field';
+import { TextInput, TextInputRoot } from '@luke-ui/react/primitives/text-input';
 import { TextInputField } from '@luke-ui/react/text-input-field';
 import { vars } from '@luke-ui/react/theme';
 import { createRef } from 'react';
+import type { SubmitEvent } from 'react';
 import { TextFieldContext } from 'react-aria-components/TextField';
-import { expect, test } from 'vite-plus/test';
+import { expect, test, vi } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
 import { expectAxeContrastPasses, expectNoAxeViolations } from '../test-utils/axe.js';
 import { expectAccessibleNameWords } from '../test-utils/expect-accessible-name-words.js';
@@ -22,6 +27,9 @@ import {
 	captureVisualAppearance,
 	emulateForcedColors,
 	focusViaKeyboard,
+	parkPointer,
+	pressPointer,
+	releasePointer,
 	Stack,
 } from '../test-utils/visual.js';
 
@@ -166,6 +174,208 @@ test('a required field turns invalid only after a submit fails validation', asyn
 	await expect.poll(() => email.getAttribute('aria-invalid')).toBe('true');
 	await expect.poll(() => username.getAttribute('aria-invalid')).toBe('true');
 	await expect.poll(() => getDescribedText(username).length).toBeGreaterThan(0);
+});
+
+test('a press below a field lands where it started when the press clears the field error', async () => {
+	const handleSubmit = vi.fn<(event: SubmitEvent<HTMLFormElement>) => void>((event) => {
+		event.preventDefault();
+	});
+	render(
+		<Form onSubmit={handleSubmit} validationErrors={{ username: 'That username is taken.' }}>
+			<Stack>
+				<TextInputField defaultValue="admin" label="Username" name="username" />
+				<Button type="submit">Create account</Button>
+			</Stack>
+		</Form>,
+	);
+
+	await userEvent.type(page.getByRole('textbox', { name: 'Username' }), '2');
+	// Pressing the button blurs the field, and the blur clears its server error.
+	await userEvent.click(page.getByRole('button', { name: 'Create account' }));
+
+	expect(handleSubmit).toHaveBeenCalledOnce();
+	await expect.element(page.getByText('That username is taken.')).not.toBeInTheDocument();
+});
+
+test('an error that arrives mid-press does not move the control below, even after the field remounts', async () => {
+	function Scene({ errorMessage, fieldKey }: { errorMessage?: string; fieldKey: string }) {
+		return (
+			<Stack>
+				<TextInputField
+					key={fieldKey}
+					errorMessage={errorMessage}
+					label="Username"
+					name="username"
+				/>
+				<Button>Create account</Button>
+			</Stack>
+		);
+	}
+	const { rerender } = render(<Scene fieldKey="first" />);
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+	const top = button.getBoundingClientRect().top;
+
+	await pressPointer(button);
+	try {
+		// The only field unmounts and mounts again while the pointer is down, then its error arrives.
+		rerender(<Scene fieldKey="second" />);
+		rerender(<Scene errorMessage="That username is taken." fieldKey="second" />);
+		await expect.element(page.getByText('That username is taken.')).toBeInTheDocument();
+
+		expect(button.getBoundingClientRect().top).toBe(top);
+	} finally {
+		await releasePointer();
+	}
+	await parkPointer();
+	await expect.poll(() => button.getBoundingClientRect().top).toBeGreaterThan(top);
+});
+
+test('an error that changes mid-press shows its new message at once and keeps its old space until the press ends', async () => {
+	const newMessage =
+		'Use only letters, numbers, and underscores, between three and twenty characters long.';
+	function Scene({ errorMessage }: { errorMessage: string }) {
+		return (
+			<Stack width="12rem">
+				<TextInputField errorMessage={errorMessage} label="Username" name="username" />
+				<Button>Create account</Button>
+			</Stack>
+		);
+	}
+	const { rerender } = render(<Scene errorMessage="That username is taken." />);
+	const input = page.getByRole('textbox', { name: 'Username' });
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+	const top = button.getBoundingClientRect().top;
+
+	await pressPointer(button);
+	try {
+		rerender(<Scene errorMessage={newMessage} />);
+		await expect.element(input).toHaveAccessibleDescription(newMessage);
+		expect(button.getBoundingClientRect().top).toBe(top);
+	} finally {
+		await releasePointer();
+	}
+	await parkPointer();
+	// Once the press ends, the longer message takes its own space.
+	await expect.poll(() => button.getBoundingClientRect().top).toBeGreaterThan(top);
+});
+
+test('a longer error that arrives mid-press clips to the old space, so the press below still clicks', async () => {
+	const handlePress = vi.fn<() => void>();
+	const longMessage =
+		'Use only letters, numbers, and underscores. Start with a letter, use between three and twenty characters, and choose a name nobody else has taken.';
+	function Scene({ errorMessage }: { errorMessage: string }) {
+		return (
+			<Stack width="12rem">
+				<TextInputField errorMessage={errorMessage} label="Username" name="username" />
+				{/* A control that is not positioned, so anything drawn over it takes its clicks. */}
+				<button onClick={handlePress} type="button">
+					Create account
+				</button>
+			</Stack>
+		);
+	}
+	const { rerender } = render(<Scene errorMessage="Taken." />);
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+
+	const point = await pressPointer(button);
+	try {
+		rerender(<Scene errorMessage={longMessage} />);
+		await expect.element(page.getByText(longMessage)).toBeInTheDocument();
+		// Nothing the new message draws covers the point being pressed.
+		expect(button.contains(document.elementFromPoint(point.x, point.y))).toBe(true);
+	} finally {
+		await releasePointer(point);
+	}
+	await parkPointer();
+
+	expect(handlePress).toHaveBeenCalledOnce();
+});
+
+test('a styled error that clears mid-press keeps its margin and padding until the press ends', async () => {
+	function Scene({ isInvalid }: { isInvalid: boolean }) {
+		return (
+			<Stack>
+				<TextInputRoot isInvalid={isInvalid} name="username">
+					<FieldLabel>Username</FieldLabel>
+					<TextInput />
+					<FieldError style={{ marginBlockStart: 24, paddingBlock: 8 }}>
+						That username is taken.
+					</FieldError>
+				</TextInputRoot>
+				<Button>Create account</Button>
+			</Stack>
+		);
+	}
+	const { rerender } = render(<Scene isInvalid />);
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+	const top = button.getBoundingClientRect().top;
+
+	await pressPointer(button);
+	try {
+		rerender(<Scene isInvalid={false} />);
+		await expect.element(page.getByText('That username is taken.')).not.toBeInTheDocument();
+		expect(button.getBoundingClientRect().top).toBe(top);
+	} finally {
+		await releasePointer();
+	}
+	await parkPointer();
+	await expect.poll(() => button.getBoundingClientRect().top).toBeLessThan(top);
+});
+
+test('an error that clears mid-press inside a scaled container keeps its unscaled size', async () => {
+	function Scene({ errorMessage }: { errorMessage?: string }) {
+		return (
+			<div style={{ transform: 'scale(0.5)', transformOrigin: 'top left' }}>
+				<Stack width="12rem">
+					<TextInputField errorMessage={errorMessage} label="Username" name="username" />
+					<Button>Create account</Button>
+				</Stack>
+			</div>
+		);
+	}
+	const { rerender } = render(<Scene errorMessage={wrappingErrorMessage} />);
+	const button = page.getByRole('button', { name: 'Create account' }).element();
+	const top = button.getBoundingClientRect().top;
+
+	await pressPointer(button);
+	try {
+		rerender(<Scene />);
+		await expect.element(page.getByText(wrappingErrorMessage)).not.toBeInTheDocument();
+		expect(button.getBoundingClientRect().top).toBe(top);
+	} finally {
+		await releasePointer();
+	}
+});
+
+test('a link in an error message receives its click', async () => {
+	const handleClick = vi.fn<() => void>();
+	render(
+		<TextInputRoot isInvalid name="username">
+			<FieldLabel>Username</FieldLabel>
+			<TextInput />
+			{/* A render function returns new elements on every render, including the press's own. */}
+			<FieldError>
+				{() => (
+					<>
+						That username is taken.{' '}
+						<a
+							href="#suggestions"
+							onClick={(event) => {
+								event.preventDefault();
+								handleClick();
+							}}
+						>
+							See suggestions
+						</a>
+					</>
+				)}
+			</FieldError>
+		</TextInputRoot>,
+	);
+
+	await userEvent.click(page.getByRole('link', { name: 'See suggestions' }));
+
+	expect(handleClick).toHaveBeenCalledOnce();
 });
 
 // Required markers are hidden from assistive technology, so the name does not include them.
@@ -330,6 +540,24 @@ test('the error icon is centred on the first line and wrapped lines align with t
 	expect(measurement.firstLineStart).toBeGreaterThanOrEqual(measurement.iconEnd);
 	expect(measurement.secondLineStart).toBeDefined();
 	expect(measurement.secondLineStart).toBeCloseTo(measurement.firstLineStart, 0);
+});
+
+test('a word wider than the field wraps inside its label and error', () => {
+	const label = 'Benachrichtigungseinstellungen';
+	const errorMessage = 'bartholomew.fitzgerald@northwindindustriesholdings.example.com is taken.';
+	render(
+		<div data-testid="frame" style={{ inlineSize: '10rem' }}>
+			<TextInputField errorMessage={errorMessage} label={label} name="email" />
+		</div>,
+	);
+
+	const frameEnd = page.getByTestId('frame').element().getBoundingClientRect().right;
+
+	for (const text of [label, errorMessage]) {
+		const range = document.createRange();
+		range.selectNodeContents(page.getByText(text, { exact: true }).element());
+		expect(range.getBoundingClientRect().right).toBeLessThanOrEqual(frameEnd + 0.5);
+	}
 });
 
 test('a message with mixed inline content flows as one run beside the icon', () => {

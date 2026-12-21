@@ -1,11 +1,13 @@
-import interMetrics from '@capsizecss/metrics/inter';
+import bricolageGrotesqueMetrics from '@capsizecss/metrics/bricolageGrotesque';
+import publicSansMetrics from '@capsizecss/metrics/publicSans';
 import type { ThemeInput } from '@luke-ui/react/theme/compiler';
 import { THEME_NAME } from './name.js';
 
 /**
  * Tactile's `defineTheme` input: a teal accent, a neutral near-white light canvas, a near-neutral
- * dark canvas, and a restrained material lit from above. Compose it with ordinary TypeScript
- * to start from Tactile.
+ * dark canvas, and a restrained material lit from above, set in Bricolage Grotesque for headings,
+ * Public Sans for body copy, and DM Mono for code. Compose it with ordinary TypeScript to start from
+ * Tactile.
  */
 export const theme: ThemeInput = {
 	// A convex face: a highlight band at the top and a shade band at the bottom, with a flat middle
@@ -70,9 +72,11 @@ export const theme: ThemeInput = {
 	name: THEME_NAME,
 	typography: {
 		fonts: {
-			body: {
-				family: "'Inter', system-ui, sans-serif",
-				metrics: interMetrics,
+			body: { family: "'Public Sans', system-ui, sans-serif", metrics: publicSansMetrics },
+			code: "'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+			display: {
+				family: "'Bricolage Grotesque', system-ui, sans-serif",
+				metrics: bricolageGrotesqueMetrics,
 			},
 		},
 	},

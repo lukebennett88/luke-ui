@@ -1,16 +1,14 @@
-import { vars } from '@luke-ui/react/theme';
 import { style } from '@vanilla-extract/css';
+import { appVars } from './styles/app-tokens.css.js';
 import { PHONE } from './styles/style-rules.js';
-import { topBar } from './styles/top-bar.css.js';
 
-export const header = style([
-	topBar,
-	{
-		paddingInline: `${vars.space['16']} ${vars.space['12']}`,
-	},
-]);
+/** The sticky chrome above the inset page surface. */
+export const header = style({
+	blockSize: appVars.topBarHeight,
+	zIndex: 30,
+});
 
-export const reviewWordmark = style({
+export const reportTitle = style({
 	'@container': { [PHONE]: { display: 'none' } },
 });
 

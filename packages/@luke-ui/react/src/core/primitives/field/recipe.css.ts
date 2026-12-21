@@ -3,7 +3,8 @@ import { iconMaskUrls } from '../../../../.generated/icon-mask-data.js';
 import { vars } from '../../../theme/contract.css.js';
 import { ICON_SIZES } from '../../icon/icon-sizing.js';
 import { iconMaskStyle } from '../../icon/mask-style.js';
-import { pressFeedback } from '../../styles/press-feedback.js';
+import { style } from '../../styles/layered-style.css.js';
+import { pressFeedback, unselectableLabel } from '../../styles/press-feedback.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { contextualDisabledForeground, contextualForeground } from '../../styles/surface.js';
@@ -28,6 +29,12 @@ export const inlineFieldIndent = createVar();
 /** Gap between an inline control and its label text. */
 export const inlineControlGap = vars.space['8'];
 
+/**
+ * Field text comes from data and translations: a long compound word, or an email address quoted in
+ * an error, can be wider than the field. Break it, as `Text` does, rather than overflow the field.
+ */
+const fieldTextOverflowWrap = 'break-word';
+
 /** Gap between the error icon and the message text that follows it. */
 const errorIconGap = vars.space['8'];
 
@@ -47,7 +54,8 @@ const errorIconRailInlineSize = `max(calc(${fallbackVar(fieldMessageIndent, '0px
  * Slots: `root` (stacked layout), `inline` (inline-control layout), `label`, `inlineLabel` (the
  * clickable label of an inline control such as `CheckboxLabel`), `inlineLabelText` (the text of a
  * composed inline control's label), `necessityMarker` (the required marker after a label's text),
- * `message` (description/error text), and `icon` (the error message's leading icon).
+ * `groupLabel` (the label of a group of choices, at body size and emphasis weight), `message`
+ * (description/error text), and `icon` (the error message's leading icon).
  *
  * `FieldError` lays the error `message` out with `lockupRecipe`, which centres the `icon` rail on
  * the message's first line and keeps wrapped lines aligned with the text. This recipe supplies the
@@ -76,12 +84,18 @@ const fieldConfig = {
 			color: contextualForeground('primary'),
 			...vars.font.label,
 			minInlineSize: 0,
+			overflowWrap: fieldTextOverflowWrap,
 
 			selectors: {
 				[`${dataDisabledSelector} &`]: {
 					color: contextualDisabledForeground(),
 				},
 			},
+		},
+		// Keep this after `label` so the properties it repeats win.
+		groupLabel: {
+			...vars.font.body,
+			fontWeight: vars.font.weight.emphasis,
 		},
 		inlineLabel: {
 			alignItems: 'flex-start',
@@ -90,7 +104,11 @@ const fieldConfig = {
 			font: 'inherit',
 			gap: inlineControlGap,
 			minInlineSize: 0,
+			// Label text is a flex item, whose minimum is its longest word. `anywhere`, unlike
+			// `break-word`, also lowers that minimum, so a word wider than the field wraps.
+			overflowWrap: 'anywhere',
 			...pressFeedback,
+			...unselectableLabel,
 			selectors: {
 				[`&${dataDisabledSelector}`]: {
 					color: contextualDisabledForeground(),
@@ -104,6 +122,7 @@ const fieldConfig = {
 			...vars.font.label,
 			fontWeight: vars.font.weight.body,
 			minInlineSize: 0,
+			overflowWrap: fieldTextOverflowWrap,
 		},
 		icon: {},
 	},
@@ -169,3 +188,26 @@ const fieldConfig = {
  * .inlineLabelText() / .necessityMarker() / .message() / .icon()`.
  */
 export const fieldRecipe = recipe(fieldConfig);
+
+/**
+ * An error that arrives while a pointer is pressed. It stays in the document, so the control still
+ * names it as its description, but takes no space and draws nothing until the press ends.
+ */
+export const hiddenFieldErrorStyle = style({
+	blockSize: 0,
+	overflow: 'hidden',
+	position: 'absolute',
+	visibility: 'hidden',
+});
+
+export const heldBlockSizeVar = createVar();
+
+/**
+ * An error held at the block size it had when the press began, or the empty space of one that
+ * cleared. A longer new message clips to the space instead of drawing over what follows.
+ */
+export const heldFieldErrorSpaceStyle = style({
+	blockSize: heldBlockSizeVar,
+	boxSizing: 'border-box',
+	overflow: 'clip',
+});

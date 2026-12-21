@@ -43,12 +43,12 @@ export const typeStyleMetricStep = {
 	caption: 12,
 	label: 14,
 	body: 16,
-	lead: 18,
+	lead: 20,
 	heading4: 20,
 	heading3: 24,
-	heading2: 28,
-	heading1: 35,
-	display: 60,
+	heading2: 32,
+	heading1: 44,
+	display: 64,
 } as const satisfies Record<TypeStyle, FontMetricStep>;
 
 /**

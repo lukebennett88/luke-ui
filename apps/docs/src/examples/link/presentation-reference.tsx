@@ -7,7 +7,11 @@ const proseStyle = { minInlineSize: '10rem', whiteSpace: 'normal' } as const;
 
 export default () => {
 	return (
-		<ComparisonTable columns={['Low', 'Standard', 'High']} corner="Appearance">
+		<ComparisonTable
+			caption="Link appearance by prominence"
+			columns={['Low', 'Standard', 'High']}
+			corner="Appearance"
+		>
 			<ComparisonRow label="Text">
 				<Text style={proseStyle}>
 					Open the{' '}

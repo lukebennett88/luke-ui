@@ -28,7 +28,7 @@ import {
 import { INTERACTION_STATE_LAYER_PROPERTY } from '../../styles/interaction-state-layer.js';
 import { globalStyleInLayer, style } from '../../styles/layered-style.css.js';
 import { overlayMotion } from '../../styles/overlay-motion.js';
-import { pressFeedback } from '../../styles/press-feedback.js';
+import { pressFeedback, unselectableLabel } from '../../styles/press-feedback.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { interactionStateLayer } from '../../styles/state-layer.css.js';
@@ -189,6 +189,7 @@ const comboboxClearStyles = {
 	minInlineSize: MIN_TARGET_SIZE,
 	paddingBlock: 0,
 	...pressFeedback,
+	...unselectableLabel,
 	transform: 'none',
 	...actionTransitions,
 
@@ -434,6 +435,7 @@ const comboboxConfig = {
 			minInlineSize: 0,
 			outline: 'none',
 			...pressFeedback,
+			...unselectableLabel,
 			transform: 'none',
 			transitionDuration: vars.motion.feedback.duration,
 			transitionProperty: `background-color, background-image, color, opacity, outline-color, ${INTERACTION_STATE_LAYER_PROPERTY}`,
@@ -483,6 +485,7 @@ const comboboxConfig = {
 			minInlineSize: `calc(20ch + ${COMBOBOX_ACTION_SIZE})`,
 			paddingBlock: 0,
 			...pressFeedback,
+			...unselectableLabel,
 
 			selectors: {
 				'&[data-disabled="true"]': { cursor: 'not-allowed' },

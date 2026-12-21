@@ -46,9 +46,9 @@ export const trigger = style({
 			textDecorationLine: 'underline',
 			textDecorationStyle: 'dotted',
 			textUnderlineOffset: '0.2em',
-			selectors: {
-				'&:hover': {
-					textDecorationStyle: 'solid',
+			'@media': {
+				'(hover: hover) and (pointer: fine)': {
+					selectors: { '&:hover': { textDecorationStyle: 'solid' } },
 				},
 			},
 		},

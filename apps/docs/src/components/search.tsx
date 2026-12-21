@@ -1,8 +1,21 @@
+import { Icon } from '@luke-ui/react/icon';
 import { IconButton } from '@luke-ui/react/icon-button';
-import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
+import { Kbd } from '@luke-ui/react/kbd';
+import { cx } from '@luke-ui/react/utils';
+import {
+	createContext,
+	use,
+	useCallback,
+	useEffect,
+	useMemo,
+	useState,
+	useSyncExternalStore,
+} from 'react';
 import type { ReactNode } from 'react';
+import { Button } from 'react-aria-components/Button';
 import { flushSync } from 'react-dom';
 import { DocsSearchDialog } from './search-dialog.js';
+import * as styles from './search.css.js';
 
 interface SearchContextValue {
 	isOpen: boolean;
@@ -62,17 +75,41 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
 	);
 }
 
-export function getIsMacKeyboardPlatformSnapshot() {
-	return /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+/**
+ * The key that opens search with `K`: `⌘` or `Ctrl`. It is `null` until hydration, because the
+ * platform is unknown, so callers hide the key rather than swap it in view.
+ */
+function useSearchShortcutModifier() {
+	return useSyncExternalStore(
+		subscribeToNothing,
+		getShortcutModifierSnapshot,
+		getServerShortcutModifierSnapshot,
+	);
+}
+
+/**
+ * A field-shaped trigger that names the search and its shortcut. It suits a wide header. Narrow
+ * ones use `DocsSearchTrigger`.
+ */
+export function DocsSearchPill({ className }: { className?: string }) {
+	const openSearch = useOpenSearch();
+	const modifier = useSearchShortcutModifier();
+	return (
+		<Button className={cx(styles.pill, className)} onPress={openSearch}>
+			<Icon name="search" size="xsmall" />
+			<span className={styles.pillLabel}>Search the docs</span>
+			<Kbd className={styles.pillKeys} style={modifier ? undefined : { visibility: 'hidden' }}>
+				{modifier ?? '⌘'}K
+			</Kbd>
+		</Button>
+	);
 }
 
 export function DocsSearchTrigger({ className }: { className?: string }) {
-	const context = use(SearchContext);
-	if (!context) throw new Error('DocsSearchTrigger must be inside DocsSearchProvider');
-	const { openSearch } = context;
+	const openSearch = useOpenSearch();
 	return (
 		<IconButton
-			aria-label="Open Search"
+			aria-label="Open search"
 			className={className}
 			icon="search"
 			onPress={openSearch}
@@ -80,4 +117,26 @@ export function DocsSearchTrigger({ className }: { className?: string }) {
 			size="medium"
 		/>
 	);
+}
+
+function getIsMacKeyboardPlatformSnapshot() {
+	return /Mac|iPhone|iPad|iPod/.test(navigator.platform);
+}
+
+function subscribeToNothing() {
+	return () => {};
+}
+
+function getShortcutModifierSnapshot() {
+	return getIsMacKeyboardPlatformSnapshot() ? '⌘' : 'Ctrl';
+}
+
+function getServerShortcutModifierSnapshot() {
+	return null;
+}
+
+function useOpenSearch() {
+	const context = use(SearchContext);
+	if (!context) throw new Error('Search triggers must be inside DocsSearchProvider');
+	return context.openSearch;
 }
