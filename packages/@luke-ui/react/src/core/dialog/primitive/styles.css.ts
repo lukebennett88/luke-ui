@@ -112,11 +112,13 @@ export const dialogLayoutHeader = style({
 
 // The scrollport clips what overflows it, so the body pads its content by the focus ring's width
 // and pulls back by the same amount, keeping a focused control's ring in view without moving it.
+// The gap below the header is smaller than Alert dialog's, because the edge fade adds to it while
+// the body scrolls.
 export const dialogLayoutBody = style({
 	flexGrow: 1,
 	flexShrink: 1,
 	marginBlockEnd: `calc(${focusRingGutter} * -1)`,
-	marginBlockStart: `calc(${vars.space['40']} - ${focusRingGutter})`,
+	marginBlockStart: `calc(${vars.space['24']} - ${focusRingGutter})`,
 	paddingBlock: focusRingGutter,
 	paddingInline: dialogPadding,
 });
