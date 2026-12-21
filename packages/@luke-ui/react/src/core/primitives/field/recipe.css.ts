@@ -104,8 +104,8 @@ const fieldConfig = {
 			font: 'inherit',
 			gap: inlineControlGap,
 			minInlineSize: 0,
-			// Bare label text is an anonymous flex item, whose minimum is its longest word.
-			// `anywhere`, unlike `break-word`, also lowers that minimum, so the word can wrap.
+			// Label text is a flex item, whose minimum is its longest word. `anywhere`, unlike
+			// `break-word`, also lowers that minimum, so a word wider than the field wraps.
 			overflowWrap: 'anywhere',
 			...pressFeedback,
 			...unselectableLabel,
@@ -116,11 +116,7 @@ const fieldConfig = {
 				},
 			},
 		},
-		// A flex item's automatic minimum is its longest word, so the text needs a zero minimum to
-		// wrap a word wider than the field.
-		inlineLabelText: {
-			minInlineSize: 0,
-		},
+		inlineLabelText: {},
 		necessityMarker: {},
 		message: {
 			...vars.font.label,
@@ -204,7 +200,6 @@ export const hiddenFieldErrorStyle = style({
 	visibility: 'hidden',
 });
 
-/** The block size an error had when the current press began. */
 export const heldBlockSizeVar = createVar();
 
 /**

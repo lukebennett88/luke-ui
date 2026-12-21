@@ -75,7 +75,7 @@ export const buttonRecipeInternal = recipe({
 			transitionProperty: `background-color, border-color, box-shadow, color, opacity, text-decoration-color, ${INTERACTION_STATE_LAYER_PROPERTY}`,
 			transitionTimingFunction: vars.motion.feedback.easing,
 			selectors: {
-				// A Link renders `<a>`, whose text people select and whose callout opens the link.
+				// A Link renders `<a>`. Someone may select its text, and its callout opens the link.
 				'&:not(a)': unselectableLabel,
 				'&[data-disabled="true"]': {
 					cursor: 'not-allowed',

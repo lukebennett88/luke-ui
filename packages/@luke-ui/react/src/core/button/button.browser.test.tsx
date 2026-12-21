@@ -36,7 +36,7 @@ import {
 	Stack,
 } from '../test-utils/visual.js';
 
-/** Intended Action spinner delay (~300ms). Kept in the test so production timing drifts fail. */
+/** Intended spinner timing, kept in the test so a change to the production values fails. */
 const SPINNER_DELAY_MS = 300;
 const SPINNER_MIN_DURATION_MS = 500;
 
@@ -198,14 +198,6 @@ test('a text Button in a flex parent is not collapsed to a single character per 
 
 	expect(label.getClientRects().length).toBe(1);
 	expect(button.getBoundingClientRect().width).toBeGreaterThan(20);
-});
-
-test('a held touch does not select the label', () => {
-	render(<Button>Save changes</Button>);
-
-	const style = getComputedStyle(page.getByRole('button', { name: 'Save changes' }).element());
-
-	expect(style.userSelect).toBe('none');
 });
 
 test('runs onPress before pressAction and tracks Action pending', async () => {

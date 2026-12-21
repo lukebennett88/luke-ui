@@ -171,7 +171,6 @@ test('a required field turns invalid only after a submit fails validation', asyn
 	await expect.poll(() => getDescribedText(username).length).toBeGreaterThan(0);
 });
 
-// Required markers are hidden from assistive technology, so the name does not include them.
 test('a press below a field lands where it started when the press clears the field error', async () => {
 	const handleSubmit = vi.fn<(event: SubmitEvent<HTMLFormElement>) => void>((event) => {
 		event.preventDefault();
@@ -374,6 +373,7 @@ test('a link in an error message receives its click', async () => {
 	expect(handleClick).toHaveBeenCalledOnce();
 });
 
+// Required markers are hidden from assistive technology, so the name does not include them.
 test('a required TextInputField marks its label with its necessityIndicator', () => {
 	render(
 		<>

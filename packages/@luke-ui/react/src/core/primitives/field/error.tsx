@@ -30,7 +30,7 @@ export type FieldErrorProps = Prettify<
  * While a pointer is held down, the message keeps the block size it had when the press began.
  * Pressing a control below the field blurs the field and can change its message, and a change in
  * size would move the control out from under the pointer. The Validation guide describes what
- * someone sees when a message appears, changes, or clears during a press, and when it holds.
+ * someone sees when a message appears, changes, or clears during a press.
  */
 export function FieldError(props: FieldErrorProps): JSX.Element | null {
 	const { body, rail, root } = lockupRecipe();
@@ -43,8 +43,8 @@ export function FieldError(props: FieldErrorProps): JSX.Element | null {
 			? assignInlineVars({ [heldBlockSizeVar]: `${heldBlockSize}px` })
 			: null;
 
-	// The message cleared during the press. Its space stays, empty, until the press ends. The
-	// spacer keeps the message's classes and style, so margins and placement still count.
+	// A message that cleared during the press leaves an empty spacer until the press ends. The spacer
+	// keeps the message's classes and style, so its margins and placement still count.
 	if (heldSpace && validation && !validation.isInvalid) {
 		const className =
 			typeof props.className === 'function'

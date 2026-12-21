@@ -7,12 +7,8 @@ import type { RefObject } from 'react';
  * document, and ends once it has produced its click. An element that was not rendered, or a
  * component that mounts during the press, holds `0`.
  *
- * Presses are tracked from the first time any component calls this hook. If that first call happens
- * during a press, the press is not known, and returns `null` until the next one.
- *
- * A field message that appears or disappears moves everything below it. Pressing a control below
- * the field blurs the field first, and a blur commits validation. Without the hold, the control
- * moves between pointer down and up, and the click lands on something else or on nothing.
+ * Presses are tracked from the first time any component calls this hook. If that call happens
+ * during a press, the hook returns `null` until the next press begins.
  */
 export function useHeldBlockSize(ref: RefObject<HTMLElement | null>): number | null {
 	const isPressHeld = useSyncExternalStore(subscribe, getIsPressed, getServerIsPressed);

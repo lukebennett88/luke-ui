@@ -7,17 +7,15 @@ const SPINNER_DELAY = 300;
 
 /**
  * Shortest time a spinner stays once it appears, so an operation that ends just after the delay
- * does not flash it. The spinner hides at the later of the end of the operation and its appearance
- * plus this time. The button stops being pending when the operation ends, and only the spinner
- * stays.
+ * does not flash it.
  */
 const SPINNER_MIN_DURATION = 500;
 
 type OnPress = NonNullable<RacButtonProps['onPress']>;
 
 /**
- * The spinner of a button that mounts pending: held for the minimum, then shown until pending ends,
- * then handed to the delayed spinner for good.
+ * The spinner of a button that mounts pending. `minimum` holds it for the minimum time, `untilIdle`
+ * keeps it until pending ends, and `off` hands over to the delayed spinner for good.
  */
 type MountSpinner = 'minimum' | 'untilIdle' | 'off';
 
@@ -54,9 +52,8 @@ export function usePressAction(options: UsePressActionOptions): UsePressActionRe
 	const isStartingActionRef = useRef(false);
 
 	const isPendingState = isPending || isActionPending;
-	// A button that mounts pending shows its spinner at once, because its pending state did not start
-	// with a press. The spinner holds for the minimum, then stays until pending ends. Meanwhile the
-	// delayed spinner stays off, so the delay passing does not restart the minimum.
+	// A button that mounts pending did not get there from a press, so it shows its spinner at once.
+	// The delayed spinner stays off meanwhile, so its delay passing does not restart the minimum.
 	const [mountSpinner, setMountSpinner] = useState<MountSpinner>(isPending ? 'minimum' : 'off');
 	useEffect(() => {
 		if (mountSpinner !== 'minimum') return;
