@@ -64,10 +64,10 @@ const selectConfig = {
 				},
 				// Focus only adds the ring, so it composes with every state.
 				[`&[data-focus-visible="true"]${notDisabled}`]: focusRing(),
-				// FieldError carries the non-colour cue. Keep the ring over every button finish.
+				// The button has no border, so a ring over its finish stands in for a field's danger border.
 				[`${rootInvalid}::after`]: {
 					borderRadius: 'inherit',
-					boxShadow: `inset 0 0 0 2px ${vars.color.border.danger.strong}`,
+					boxShadow: `inset 0 0 0 ${vars.borderWidth.thin} ${vars.color.border.danger.strong}`,
 					content: '""',
 					inset: 0,
 					pointerEvents: 'none',

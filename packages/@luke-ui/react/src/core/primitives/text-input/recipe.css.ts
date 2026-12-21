@@ -22,8 +22,8 @@ const forcedChrome = chrome['@media']['(forced-colors: active)'];
 /**
  * Recipe for a standalone text input: `<input className={textInputRecipe({ size })} />`.
  *
- * The input draws `fieldChrome` itself. It may stand alone with no error message, so forced colours
- * keep a structural invalid cue too.
+ * The input draws `fieldChrome` itself. It may stand alone with no error message, so its invalid cue
+ * is structural: an inset danger ring doubles the border without changing the box.
  */
 export const textInputRecipe = recipe({
 	base: {
@@ -50,6 +50,10 @@ export const textInputRecipe = recipe({
 		selectors: {
 			...textInputInputBase.selectors,
 			...chrome.selectors,
+			[input.invalid]: {
+				...chrome.selectors[input.invalid],
+				boxShadow: `inset 0 0 0 1px ${vars.color.border.danger.strong}`,
+			},
 		},
 	},
 	defaultVariants: {

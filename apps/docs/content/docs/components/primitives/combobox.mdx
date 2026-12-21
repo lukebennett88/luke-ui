@@ -56,6 +56,12 @@ nested `Icon` the same way `TextInputControl` does at the same control size.
 Use `ComboboxLoadMoreItem` as the listbox's load-more sentinel. Use `ComboboxEmptyState` for custom
 empty content, including a loading message or spinner.
 
+## Validation
+
+Set `isInvalid` or a validation prop on `ComboboxRoot`. `ComboboxControl` takes a danger border. Add
+a `FieldError` inside `Field` to show the message and the error icon, because the border signals the
+error by colour alone. See [Validation](/docs/validation).
+
 ## Tray presentation
 
 `ComboboxTray` shows options in a full-screen tray. Pair it with `ComboboxTrayTrigger` to show the

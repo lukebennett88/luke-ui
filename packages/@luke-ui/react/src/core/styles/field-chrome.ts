@@ -1,4 +1,3 @@
-import { createGlobalVar } from '@vanilla-extract/css';
 import type { StyleRule } from '@vanilla-extract/css';
 import { vars } from '../../theme/contract.css.js';
 import { focusRing } from './focus-ring.js';
@@ -15,9 +14,6 @@ const recessedSurface = {
 	backgroundColor: wellFill,
 	vars: { ...subduedSurface.vars, [surfaceFill.rest]: wellFill },
 };
-
-/** The ring an invalid field draws inside its border. Unset on a valid field. */
-export const fieldInvalidRing = createGlobalVar('luke-internal-field-invalid-ring');
 
 /**
  * The recessed well every text-entry control draws. A recipe spreads it into the element that draws
@@ -52,7 +48,8 @@ export function fieldChrome(states: ReturnType<typeof composeInputStateSelectors
 		transitionProperty: 'background-color, border-color, box-shadow, color',
 		transitionTimingFunction: vars.motion.feedback.easing,
 
-		// Invalid sits last so it beats read-only and hover.
+		// Invalid sits last so it beats read-only and hover. The field's error message carries the
+		// non-colour cue, so the border keeps its width and only takes the danger colour.
 		selectors: {
 			[disabled]: { cursor: 'not-allowed', opacity: vars.interaction.disabledOpacity },
 			[focusWithin]: focusRing(),
@@ -62,11 +59,7 @@ export function fieldChrome(states: ReturnType<typeof composeInputStateSelectors
 				backgroundImage: 'none',
 				boxShadow: 'none',
 			},
-			[invalid]: {
-				borderColor: vars.color.border.danger.strong,
-				boxShadow: fieldInvalidRing,
-				vars: { [fieldInvalidRing]: `inset 0 0 0 1px ${vars.color.border.danger.strong}` },
-			},
+			[invalid]: { borderColor: vars.color.border.danger.strong },
 		},
 	} as const satisfies StyleRule;
 }

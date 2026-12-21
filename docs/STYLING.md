@@ -239,7 +239,9 @@ Every field control follows one model:
 
 - Hover paints `border.control.hover`, never while read-only or disabled.
 - Focus adds the ring and leaves the border alone.
-- Invalid comes last, so its danger border and inset ring survive hover, focus, and read-only.
+- Invalid comes last, so its danger border survives hover, focus, and read-only. The border keeps
+  its width, because the field's error message carries the non-colour cue. A standalone `TextInput`
+  may have no message, so it adds an inset ring.
 - Read-only comes up flush: the base surface and `border.control.rest`, with no inset shadow or
   finish.
 

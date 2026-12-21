@@ -1,4 +1,4 @@
-import { createVar, fallbackVar } from '@vanilla-extract/css';
+import { createVar } from '@vanilla-extract/css';
 import type { StyleRule } from '@vanilla-extract/css';
 import { iconMaskUrls } from '../../../../.generated/icon-mask-data.js';
 import { vars } from '../../../theme/contract.css.js';
@@ -20,7 +20,7 @@ import {
 } from '../../primitives/text-input/styles.css.js';
 import { FIELD_CONTROL_ICON_SIZE, MIN_TARGET_SIZE } from '../../sizing/control-size.js';
 import { classSelector } from '../../styles/class-selector.js';
-import { fieldChrome, fieldInvalidRing } from '../../styles/field-chrome.js';
+import { fieldChrome } from '../../styles/field-chrome.js';
 import {
 	composeInputStateSelectors,
 	descendantDisabledSelector,
@@ -119,8 +119,6 @@ const comboboxToggleStyles = {
 	borderInlineStartColor: 'inherit',
 	borderStartEndRadius: toggleRadius,
 	borderStartStartRadius: 0,
-	// The opaque toggle covers its end of the control's invalid ring, so it repeats the ring.
-	boxShadow: fallbackVar(fieldInvalidRing, 'none'),
 	selectors: {
 		...standardButtonSurface.selectors,
 		...comboboxButtonBase.selectors,
