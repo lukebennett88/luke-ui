@@ -1,37 +1,26 @@
 import { vars } from '@luke-ui/react/theme';
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle as unlayeredGlobalStyle } from '@vanilla-extract/css';
+import { style } from '../styles/layered-style.js';
 
 export const root = style({
-	'@layer': {
-		components: {
-			color: vars.color.foreground.primary,
-			display: 'flex',
-			flex: '1 1 auto',
-			flexDirection: 'column',
-			minBlockSize: '100dvh',
-		},
-	},
+	color: vars.color.foreground.primary,
+	display: 'flex',
+	flex: '1 1 auto',
+	flexDirection: 'column',
+	minBlockSize: '100dvh',
 });
 
 export const controls = style({
-	'@layer': {
-		components: {
-			display: 'flex',
-			flexDirection: 'column',
-			gap: vars.space['16'],
-		},
-	},
+	display: 'flex',
+	flexDirection: 'column',
+	gap: vars.space['16'],
 });
 
 // Side by side when there is room. Each choice has a 14rem basis, so a narrow screen wraps them.
 export const controlsInline = style({
-	'@layer': {
-		components: {
-			flexDirection: 'row',
-			flexWrap: 'wrap',
-			gap: vars.space['16'],
-		},
-	},
+	flexDirection: 'row',
+	flexWrap: 'wrap',
+	gap: vars.space['16'],
 });
 
-globalStyle(`${controlsInline} > *`, { flex: '1 1 14rem' });
+unlayeredGlobalStyle(`${controlsInline} > *`, { flex: '1 1 14rem' });

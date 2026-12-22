@@ -1,31 +1,23 @@
 import { vars } from '@luke-ui/react/theme';
-import { style } from '@vanilla-extract/css';
+import { style } from '../styles/layered-style.js';
 import { specimenStage } from './specimen-surface.js';
 
 export const frame = style({
-	'@layer': {
-		components: {
-			isolation: 'isolate',
-			marginBlockEnd: vars.space['48'],
-			marginBlockStart: vars.space['32'],
-			overflow: 'hidden',
-		},
-	},
+	isolation: 'isolate',
+	marginBlockEnd: vars.space['48'],
+	marginBlockStart: vars.space['32'],
+	overflow: 'hidden',
 });
 
 /** The 8px end padding keeps the action's focus ring clear of the frame's rounded corner. */
 export const header = style({
-	'@layer': {
-		components: {
-			alignItems: 'center',
-			backgroundColor: vars.color.background.surface.base,
-			columnGap: vars.space['8'],
-			display: 'flex',
-			paddingBlock: vars.space['8'],
-			paddingInlineEnd: vars.space['8'],
-			paddingInlineStart: vars.space['16'],
-		},
-	},
+	alignItems: 'center',
+	backgroundColor: vars.color.background.surface.base,
+	columnGap: vars.space['8'],
+	display: 'flex',
+	paddingBlock: vars.space['8'],
+	paddingInlineEnd: vars.space['8'],
+	paddingInlineStart: vars.space['16'],
 });
 
 /**
@@ -33,32 +25,20 @@ export const header = style({
  * cutting descenders. The negative margin cancels it out.
  */
 export const title = style({
-	'@layer': {
-		components: {
-			flex: '1 1 auto',
-			marginBlock: `calc(${vars.space['4']} * -1)`,
-			minInlineSize: 0,
-			overflow: 'hidden',
-			paddingBlock: vars.space['4'],
-			textOverflow: 'ellipsis',
-			whiteSpace: 'nowrap',
-		},
-	},
+	flex: '1 1 auto',
+	marginBlock: `calc(${vars.space['4']} * -1)`,
+	minInlineSize: 0,
+	overflow: 'hidden',
+	paddingBlock: vars.space['4'],
+	textOverflow: 'ellipsis',
+	whiteSpace: 'nowrap',
 });
 
 export const actions = style({
-	'@layer': {
-		components: {
-			display: 'flex',
-			flexShrink: 0,
-		},
-	},
+	display: 'flex',
+	flexShrink: 0,
 });
 
 export const stageLoading = style({
-	'@layer': {
-		components: {
-			...specimenStage,
-		},
-	},
+	...specimenStage,
 });

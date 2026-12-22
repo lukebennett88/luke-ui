@@ -1,5 +1,5 @@
 import { vars } from '@luke-ui/react/theme';
-import { style } from '@vanilla-extract/css';
+import { style } from '../styles/layered-style.js';
 
 const GROUP_CONTAINER = 'segmented-choice';
 
@@ -8,27 +8,19 @@ const GROUP_CONTAINER = 'segmented-choice';
 const stackedGroup = `${GROUP_CONTAINER} (inline-size < 18rem)`;
 
 export const group = style({
-	'@layer': {
-		components: {
-			containerName: GROUP_CONTAINER,
-			containerType: 'inline-size',
-			display: 'flex',
-			flexDirection: 'column',
-			gap: vars.space['8'],
-			minInlineSize: 0,
-		},
-	},
+	containerName: GROUP_CONTAINER,
+	containerType: 'inline-size',
+	display: 'flex',
+	flexDirection: 'column',
+	gap: vars.space['8'],
+	minInlineSize: 0,
 });
 
 export const label = style({
-	'@layer': {
-		components: {
-			color: vars.color.foreground.secondary,
-			fontSize: vars.font.caption.fontSize,
-			fontWeight: vars.font.weight.emphasis,
-			lineHeight: vars.font.caption.lineHeight,
-		},
-	},
+	color: vars.color.foreground.secondary,
+	fontSize: vars.font.caption.fontSize,
+	fontWeight: vars.font.weight.emphasis,
+	lineHeight: vars.font.caption.lineHeight,
 });
 
 const TRACK_PADDING = vars.space['4'];
@@ -56,60 +48,52 @@ const ANIMATED_TRACK = '[data-animated]';
 const SEGMENT_RADIUS = `max(0px, calc(${vars.radius.control} - ${TRACK_PADDING}))`;
 
 export const track = style({
-	'@layer': {
-		components: {
-			backgroundColor: vars.color.background.surface.subdued,
-			borderRadius: vars.radius.control,
-			display: 'grid',
-			gridAutoColumns: 'minmax(0, 1fr)',
-			gridAutoFlow: 'column',
-			gap: TRACK_GAP,
-			padding: TRACK_PADDING,
-			position: 'relative',
-			'@container': {
-				[stackedGroup]: { gridAutoFlow: 'row', gridAutoRows: '1fr' },
-			},
-		},
+	backgroundColor: vars.color.background.surface.subdued,
+	borderRadius: vars.radius.control,
+	display: 'grid',
+	gridAutoColumns: 'minmax(0, 1fr)',
+	gridAutoFlow: 'column',
+	gap: TRACK_GAP,
+	padding: TRACK_PADDING,
+	position: 'relative',
+	'@container': {
+		[stackedGroup]: { gridAutoFlow: 'row', gridAutoRows: '1fr' },
 	},
 });
 
 // The selected tile slides under the labels.
 export const indicator = style({
-	'@layer': {
-		components: {
-			backgroundColor: vars.color.background.surface.raised,
-			blockSize: TRACK_FILL,
-			borderRadius: SEGMENT_RADIUS,
-			boxShadow: vars.shadow.raised,
-			inlineSize: SEGMENT_SHARE,
-			insetBlockStart: TRACK_PADDING,
-			insetInlineStart: TRACK_PADDING,
-			pointerEvents: 'none',
-			position: 'absolute',
-			translate: `calc(${selectedIndex} * ${SEGMENT_PITCH}) 0`,
+	backgroundColor: vars.color.background.surface.raised,
+	blockSize: TRACK_FILL,
+	borderRadius: SEGMENT_RADIUS,
+	boxShadow: vars.shadow.raised,
+	inlineSize: SEGMENT_SHARE,
+	insetBlockStart: TRACK_PADDING,
+	insetInlineStart: TRACK_PADDING,
+	pointerEvents: 'none',
+	position: 'absolute',
+	translate: `calc(${selectedIndex} * ${SEGMENT_PITCH}) 0`,
+	selectors: {
+		// `translate` is physical, so the sign flips in RTL.
+		'&:dir(rtl)': { translate: `calc(${selectedIndex} * -1 * ${SEGMENT_PITCH}) 0` },
+	},
+	'@container': {
+		// Stacked, the segments run down the track, and so does the indicator.
+		[stackedGroup]: {
+			blockSize: SEGMENT_SHARE,
+			inlineSize: TRACK_FILL,
+			translate: `0 calc(${selectedIndex} * ${SEGMENT_PITCH})`,
+		},
+	},
+	'@media': {
+		// Forced colours drop fills and shadows, so a border marks the selected segment.
+		'(forced-colors: active)': { border: '2px solid Highlight' },
+		'(prefers-reduced-motion: no-preference)': {
 			selectors: {
-				// `translate` is physical, so the sign flips in RTL.
-				'&:dir(rtl)': { translate: `calc(${selectedIndex} * -1 * ${SEGMENT_PITCH}) 0` },
-			},
-			'@container': {
-				// Stacked, the segments run down the track, and so does the indicator.
-				[stackedGroup]: {
-					blockSize: SEGMENT_SHARE,
-					inlineSize: TRACK_FILL,
-					translate: `0 calc(${selectedIndex} * ${SEGMENT_PITCH})`,
-				},
-			},
-			'@media': {
-				// Forced colours drop fills and shadows, so a border marks the selected segment.
-				'(forced-colors: active)': { border: '2px solid Highlight' },
-				'(prefers-reduced-motion: no-preference)': {
-					selectors: {
-						// A transition retargets from where the indicator is, so a quick second choice, or
-						// a run of arrow keys, redirects the slide instead of restarting it.
-						[`${track}${ANIMATED_TRACK} &`]: {
-							transition: `translate ${vars.motion.enter.duration} ${vars.motion.enter.easing}`,
-						},
-					},
+				// A transition retargets from where the indicator is, so a quick second choice, or
+				// a run of arrow keys, redirects the slide instead of restarting it.
+				[`${track}${ANIMATED_TRACK} &`]: {
+					transition: `translate ${vars.motion.enter.duration} ${vars.motion.enter.easing}`,
 				},
 			},
 		},
@@ -117,44 +101,40 @@ export const indicator = style({
 });
 
 export const segment = style({
-	'@layer': {
-		components: {
-			alignItems: 'center',
-			borderRadius: SEGMENT_RADIUS,
-			color: vars.color.foreground.secondary,
-			cursor: 'default',
-			display: 'flex',
-			fontSize: vars.font.label.fontSize,
-			justifyContent: 'center',
-			lineHeight: vars.font.label.lineHeight,
-			minBlockSize: '2rem',
-			outline: 'none',
-			paddingInline: vars.space['8'],
-			// Above the indicator, which paints first.
-			position: 'relative',
-			userSelect: 'none',
-			whiteSpace: 'nowrap',
-			'@media': {
-				// Fingers need a bigger target than a pointer.
-				'(pointer: coarse)': { minBlockSize: '2.5rem' },
-			},
-			selectors: {
-				// Colour is kept under reduced motion, since it moves nothing.
-				[`${track}${ANIMATED_TRACK} &`]: {
-					transition: `color ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
-				},
-				'&[data-hovered]': { color: vars.color.foreground.primary },
-				'&[data-selected]': {
-					color: vars.color.foreground.accent.rest,
-					fontWeight: vars.font.weight.emphasis,
-				},
-				'&[data-focus-visible]': {
-					outlineColor: vars.color.focus,
-					outlineOffset: '1px',
-					outlineStyle: 'solid',
-					outlineWidth: '2px',
-				},
-			},
+	alignItems: 'center',
+	borderRadius: SEGMENT_RADIUS,
+	color: vars.color.foreground.secondary,
+	cursor: 'default',
+	display: 'flex',
+	fontSize: vars.font.label.fontSize,
+	justifyContent: 'center',
+	lineHeight: vars.font.label.lineHeight,
+	minBlockSize: '2rem',
+	outline: 'none',
+	paddingInline: vars.space['8'],
+	// Above the indicator, which paints first.
+	position: 'relative',
+	userSelect: 'none',
+	whiteSpace: 'nowrap',
+	'@media': {
+		// Fingers need a bigger target than a pointer.
+		'(pointer: coarse)': { minBlockSize: '2.5rem' },
+	},
+	selectors: {
+		// Colour is kept under reduced motion, since it moves nothing.
+		[`${track}${ANIMATED_TRACK} &`]: {
+			transition: `color ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
+		},
+		'&[data-hovered]': { color: vars.color.foreground.primary },
+		'&[data-selected]': {
+			color: vars.color.foreground.accent.rest,
+			fontWeight: vars.font.weight.emphasis,
+		},
+		'&[data-focus-visible]': {
+			outlineColor: vars.color.focus,
+			outlineOffset: '1px',
+			outlineStyle: 'solid',
+			outlineWidth: '2px',
 		},
 	},
 });
