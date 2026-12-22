@@ -46,7 +46,6 @@ type _HeadingProps = (_HeadingElementProps | _HeadingRenderRootProps) & {
 	typography?: TextElementProps['typography'];
 };
 
-/** Props for `Heading`. */
 export type HeadingProps = Prettify<_HeadingProps>;
 
 /** Semantic heading with automatic level composition and level-based typography. */

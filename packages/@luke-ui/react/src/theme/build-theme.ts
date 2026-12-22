@@ -68,8 +68,7 @@ export function buildTheme(foundation: ThemeFoundation): string {
 	return compileTheme(foundation).css;
 }
 
-// Re-exported so `./build-theme.js` stays the one import path for the compiler's public surface,
-// now that the failure shape lives in its own module.
+// Re-exported so `./build-theme.js` is the one import path for the compiler's public surface.
 export type { ThemeContrastFailure } from './contrast-validation.js';
 
 /**

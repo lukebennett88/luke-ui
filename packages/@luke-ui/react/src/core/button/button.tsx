@@ -55,7 +55,6 @@ type _ButtonProps = _ButtonOmit &
 		pressAction?: PressAction;
 	};
 
-/** Props for `Button`. */
 export type ButtonProps = Prettify<_ButtonProps & ButtonPresentationProps & ButtonContentProps>;
 
 /**
@@ -70,7 +69,7 @@ export function Button(props: ButtonProps): JSX.Element {
 	return <ButtonView {...viewProps} pressState={pressState} />;
 }
 
-/** Props for `ButtonView`: `Button` props with pending state already resolved. */
+/** `Button` props with the pending state already resolved. */
 export type ButtonViewProps = DistributiveOmit<
 	ButtonProps,
 	'isPending' | 'onPress' | 'pressAction'

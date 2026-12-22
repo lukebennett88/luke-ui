@@ -87,7 +87,7 @@ concrete elements and values.
   It also reports `hover: none`.
 - **Screen width:** Vitest's 414px iframe would make `useIsMobileDevice` report a phone, so
   `@luke-ui/react` browser setup pins a desktop `screen.width`. Call `mockScreenWidth` for tray or
-  mobile-modal cases. The docs app setup does not pin it.
+  mobile-modal cases.
 - **Fonts:** Setup loads the fonts the theme packages ship: Geist, Geist Serif, and Geist Mono for
   the Paper fixture, and Bricolage Grotesque, Public Sans, and DM Mono for Tactile. Do not override
   component font styles in the harness. For layout that depends on font metrics,

@@ -13,8 +13,10 @@ export const focusContext = createGlobalVar('luke-internal-focus');
  * that draws it.
  *
  * The ring sits outside the element, so the element takes its parent's ring colour, even when it
- * paints a fill of its own. `!important` lets that reset win over the element's fill in any layer
- * and state, including the global `:focus-visible` rule in the reset layer.
+ * paints a fill of its own. A solid Button on a page surface keeps a `color.focus` ring. A text field
+ * on a solid `Box` gets the on-solid ring, and a Combobox clear button inside that field gets
+ * `color.focus`. `!important` lets that reset win over the element's fill in any layer and state,
+ * including the global `:focus-visible` rule in the reset layer.
  */
 export function focusRing() {
 	return {

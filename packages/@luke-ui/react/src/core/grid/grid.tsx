@@ -21,7 +21,6 @@ import {
 	gridRowsProperty,
 } from './recipe.css.js';
 
-/** Props for `Grid`. */
 export type GridProps = Prettify<_GridElementProps | _GridRenderProps>;
 
 /** Lays out direct children in rows, columns, and named areas. */

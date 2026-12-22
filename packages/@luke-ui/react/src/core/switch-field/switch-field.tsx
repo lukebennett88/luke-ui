@@ -38,7 +38,6 @@ interface _SwitchFieldProps extends _SwitchFieldOmit {
 	necessityIndicator?: NecessityIndicator;
 }
 
-/** Props for `SwitchField`. */
 export type SwitchFieldProps = Prettify<_SwitchFieldProps>;
 
 /**

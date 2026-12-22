@@ -18,7 +18,6 @@ interface _ComboboxSectionProps<T extends object> extends _ComboboxSectionOmit<T
 	title?: ReactNode;
 }
 
-/** Props for a combobox section grouping. */
 export type ComboboxSectionProps<T extends object> = Prettify<_ComboboxSectionProps<T>>;
 
 export function ComboboxSection<T extends object>(props: ComboboxSectionProps<T>): JSX.Element {

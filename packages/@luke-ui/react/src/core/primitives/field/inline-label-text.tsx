@@ -17,7 +17,6 @@ interface _InlineLabelTextProps extends ComponentProps<'span'> {
 	necessityIndicator?: NecessityIndicator;
 }
 
-/** Props for `InlineLabelText`. */
 export type InlineLabelTextProps = Prettify<_InlineLabelTextProps>;
 
 /**

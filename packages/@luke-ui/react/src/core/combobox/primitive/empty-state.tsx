@@ -7,7 +7,6 @@ interface _ComboboxEmptyStateProps {
 	className?: string;
 }
 
-/** Props for `ComboboxEmptyState`. */
 export type ComboboxEmptyStateProps = Prettify<_ComboboxEmptyStateProps>;
 
 export function ComboboxEmptyState(props: ComboboxEmptyStateProps): JSX.Element {

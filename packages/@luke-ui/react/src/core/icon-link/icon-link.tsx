@@ -43,7 +43,6 @@ interface _IconLinkProps extends _IconLinkOmit {
 	ref?: Ref<HTMLAnchorElement>;
 }
 
-/** Props for the `IconLink` component. */
 export type IconLinkProps = Prettify<_IconLinkProps & IconLinkBaseProps & RequiredAccessibleName>;
 
 /** Link that renders only an icon, for icon-only navigation. */

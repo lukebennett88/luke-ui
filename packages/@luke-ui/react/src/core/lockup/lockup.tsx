@@ -11,13 +11,10 @@ import type { Prettify } from '../types/prettify.js';
 import { lockupRecipe } from './recipe.css.js';
 import type { LockupRecipeVariants } from './recipe.css.js';
 
-/** Props for `Lockup`. */
 export type LockupProps = Prettify<_LockupElementProps | _LockupRenderProps>;
 
-/** Props for `LockupRail`. */
 export type LockupRailProps = Prettify<_LockupRailElementProps | _LockupRailRenderProps>;
 
-/** Props for `LockupBody`. */
 export type LockupBodyProps = Prettify<_LockupBodyElementProps | _LockupBodyRenderProps>;
 
 /**

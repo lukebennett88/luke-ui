@@ -10,7 +10,6 @@ interface _BoxElementProps extends BoxLikeElementProps, SprinklesProps {}
 
 interface _BoxRenderProps extends BoxLikeRenderProps, SprinklesProps {}
 
-/** Props for `Box`. */
 export type BoxProps = Prettify<_BoxElementProps | _BoxRenderProps>;
 
 /** Applies layout properties to a supported structural element or an element returned by `renderRoot`. */

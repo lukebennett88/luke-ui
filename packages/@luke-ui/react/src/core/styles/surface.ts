@@ -49,15 +49,17 @@ export const surfaceFill = {
 };
 
 // The control finish a low Button paints in a state. Only a role solid sets these, so a low Button
-// over any other surface paints no finish. The pressed finish stacks the recessed rung twice, so
-// the cue survives on a dark solid.
+// over any other surface paints no finish, because a finish stacked with the translucent tint can
+// break text contrast. The pressed finish stacks the recessed rung twice, so the cue survives on a
+// dark solid.
 export const surfaceFinish = {
 	hover: createGlobalVar('luke-internal-surface-finish-hover'),
 	pressed: createGlobalVar('luke-internal-surface-finish-pressed'),
 };
 
-// The shadow a low Button paints when pressed. A role solid stacks the inset rung three times, and
-// every other surface leaves it unset, so a low Button there paints the plain inset rung.
+// The shadow a low Button paints when pressed. A role solid stacks the inset rung three times, to
+// strengthen the recess on a dark solid. Every other surface leaves it unset, so a low Button there
+// paints the plain inset rung.
 export const surfaceShadow = {
 	pressed: createGlobalVar('luke-internal-surface-shadow-pressed'),
 };

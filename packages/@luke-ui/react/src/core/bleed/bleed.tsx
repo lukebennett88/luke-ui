@@ -18,7 +18,6 @@ import {
 	bleedInlineStartProperty,
 } from './recipe.css.js';
 
-/** Props for `Bleed`. */
 export type BleedProps = Prettify<_BleedElementProps | _BleedRenderProps>;
 
 /** Extends content beyond the space provided by its parent. */

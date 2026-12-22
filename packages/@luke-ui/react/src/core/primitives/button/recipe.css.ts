@@ -321,6 +321,10 @@ function before(selectors: string) {
  * a pseudo-element because `shadow.resting` can be `none`, which cannot join a `box-shadow` list. It
  * uses `::before` so the Select trigger's invalid ring, on `::after`, paints over it. It fades out on
  * hover and press, which the fill shows, so it leaves no rim around the pressed shadow.
+ *
+ * The edge is below 3:1, so it only separates the Button from the surface. The label or icon
+ * identifies the control. A darker resting fill would also separate it, but would use up the step to
+ * hover, which must clear the compiler's visibility floor.
  */
 function restingEdge() {
 	return {

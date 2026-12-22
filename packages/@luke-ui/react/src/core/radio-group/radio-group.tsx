@@ -48,7 +48,6 @@ interface _RadioGroupBaseProps extends _RadioGroupOmit {
 	size?: ControlSize;
 }
 
-/** Props for `RadioGroup`. */
 export type RadioGroupProps = Prettify<_RadioGroupBaseProps & FieldAccessibleNameProps>;
 
 /**
@@ -108,7 +107,6 @@ interface _RadioFieldProps extends _RadioFieldOmit {
 	label: Exclude<ReactNode, boolean | null | undefined>;
 }
 
-/** Props for `RadioField`. */
 export type RadioFieldProps = Prettify<_RadioFieldProps>;
 
 /** A labelled option within a `RadioGroup`, with optional supporting text. */

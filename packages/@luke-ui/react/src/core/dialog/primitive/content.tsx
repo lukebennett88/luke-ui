@@ -31,7 +31,6 @@ interface _DialogContentProps extends _DialogContentOmit {
 	role?: RacDialogProps['role'];
 }
 
-/** Props for `DialogContent`. */
 export type DialogContentProps = Prettify<_DialogContentProps>;
 
 /**

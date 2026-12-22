@@ -19,7 +19,6 @@ type _EmOmit = DistributiveOmit<React.ComponentProps<'em'>, 'color' | 'slot'>;
 
 interface _EmProps extends _EmOmit, EmStyleProps {}
 
-/** Props for the `Em` component. */
 export type EmProps = Prettify<_EmProps>;
 
 /**

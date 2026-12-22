@@ -66,7 +66,6 @@ interface _AlertDialogProps {
 	title: string;
 }
 
-/** Props for `AlertDialog`. */
 export type AlertDialogProps = Prettify<_AlertDialogProps & DialogOpenStateProps>;
 
 /**

@@ -35,7 +35,6 @@ interface _FieldLabelProps extends _FieldLabelOmit, FieldLabelStyleProps {
 	htmlFor?: RacLabelProps['htmlFor'];
 }
 
-/** Props for `FieldLabel`. */
 export type FieldLabelProps = Prettify<_FieldLabelProps>;
 
 /**

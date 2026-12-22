@@ -130,20 +130,16 @@ wins, then the nearest inherited default, then `medium`. Both props are fixed sc
 
 ### Layout values
 
-Layout props take closed vocabularies. [Styling](STYLING.md#sizing-inset-flex-and-order-values)
-lists every value.
+Layout props take closed vocabularies. The hosted
+[Layout](../apps/docs/content/docs/docs/layout.mdx#spacing-and-sizing) page explains the spacing and
+sizing values, and [Styling](STYLING.md#layout-values) gives the reasons for them.
 
-- Spacing props accept the curated steps from `space.4` to `space.96`, plus string `"0"` and margin
-  `auto`. `vars.space` has no zero entry.
-- `Container.maxInlineSize` is required and accepts only the five `container.*` presets. Shared
-  layout props do not widen it.
+- `Container.maxInlineSize` is required and accepts only the `container.*` presets. Shared layout
+  props do not widen it.
 - Button and button-shaped Link accept `inlineSize="auto" | "full"`. Text appearances, IconButton,
   and IconLink do not.
-- There is no `flex` shorthand prop.
 
-Put arbitrary lengths, percentages, and CSS functions on `style`, or in authored CSS through
-`className` when they are responsive. These sizing and layout rules supersede
-[#761](https://github.com/lukebennett88/luke-ui/issues/761),
+These sizing and layout rules supersede [#761](https://github.com/lukebennett88/luke-ui/issues/761),
 [#836](https://github.com/lukebennett88/luke-ui/issues/836), and
 [#952](https://github.com/lukebennett88/luke-ui/issues/952).
 

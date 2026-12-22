@@ -41,7 +41,6 @@ interface _LoadingSpinnerProps extends _LoadingSpinnerOmit, LoadingSpinnerStyleP
 	isLoading?: boolean;
 }
 
-/** Props for `LoadingSpinner`. */
 export type LoadingSpinnerProps = Prettify<_LoadingSpinnerProps>;
 
 /** Animated spinner shown while work is in progress. Wrap content in it to show the spinner in place of that content until loading finishes. */

@@ -17,7 +17,6 @@ interface _DialogSurfaceProps extends _DialogSurfaceOmit {
 	ref?: Ref<HTMLDivElement>;
 }
 
-/** Props for `DialogSurface`. */
 export type DialogSurfaceProps = Prettify<_DialogSurfaceProps>;
 
 /**

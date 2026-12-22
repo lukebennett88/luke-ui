@@ -23,7 +23,6 @@ interface _ComboboxPopoverProps extends _ComboboxPopoverOmit {
 	ref?: Ref<HTMLElement>;
 }
 
-/** Props for the styled combobox popover. */
 export type ComboboxPopoverProps = Prettify<_ComboboxPopoverProps>;
 
 /** Popover surface used for listbox content. */
