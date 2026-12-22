@@ -59,6 +59,9 @@ Pass the dialog's buttons to `actions`, with the primary action last. On wider s
 row at the inline end. On narrow screens they stack at full width in the same order, so the order
 someone sees matches the order they reach by keyboard.
 
+`actions` lays out its buttons with `DialogActions`. Use `DialogActions` in the dialog's content
+only when the buttons must sit inside a `Form`. They then scroll with the content.
+
 ## Forms
 
 Put a [`Form`](/components/forms/form) inside the dialog for input. The actions sit outside the

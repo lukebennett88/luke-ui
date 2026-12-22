@@ -114,12 +114,7 @@
 			"dependsOn": ["generate"]
 		},
 		"check:docs": {
-			"inputs": [
-				"$TURBO_DEFAULT$",
-				"$TURBO_ROOT$/docs/**",
-				"$TURBO_ROOT$/packages/@luke-ui/react/package.json",
-				"$TURBO_ROOT$/packages/@luke-ui/react/src/**"
-			]
+			"cache": false
 		},
 		"check:format": {},
 		"check:lint": {},
@@ -176,12 +171,6 @@
 			"dependsOn": ["generate"],
 			"persistent": true
 		},
-		"docs#check:llms": {
-			"dependsOn": ["build"]
-		},
-		"docs#clean:generated-props": {
-			"cache": false
-		},
 		"docs#dev": {
 			"cache": false,
 			"dependsOn": ["generate", "^build"],
@@ -200,7 +189,6 @@
 		},
 		"docs#generate": {
 			"dependsOn": [
-				"clean:generated-props",
 				"generate:routes",
 				"generate:components-index",
 				"generate:token-reference",

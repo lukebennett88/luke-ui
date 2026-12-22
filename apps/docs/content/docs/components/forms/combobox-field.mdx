@@ -24,7 +24,7 @@ When there is a selection, the field shows a clear button before the trigger. Th
 removes the selection and input text, then returns focus to the input. The clear button is
 unavailable for disabled and read-only fields.
 
-```tsx
+```tsx fragment
 <ComboboxField defaultItems={countries} defaultValue="ca" label="Country" name="country">
 	{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
 </ComboboxField>
@@ -70,7 +70,7 @@ Pass `items` and `loadingState` when results load or filter asynchronously. If t
 while it loads or filters, the field shows a loading indicator. An empty completed result shows “No
 results”.
 
-```tsx
+```tsx fragment
 <ComboboxField
 	items={results}
 	label="Country"

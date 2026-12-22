@@ -9,7 +9,7 @@
 		"build:reference-app": "turbo run build --filter=reference-app",
 		"build:squint": "turbo run build --filter=squint",
 		"changeset": "changeset",
-		"check": "vp check && turbo run check:barrels check:docs check:llms check:types check:lint:types //#check:cycles:run //#check:unused:run",
+		"check": "vp check && turbo run check:barrels check:docs check:types check:lint:types //#check:cycles:run //#check:unused:run",
 		"check:cycles": "turbo run //#check:cycles:run",
 		"check:cycles:run": "knip --cycles",
 		"check:format": "vp fmt . --check",

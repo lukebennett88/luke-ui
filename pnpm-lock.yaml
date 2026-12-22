@@ -372,6 +372,9 @@ catalogs:
     react-router:
       specifier: ^8.5.5
       version: 8.5.5
+    remark-mdx:
+      specifier: ^3.1.1
+      version: 3.1.1
     schema-dts:
       specifier: 2.1.0
       version: 2.1.0
@@ -584,6 +587,9 @@ importers:
       fumadocs-twoslash:
         specifier: 'catalog:'
         version: 4.0.8(94005204657049ecbe530c1c5cae6d0b)
+      remark-mdx:
+        specifier: 'catalog:'
+        version: 3.1.1(supports-color@7.2.0)
       schema-dts:
         specifier: 'catalog:'
         version: 2.1.0

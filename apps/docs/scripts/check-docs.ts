@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findComponentDocContractIssues } from '../src/lib/component-doc-contract.js';
@@ -10,15 +10,19 @@ import {
 	findGuideSourceIssues,
 	findRepeatedMetadataIssues,
 } from '../src/lib/component-guide-inventory.js';
-import { findComponentPropsContractIssues } from '../src/lib/component-props-contract.js';
-import { findComponentPropsTableTags } from '../src/lib/component-props-table-tags.js';
+import { findDocsLinkIssues } from '../src/lib/docs-links.js';
 import { findMdxFiles } from '../src/lib/docs-mdx-files.js';
+import { readDocsPages } from '../src/lib/docs-pages.js';
+import type { DocsPage } from '../src/lib/docs-pages.js';
 import { extractProseForRules, findProseRuleLabels } from '../src/lib/docs-prose-rules.js';
 import { exampleBlockSources } from '../src/lib/example-block-sources.js';
+import { findExportCoverageIssues } from '../src/lib/export-coverage.js';
 
 const MARKDOWN_H2_PATTERN = /^##\s+(.+?)\s*$/;
 const FENCED_CODE_PATTERN = /```[\s\S]*?```/g;
-const PROPS_TABLE_TAG_OPEN_PATTERN = /<component-props-table\b/g;
+const PROPS_TABLE_TAG_PATTERN = /<component-props-table\b/g;
+const IMPORT_PATTERN = /^import\b/m;
+const SCRIPT_LANGUAGES = new Set(['javascript', 'js', 'jsx', 'ts', 'tsx', 'typescript']);
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const docsAppRoot = resolve(scriptDir, '..');
@@ -29,7 +33,6 @@ const authoredDocsDir = resolve(contentDir, 'docs');
 const internalDocsDir = resolve(repoRoot, 'docs');
 const reactPackageDir = resolve(repoRoot, 'packages/@luke-ui/react');
 const reactPackageJsonPath = resolve(reactPackageDir, 'package.json');
-const baselinePath = resolve(scriptDir, 'check-docs.baseline.txt');
 
 const GROUPS_REQUIRING_ACCESSIBILITY = new Set(['actions', 'feedback', 'forms']);
 
@@ -46,97 +49,49 @@ const FORBIDDEN_COMPONENT_HEADINGS: Readonly<Record<string, string>> = {
 	'Related components': 'link to other components inline in prose instead',
 };
 
-export interface DocsCheckPaths {
-	authoredDocsDir: string;
-	componentsDir: string;
-	contentDir: string;
-	internalDocsDir: string;
-	reactPackageDir: string;
-	reactPackageJsonPath: string;
-}
-
-export const defaultDocsCheckPaths: DocsCheckPaths = {
-	authoredDocsDir,
-	componentsDir,
-	contentDir,
-	internalDocsDir,
-	reactPackageDir,
-	reactPackageJsonPath,
-};
-
-/** One mechanically checkable docs convention violation. */
-export function findDocsIssues(paths: DocsCheckPaths = defaultDocsCheckPaths): Array<string> {
-	const issues: Array<string> = [];
-	const componentGuides = findComponentGuideFiles(paths.componentsDir);
-
-	issues.push(
-		...findComponentDocContractIssues({ docsDir: paths.componentsDir }).map(
-			(issue) => `component-doc-contract: ${issue}`,
-		),
-	);
-	for (const guide of componentGuides) {
-		issues.push(...findComponentHeadingIssues(guide));
-	}
-
-	for (const file of findAuthoredGuideFiles(paths.authoredDocsDir)) {
-		issues.push(...findContinueLearningIssues(file));
-	}
-
+/** Every docs convention violation, one message each. */
+async function findDocsIssues(): Promise<Array<string>> {
+	const componentGuides = findComponentGuideFiles(componentsDir);
 	const inventory = buildComponentGuideInventory({
-		componentsDir: paths.componentsDir,
+		componentsDir,
 		guides: componentGuides,
-		reactPackageJsonPath: paths.reactPackageJsonPath,
+		reactPackageJsonPath,
 	});
+	const pages = await readDocsPages(contentDir);
 
-	issues.push(
-		...[
-			...findGuideNavigationIssues(inventory),
-			...findRepeatedMetadataIssues(inventory),
-			...findCategoryMetadataIssues(inventory, paths.componentsDir),
-			...findGuideSourceIssues(inventory, paths.reactPackageDir),
-		].map((issue) => `component-guide-inventory: ${issue}`),
-	);
-	issues.push(
-		...findComponentPropsContractIssues(inventory, paths.reactPackageDir).map(
-			(issue) => `component-props-contract: ${issue}`,
-		),
-	);
-
-	issues.push(...findSharedExampleIssues(paths.contentDir));
-	issues.push(...findProseIssues(paths));
-
-	return issues;
+	return [
+		...findComponentDocContractIssues({ docsDir: componentsDir }),
+		...componentGuides.flatMap(findComponentHeadingIssues),
+		...findAuthoredGuideFiles().flatMap(findContinueLearningIssues),
+		...findGuideNavigationIssues(inventory),
+		...findRepeatedMetadataIssues(inventory),
+		...findCategoryMetadataIssues(inventory, componentsDir),
+		...findGuideSourceIssues(inventory, reactPackageDir),
+		...findExportCoverageIssues(pages, repoRoot),
+		...(await findDocsLinkIssues(pages, repoRoot)),
+		...pages.flatMap(findInlineExampleIssues),
+		...findSharedExampleIssues(),
+		...findProseIssues(),
+	];
 }
 
-export function readBaseline(path: string = baselinePath): Array<string> {
-	if (!existsSync(path)) return [];
-	return readFileSync(path, 'utf8')
-		.split('\n')
-		.flatMap((line) => {
-			const trimmed = line.trim();
-			if (trimmed.length === 0 || trimmed.startsWith('#')) return [];
-
-			return [trimmed];
-		});
+/**
+ * Type checking cannot reach a fence, so a complete example lives in a file. A fence that stays
+ * inline says `fragment` after its language. A fence with an import counts as complete.
+ */
+function findInlineExampleIssues({ fences, file }: DocsPage): Array<string> {
+	return fences.flatMap(({ code, lang, line, meta }) => {
+		if (!SCRIPT_LANGUAGES.has(lang)) return [];
+		if (meta === 'fragment' && !IMPORT_PATTERN.test(code)) return [];
+		return [
+			`${file}:${line}: move this ${lang} example to src/samples, or mark a short piece with no import as \`\`\`${lang} fragment`,
+		];
+	});
 }
 
-export function diffAgainstBaseline(
-	issues: ReadonlyArray<string>,
-	baseline: ReadonlyArray<string>,
-): { extra: Array<string>; stale: Array<string> } {
-	const issueSet = new Set(issues);
-	const baselineSet = new Set(baseline);
-	return {
-		extra: issues.filter((issue) => !baselineSet.has(issue)),
-		stale: baseline.filter((issue) => !issueSet.has(issue)),
-	};
-}
-
-function findAuthoredGuideFiles(docsDir: string): Array<{ relativePath: string; source: string }> {
-	if (!existsSync(docsDir)) return [];
-	const resolvedDocsDir = resolve(docsDir);
-	return findMdxFiles(resolvedDocsDir).flatMap((file) => {
-		if (dirname(file) !== resolvedDocsDir) return [];
+function findAuthoredGuideFiles(): Array<{ relativePath: string; source: string }> {
+	return findMdxFiles(authoredDocsDir).flatMap((file) => {
+		if (dirname(file) !== authoredDocsDir) return [];
 
 		return [
 			{
@@ -222,8 +177,9 @@ function findComponentHeadingIssues(guide: {
  */
 function findApiSectionIssues(guide: { relativePath: string; source: string }): Array<string> {
 	const headings = markdownH2s(guide.source);
-	const tagsInApiSection = findComponentPropsTableTags(guide.source);
-	const tagsAnywhere = [...guide.source.matchAll(PROPS_TABLE_TAG_OPEN_PATTERN)];
+	const apiSection = lastH2Section(guide.source, API) ?? '';
+	const tagsInApiSection = apiSection.match(PROPS_TABLE_TAG_PATTERN) ?? [];
+	const tagsAnywhere = guide.source.match(PROPS_TABLE_TAG_PATTERN) ?? [];
 
 	if (!headings.includes(API) || tagsInApiSection.length === 0) {
 		return [
@@ -253,12 +209,11 @@ function findContinueLearningIssues(file: { relativePath: string; source: string
 	return [];
 }
 
-function findSharedExampleIssues(docsContentDir: string): Array<string> {
-	if (!existsSync(docsContentDir)) return [];
+function findSharedExampleIssues(): Array<string> {
 	const pagesBySrc = new Map<string, Set<string>>();
 
-	for (const file of authoredMdxFiles(docsContentDir)) {
-		const relativePath = posixRelative(docsContentDir, file);
+	for (const file of findMdxFiles(contentDir)) {
+		const relativePath = posixRelative(contentDir, file);
 		for (const src of exampleBlockSources(readFileSync(file, 'utf8'))) {
 			const pages = pagesBySrc.get(src) ?? new Set<string>();
 			pages.add(relativePath);
@@ -274,20 +229,16 @@ function findSharedExampleIssues(docsContentDir: string): Array<string> {
 	return issues;
 }
 
-function findProseIssues(paths: DocsCheckPaths): Array<string> {
+function findProseIssues(): Array<string> {
 	const issues: Array<string> = [];
 
-	for (const file of authoredMdxFiles(paths.contentDir)) {
-		issues.push(
-			...matchProsePatterns(posixRelative(paths.contentDir, file), readFileSync(file, 'utf8')),
-		);
+	for (const file of findMdxFiles(contentDir)) {
+		issues.push(...matchProsePatterns(posixRelative(contentDir, file), readFileSync(file, 'utf8')));
 	}
 
-	if (!existsSync(paths.internalDocsDir)) return issues;
-
-	for (const entry of readdirSync(paths.internalDocsDir, { withFileTypes: true })) {
+	for (const entry of readdirSync(internalDocsDir, { withFileTypes: true })) {
 		if (!entry.isFile() || !entry.name.endsWith('.md')) continue;
-		const file = resolve(paths.internalDocsDir, entry.name);
+		const file = resolve(internalDocsDir, entry.name);
 		issues.push(...matchProsePatterns(`docs/${entry.name}`, readFileSync(file, 'utf8')));
 	}
 
@@ -299,12 +250,8 @@ function matchProsePatterns(relativePath: string, source: string): Array<string>
 	return findProseRuleLabels(prose).map((label) => `${relativePath}: ${label}`);
 }
 
-function authoredMdxFiles(docsContentDir: string): Array<string> {
-	return findMdxFiles(docsContentDir);
-}
-
 /** H2 titles in document order, ignoring fenced code. */
-export function markdownH2s(source: string): Array<string> {
+function markdownH2s(source: string): Array<string> {
 	const headings: Array<string> = [];
 	for (const line of stripFencedCode(source).split('\n')) {
 		const match = MARKDOWN_H2_PATTERN.exec(line);
@@ -331,31 +278,7 @@ function posixRelative(from: string, to: string): string {
 	return relative(from, to).split('\\').join('/');
 }
 
-const isMain =
-	process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-
-if (isMain) {
-	const issues = findDocsIssues();
-	const baseline = readBaseline();
-	const { extra, stale } = diffAgainstBaseline(issues, baseline);
-
-	if (extra.length > 0 || stale.length > 0) {
-		if (extra.length > 0) {
-			console.error('Docs convention violations not in the baseline:');
-			for (const issue of extra) {
-				console.error(`  ${issue}`);
-			}
-		}
-		if (stale.length > 0) {
-			console.error('Baseline entries that no longer occur (remove them from the baseline):');
-			for (const issue of stale) {
-				console.error(`  ${issue}`);
-			}
-		}
-		process.exitCode = 1;
-	} else if (issues.length > 0) {
-		console.log(`check:docs: ${issues.length} known violation(s) match the baseline.`);
-	} else {
-		console.log('check:docs: no violations.');
-	}
-}
+const issues = await findDocsIssues();
+for (const issue of issues) console.error(`check:docs: ${issue}`);
+if (issues.length > 0) process.exitCode = 1;
+else console.log('check:docs: no violations.');

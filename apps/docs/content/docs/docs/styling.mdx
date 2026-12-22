@@ -39,22 +39,9 @@ A recipe returns the finished class string. Pass the same variant names the comp
 an optional `className` of your own. The recipe appends your class after its own, so do not wrap the
 result in another composition helper.
 
-```tsx
-import { buttonRecipe, type ButtonRecipeVariants } from '@luke-ui/react/button';
+<SourceCodeBlock src="styling/button-recipe.ts" />
 
-const variants: ButtonRecipeVariants = {
-	appearance: 'button',
-	tone: 'neutral',
-	prominence: 'standard',
-};
-const className = buttonRecipe({ ...variants, className: 'my-class' });
-```
-
-```tsx
-import { textInputRecipe } from '@luke-ui/react/primitives/text-input';
-
-<input aria-label="Example input" className={textInputRecipe({ size: 'medium' })} />;
-```
+<SourceCodeBlock src="styling/text-input-recipe" />
 
 ### Join class names
 
@@ -205,13 +192,7 @@ markers outside `Prose`.
 Put Tailwind classes on surrounding elements or `Box`. Use CSS Modules or application styles with
 public semantic variables for custom UI.
 
-```tsx
-import { Box } from '@luke-ui/react/box';
-
-<Box className="mx-auto max-w-5xl" paddingInline="space.16">
-	{children}
-</Box>;
-```
+<SourceCodeBlock src="styling/tailwind-box" />
 
 Use the `--luke-*` variables in the [token reference](/docs/token-reference) for theme tokens in
 CSS.
