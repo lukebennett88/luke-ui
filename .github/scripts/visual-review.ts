@@ -16,11 +16,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { appendFile, lstat, mkdir, open, readFile, realpath, writeFile } from 'node:fs/promises';
 
-export type VisualStatus = 'added' | 'changed' | 'removed' | 'unchanged';
-export type PublishedStatus = Exclude<VisualStatus, 'unchanged'>;
+type VisualStatus = 'added' | 'changed' | 'removed' | 'unchanged';
+type PublishedStatus = Exclude<VisualStatus, 'unchanged'>;
 type ImageKind = 'expected' | 'actual' | 'diff';
 
-export type PublishedResult = {
+type PublishedResult = {
 	id: string;
 	status: PublishedStatus;
 	width?: number;
@@ -36,7 +36,7 @@ export type PublishedResult = {
 	fingerprint?: string;
 };
 
-export type PublishedMeta = {
+type PublishedMeta = {
 	pullRequest: number;
 	headSha: string;
 	runId: number;
@@ -51,35 +51,33 @@ export type PublishedMeta = {
 };
 
 /** The `summary.json` the viewer app fetches from a pull request's deployment. */
-export type PublishedSummary = {
+type PublishedSummary = {
 	schemaVersion: 1;
 	meta: PublishedMeta;
 	counts: Record<VisualStatus, number>;
 	results: Array<PublishedResult>;
 };
 
-export type ArtifactSummary = {
+type ArtifactSummary = {
 	/** Validated results that differ from the baseline, sorted by id. */
 	results: Array<PublishedResult>;
 	unchanged: number;
 };
 
-export type WorkflowRunHead = {
+type WorkflowRunHead = {
 	event: string;
 	headSha: string;
 	headRepository: string;
 };
 
-export type PullRequestCandidate = {
+type PullRequestCandidate = {
 	number: number;
 	head: { sha: string; repo: { full_name: string } | null };
 };
 
-export type PublishDecision =
-	| { publish: true; number: number }
-	| { publish: false; reason: string };
+type PublishDecision = { publish: true; number: number } | { publish: false; reason: string };
 
-export type IssueComment = {
+type IssueComment = {
 	id: number;
 	body?: string | null;
 	user: { login: string } | null;
@@ -112,7 +110,7 @@ type LatestComparison = {
 };
 
 /** The baseline a comparison recorded in `baseline.json`: the exact run attempt and artefact. */
-export type RecordedBaseline = { runId: number; runAttempt: number; artifactId: number };
+type RecordedBaseline = { runId: number; runAttempt: number; artifactId: number };
 
 /** Hidden first line of the one comment this script owns on a pull request. */
 const COMMENT_MARKER = '<!-- luke-ui-visual-review -->';
@@ -142,22 +140,22 @@ const MAX_LISTED_CAPTURES = 300;
 const MAX_OPEN_CAPTURES = 30;
 
 /** Also bounds how many results the artefact can list, since each one costs bytes. */
-export const MAX_SUMMARY_BYTES = 5 * 1024 * 1024;
+const MAX_SUMMARY_BYTES = 5 * 1024 * 1024;
 
 /** Cloudflare Pages rejects files over 25 MiB. Stay clear of that limit. */
-export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 /**
  * Cloudflare Pages allows 20,000 files in one deployment. The suite has about 210 captures, so
  * a report where every one changed is under 1,000 files.
  */
-export const MAX_PUBLISHED_FILES = 3_000;
+const MAX_PUBLISHED_FILES = 3_000;
 
 /**
  * Budget for one report. The whole capture set is about 11 MB and a report where every capture
  * changed is about 35 MB, so this only stops an artefact built to waste storage and upload time.
  */
-export const MAX_PUBLISHED_BYTES = 300 * 1024 * 1024;
+const MAX_PUBLISHED_BYTES = 300 * 1024 * 1024;
 
 const DIFF_ARTIFACT_NAME = 'visual-regression-diff';
 const SUMMARY_FILE = 'summary.json';
@@ -198,7 +196,7 @@ const IMAGE_KINDS: Record<PublishedStatus, ReadonlyArray<ImageKind>> = {
  * content. Only an open pull request whose head is still exactly that commit qualifies, so a
  * stale run cannot overwrite the report for a newer push.
  */
-export function decidePublish(
+function decidePublish(
 	run: WorkflowRunHead,
 	pulls: ReadonlyArray<PullRequestCandidate>,
 ): PublishDecision {
@@ -233,7 +231,7 @@ export function decidePublish(
  * Path fields (`expected`, `actual`, `diff`) and any other unknown keys are dropped. Image paths
  * are later derived from the validated id alone.
  */
-export function parseArtifactSummary(raw: string): ArtifactSummary {
+function parseArtifactSummary(raw: string): ArtifactSummary {
 	if (Buffer.byteLength(raw) > MAX_SUMMARY_BYTES) {
 		throw new Error(`${SUMMARY_FILE} is larger than ${MAX_SUMMARY_BYTES} bytes.`);
 	}
@@ -265,13 +263,10 @@ export function parseArtifactSummary(raw: string): ArtifactSummary {
 	return { results, unchanged };
 }
 
-export type RunMeta = Omit<
-	PublishedMeta,
-	'baselineArtifactId' | 'baselineRunAttempt' | 'baselineRunId'
->;
+type RunMeta = Omit<PublishedMeta, 'baselineArtifactId' | 'baselineRunAttempt' | 'baselineRunId'>;
 
 /** Reads run metadata from workflow-provided environment values, never from the artefact. */
-export function parseMeta(
+function parseMeta(
 	env: Record<string, string | undefined>,
 	now: () => Date = () => new Date(),
 ): RunMeta {
@@ -292,7 +287,7 @@ export function parseMeta(
  * this only proves the shape. A run with no file, or with a file that names only the run,
  * recorded no exact baseline and gets `null`.
  */
-export function parseBaseline(raw: string | undefined): RecordedBaseline | null {
+function parseBaseline(raw: string | undefined): RecordedBaseline | null {
 	if (raw === undefined) return null;
 	let data: unknown;
 	try {
@@ -328,7 +323,7 @@ function requireBaselineId(value: unknown, label: string): number {
  * a Wrangler configuration file. This function creates that parent itself and refuses one that
  * already exists, so the directory is known to hold the site and nothing else.
  */
-export async function prepareSite(options: {
+async function prepareSite(options: {
 	artifactDir: string;
 	outDir: string;
 	meta: RunMeta;

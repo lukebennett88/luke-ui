@@ -7,7 +7,7 @@ import type { Settings } from './schemas.js';
 
 const STORAGE_KEY = 'reference-app.settings';
 
-type ApiFailure = 'none' | 'server';
+const LATENCY_MS = 280;
 
 class SettingsMutationError extends Error {
 	fieldErrors?: Record<string, string>;
@@ -18,18 +18,9 @@ class SettingsMutationError extends Error {
 	}
 }
 
-type ApiControls = {
-	failure: ApiFailure;
-	latencyMs: number;
-};
-
-const controls: ApiControls = { failure: 'none', latencyMs: 280 };
-
 export const settingsApi = {
 	async clearLocalSettings(): Promise<void> {
-		const invocation = consumeControls();
-		await wait(invocation.latencyMs);
-		checkFailure(invocation.failure, 'Could not clear saved settings. Try again.');
+		await wait();
 		try {
 			localStorage.removeItem(STORAGE_KEY);
 		} catch {
@@ -37,25 +28,11 @@ export const settingsApi = {
 		}
 	},
 	async getSettings(): Promise<Settings> {
-		await wait(controls.latencyMs);
+		await wait();
 		return readRaw();
 	},
-	reset() {
-		localStorage.removeItem(STORAGE_KEY);
-		controls.failure = 'none';
-		controls.latencyMs = 280;
-	},
-	setLatency(ms: number) {
-		controls.latencyMs = Math.max(0, ms);
-	},
-	/** Applies once, to the next mutation. */
-	setNextFailure(failure: ApiFailure) {
-		controls.failure = failure;
-	},
 	async updatePreferences(patch: Partial<Preferences>): Promise<Settings> {
-		const invocation = consumeControls();
-		await wait(invocation.latencyMs);
-		checkFailure(invocation.failure, 'Could not save preferences. Try again.');
+		await wait();
 		const parsed = preferenceUpdateSchema.safeParse(patch);
 		if (!parsed.success) {
 			throw new SettingsMutationError(
@@ -68,9 +45,7 @@ export const settingsApi = {
 		return next;
 	},
 	async updateProfile(patch: ProfileUpdate): Promise<Settings> {
-		const invocation = consumeControls();
-		await wait(invocation.latencyMs);
-		checkFailure(invocation.failure, 'Could not save profile. Try again.');
+		await wait();
 		const parsed = profileUpdateSchema.safeParse(patch);
 		if (!parsed.success) {
 			throw profileValidationError(parsed.error.issues);
@@ -121,19 +96,8 @@ function writeRaw(settings: Settings) {
 	}
 }
 
-async function wait(latencyMs: number) {
-	if (latencyMs <= 0) return;
-	await new Promise((resolve) => setTimeout(resolve, latencyMs));
-}
-
-function consumeControls(): ApiControls {
-	const invocation = { ...controls };
-	controls.failure = 'none';
-	return invocation;
-}
-
-function checkFailure(failure: ApiFailure, message: string) {
-	if (failure === 'server') throw new Error(message);
+async function wait() {
+	await new Promise((resolve) => setTimeout(resolve, LATENCY_MS));
 }
 
 function profileValidationError(issues: Array<{ message: string; path: Array<PropertyKey> }>) {

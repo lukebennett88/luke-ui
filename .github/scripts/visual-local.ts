@@ -17,9 +17,9 @@ import {
 import { decideBaselineRun } from './visual-ci.js';
 import type { BaselineRun } from './visual-ci.js';
 
-export type VisualLocalCommand = 'capture' | 'compare';
+type VisualLocalCommand = 'capture' | 'compare';
 
-export type VisualLocalDockerOptions = {
+type VisualLocalDockerOptions = {
 	artifactsDir: string;
 	command: VisualLocalCommand;
 	hostGid?: number;
@@ -40,7 +40,7 @@ const DOCKER_MISSING = [
 ].join('\n');
 
 /** Restores host ownership of bind-mounted artefacts written as root in the container. */
-export function artifactOwnershipCleanup(): string {
+function artifactOwnershipCleanup(): string {
 	return [
 		'if [ -n "${HOST_UID:-}" ] && [ -n "${HOST_GID:-}" ]; then',
 		'  chown -R "$HOST_UID:$HOST_GID" /artifacts',
@@ -56,7 +56,7 @@ function indent(script: string, spaces: string): string {
 }
 
 /** Shell body run inside the Playwright container after the tree is copied to /work. */
-export function containerCommand(command: VisualLocalCommand): string {
+function containerCommand(command: VisualLocalCommand): string {
 	const ownership = artifactOwnershipCleanup();
 
 	const captureOrCompare =
@@ -157,7 +157,7 @@ function dependencyInstallCommand(): string {
 }
 
 /** Host uid/gid for artefact chown. Omitted when the platform has no getuid (for example Windows). */
-export function hostUserEnv(): { gid: number; uid: number } | undefined {
+function hostUserEnv(): { gid: number; uid: number } | undefined {
 	if (typeof process.getuid !== 'function' || typeof process.getgid !== 'function') {
 		return undefined;
 	}
@@ -165,7 +165,7 @@ export function hostUserEnv(): { gid: number; uid: number } | undefined {
 }
 
 /** `docker run` argv (no binary name). Host paths are separate args so spaces stay intact. */
-export function buildDockerRunArgs(options: VisualLocalDockerOptions): Array<string> {
+function buildDockerRunArgs(options: VisualLocalDockerOptions): Array<string> {
 	const image = options.image ?? PLAYWRIGHT_VISUAL_IMAGE;
 	const platform = options.platform ?? PLAYWRIGHT_VISUAL_PLATFORM;
 	const hostUser =
@@ -209,7 +209,7 @@ export function buildDockerRunArgs(options: VisualLocalDockerOptions): Array<str
 	return args;
 }
 
-export function isDockerMissingError(error: unknown): boolean {
+function isDockerMissingError(error: unknown): boolean {
 	return (
 		typeof error === 'object' &&
 		error !== null &&
@@ -218,7 +218,7 @@ export function isDockerMissingError(error: unknown): boolean {
 	);
 }
 
-export function dockerExitStatus(error: unknown): number | undefined {
+function dockerExitStatus(error: unknown): number | undefined {
 	if (typeof error !== 'object' || error === null || !('status' in error)) return undefined;
 	const status = (error as { status?: unknown }).status;
 	return typeof status === 'number' ? status : undefined;
@@ -256,7 +256,7 @@ function runDocker(args: Array<string>) {
 	}
 }
 
-export async function downloadAuthoritativeBaseline(options: {
+async function downloadAuthoritativeBaseline(options: {
 	run: BaselineRun | undefined;
 	baselineDir: string;
 	download: (runId: number, directory: string) => Promise<void>;

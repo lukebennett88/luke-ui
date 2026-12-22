@@ -110,8 +110,6 @@
 		"check:docs": {
 			"cache": false
 		},
-		"check:format": {},
-		"check:lint": {},
 		"check:lint:types": {
 			"dependsOn": ["generate", "^build"]
 		},
@@ -183,12 +181,6 @@
 				"generate:scripts"
 			]
 		},
-		"fix:format": {
-			"cache": false
-		},
-		"fix:lint": {
-			"cache": false
-		},
 		"fix:lint:types": {
 			"cache": false,
 			"dependsOn": ["generate", "^build"]
@@ -196,9 +188,6 @@
 		"fix:lint:types:unsafe": {
 			"cache": false,
 			"dependsOn": ["generate", "^build"]
-		},
-		"fix:lint:unsafe": {
-			"cache": false
 		},
 		"generate": {
 			"dependsOn": ["^generate"]

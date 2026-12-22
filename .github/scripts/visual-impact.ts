@@ -3,14 +3,14 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { appendFile, readFile } from 'node:fs/promises';
 
-export function needsVisualComparison(paths: Array<string> | undefined): boolean {
+function needsVisualComparison(paths: Array<string> | undefined): boolean {
 	return (
 		paths === undefined || paths.length === 0 || paths.some((file) => !SAFE_PROSE_PATHS.has(file))
 	);
 }
 
 // Keep this finite list aligned with visual-baseline.yml. New paths require comparison.
-export const SAFE_PROSE_PATHS = new Set([
+const SAFE_PROSE_PATHS = new Set([
 	'AGENTS.md',
 	'README.md',
 	'docs/COMPONENTS.md',
