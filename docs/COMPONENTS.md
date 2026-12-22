@@ -41,9 +41,9 @@ are in `apps/docs/content/docs/`.
 4. Build the package and commit the new `package.json#exports` entry. CI fails without it. See
    [Generated exports](#generated-exports).
 5. Write a guide at `components/<group>/<name>.mdx`, following
-   [MDX page structure](DOCUMENTATION.md#mdx-page-structure). Nothing reports an entrypoint that has
-   no guide. Once the guide exists, `check:docs` reports a missing required section, and a props
-   type missing from `## API`.
+   [MDX page structure](DOCUMENTATION.md#mdx-page-structure). `check:docs` reports an entrypoint
+   with no guide, a missing required section, a props type missing from `## API`, and any other
+   export that no page names.
 6. Open the guide with an example at `apps/docs/src/examples/<name>/basic.tsx`. A primitive can use
    `<name>-primitive/basic.tsx` instead. `check:docs` fails when the guide does not open with that
    example, and the docs build fails when the file is missing.

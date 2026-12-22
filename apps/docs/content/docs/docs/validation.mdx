@@ -65,18 +65,7 @@ A press that began before the page's first field appeared is not held.
 For feedback on each keystroke, control the field with `value` and `onChange` and compute
 `errorMessage` from the current value. Pass `undefined` when the value passes your rule.
 
-```tsx
-const [password, setPassword] = useState('');
-const isTooShort = password.length > 0 && password.length < 12;
-
-<TextInputField
-	errorMessage={isTooShort ? 'Passwords need at least 12 characters.' : undefined}
-	label="Password"
-	onChange={setPassword}
-	type="password"
-	value={password}
-/>;
-```
+<SourceCodeBlock src="validation/realtime" />
 
 ## Server validation
 

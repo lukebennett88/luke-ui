@@ -17,19 +17,7 @@ layout or loading UI. They expose the control, popover, listbox, and option part
 the text input and trigger in `ComboboxControl`, which draws the control chrome. Put the listbox and
 its items in `ComboboxPopover`.
 
-```tsx
-<ComboboxRoot defaultItems={countries} aria-label="Country">
-	<ComboboxControl>
-		<ComboboxInput />
-		<ComboboxTrigger aria-label="Toggle options" />
-	</ComboboxControl>
-	<ComboboxPopover>
-		<ComboboxListBox<{ id: string; label: string }>>
-			{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
-		</ComboboxListBox>
-	</ComboboxPopover>
-</ComboboxRoot>
-```
+<SourceCodeBlock src="primitives/combobox-anatomy" />
 
 `id` and `ref` on `ComboboxRoot` target the root element. Pass `inputId` to set the input's id.
 

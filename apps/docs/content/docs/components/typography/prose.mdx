@@ -55,14 +55,7 @@ Add the `not-prose` class to an element to keep `Prose` styles off it and everyt
 it for an interactive widget or a component that sets its own layout. A `Prose` nested inside that
 element applies again.
 
-```tsx
-<Prose>
-	<p>Spaced like the rest of the content.</p>
-	<div className="not-prose">
-		<p>No Prose margins here.</p>
-	</div>
-</Prose>
-```
+<SourceCodeBlock src="typography/not-prose" />
 
 The element still keeps the gap that `Prose` puts after a heading or rule.
 

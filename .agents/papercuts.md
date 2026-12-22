@@ -152,18 +152,6 @@ not help. Silence in this log is not evidence.
 - Problem: A byte or size comparison of two builds can report a change that the source did not make,
   which cost this task an investigation.
 
-## Type-definition link check fails when the minifier splits a names array
-
-- Seen: 2026-12-22 (#1183). At `8f2fb90f`, `docs#build` failed with "type-definition asset is not
-  referenced by any page module" for the Grid page, although its chunk referenced the asset. One
-  more named type in Grid's definitions made the minifier write the array as
-  `` `ResponsiveValue.BreakpointName…`.split(`.`) ``.
-- Where: `DEFINITION_NAMES_ARRAY_PATTERN` in
-  `apps/docs/src/type-reference/generate/check-type-definition-links.ts` matches only
-  `definitionNames:[`.
-- Problem: Adding a named type to a component with a long definitions list can fail the docs build
-  with a message that blames a correct asset.
-
 ## Composed layout changes omit axe coverage
 
 - Seen: 2026-12-22 (PR #1196). The responsive layout migration added Grid and GridItem browser

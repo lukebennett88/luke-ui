@@ -19,7 +19,7 @@ This keeps the document outline aligned with the component structure.
 Use `level` to override the context for one heading. It does not change the level for siblings or
 children.
 
-```tsx
+```tsx fragment
 <Heading level={2}>Explicit h2</Heading>
 ```
 
@@ -28,11 +28,7 @@ Outside `HeadingLevels`, `Heading` falls back to `h2`. Nested contexts cap at `h
 When `renderRoot` owns the heading, use the callback's `element` and `level` state to return the
 resolved heading tag. This preserves automatic levels inside nested `HeadingLevels` contexts.
 
-```tsx
-<Heading renderRoot={(domProps, { element: HeadingTag }) => <HeadingTag {...domProps} />}>
-	Account settings
-</Heading>
-```
+<SourceCodeBlock src="typography/heading-render-root" />
 
 To read the current level in a custom heading-like component, use `useHeadingLevel`. It returns the
 `level` and the matching `element`, such as `h3`. Like `Heading`, it does not advance the level. To

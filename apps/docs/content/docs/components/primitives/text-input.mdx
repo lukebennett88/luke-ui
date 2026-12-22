@@ -19,17 +19,7 @@ inside it, and owns the value, state, and validation. `TextInput` is the `<input
 `TextInputSuffix`. Parts follow document order, so put the prefix before the input and the suffix
 after it.
 
-```tsx
-<TextInputRoot name="amount">
-	<Field label="Amount">
-		<TextInputControl>
-			<TextInputPrefix>$</TextInputPrefix>
-			<TextInput inputMode="decimal" />
-			<TextInputSuffix>USD</TextInputSuffix>
-		</TextInputControl>
-	</Field>
-</TextInputRoot>
-```
+<SourceCodeBlock src="primitives/text-input-anatomy" />
 
 ## Choosing a composition
 
@@ -73,13 +63,7 @@ The root passes `autoComplete`, `inputMode`, `autoCorrect`, `spellCheck`, `enter
 `autoFocus`, `aria-label`, and `size` down to the input as defaults. Set one on the `TextInput` to
 override the root's for that input.
 
-```tsx
-<TextInputRoot autoComplete="off">
-	<Field label="Email">
-		<TextInput autoComplete="email" />
-	</Field>
-</TextInputRoot>
-```
+<SourceCodeBlock src="primitives/text-input-override" />
 
 Set input-only props such as `placeholder`, `autoCapitalize`, `className`, `style`, and `ref` on the
 `TextInput`. Event handlers on the input run alongside the root's. An `onChange` on the input

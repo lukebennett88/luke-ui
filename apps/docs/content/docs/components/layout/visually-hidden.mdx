@@ -16,7 +16,7 @@ It renders a `span` by default.
 
 Pass `elementType` to choose a supported semantic element without changing the hiding treatment.
 
-```tsx
+```tsx fragment
 <VisuallyHidden elementType="h2">Search results</VisuallyHidden>
 ```
 
@@ -41,14 +41,7 @@ Use `visuallyHiddenStyle` from `@luke-ui/react/visually-hidden` when application
 stay visually hidden without the component. It covers the static case only. Prefer
 `<VisuallyHidden isFocusable>` when hidden content needs to reveal on focus.
 
-```tsx
-import { visuallyHiddenStyle } from '@luke-ui/react/visually-hidden';
-
-<label>
-	<input type="checkbox" />
-	<span style={visuallyHiddenStyle}>Accept terms</span>
-</label>;
-```
+<SourceCodeBlock src="layout/visually-hidden-style" />
 
 ## API
 
