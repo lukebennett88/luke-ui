@@ -13,28 +13,14 @@ type IconToggleItem<Value extends string> = {
 	value: Value;
 };
 
-type IconToggleButtonGroupBaseProps<Value extends string> = {
-	/** Read by assistive technology after the label, for example to say what no selection means. */
+type IconToggleButtonGroupProps<Value extends string> = {
+	/** Read by assistive technology after the label. */
 	description?: string;
 	label: string;
+	onChange: (value: Value) => void;
 	options: ReadonlyArray<IconToggleItem<Value>>;
+	value: Value;
 };
-
-type RequiredIconToggleButtonGroupProps<Value extends string> =
-	IconToggleButtonGroupBaseProps<Value> & {
-		allowEmptySelection?: false;
-		onChange: (value: Value) => void;
-		value: Value;
-	};
-
-type OptionalIconToggleButtonGroupProps<Value extends string> =
-	IconToggleButtonGroupBaseProps<Value> & {
-		/** Lets the pressed toggle be pressed again to leave nothing selected. */
-		allowEmptySelection: true;
-		/** Called with `null` when the pressed toggle is pressed again. */
-		onChange: (value: Value | null) => void;
-		value: Value | null;
-	};
 
 type TextToggleItem<Value extends string> = {
 	label: string;
@@ -50,30 +36,22 @@ type TextToggleButtonGroupProps<Value extends string> = {
 
 /**
  * A round icon-only pill group for choices with well-known glyphs, such as a preview viewport.
- * One toggle is always selected unless `allowEmptySelection` lets the selected one be pressed again,
- * which reports `null`.
+ * One toggle is always selected, so pressing the selected toggle again changes nothing.
  */
-export function IconToggleButtonGroup<Value extends string>(
-	props: RequiredIconToggleButtonGroupProps<Value>,
-): ReactNode;
-export function IconToggleButtonGroup<Value extends string>(
-	props: OptionalIconToggleButtonGroupProps<Value>,
-): ReactNode;
-export function IconToggleButtonGroup<Value extends string>(
-	props: RequiredIconToggleButtonGroupProps<Value> | OptionalIconToggleButtonGroupProps<Value>,
-) {
-	const { description, label, options } = props;
+export function IconToggleButtonGroup<Value extends string>({
+	description,
+	label,
+	onChange,
+	options,
+	value,
+}: IconToggleButtonGroupProps<Value>): ReactNode {
 	return (
 		<ToggleGroup
-			allowEmptySelection={props.allowEmptySelection === true}
 			description={description}
 			label={label}
-			onChange={(selected) => {
-				if (props.allowEmptySelection) props.onChange(selected);
-				else if (selected !== null) props.onChange(selected);
-			}}
+			onChange={onChange}
 			options={options}
-			value={props.value}
+			value={value}
 		>
 			{options.map(({ icon: OptionIcon, label: optionLabel, value: optionValue }) => (
 				<PillToggle ariaLabel={optionLabel} key={optionValue} value={optionValue}>
@@ -95,14 +73,7 @@ export function TextToggleButtonGroup<Value extends string>({
 	value,
 }: TextToggleButtonGroupProps<Value>) {
 	return (
-		<ToggleGroup
-			label={label}
-			onChange={(selected) => {
-				if (selected !== null) onChange(selected);
-			}}
-			options={options}
-			value={value}
-		>
+		<ToggleGroup label={label} onChange={onChange} options={options} value={value}>
 			{options.map((option) => (
 				<PillToggle key={option.value} value={option.value}>
 					{option.label}
@@ -113,16 +84,14 @@ export function TextToggleButtonGroup<Value extends string>({
 }
 
 type ToggleGroupProps<Value extends string> = PropsWithChildren<{
-	allowEmptySelection?: boolean;
 	description?: string;
 	label: string;
-	onChange: (value: Value | null) => void;
+	onChange: (value: Value) => void;
 	options: ReadonlyArray<{ value: Value }>;
-	value: Value | null;
+	value: Value;
 }>;
 
 function ToggleGroup<Value extends string>({
-	allowEmptySelection = false,
 	children,
 	description,
 	label,
@@ -141,10 +110,10 @@ function ToggleGroup<Value extends string>({
 					{...domProps}
 					aria-describedby={description ? descriptionId : undefined}
 					aria-label={label}
-					disallowEmptySelection={!allowEmptySelection}
+					disallowEmptySelection
 					onSelectionChange={toSelectionChangeHandler(options, onChange)}
 					orientation="horizontal"
-					selectedKeys={value === null ? [] : [value]}
+					selectedKeys={[value]}
 					selectionMode="single"
 				/>
 			)}
@@ -190,16 +159,13 @@ const renderToggleButton: RenderToggleButton = (domProps, state) => {
 
 function toSelectionChangeHandler<Value extends string>(
 	options: ReadonlyArray<{ value: Value }>,
-	onChange: (value: Value | null) => void,
+	onChange: (value: Value) => void,
 ) {
 	return (selection: Selection) => {
 		if (selection === 'all') return;
 
 		const selectedKey = selection.values().next().value;
-		if (selectedKey === undefined) {
-			onChange(null);
-			return;
-		}
+		if (selectedKey === undefined) return;
 		const selectedOption = options.find((option) => option.value === selectedKey);
 		if (!selectedOption) return;
 

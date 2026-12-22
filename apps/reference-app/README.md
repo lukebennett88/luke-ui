@@ -31,7 +31,7 @@ checkout. Run commands from the repository root:
 
 ```bash
 pnpm run dev:reference-app
-pnpm exec turbo run check:format check:lint check:types --filter=reference-app
+pnpm exec turbo run check:types check:lint:types --filter=reference-app
 pnpm run check
 ```
 

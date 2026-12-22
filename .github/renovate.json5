@@ -101,10 +101,6 @@
 			groupName: 'fumadocs',
 		},
 		{
-			matchPackageNames: ['@tailwindcss/**', 'tailwindcss'],
-			groupName: 'tailwindcss',
-		},
-		{
 			matchPackageNames: ['@turbo/**', 'turbo'],
 			groupName: 'turbo',
 		},

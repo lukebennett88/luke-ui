@@ -9,6 +9,19 @@ export default {
 			entry: ['functions/**/*.ts'],
 			project: ['functions/**/*.ts'],
 		},
+		'.github/scripts': {
+			// These scripts run as CLIs, so Knip can flag exports that no other script imports.
+			entry: [
+				'clean.ts',
+				'sync-vite-plus-pins.ts',
+				'visual-ci.ts',
+				'visual-impact.ts',
+				'visual-local.ts',
+				'visual-review.ts',
+			],
+			includeEntryExports: true,
+			project: ['*.ts'],
+		},
 		'apps/docs': {
 			entry: [
 				'scripts/**/*.ts',
