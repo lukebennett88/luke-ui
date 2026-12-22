@@ -3,31 +3,11 @@ import { ScrollFade } from '@luke-ui/react/scroll-fade';
 import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useObjectRef } from '@react-aria/utils';
-import { useEffect, useReducer } from 'react';
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
+import { useClipboardFeedback } from '../../lib/use-clipboard-feedback.js';
 import * as styles from './code-block.css.js';
 
 type FigureProps = ComponentPropsWithoutRef<'figure'>;
-
-type CopyStatus = 'idle' | 'copied' | 'error';
-
-interface CodeBlockState {
-	copyStatus: CopyStatus;
-	/** Counts copy attempts so copying again during feedback restarts the timer. */
-	copyAttempt: number;
-}
-
-type CodeBlockEvent =
-	| { type: 'copySucceeded' }
-	| { type: 'copyFailed' }
-	| { type: 'copyFeedbackExpired' };
-
-const COPY_FEEDBACK_MS = 1500;
-
-const initialState: CodeBlockState = {
-	copyStatus: 'idle',
-	copyAttempt: 0,
-};
 
 export interface CodeBlockProps extends Omit<FigureProps, 'children'> {
 	/**
@@ -73,31 +53,11 @@ export function CodeBlock({
 }: CodeBlockProps) {
 	const allowCopy = allowCopyProp !== false && allowCopyProp !== 'false';
 	const sourceElementRef = useObjectRef(sourceRef);
-	const [{ copyAttempt, copyStatus }, dispatch] = useReducer(codeBlockReducer, initialState);
-	const copyFeedbackKey = copyStatus === 'idle' ? 'idle' : `${copyStatus}:${copyAttempt}`;
+	const { copy, status } = useClipboardFeedback<'code'>();
+	const copyStatus = status?.state ?? 'idle';
 
-	useEffect(() => {
-		if (copyFeedbackKey === 'idle') return;
-		const timeout = window.setTimeout(
-			() => dispatch({ type: 'copyFeedbackExpired' }),
-			COPY_FEEDBACK_MS,
-		);
-		return () => window.clearTimeout(timeout);
-	}, [copyFeedbackKey]);
-
-	async function handleCopy() {
-		const text = resolveCopyText({
-			code,
-			copyText,
-			sourceElement: sourceElementRef.current,
-		});
-
-		try {
-			await navigator.clipboard.writeText(text);
-			dispatch({ type: 'copySucceeded' });
-		} catch {
-			dispatch({ type: 'copyFailed' });
-		}
+	function handleCopy() {
+		void copy('code', resolveCopyText({ code, copyText, sourceElement: sourceElementRef.current }));
 	}
 
 	const showOverlayCopy = allowCopy && title == null;
@@ -160,17 +120,6 @@ export function CodeBlock({
 			) : null}
 		</figure>
 	);
-}
-
-function codeBlockReducer(state: CodeBlockState, event: CodeBlockEvent): CodeBlockState {
-	switch (event.type) {
-		case 'copySucceeded':
-			return { ...state, copyStatus: 'copied', copyAttempt: state.copyAttempt + 1 };
-		case 'copyFailed':
-			return { ...state, copyStatus: 'error', copyAttempt: state.copyAttempt + 1 };
-		case 'copyFeedbackExpired':
-			return { ...state, copyStatus: 'idle' };
-	}
 }
 
 function resolveCopyText({

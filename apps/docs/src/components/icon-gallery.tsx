@@ -11,9 +11,11 @@ import { TextInputField } from '@luke-ui/react/text-input-field';
 import { vars } from '@luke-ui/react/theme';
 import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
-import { useDeferredValue, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { Button as RacButton } from 'react-aria-components/Button';
+import { useClipboardFeedback } from '../lib/use-clipboard-feedback.js';
+import type { ClipboardFeedbackStatus } from '../lib/use-clipboard-feedback.js';
 import * as styles from './icon-gallery.css.js';
 import { TextToggleButtonGroup } from './icon-toggle-button-group.js';
 import * as referenceStyles from './reference-table.css.js';
@@ -27,35 +29,17 @@ const SIZE_OPTIONS = [
 	{ label: 'large', value: 'large' },
 ] as const satisfies ReadonlyArray<{ label: string; value: GalleryIconSize }>;
 
-/** How long a copy button shows its "Copied"/error feedback before reverting. */
-const COPY_FEEDBACK_DURATION_MS = 1500;
-
 type CopyKind = 'jsx' | 'name';
 
-/** Which cell's copy button is mid-feedback, and whether the write succeeded. */
-interface CopyStatus {
-	kind: CopyKind;
-	name: IconName;
-	state: 'copied' | 'error';
-}
+/** Names one cell's copy button. */
+type CopyKey = `${CopyKind}:${IconName}`;
 
 /** Searchable index of the first-party icon set, sized at the token you'll ship it at. */
 export function IconGallery(): JSX.Element {
 	const [filter, setFilter] = useState('');
 	const [previewSize, setPreviewSize] = useState<GalleryIconSize>('medium');
-	const [copyState, dispatchCopy] = useReducer(copyReducer, {
-		announcement: '',
-		status: null,
-	});
+	const { announcement, copy, status } = useClipboardFeedback<CopyKey>();
 	const inputRef = useRef<HTMLInputElement | null>(null);
-	const copyTimeoutRef = useRef<number | null>(null);
-
-	useEffect(() => {
-		return () => {
-			if (copyTimeoutRef.current != null) window.clearTimeout(copyTimeoutRef.current);
-		};
-	}, []);
-
 	const trimmedFilter = filter.trim().toLowerCase();
 	const filteredNames = useMemo(() => {
 		if (trimmedFilter === '') return iconNames;
@@ -75,33 +59,8 @@ export function IconGallery(): JSX.Element {
 		inputRef.current?.focus();
 	}
 
-	async function handleCopy(name: IconName, kind: CopyKind) {
-		const copiedText = kind === 'jsx' ? `<Icon name="${name}" />` : name;
-
-		if (copyTimeoutRef.current != null) window.clearTimeout(copyTimeoutRef.current);
-
-		try {
-			await navigator.clipboard.writeText(copiedText);
-			dispatchCopy({
-				kind,
-				name,
-				text: copiedText,
-				type: 'copied',
-			});
-		} catch {
-			dispatchCopy({
-				kind,
-				name,
-				text: copiedText,
-				type: 'failed',
-			});
-		}
-
-		copyTimeoutRef.current = window.setTimeout(() => {
-			dispatchCopy({
-				type: 'reset',
-			});
-		}, COPY_FEEDBACK_DURATION_MS);
+	function handleCopy(name: IconName, kind: CopyKind) {
+		void copy(`${kind}:${name}`, kind === 'jsx' ? `<Icon name="${name}" />` : name);
 	}
 
 	return (
@@ -155,7 +114,7 @@ export function IconGallery(): JSX.Element {
 					<Grid columns="repeat(auto-fit, minmax(min(8rem, 100%), 1fr))">
 						{filteredNames.map((name) => (
 							<IconGalleryCell
-								copyStatus={copyState.status?.name === name ? copyState.status : null}
+								copyStatus={status}
 								key={name}
 								name={name}
 								onCopy={handleCopy}
@@ -167,65 +126,14 @@ export function IconGallery(): JSX.Element {
 			)}
 
 			<VisuallyHidden aria-live="polite" elementType="p">
-				{copyState.announcement}
+				{announcement}
 			</VisuallyHidden>
 		</Stack>
 	);
 }
 
-interface CopyState {
-	announcement: string;
-	status: CopyStatus | null;
-}
-
-type CopyAction =
-	| {
-			kind: CopyKind;
-			name: IconName;
-			text: string;
-			type: 'copied';
-	  }
-	| {
-			kind: CopyKind;
-			name: IconName;
-			text: string;
-			type: 'failed';
-	  }
-	| {
-			type: 'reset';
-	  };
-
-/** Drives the copy button feedback: sets status and announcement together, resets status only. */
-function copyReducer(state: CopyState, action: CopyAction): CopyState {
-	switch (action.type) {
-		case 'copied':
-			return {
-				announcement: `Copied ${action.text}`,
-				status: {
-					kind: action.kind,
-					name: action.name,
-					state: 'copied',
-				},
-			};
-		case 'failed':
-			return {
-				announcement: `Couldn't copy automatically. Please copy manually: ${action.text}.`,
-				status: {
-					kind: action.kind,
-					name: action.name,
-					state: 'error',
-				},
-			};
-		case 'reset':
-			return {
-				...state,
-				status: null,
-			};
-	}
-}
-
 interface IconGalleryCellProps {
-	copyStatus: CopyStatus | null;
+	copyStatus: ClipboardFeedbackStatus<CopyKey> | null;
 	name: IconName;
 	onCopy: (name: IconName, kind: CopyKind) => void;
 	previewSize: GalleryIconSize;
@@ -259,13 +167,13 @@ function IconGalleryCell({ copyStatus, name, onCopy, previewSize }: IconGalleryC
 			</Stack>
 			<Grid className={styles.copyRow} columns="1fr 1fr">
 				<CopyButton
-					copyStatus={copyStatus?.kind === 'jsx' ? copyStatus : null}
+					copyState={copyStatus?.key === `jsx:${name}` ? copyStatus.state : null}
 					kind="jsx"
 					name={name}
 					onCopy={onCopy}
 				/>
 				<CopyButton
-					copyStatus={copyStatus?.kind === 'name' ? copyStatus : null}
+					copyState={copyStatus?.key === `name:${name}` ? copyStatus.state : null}
 					kind="name"
 					name={name}
 					onCopy={onCopy}
@@ -276,20 +184,19 @@ function IconGalleryCell({ copyStatus, name, onCopy, previewSize }: IconGalleryC
 }
 
 interface CopyButtonProps {
-	copyStatus: CopyStatus | null;
+	copyState: ClipboardFeedbackStatus<CopyKey>['state'] | null;
 	kind: CopyKind;
 	name: IconName;
 	onCopy: (name: IconName, kind: CopyKind) => void;
 }
 
 /** One half of the ruled footer's copy control. The `jsx` button renders first, so it carries the divider. */
-function CopyButton({ copyStatus, kind, name, onCopy }: CopyButtonProps) {
+function CopyButton({ copyState, kind, name, onCopy }: CopyButtonProps) {
 	const accessibleLabel = kind === 'jsx' ? `Copy JSX for ${name}` : `Copy name ${name}`;
 
 	const label: ReactNode = (() => {
-		const copyStatusState = copyStatus?.state;
-		if (copyStatusState === 'copied') return 'Copied';
-		if (copyStatusState === 'error') return 'Failed';
+		if (copyState === 'copied') return 'Copied';
+		if (copyState === 'error') return 'Failed';
 		if (kind === 'jsx') return 'JSX';
 
 		return 'Name';

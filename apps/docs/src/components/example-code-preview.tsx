@@ -5,7 +5,7 @@ import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useId, useState } from 'react';
 import type { CSSProperties } from 'react';
-import { useCopyButton } from '../lib/use-copy-button.js';
+import { useCopyButton } from '../lib/use-clipboard-feedback.js';
 import { CodeBlock } from './code-block/code-block.js';
 import * as styles from './example-code-preview.css.js';
 
