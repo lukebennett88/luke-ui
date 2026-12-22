@@ -23,6 +23,7 @@ import { ComboboxPopover } from './primitive/popover.js';
 import type { ComboboxPopoverProps } from './primitive/popover.js';
 import { ComboboxRoot } from './primitive/root.js';
 import type { ComboboxRootProps, ComboboxSize } from './primitive/root.js';
+import { popoverAvailableInlineSizeVar } from './primitive/styles.css.js';
 import { ComboboxTrayTrigger } from './primitive/tray-trigger.js';
 import { ComboboxTray } from './primitive/tray.js';
 import { ComboboxTrigger } from './primitive/trigger.js';
@@ -83,7 +84,10 @@ interface _ComboboxFieldBaseProps<T extends object>
 	/** Optional content appended after the main collection, e.g. a load-more sentinel. */
 	loadMoreItem?: ComboboxListBoxProps<T>['loadMoreItem'];
 
-	/** Width applied to the desktop popover menu. Mobile uses the tray instead. */
+	/**
+	 * Width of the desktop popover, never narrower than the control. Omit it to let the popover grow
+	 * to fit its options. Mobile uses the tray instead.
+	 */
 	menuWidth?: CSSProperties['width'];
 
 	/** Called when the listbox reaches its load-more sentinel. */
@@ -135,7 +139,6 @@ export function ComboboxField<T extends object>(props: ComboboxFieldProps<T>): J
 	const normalizedErrorMessage = normalizeErrorMessage(errorMessage);
 
 	const isMobileDevice = useIsMobileDevice();
-	const isAsync: boolean = loadingState != null;
 	const isInteractive: boolean =
 		comboboxRootProps.isDisabled !== true && comboboxRootProps.isReadOnly !== true;
 
@@ -150,24 +153,23 @@ export function ComboboxField<T extends object>(props: ComboboxFieldProps<T>): J
 		);
 	})();
 
-	const resolvedEmptyState: ComboboxListBoxProps<T>['renderEmptyState'] = (() => {
-		if (listBoxProps?.renderEmptyState != null) return listBoxProps.renderEmptyState;
-		if (!isAsync) return;
-
-		return () => <ComboboxEmptyStateContent loadingState={loadingState} />;
-	})();
-
 	const resolvedStyle: ComboboxPopoverProps['style'] = (() => {
 		if (menuWidth === undefined) return popoverProps?.style;
 
-		return Object.assign({}, popoverProps?.style, { width: menuWidth });
+		// An explicit width replaces the popover's growth cap, so only the viewport limits it.
+		return Object.assign({ maxWidth: popoverAvailableInlineSizeVar }, popoverProps?.style, {
+			width: menuWidth,
+		});
 	})();
 
 	const listBox = (
 		<ComboboxListBox<T>
 			{...listBoxProps}
 			loadMoreItem={loadMoreItem}
-			renderEmptyState={resolvedEmptyState}
+			renderEmptyState={
+				listBoxProps?.renderEmptyState ??
+				(() => <ComboboxEmptyStateContent loadingState={loadingState} />)
+			}
 		>
 			{children}
 		</ComboboxListBox>

@@ -4,6 +4,7 @@ import { cdp, page, userEvent } from 'vite-plus/test/context';
 import type { Locator } from 'vite-plus/test/context';
 import { setEmulatedMediaFeature } from './emulate-media.js';
 import { peekEmulatedMediaFeatures } from './emulated-media.js';
+import { isScrollDriven } from './is-scroll-driven.js';
 import { loadFixtureFonts } from './load-fixture-fonts.js';
 import { DESKTOP_SCREEN_WIDTH } from './mock-screen-width.js';
 import type { VisualAppearance } from './render.js';
@@ -32,28 +33,40 @@ export async function parkPointer() {
 	});
 }
 
-/** Hold the primary button down over the centre of `element`, so it shows its pressed state. */
-export async function pressPointer(element: Element) {
+/**
+ * Hold the primary button down over the centre of `element`, so it shows its pressed state. Returns
+ * the point pressed, so `releasePointer` can end the press there.
+ */
+export async function pressPointer(element: Element): Promise<PointerPoint> {
 	const bounds = element.getBoundingClientRect();
+	const point = { x: bounds.left + bounds.width / 2, y: bounds.top + bounds.height / 2 };
 	await cdp().send('Input.dispatchMouseEvent', {
 		type: 'mousePressed',
 		button: 'left',
 		buttons: 1,
 		clickCount: 1,
-		x: bounds.left + bounds.width / 2,
-		y: bounds.top + bounds.height / 2,
+		...point,
 	});
+	return point;
 }
 
-/** Release the pointer outside the viewport, so the press ends without activating anything. */
-export async function releasePointer() {
+/**
+ * Release the pointer. By default it releases outside the viewport, so the press ends without
+ * activating anything. Pass the point `pressPointer` returned to complete a click there.
+ */
+export async function releasePointer(point: PointerPoint = parkedPointerCoordinates()) {
 	await cdp().send('Input.dispatchMouseEvent', {
 		type: 'mouseReleased',
 		button: 'left',
 		buttons: 0,
 		clickCount: 1,
-		...parkedPointerCoordinates(),
+		...point,
 	});
+}
+
+interface PointerPoint {
+	x: number;
+	y: number;
 }
 
 type InlinePropertySnapshot = {
@@ -72,15 +85,6 @@ type InlineStyleLock = {
 function animationTarget(animation: Animation): Element | null {
 	const effect = animation.effect;
 	return effect && 'target' in effect ? (effect.target as Element | null) : null;
-}
-
-/**
- * Whether `animation` follows a scroll or view timeline instead of the document clock. Its progress
- * is the scroll position, so a capture must leave it alone: `finish()` jumps it to the end of its
- * scroll range, and a zero `animation-duration` collapses its range to the end state.
- */
-function isScrollDriven(animation: Animation): boolean {
-	return animation.timeline !== null && !(animation.timeline instanceof DocumentTimeline);
 }
 
 function readInlineProperty(element: HTMLElement, property: string): InlinePropertySnapshot {

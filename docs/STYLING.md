@@ -229,12 +229,21 @@ import { composeInputStateSelectors, descendantDisabledSelector } from './input-
 const { disabled, focusWithin, hover, invalid, readOnly } = composeInputStateSelectors();
 ```
 
+Text Input and Combobox spread the recessed well that `fieldChrome` in `core/styles/field-chrome.ts`
+draws from those selectors. Raised is for acting and recessed is for entering, so a button inside or
+beside a field stays a button. The Select trigger is a standard Button with a Text Input's height,
+radius, and text inset. The Combobox toggle spreads `standardButtonSurface`. A placeholder paints
+`color.foreground.placeholder`, never `foreground.secondary`.
+
 Every field control follows one model:
 
 - Hover paints `border.control.hover`, never while read-only or disabled.
 - Focus adds the ring and leaves the border alone.
-- Invalid comes last, so its danger border survives hover, focus, and read-only.
-- Read-only keeps the base surface and `border.control.rest` and drops the inset shadow.
+- Invalid comes last, so its danger border survives hover, focus, and read-only. The border keeps
+  its width, because the field's error message carries the non-colour cue. A standalone `TextInput`
+  may have no message, so it adds an inset ring.
+- Read-only comes up flush: the base surface and `border.control.rest`, with no inset shadow or
+  finish.
 
 Pass `extraStates` for a state the defaults miss, such as a bare `<input>` that is itself
 `:read-only`. Use the group's data attributes, such as `data-disabled` and `data-invalid`, rather
@@ -377,13 +386,7 @@ reads:
   tint can break text contrast. The solid's pressed shadow repeats `shadow.inset` to strengthen the
   recess on a dark solid.
 - Solid and standard Buttons paint the control finish above their fill layers and under the label. A
-  standard Button paints the state layer over its private standard fill, not `neutral.subtle`. The
-  compiler solves that fill per theme, and sets it in each mode rule as
-  `--luke-internal-standard-fill`, named in `theme/standard-fill-vars.ts`. In light mode it is
-  darker than `neutral.subtle`, so the Button stays visible on every surface and subtle fill. Dark
-  mode, and a theme with no valid fill, use `neutral.subtle`. Its pairing is still the neutral
-  subtle fill's. The public token and everything else that paints it do not change. See
-  [Standard Button fill](../packages/@luke-ui/react/src/theme/README.md#standard-button-fill).
+  standard Button paints the state layer over its subtle fill.
 - Forced colours clear the state layer. See
   [Interaction states](../packages/@luke-ui/react/src/theme/README.md#interaction-states) for how
   the compiler gates state fills and tints.

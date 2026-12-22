@@ -22,7 +22,7 @@ import {
 	mockScreenWidth,
 } from '../test-utils/mock-screen-width.js';
 import { render, visualAppearances } from '../test-utils/render.js';
-import { pairedColors, surfaceColors } from '../test-utils/surface-colors.js';
+import { pairedWellColors, surfaceColors } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
 	captureVisualAppearance,
@@ -528,6 +528,26 @@ test('ComboboxField clears the selection when the desktop input is emptied', asy
 	await expect.element(input).toHaveValue('');
 });
 
+// The clear button unmounts once nothing is left to clear, which would drop focus to the page.
+test('ComboboxField returns focus to the input after the clear button clears the selection', async () => {
+	render(
+		<ComboboxField defaultItems={countryItems} defaultValue="au" label="Country">
+			{renderCountryItem}
+		</ComboboxField>,
+	);
+	const input = page.getByRole('combobox', { name: 'Country' });
+
+	// Focusing the input opens the list, so close it before the clear button takes focus.
+	await userEvent.keyboard('{Tab}');
+	await userEvent.keyboard('{Escape}');
+	await userEvent.keyboard('{Tab}');
+	await expect.element(page.getByRole('button', { name: /^Clear selection/ })).toHaveFocus();
+	await userEvent.keyboard('{Enter}');
+
+	await expect.element(input).toHaveValue('');
+	await expect.element(input).toHaveFocus();
+});
+
 test('an edge-to-edge ComboboxField popover stays open without horizontal scrolling', async () => {
 	const horizontalScrolls: Array<number> = [];
 	const onScroll = () => {
@@ -592,6 +612,52 @@ test('a ComboboxField popover matches the trigger width when the viewport has ro
 		0,
 	);
 });
+
+const longOption = 'Saint Vincent and the Grenadines';
+
+test('a ComboboxField popover grows past a narrow trigger to fit an option on one line', async () => {
+	render(
+		<Box padding="space.16">
+			<Stack width="12rem">
+				<ComboboxField label="Country">
+					<ComboboxItem id="vc">{longOption}</ComboboxItem>
+				</ComboboxField>
+			</Stack>
+		</Box>,
+	);
+
+	const control = page.getByRole('group').element().getBoundingClientRect();
+	const popover = (await openPopover()).getBoundingClientRect();
+
+	expect(popover.left).toBeCloseTo(control.left, 0);
+	expect(popover.width).toBeGreaterThan(control.width);
+	expect(option(longOption).element().getBoundingClientRect().height).toBe(40);
+});
+
+test('ComboboxField menuWidth can exceed the width the popover grows to by itself', async () => {
+	render(
+		<Box padding="space.16">
+			<Stack width="12rem">
+				<ComboboxField label="Country" menuWidth={360}>
+					<ComboboxItem id="vc">{longOption.repeat(4)}</ComboboxItem>
+				</ComboboxField>
+			</Stack>
+		</Box>,
+	);
+
+	expect((await openPopover()).getBoundingClientRect().width).toBe(360);
+});
+
+async function openPopover() {
+	await userEvent.tab();
+	await userEvent.keyboard('{ArrowDown}');
+	const listbox = page.getByRole('listbox');
+	await expect.element(listbox).toBeVisible();
+	const popover = listbox.element().closest('[data-trigger="ComboBox"]');
+	if (popover == null) throw new Error('Expected the Combobox popover.');
+	await waitForOverlayEnter(popover);
+	return popover;
+}
 
 for (const containerPadding of [0, 40] as const) {
 	test(`a ComboboxField popover respects containerPadding ${containerPadding}`, async () => {
@@ -733,7 +799,7 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 
 test('open popover', { tags: ['visual'] }, async () => {
 	render(
-		<Stack>
+		<Box padding="space.16">
 			<ComboboxField
 				defaultItems={sceneCountryItems}
 				defaultValue="ca"
@@ -742,7 +808,7 @@ test('open popover', { tags: ['visual'] }, async () => {
 			>
 				{renderCountryItem}
 			</ComboboxField>
-		</Stack>,
+		</Box>,
 	);
 
 	await userEvent.click(page.getByRole('combobox', { name: 'Country' }));
@@ -799,6 +865,18 @@ test('the active ComboboxField option is the input’s active descendant, and En
 	expect(input).toHaveValue(name);
 });
 
+test('a ComboboxField with no matching options shows "No results" in the popover', async () => {
+	render(
+		<ComboboxField defaultItems={countryItems} label="Country" name="country">
+			{renderCountryItem}
+		</ComboboxField>,
+	);
+
+	await focusViaKeyboard(page.getByRole('combobox', { name: 'Country' }));
+	await userEvent.keyboard('zzz');
+	await expect.element(page.getByText('No results')).toBeVisible();
+});
+
 test('after the pointer leaves a ComboboxField list, Enter selects the option it left active', async () => {
 	render(
 		<ComboboxField defaultItems={sceneCountryItems} label="Country" name="country">
@@ -828,14 +906,16 @@ for (const appearance of visualAppearances) {
 		{ tags: ['visual'] },
 		async () => {
 			render(
-				<ComboboxField
-					defaultItems={sceneCountryItems}
-					defaultValue="ca"
-					label="Country"
-					name="country"
-				>
-					{renderCountryItem}
-				</ComboboxField>,
+				<Box padding="space.16">
+					<ComboboxField
+						defaultItems={sceneCountryItems}
+						defaultValue="ca"
+						label="Country"
+						name="country"
+					>
+						{renderCountryItem}
+					</ComboboxField>
+				</Box>,
 				{ appearance },
 			);
 			const suffix = `${appearance.theme}-${appearance.mode}`;
@@ -919,7 +999,7 @@ async function waitForMobileTrayToSettle() {
 }
 
 for (const appearance of visualAppearances) {
-	test(`the combobox control keeps its base surface on a solid fill in ${appearance.theme} ${appearance.mode}`, () => {
+	test(`the combobox control keeps its recessed surface on a solid fill in ${appearance.theme} ${appearance.mode}`, () => {
 		render(
 			<Box backgroundColor="accent.solid" padding="space.8">
 				<ComboboxField defaultItems={countryItems} label="Country">
@@ -931,6 +1011,6 @@ for (const appearance of visualAppearances) {
 		const control = combobox('Country').parentElement;
 		if (control === null) throw new Error('Expected the combobox control.');
 
-		expect(surfaceColors(control)).toEqual(pairedColors(control, 'surface.base'));
+		expect(surfaceColors(control)).toEqual(pairedWellColors(control));
 	});
 }

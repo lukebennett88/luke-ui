@@ -8,15 +8,8 @@ import { act, Fragment } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { assert, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { page } from 'vite-plus/test/context';
-import { parseColor } from '../../theme/color.js';
-import {
-	INTERACTION_HOVER_TO_PRESSED_VISIBILITY,
-	SEMANTIC_ROLES,
-	STANDARD_FILL_VISIBILITY,
-	TEXT_RATIO,
-} from '../../theme/contrast-policy.js';
+import { INTERACTION_HOVER_TO_PRESSED_VISIBILITY } from '../../theme/contrast-policy.js';
 import { oklabDeltaE } from '../../theme/scale.js';
-import { STANDARD_FILL_VAR_NAME } from '../../theme/standard-fill-vars.js';
 import { INTERACTION_STATE_LAYER_PROPERTY } from '../styles/interaction-state-layer.js';
 import { watchSpinner } from '../test-utils/action-spinner.js';
 import { expectAxeContrastPasses, expectNoAxeViolations } from '../test-utils/axe.js';
@@ -43,8 +36,9 @@ import {
 	Stack,
 } from '../test-utils/visual.js';
 
-/** Intended Action spinner delay (~300ms). Kept in the test so production timing drifts fail. */
-const ACTION_SPINNER_DELAY_MS = 300;
+/** Intended spinner timing, kept in the test so a change to the production values fails. */
+const SPINNER_DELAY_MS = 300;
+const SPINNER_MIN_DURATION_MS = 500;
 
 function ButtonScene() {
 	return (
@@ -339,10 +333,146 @@ test('shows no spinner for a fast Action', async () => {
 	release();
 	await expect.poll(() => fast.element().getAttribute('data-pending')).toBeNull();
 	act(() => {
-		vi.advanceTimersByTime(ACTION_SPINNER_DELAY_MS + 1);
+		vi.advanceTimersByTime(SPINNER_DELAY_MS + 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
 	expect(fast.element().querySelector('[role="status"]')).toBeNull();
+});
+
+test('a pending Button keeps the cursor of an idle one', () => {
+	render(
+		<>
+			<Button>Idle</Button>
+			<Button isPending>Pending</Button>
+		</>,
+	);
+
+	const idle = getComputedStyle(page.getByRole('button', { name: 'Idle' }).element()).cursor;
+	const pending = getComputedStyle(page.getByRole('button', { name: 'Pending' }).element()).cursor;
+
+	expect(pending).toBe(idle);
+});
+
+test('delays the spinner when isPending turns on after mount, and shows it at once on mount', async () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const spinner = watchSpinner(button.element());
+
+	rerender(<Button isPending>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBe('true');
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
+	});
+	expect(spinner.appearedAt()).toBeUndefined();
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(spinner.appearedAt).toBeDefined();
+
+	rerender(
+		<Button key="remounted" isPending>
+			Submit
+		</Button>,
+	);
+	expect(button.element().querySelector('[role="status"]')).not.toBeNull();
+});
+
+test('keeps a spinner for its minimum time after the work ends, while the button stops being pending', async () => {
+	// Spin Doctor measures the time shown with `performance.now()`, so fake it with the timers.
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { locator, rerender } = render(<Button>Submit</Button>);
+	const button = locator.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+
+	rerender(<Button isPending>Submit</Button>);
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS);
+	});
+	await expect.poll(hasSpinner).toBe(true);
+
+	// The work ends 50ms after the spinner appears.
+	act(() => {
+		vi.advanceTimersByTime(50);
+	});
+	rerender(<Button>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBeNull();
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - 50 - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(hasSpinner).toBe(false);
+});
+
+test('keeps a spinner shown at mount for its minimum time when the work ends first', async () => {
+	// Spin Doctor measures the time shown with `performance.now()`, so fake it with the timers.
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { rerender } = render(<Button isPending>Submit</Button>);
+	// The render locator matches the text at mount, spinner label included, so query the page.
+	const button = page.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+	expect(hasSpinner()).toBe(true);
+
+	rerender(<Button>Submit</Button>);
+	expect(button.element().getAttribute('data-pending')).toBeNull();
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	await expect.poll(hasSpinner).toBe(false);
+});
+
+test('counts the minimum of a spinner shown at mount from the mount, even when the work outlasts the delay', () => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+	onTestFinished(() => {
+		vi.useRealTimers();
+	});
+
+	const { rerender } = render(<Button isPending>Submit</Button>);
+	// The render locator matches the text at mount, spinner label included, so query the page.
+	const button = page.getByRole('button', { name: 'Submit' });
+	const hasSpinner = () => button.element().querySelector('[role="status"]') !== null;
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_DELAY_MS + 50);
+	});
+	rerender(<Button>Submit</Button>);
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(SPINNER_MIN_DURATION_MS - SPINNER_DELAY_MS - 50 - 1);
+	});
+	expect(hasSpinner()).toBe(true);
+
+	act(() => {
+		vi.advanceTimersByTime(1);
+	});
+	expect(hasSpinner()).toBe(false);
 });
 
 test('shows a delayed spinner for a slow Action', async () => {
@@ -382,7 +512,7 @@ test('shows a delayed spinner for a slow Action', async () => {
 	expect(spinner.appearedAt()).toBeUndefined();
 
 	act(() => {
-		vi.advanceTimersByTime(ACTION_SPINNER_DELAY_MS - 1);
+		vi.advanceTimersByTime(SPINNER_DELAY_MS - 1);
 	});
 	expect(spinner.appearedAt()).toBeUndefined();
 	expect(slow.element().querySelector('[role="status"]')).toBeNull();
@@ -597,8 +727,7 @@ const buttonFills = [
 		tone: 'neutral',
 	},
 	{
-		// Standard Buttons pair `neutral.subtle`'s foreground context and paint the private standard
-		// fill. Hover and pressed add the state layer.
+		// Standard Buttons keep the resting subtle fill; hover and pressed add the state layer.
 		fill: (_state: InteractionState) => 'neutral.subtle',
 		label: 'Neutral standard',
 		prominence: 'standard',
@@ -668,16 +797,7 @@ for (const appearance of visualAppearances) {
 						: pairedColors(button, background);
 				// A danger tone reads the context's danger colour instead of its primary.
 				const color = tone === 'danger' ? paired.foreground.danger : paired.color;
-				// A standard Button paints the private fill but keeps the subtle fill's foreground context.
-				return {
-					state,
-					...paired,
-					background:
-						prominence === 'standard'
-							? resolvedColor(`var(${STANDARD_FILL_VAR_NAME})`, button)
-							: paired.background,
-					color,
-				};
+				return { state, ...paired, color };
 			});
 
 			expect(actual).toEqual(expected);
@@ -997,87 +1117,6 @@ for (const appearance of adaptiveAppearances) {
 	});
 }
 
-// A standard Button paints a private fill. In light mode it separates from every surface and subtle
-// fill, `neutral.subtle` included. In dark mode it is `neutral.subtle`. Its labels hold 4.5:1 in
-// every state.
-const standardFillSurfaces = [
-	'surface.base',
-	'surface.subdued',
-	'surface.raised',
-	...SEMANTIC_ROLES.map((role) => `${role}.subtle` as const),
-] as const;
-
-for (const appearance of visualAppearances) {
-	test(`standard Buttons paint their resting fill so it stays visible on every surface in ${appearance.theme} ${appearance.mode}`, () => {
-		const { locator } = render(
-			<>
-				{standardFillSurfaces.map((surface) => (
-					<Box key={surface} backgroundColor={surface} data-testid={surface} padding="space.8">
-						<Button>Neutral standard on {surface}</Button>
-						<Button tone="danger">Danger standard on {surface}</Button>
-					</Box>
-				))}
-			</>,
-			{ appearance },
-		);
-		const misses: Array<{ background: string; label: string; separation: number }> = [];
-		for (const surface of standardFillSurfaces) {
-			const region = locator.getByTestId(surface);
-			const box = region.element();
-			expect(settledSurfaceColors(box).background).toBe(pairedColors(box, surface).background);
-			for (const button of region.getByRole('button').elements()) {
-				const { background } = settledSurfaceColors(button);
-				const separation = oklabDeltaE(
-					parseColor(background),
-					parseColor(settledSurfaceColors(box).background),
-				);
-				// Dark keeps `neutral.subtle`. Light separates from the surface behind it.
-				const isMiss =
-					appearance.mode === 'dark'
-						? background !== resolvedColor(vars.color.background.neutral.subtle, button)
-						: separation < STANDARD_FILL_VISIBILITY;
-				if (isMiss) {
-					misses.push({
-						background,
-						label: button.textContent ?? '',
-						separation: Number(separation.toFixed(3)),
-					});
-				}
-			}
-		}
-		expect(misses).toEqual([]);
-	});
-}
-
-for (const appearance of adaptiveAppearances) {
-	test(`standard Button labels keep 4.5:1 over the painted fill in every state in ${appearance.theme} ${appearance.mode}`, async () => {
-		const { locator } = render(
-			<>
-				<Button>Neutral standard</Button>
-				<Button tone="danger">Danger standard</Button>
-			</>,
-			{ appearance },
-		);
-		const lowContrast: Array<{ contrast: number; label: string; state: InteractionState }> = [];
-		for (const button of locator.getByRole('button').elements()) {
-			assert(button instanceof HTMLElement);
-			for (const state of INTERACTION_STATES) {
-				setInteractionState(button, state);
-				settledSurfaceColors(button);
-				const contrast = await lowestRenderedTextContrast(button);
-				if (contrast < TEXT_RATIO) {
-					lowContrast.push({
-						contrast: Number(contrast.toFixed(2)),
-						label: button.textContent ?? '',
-						state,
-					});
-				}
-			}
-		}
-		expect(lowContrast).toEqual([]);
-	});
-}
-
 const finishRungs = { hover: 'raised', pressed: 'recessed', rest: 'resting' } as const;
 
 type FinishLayer = keyof typeof vars.controlFinish | 'none';
@@ -1371,8 +1410,7 @@ for (const appearance of visualAppearances) {
 		const outer = locator.getByTestId('outer').element();
 		const scoped = [
 			{ fill: vars.color.background.surface.base, name: 'Scoped low' },
-			// A scoped standard Button paints the fill its own mode scope sets, not the outer mode's.
-			{ fill: `var(${STANDARD_FILL_VAR_NAME})`, name: 'Scoped standard' },
+			{ fill: vars.color.background.neutral.subtle, name: 'Scoped standard' },
 		];
 		const layerOf = (button: Element) => {
 			return getComputedStyle(button).getPropertyValue(INTERACTION_STATE_LAYER_PROPERTY);
@@ -1413,6 +1451,24 @@ test('a low Button inside a surface painted with raw vars paints the nearest man
 
 	expect(background).toBe(resolvedColor(vars.color.background.surface.base, button));
 	expect(background).not.toBe(resolvedColor(vars.color.background.surface.raised, button));
+});
+
+test('a held Button selects none of its label, but a button-shaped Link keeps its text selectable', () => {
+	render(
+		<>
+			<Button>Save</Button>
+			<Link appearance="button" href="#docs">
+				Read the docs
+			</Link>
+		</>,
+	);
+
+	expect(getComputedStyle(page.getByRole('button', { name: 'Save' }).element()).userSelect).toBe(
+		'none',
+	);
+	expect(
+		getComputedStyle(page.getByRole('link', { name: 'Read the docs' }).element()).userSelect,
+	).not.toBe('none');
 });
 
 test('kitchen sink on overlay', { tags: ['visual'] }, async () => {

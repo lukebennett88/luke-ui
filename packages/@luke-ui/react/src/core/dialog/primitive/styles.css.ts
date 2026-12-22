@@ -58,6 +58,10 @@ export const dialogSurface = style(
 			borderWidth: vars.borderWidth.thin,
 			boxShadow: vars.shadow.overlay,
 			boxSizing: 'border-box',
+			// A column, so `Dialog` can shrink its content to fit and scroll only the body. Content that
+			// does not shrink keeps its height, and the surface scrolls it.
+			display: 'flex',
+			flexDirection: 'column',
 			inlineSize: '28rem',
 			maxBlockSize: '100%',
 			maxInlineSize: '100%',
@@ -67,10 +71,10 @@ export const dialogSurface = style(
 			translate: 'none',
 			// Merge, not replace: the surface pairing's variables give a low Button the surface's own
 			// fill and reset the foreground context.
-			vars: { ...raisedSurface.vars, [dialogPadding]: vars.space['16'] },
+			vars: { ...raisedSurface.vars, [dialogPadding]: vars.space['24'] },
 			'@container': {
 				[`(inline-size >= ${breakpoints.bp640}px)`]: {
-					vars: { [dialogPadding]: vars.space['24'] },
+					vars: { [dialogPadding]: vars.space['32'] },
 				},
 			},
 			'@media': {
@@ -87,6 +91,29 @@ export const dialogSurface = style(
 export const dialogContent = style({
 	outline: 'none',
 	padding: dialogPadding,
+});
+
+// `Dialog` scrolls only its body, in a `ScrollFade` between the header and actions. A short viewport,
+// such as a zoomed page, has no room left for the body, so there the whole surface scrolls instead.
+export const dialogLayout = style({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: vars.space['24'],
+	minBlockSize: 0,
+	'@media': {
+		'(height < 30rem)': { flexShrink: 0 },
+	},
+});
+
+// The scrollport clips its content, so it reaches the surface's inline edges and past the content's
+// block edges by the width of a focus ring. The negative margins keep the content in place.
+const focusRingGutter = vars.space['4'];
+
+export const dialogBody = style({
+	marginBlock: `calc(${focusRingGutter} * -1)`,
+	marginInline: `calc(${dialogPadding} * -1)`,
+	paddingBlock: focusRingGutter,
+	paddingInline: dialogPadding,
 });
 
 // The close button is taller than the title's cap height, so in the Lockup row it would push the

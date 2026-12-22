@@ -53,8 +53,8 @@ interface _AlertDialogProps {
 	id?: string;
 	/**
 	 * Externally owned pending state, such as from a mutation library. Start the mutation in
-	 * `confirmAction` and pass its pending state here. The confirm button shows a spinner
-	 * immediately.
+	 * `confirmAction` and pass its pending state here. The confirm button turns pending at once, and
+	 * its spinner follows the same timing as `Button`'s `isPending`.
 	 * @default false
 	 */
 	isPending?: boolean;
@@ -153,7 +153,7 @@ function AlertDialogOpening(props: AlertDialogOpeningProps): JSX.Element {
 				<DialogContent {...contentProps} role="alertdialog">
 					<ControlSizeContext value="medium">
 						<PendingCloseSlot isPending={isPendingState}>
-							<Stack gap="space.24">
+							<Stack gap="space.40">
 								<DialogHeader description={description} title={title} />
 								{children}
 								<DialogActions>

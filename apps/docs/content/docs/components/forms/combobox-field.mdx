@@ -13,15 +13,16 @@ an input, label, description, validation message, popover, and listbox.
 ## Items and selection
 
 Use `defaultItems` for a static collection. Use `items` with `loadingState` when results load or
-filter asynchronously. `ComboboxField` supports one selected value.
+filter asynchronously. `ComboboxField` supports one selected value. When typing matches no option,
+the list shows “No results”. Pass `listBoxProps.renderEmptyState` to change it.
 
 ## Choose and clear an option
 
 Pass static children or a render function to create options. `@luke-ui/react/combobox-field` exports
 `ComboboxItem` and `ComboboxSection` alongside the field. The listbox marks the selected option.
 When there is a selection, the field shows a clear button before the trigger. The clear button
-removes the selection and input text. The clear button is unavailable for disabled and read-only
-fields.
+removes the selection and input text, then returns focus to the input. The clear button is
+unavailable for disabled and read-only fields.
 
 ```tsx
 <ComboboxField defaultItems={countries} defaultValue="ca" label="Country" name="country">
@@ -84,6 +85,10 @@ results”.
 Pass `onLoadMore` for incremental results. It adds the built-in load-more row and spinner. Use
 `loadMoreItem` when that row needs custom content. `listBoxProps` configures the underlying listbox.
 `popoverProps` and `menuWidth` configure the desktop popover, which mobile replaces with a tray.
+
+The desktop popover is at least as wide as the control and grows to fit longer options, up to 20rem.
+Text in a longer option wraps. Set `menuWidth` for a fixed width, such as when filtering would
+otherwise resize the popover.
 
 ## Mobile behaviour
 

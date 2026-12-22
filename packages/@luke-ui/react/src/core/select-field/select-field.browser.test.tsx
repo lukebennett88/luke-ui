@@ -1,18 +1,18 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
+import { TextInputField } from '@luke-ui/react/text-input-field';
 import { act, createRef, useState } from 'react';
 import type { ReactElement } from 'react';
 import { SelectContext } from 'react-aria-components/Select';
 import type { Key } from 'react-aria-components/Select';
 import { expect, onTestFinished, test } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
-import { STANDARD_FILL_VAR_NAME } from '../../theme/standard-fill-vars.js';
 import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { expectAccessibleNameWords } from '../test-utils/expect-accessible-name-words.js';
 import { getDescribedText } from '../test-utils/get-described-text.js';
-import { render, visualAppearances } from '../test-utils/render.js';
-import { pairedColors, resolvedColor, surfaceColors } from '../test-utils/surface-colors.js';
+import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
+import { pairedColors, surfaceColors } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
 	captureVisualAppearance,
@@ -738,9 +738,11 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 
 test('open popover', { tags: ['visual'] }, async () => {
 	render(
-		<SelectField defaultValue="light" items={themeItems} label="Theme" name="theme">
-			{renderThemeItem}
-		</SelectField>,
+		<Box padding="space.16">
+			<SelectField defaultValue="light" items={themeItems} label="Theme" name="theme">
+				{renderThemeItem}
+			</SelectField>
+		</Box>,
 	);
 
 	await userEvent.click(trigger(/Theme/));
@@ -808,9 +810,11 @@ test('after the pointer leaves a SelectField list, Enter selects the option it l
 
 test('active option by keyboard', { tags: ['visual'] }, async () => {
 	render(
-		<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
-			{renderThemeItem}
-		</SelectField>,
+		<Box padding="space.16">
+			<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
+				{renderThemeItem}
+			</SelectField>
+		</Box>,
 	);
 
 	await focusViaKeyboard(page.getByRole('button', { name: /Theme/ }));
@@ -830,9 +834,11 @@ test(
 	{ tags: ['visual'] },
 	async () => {
 		render(
-			<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
-				{renderThemeItem}
-			</SelectField>,
+			<Box padding="space.16">
+				<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
+					{renderThemeItem}
+				</SelectField>
+			</Box>,
 		);
 
 		await userEvent.click(trigger(/Theme/));
@@ -877,10 +883,38 @@ for (const appearance of visualAppearances) {
 		);
 		const button = trigger(/Theme/);
 
-		// The trigger is a standard Button, so it paints the private fill under neutral subtle's pairing.
-		expect(surfaceColors(button)).toEqual({
-			...pairedColors(button, 'neutral.subtle'),
-			background: resolvedColor(`var(${STANDARD_FILL_VAR_NAME})`, button),
-		});
+		expect(surfaceColors(button)).toEqual(pairedColors(button, 'neutral.subtle'));
+	});
+}
+
+// A form mixes field types, so a Select trigger must line up with a Text Input beside it. The trigger
+// is a raised button and the input a recessed field, so they share their box, not their finish. The
+// flat appearances check it without shadows or finishes.
+for (const appearance of [...visualAppearances, ...flatAppearances]) {
+	test(`the Select trigger lines up with a text input in ${appearance.theme} ${appearance.mode}`, () => {
+		render(
+			<>
+				<SelectField items={themeItems} label="Theme">
+					{renderThemeItem}
+				</SelectField>
+				<TextInputField label="Email" name="email" />
+			</>,
+			{ appearance },
+		);
+		const input = page.getByRole('textbox', { name: 'Email' }).element();
+		const control = getComputedStyle(input.parentElement ?? input);
+		const button = getComputedStyle(trigger(/Theme/));
+		// The input's border is inside its box, so the trigger pads the same width to start its text
+		// where the input does.
+		const textStart = (computed: CSSStyleDeclaration) => {
+			return parseFloat(computed.borderInlineStartWidth) + parseFloat(computed.paddingInlineStart);
+		};
+
+		expect(button.blockSize).toBe(control.blockSize);
+		expect(button.borderRadius).toBe(control.borderRadius);
+		expect(textStart(button)).toBe(
+			parseFloat(control.borderInlineStartWidth) +
+				parseFloat(getComputedStyle(input).paddingInlineStart),
+		);
 	});
 }

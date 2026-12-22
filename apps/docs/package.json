@@ -33,7 +33,6 @@
 		"fix:lint:types:unsafe": "vp lint . --type-aware --tsconfig tsconfig.json --fix --fix-suggestions --fix-dangerously",
 		"fix:lint:unsafe": "vp lint . --fix --fix-suggestions --fix-dangerously",
 		"generate:components-index": "node scripts/generate-components-index.ts",
-		"generate:mdx": "fumadocs-mdx",
 		"generate:playground:scope": "node scripts/generate-playground-scope.ts",
 		"generate:playground:types": "node scripts/generate-playground-types.ts",
 		"generate:routes": "tsr generate",
@@ -78,7 +77,6 @@
 	},
 	"devDependencies": {
 		"@capsizecss/metrics": "catalog:",
-		"@shikijs/twoslash": "catalog:",
 		"@tanstack/router-cli": "catalog:",
 		"@types/mdx": "catalog:",
 		"@types/node": "catalog:",
@@ -86,13 +84,12 @@
 		"@types/react-dom": "catalog:",
 		"@vanilla-extract/vite-plugin": "catalog:",
 		"@vitejs/plugin-react": "catalog:",
+		"fumadocs-twoslash": "catalog:",
 		"schema-dts": "catalog:",
 		"serve": "catalog:",
 		"ts-morph": "catalog:",
 		"tsx": "catalog:",
-		"twoslash": "catalog:",
 		"typescript": "catalog:",
-		"typescript-6": "catalog:",
 		"unist-util-visit": "catalog:",
 		"vite-plus": "catalog:"
 	}

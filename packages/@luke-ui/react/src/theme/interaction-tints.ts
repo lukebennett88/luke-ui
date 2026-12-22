@@ -106,15 +106,9 @@ const TINT_SUBTLE_FILLS = SEMANTIC_ROLES.map((role) => {
 	return `color.background.${role}.subtle` as const;
 });
 // Everything a state layer can sit on: the three structural surfaces and the six subtle fills.
-export const TINT_BACKGROUNDS = [
-	...TINT_SURFACES,
-	...TINT_SUBTLE_FILLS,
-] as const satisfies ReadonlyArray<keyof SemanticColorValues>;
-
-/** The colour of the adaptive tint in `mode`: black in light, white in dark. */
-export function interactionTintSource(mode: ColorMode): Oklch {
-	return mode === 'dark' ? WHITE : BLACK;
-}
+const TINT_BACKGROUNDS = [...TINT_SURFACES, ...TINT_SUBTLE_FILLS] as const satisfies ReadonlyArray<
+	keyof SemanticColorValues
+>;
 
 /**
  * Solves hover and pressed tint strengths for one mode from its emitted colour values. Throws
@@ -124,7 +118,7 @@ export function solveInteractionTints(
 	mode: ColorMode,
 	colorValues: SemanticColorValues,
 ): InteractionTintPair {
-	const tint = interactionTintSource(mode);
+	const tint = mode === 'dark' ? WHITE : BLACK;
 	const parsed = parseColorValues(colorValues);
 	const base = colorAt(parsed, 'color.background.surface.base');
 	const neutralSubtle = colorAt(parsed, 'color.background.neutral.subtle');
@@ -335,9 +329,9 @@ function meetsStateVisibilityFloors(
 	return true;
 }
 
-export type ParsedSemanticColors = { [Path in keyof SemanticColorValues]: Oklch };
+type ParsedSemanticColors = { [Path in keyof SemanticColorValues]: Oklch };
 
-export function parseColorValues(colorValues: SemanticColorValues): ParsedSemanticColors {
+function parseColorValues(colorValues: SemanticColorValues): ParsedSemanticColors {
 	const parsed = {} as ParsedSemanticColors;
 	for (const path of Object.keys(colorValues) as Array<keyof SemanticColorValues>) {
 		const value = colorValues[path];
@@ -350,7 +344,7 @@ export function parseColorValues(colorValues: SemanticColorValues): ParsedSemant
 	return parsed;
 }
 
-export function colorAt(colorValues: ParsedSemanticColors, path: keyof SemanticColorValues): Oklch {
+function colorAt(colorValues: ParsedSemanticColors, path: keyof SemanticColorValues): Oklch {
 	const value = colorValues[path];
 	if (value === undefined) throw new Error(`buildTheme did not generate "${path}"`);
 	return value;

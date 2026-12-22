@@ -45,9 +45,8 @@ both modes and for custom themes.
   need no extra focus gate. See
   [Focus ring context](../../../../../docs/STYLING.md#focus-ring-context).
 - `color.foreground.accent.onSolid` reaches 3:1 against `color.background.accent.solid.rest` and
-  `color.background.accent.solid.pressed`, because the active Select or Combobox option draws a 2px
-  inset outline in it on those fills. The compiler never changes an authored accent to pass this
-  gate.
+  `color.background.accent.solid.pressed`, because a focus ring inside an accent solid paints it
+  beside those fills. The compiler never changes an authored accent to pass this gate.
 - `color.border.decorative` is advisory: a deliberately subtle separator below 3:1. Roles have no
   decorative border.
 
@@ -110,31 +109,3 @@ A translucent tint leaves too little difference between hover and pressed on som
 Button on a role solid paints the solid's own states. See
 [Surface pairing](../../../../../docs/STYLING.md#surface-pairing). Checked Checkbox, Switch fills,
 focus rings, and text actions use opaque tokens.
-
-## Standard Button fill
-
-A standard Button does not paint `neutral.subtle`. That public token ramps one step from the canvas,
-so in light mode a Button on `surface.subdued` can sit within an OKLab ΔE of 0.01 of it and
-disappear. `solveStandardFill` in `standard-fill.ts` solves a separate fill per mode, and the theme
-stylesheet emits it in each mode rule as the private `--luke-internal-standard-fill`. The shared
-button recipe reads it. Danger standard Buttons paint the same fill.
-
-Light mode walks the neutral subtle's hue and chroma toward black until the fill is
-`STANDARD_FILL_VISIBILITY` plus `VISIBILITY_MARGIN` from every surface and subtle fill, including
-`neutral.subtle`. It then checks the first fill that does, because a darker one only costs weight
-and contrast:
-
-- It weighs at most `STANDARD_FILL_MAX_WEIGHT` of the neutral solid against `surface.base`, so it
-  stays below a high Button.
-- `foreground.primary` and `foreground.danger.rest` keep 4.5:1 plus `STANDARD_FILL_FINISH_HEADROOM`
-  over the fill at rest and under the solved hover and pressed tints. The compiler cannot read a
-  `controlFinish`, so the headroom reserves room for it. The rendered contrast test in the Button
-  tests checks the finish itself.
-- The tint still clears both interaction visibility floors over the fill.
-
-Nothing is hard-coded, so a custom neutral gets its own fill. When no fill passes, the solver does
-not throw. The private variable is `neutral.subtle`, the Button paints what it did before, and the
-theme still compiles. A greyer light canvas, such as a neutral near `oklch(0.98 0.01 80)`, can reach
-this fallback, because the pressed tint then leaves a darker fill too little contrast. Dark mode
-always uses `neutral.subtle`, so dark renders as it did. A recipe that reads the variable from an
-older stylesheet falls back to `neutral.subtle` as well.

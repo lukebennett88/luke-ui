@@ -13,12 +13,12 @@ import type {
 import type { ThemeFoundation, ThemeModeFoundation } from './foundation.js';
 import { solveInteractionTints } from './interaction-tints.js';
 import type { InteractionTintPair } from './interaction-tints.js';
+import { solvePlaceholderForeground } from './placeholder-foreground.js';
 import { generateFamilyWithDiagnostics, FAMILY_RUNG, ScaleGenerationError } from './scale.js';
 import type { FamilyRole, ScaleFamily } from './scale.js';
 import { solveStrongBorder } from './semantic-border.js';
 import { mapSemanticColors } from './semantic-map.js';
 import type { SemanticColorValues } from './semantic-map.js';
-import { solveStandardFill } from './standard-fill.js';
 import { assembleStylesheet } from './stylesheet.js';
 import { generateSurfaces } from './surfaces.js';
 import type { GeneratedSurfaces } from './surfaces.js';
@@ -58,10 +58,7 @@ export function compileTheme(foundation: ThemeFoundation): {
 		values['interaction.tint.pressed'] = tints[mode].pressed;
 	}
 	return {
-		css: assembleStylesheet(foundation, light.values, dark.values, {
-			light: solveStandardFill('light', light.colorValues, tints.light).value,
-			dark: solveStandardFill('dark', dark.colorValues, tints.dark).value,
-		}),
+		css: assembleStylesheet(foundation, light.values, dark.values),
 		diagnostics: { dark: dark.diagnostics, light: light.diagnostics },
 	};
 }
@@ -235,6 +232,16 @@ function buildModeColors(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 		mode,
 		neutral: families.neutral,
 	});
+	const placeholder = solvePlaceholderForeground({
+		backgrounds: [
+			surfaces.base,
+			surfaces.subdued,
+			surfaces.raised,
+			...SEMANTIC_ROLES.map((role) => families[role][FAMILY_RUNG.subtle]),
+		],
+		mode,
+		neutral: families.neutral,
+	});
 	const strongBorders = {} as Record<FamilyRole, Oklch>;
 	for (const role of SEMANTIC_ROLES) {
 		strongBorders[role] = solveStrongBorder({
@@ -253,6 +260,7 @@ function buildModeColors(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 		families,
 		focus: source.focus,
 		backdrop: modeFoundation.color.backdrop,
+		placeholder,
 		strongBorders,
 		surfaces,
 	});
