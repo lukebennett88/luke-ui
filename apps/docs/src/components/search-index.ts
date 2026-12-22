@@ -1,5 +1,6 @@
 import type { StructuredData } from 'fumadocs-core/mdx-plugins';
 import type { Node, Root } from 'fumadocs-core/page-tree';
+import { isNavLink } from '../lib/page-section.js';
 import { stripMdx, tableRowTexts } from './search-content.js';
 
 /**
@@ -29,7 +30,7 @@ const SECTION_NAMES: Record<string, string> = {
 
 /**
  * A page's breadcrumb: its section and the sidebar group it sits in, such as
- * `Components › Actions`. A segment that repeats its neighbour or the page title is dropped.
+ * `Components › Forms`. A segment that repeats its neighbour or the page title is dropped.
  */
 export function createBreadcrumbs({
 	title,
@@ -65,7 +66,7 @@ function findGroup(
 		if (node.type === 'separator') {
 			group = typeof node.name === 'string' ? node.name : undefined;
 		} else if (node.type === 'page') {
-			if (node.url === url) return group;
+			if (node.url === url && !isNavLink(node)) return group;
 		} else if (node.type === 'folder') {
 			const folderName = !node.root && typeof node.name === 'string' ? node.name : group;
 			const found = findGroup(

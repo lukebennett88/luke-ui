@@ -3,8 +3,8 @@ title: Theming
 description: Choose a theme, set its identity class, and control the document's colour mode.
 ---
 
-A theme supplies the semantic values used by Luke UI components and custom UI. It is static CSS and
-needs no provider.
+A theme supplies the [semantic values](/docs/color) used by Luke UI components and custom UI. It is
+static CSS and needs no provider.
 
 ## Use one identity class
 
@@ -36,8 +36,8 @@ later system change. Only lowercase `light` and `dark` are valid values.
 
 Set `data-color-mode` only on `<html>`. It has no effect on any other element. Dialogs, and the
 lists that Select field and Combobox field open, follow the document's mode too. For a panel that
-contrasts with the page, set a solid `backgroundColor`, such as `neutral.solid`, on a `Box`. The
-`Box` also sets a readable text colour. See
+contrasts with the page, set a solid `backgroundColor`, such as `neutral.solid`, on a
+[`Box`](/components/layout/box). The `Box` also sets a readable text colour. See
 [Text on a background](/docs/color#text-on-a-background).
 
 ## Set the mode before first paint
@@ -55,11 +55,11 @@ changes `<html>` before React hydrates it.
 ## Continue learning
 
 <Cards>
-	<Card href="/docs/authoring-a-theme" title="Authoring a theme">
-		Create a product-owned stylesheet.
-	</Card>
 	<Card href="/docs/color" title="Colour">
 		Choose semantic surfaces and roles for custom UI.
+	</Card>
+	<Card href="/docs/authoring-a-theme" title="Authoring a theme">
+		Create a product-owned stylesheet.
 	</Card>
 	<Card href="/docs/token-reference" title="Token reference">
 		Browse the public tokens supplied by the active theme.

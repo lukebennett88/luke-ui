@@ -7,8 +7,9 @@ Pair an invalid field with a message that explains how to fix the value.
 
 <ExampleBlock src="forms/validation" title="Validation: Invalid fields" />
 
-Pass a non-empty `errorMessage` to mark a field invalid and show a controlled error. Leave
-`errorMessage` out to let a constraint or `validate` rule supply the message.
+Pass `errorMessage` only for an error you already have, such as one from a form library or your
+server. A non-empty message marks the field invalid. Leave `errorMessage` out to let a constraint or
+`validate` rule supply the message.
 
 ## Let the browser validate
 

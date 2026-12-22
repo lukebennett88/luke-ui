@@ -305,10 +305,7 @@ export function DocsNavLink({
 	);
 }
 
-/**
- * Groups separator markers into sections that own the following pages and folders. A section
- * holding a single page drops its heading, which would add a row and no information.
- */
+/** Groups separator markers into sections that own the following pages and folders. */
 function groupNavEntries(nodes: Array<Node>): Array<NavEntry> {
 	const entries: Array<NavEntry> = [];
 	let openSection: Extract<NavEntry, { type: 'section' }> | undefined;
@@ -326,14 +323,7 @@ function groupNavEntries(nodes: Array<Node>): Array<NavEntry> {
 		entries.push({ type: 'item', node });
 	}
 
-	return entries.flatMap((entry): Array<NavEntry> => {
-		if (entry.type === 'item') return [entry];
-		const [onlyItem] = entry.items;
-		if (entry.items.length === 1 && onlyItem?.type === 'page') {
-			return [{ type: 'item', node: onlyItem }];
-		}
-		return entry.items.length > 0 ? [entry] : [];
-	});
+	return entries.filter((entry) => entry.type === 'item' || entry.items.length > 0);
 }
 
 function collectRootFolders(tree: Root): Array<Folder> {
