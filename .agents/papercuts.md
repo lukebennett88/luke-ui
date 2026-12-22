@@ -130,6 +130,8 @@ not help. Silence in this log is not evidence.
   have equal specificity, although logical border widths use higher specificity. 2026-12-22 (#1189).
   A committed draft of `docs/DOCUMENTATION.md` said `check:docs` enforces the alphabetical component
   order, which nothing checks.
+  In PR #1192, the new tests rendered `midBandFailure` while its comment still said no passing
+  suite rendered it.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
   `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
   `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
