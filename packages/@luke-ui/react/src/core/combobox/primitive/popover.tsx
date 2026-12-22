@@ -1,4 +1,3 @@
-import { mergeRefs } from '@react-aria/utils';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { use } from 'react';
 import type { JSX, Ref } from 'react';
@@ -11,7 +10,6 @@ import {
 	resolveOverlayContainerPadding,
 	useAvailableOverlayInlineSize,
 } from '../../overlays/available-overlay-inline-size.js';
-import { copyScopeColorMode } from '../../overlays/scope-color-mode.js';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
 import { comboboxRecipe, popoverAvailableInlineSizeVar } from './styles.css.js';
@@ -30,7 +28,7 @@ export type ComboboxPopoverProps = Prettify<_ComboboxPopoverProps>;
 
 /** Popover surface used for listbox content. */
 export function ComboboxPopover(props: ComboboxPopoverProps): JSX.Element {
-	const { containerPadding: containerPaddingProp, ref, ...restProps } = props;
+	const { containerPadding: containerPaddingProp, ...restProps } = props;
 	const popoverContext = useSlottedContext(PopoverContext);
 	const comboBoxState = use(ComboBoxStateContext);
 	const containerPadding = resolveOverlayContainerPadding(
@@ -49,7 +47,6 @@ export function ComboboxPopover(props: ComboboxPopoverProps): JSX.Element {
 				return comboboxRecipe().popover({ className });
 			})}
 			containerPadding={containerPadding}
-			ref={mergeRefs(ref, copyScopeColorMode(popoverContext?.triggerRef))}
 			style={composeRenderProps(restProps.style, (style) => ({
 				...style,
 				...assignInlineVars({

@@ -53,22 +53,16 @@ React's visual suite compiles its own copies of the Tactile and Paper inputs fro
 
 Generated theme CSS is unlayered and scopes every rule to `:where(html).luke-ui-theme-<name>`, with
 no `:root` fallback. Theme-wide, base light, and `prefers-color-scheme: dark` rules are (0,1,0).
-Explicit `[data-color-mode]` rules, on `<html>` or below it, are (0,2,0), so they beat the media
-rule and the nearest explicit scope wins by inheritance. Every mode rule declares every mode token
-and sets `color-scheme`.
-
-Overlays portal to `<body>`, outside the trigger's scope. `copyScopeColorMode` in
-`core/overlays/scope-color-mode.ts` copies the trigger's mode onto the Select and Combobox popovers
-and the Combobox tray. The tray reads its trigger from `ComboboxInputGroupContext`, because the
-input group in an open tray sits in the tray's own portal.
+Explicit `[data-color-mode]` rules are (0,2,0), so they beat the media rule. They match `<html>`
+only, so a page has one colour mode, and overlays portalled to `<body>` inherit it. Every mode rule
+declares every mode token and sets `color-scheme`. A panel that contrasts with the page uses
+[surface pairing](#surface-pairing), not a second mode.
 
 ## Global styles
 
 `core/styles/global-styles.css.ts` is the only module that styles the document. Its rules sit in
 `luke-ui.reset` and use `:where()` for zero specificity. Pseudo-elements are invalid inside
-`:where()`, so `::before` and `::after` sit outside it and each adds (0,0,1). Each
-`[data-color-mode]` scope below `<body>` repaints its surface, foreground context, and accent,
-because inherited properties would otherwise keep the parent's computed values.
+`:where()`, so `::before` and `::after` sit outside it and each adds (0,0,1).
 
 A global rule must correct a cross-browser difference or replace a default almost every application
 overrides, without erasing native structure such as heading sizes, list markers, table spacing, or
@@ -356,8 +350,6 @@ background without it. Controls pair their fill in every interaction state.
 - Standard surfaces and subtle fills reset the overrides, so reads fall back to the neutral
   hierarchy or the role's resting hue. The compiler gates those pairs against every subtle fill,
   including other roles'. A solid fill sets every override to its on-solid colour.
-- An override resolves on the element that declares it, so the global styles reset the overrides in
-  every colour-mode scope.
 
 Text a component draws on whatever surrounds it, such as field labels and errors, text actions, and
 Prose links, reads `contextualForeground`. Its `state` argument gives a role's hover or pressed hue.

@@ -30,10 +30,15 @@ document, as in `<html class="luke-ui-theme-tactile" data-color-mode="dark">`.
 The theme sets the native `color-scheme` property for each mode. Browser controls and scrollbars
 then match the Luke UI content.
 
-System mode exists only at the document level, and it means no attribute. When a preference control
-offers "System", remove `data-color-mode` from `<html>`. Do not resolve the preference to `light` or
-`dark` yourself, because the attribute would then stop following a later system change. Only
-lowercase `light` and `dark` are valid values.
+When a preference control offers "System", remove `data-color-mode` from `<html>`. Do not resolve
+the preference to `light` or `dark` yourself, because the attribute would then stop following a
+later system change. Only lowercase `light` and `dark` are valid values.
+
+Set `data-color-mode` only on `<html>`. It has no effect on any other element. Dialogs, and the
+lists that Select field and Combobox field open, follow the document's mode too. For a panel that
+contrasts with the page, set a solid `backgroundColor`, such as `neutral.solid`, on a `Box`. The
+`Box` also sets a readable text colour. See
+[Text on a background](/docs/color#text-on-a-background).
 
 ## Set the mode before first paint
 

@@ -98,9 +98,9 @@ submits nothing in text mode. In key mode a disabled field still submits the sel
 
 ## Popover and accessibility
 
-`ComboboxPopover` preserves the active Luke UI theme identity and explicit colour mode when it
-portals the listbox. It portals a desktop-style positioned popover and never becomes a tray. Use
-`ComboboxTray` for the tray presentation.
+`ComboboxPopover` renders the listbox in `<body>`, so it follows the theme and
+[colour mode](/docs/theming#choose-a-colour-mode) set on `<html>`. It is a positioned popover on
+every screen size. Use `ComboboxTray` for the tray presentation.
 
 Give `ComboboxRoot` an accessible name with `aria-label` or a connected label. Keep the
 root/control/input/listbox structure so React Aria's combobox semantics and keyboard behaviour

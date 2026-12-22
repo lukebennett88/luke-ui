@@ -24,35 +24,16 @@ globalStyleInLayer('reset', ':where(:root)', {
 	textSizeAdjust: '100%',
 });
 
-/**
- * The base surface with its text colour and foreground context, plus the accent colour. Every
- * colour-mode scope repaints them.
- */
-const documentColors = {
+// `<body>` carries the inherited baseline, so portals rendered into it need nothing extra. `<html>`
+// stays unpainted so the body background propagates to the canvas. The line height is unitless so
+// it scales with any font size that inherits it; `Text` sets its own type styles.
+globalStyleInLayer('reset', ':where(body)', {
 	accentColor: vars.color.background.accent.solid.rest,
 	...surfaceStyle('surface.base'),
-};
-
-// `<body>` carries the inherited baseline, so portals rendered into it need nothing extra. Its
-// background propagates to the canvas. The line height is unitless so it scales with any font size
-// that inherits it; `Text` sets its own type styles.
-globalStyleInLayer('reset', ':where(body)', {
-	...documentColors,
 	...vars.font.body,
 	lineHeight: 1.5,
 	margin: 0,
 });
-
-// A colour-mode scope gets new token values, but inherited properties, including a solid fill's
-// foreground overrides, keep the values its parent computed. Repaint the scope so its own text,
-// foreground context, and surface follow its mode. The theme sets `color-scheme`. `<body>` takes
-// its colours from the rule above. `<html>` stays unpainted so the body background reaches the
-// canvas.
-globalStyleInLayer(
-	'reset',
-	":where(body [data-color-mode='light'], body [data-color-mode='dark'])",
-	documentColors,
-);
 
 globalStyleInLayer('reset', ':where(button, input, select, textarea)', {
 	font: 'inherit',

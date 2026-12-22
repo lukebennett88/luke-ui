@@ -98,10 +98,6 @@ export function contextualDisabledForeground(): string {
  * primary, so the painted element and everything that inherits from it read correctly. Spread it
  * into any style rule, condition, or state selector that changes the background, and never set the
  * background without it.
- *
- * A solid fill's overrides resolve on the element that declares them, then inherit as colours. A
- * colour-mode scope must declare the neutral context again, or it would inherit the outer mode's
- * colours.
  */
 export function surfaceStyle(background: SurfaceBackground): SurfaceStyle {
 	const pairing = surfaceStyles.get(background);

@@ -1,11 +1,9 @@
-import { mergeRefs } from '@react-aria/utils';
 import type { JSX, Ref } from 'react';
 import { Group as RacGroup } from 'react-aria-components/Group';
 import type { GroupProps as RacGroupProps } from 'react-aria-components/Group';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
-import { useComboboxInputGroupRef } from './input-group-context.js';
 import { useComboboxPresentation } from './presentation-context.js';
 import type { ComboboxSize } from './root.js';
 import { useComboboxSize } from './size-context.js';
@@ -28,10 +26,9 @@ export type ComboboxControlProps = Prettify<_ComboboxControlProps>;
  * takes a danger border.
  */
 export function ComboboxControl(props: ComboboxControlProps): JSX.Element {
-	const { ref, size: sizeProp, ...groupProps } = props;
+	const { size: sizeProp, ...groupProps } = props;
 	const presentation = useComboboxPresentation();
 	const size = useComboboxSize(sizeProp);
-	const inputGroupRef = useComboboxInputGroupRef();
 
 	// Same icon size as `TextInputControl`, including icons a caller puts in the control.
 	return (
@@ -40,16 +37,6 @@ export function ComboboxControl(props: ComboboxControlProps): JSX.Element {
 			className={composeRenderProps(groupProps.className, (className) => {
 				return comboboxRecipe({ presentation, size }).control({ className });
 			})}
-			// The group inside a tray is not the input group: it sits in the tray's own portal. The
-			// merge runs inside the callback, because reading a ref object during render is not allowed.
-			ref={
-				presentation === 'tray'
-					? ref
-					: (element: HTMLDivElement | null) => {
-							const merged = mergeRefs(ref, inputGroupRef);
-							return typeof merged === 'function' ? merged(element) : undefined;
-						}
-			}
 		/>
 	);
 }

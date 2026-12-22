@@ -1657,50 +1657,6 @@ for (const appearance of visualAppearances) {
 	});
 }
 
-for (const appearance of visualAppearances) {
-	const scopeMode = appearance.mode === 'light' ? 'dark' : 'light';
-
-	test(`low and standard Buttons in a ${scopeMode} scope take its tint and context in ${appearance.theme} ${appearance.mode}`, () => {
-		const { locator } = render(
-			<Box backgroundColor="accent.solid" data-testid="outer" padding="space.8">
-				<div data-color-mode={scopeMode}>
-					<Button prominence="low">Scoped low</Button>
-					<Button>Scoped standard</Button>
-				</div>
-			</Box>,
-			{ appearance },
-		);
-		const outer = locator.getByTestId('outer').element();
-		const scoped = [
-			{ fill: vars.color.background.surface.base, name: 'Scoped low' },
-			{ fill: vars.color.background.neutral.subtle, name: 'Scoped standard' },
-		];
-		const layerOf = (button: Element) => {
-			return getComputedStyle(button).getPropertyValue(INTERACTION_STATE_LAYER_PROPERTY);
-		};
-
-		for (const { fill, name } of scoped) {
-			const button = locator.getByRole('button', { name }).element();
-			// The scope's tint differs from the outer mode's, so an inherited one would fail below.
-			expect(resolvedColor('var(--luke-interaction-tint-hover)', button), `${name} tint`).not.toBe(
-				resolvedColor('var(--luke-interaction-tint-hover)', outer),
-			);
-			for (const state of INTERACTION_STATES) {
-				setInteractionState(button, state);
-				const { background, color } = settledSurfaceColors(button);
-				expect({ background, color, layer: layerOf(button) }, `${name} ${state}`).toEqual({
-					background: resolvedColor(fill, button),
-					color: resolvedColor(vars.color.foreground.primary, button),
-					layer:
-						state === 'rest'
-							? TRANSPARENT
-							: resolvedColor(`var(--luke-interaction-tint-${state})`, button),
-				});
-			}
-		}
-	});
-}
-
 // A surface an app paints with raw `vars` establishes no pairing, so a low Button inside it paints
 // the nearest managed surface's colour. The guarantee covers `Box` and `surfaceStyle()` only.
 test('a low Button inside a surface painted with raw vars paints the nearest managed surface', () => {
