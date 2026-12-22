@@ -3,7 +3,7 @@ interface FrontmatterBlock {
 	lines: ReadonlyArray<string>;
 }
 
-export interface DocsFrontmatter {
+interface DocsFrontmatter {
 	description?: string;
 	source?: string;
 	title?: string;

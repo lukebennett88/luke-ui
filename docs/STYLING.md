@@ -17,8 +17,9 @@ Paths are relative to `packages/@luke-ui/react/src/`.
 
 `core/styles/modules.css.ts` imports every shipped style module. Within a layer, later
 equal-specificity rules win, so list overridden modules first — for example `text/recipe.css` before
-`code/recipe.css` and `kbd/recipe.css`. Generators append imports without sorting. Inherited custom
-properties ignore source order.
+`code/recipe.css` and `kbd/recipe.css`. Inherited custom properties ignore source order. The build
+fails when a style module has CSS that the stylesheet does not import, directly or through another
+style module. That CSS would still ship, but the order of the component entrypoints would place it.
 
 ## Themes
 

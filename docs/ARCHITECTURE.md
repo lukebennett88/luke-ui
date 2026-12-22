@@ -40,7 +40,6 @@ configuration and does not merge workspace overrides itself.
   import its Node generator.
 - Apps consume public entrypoints. `apps/squint` redeclares the report contract instead of importing
   a workflow script.
-- Files that `scaffolding` generates belong to their destination owners.
 - App-specific ownership lives in each app's README.
 
 ## React library
@@ -63,9 +62,9 @@ independent of implementation layout. Families need not share a shape, and primi
 ownership changes. `core/sizing/` owns cross-control size vocabulary and dimensions. Field owns
 common field anatomy and validation presentation.
 
-[Components](COMPONENTS.md) owns file shapes and scaffolding, [Styling](STYLING.md) owns styling
-contracts, and [Testing](TESTING.md) owns test placement. Update creation plans and their tests when
-changing source layouts.
+[Components](COMPONENTS.md) owns file shapes and the steps for adding a component,
+[Styling](STYLING.md) owns styling contracts, and [Testing](TESTING.md) owns test placement. Update
+the steps when changing source layouts.
 
 ## Enforcement
 

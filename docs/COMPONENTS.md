@@ -17,30 +17,46 @@ import { Text } from '@luke-ui/react/text';
 
 Import each primitive entrypoint explicitly. Do not add a root `@luke-ui/react/primitives` barrel.
 
-## Component creation
+## Adding a component or primitive
 
-Create normal component entrypoints and `@luke-ui/react/primitives/*` entrypoints with the
-generators:
+Copy an existing one and change it:
 
-```sh
-pnpm run scaffold:component --args <name> <docs-group>
-```
+- **Component:** [`Lockup`](../packages/@luke-ui/react/src/core/lockup/lockup.tsx) has its own
+  recipe, a visual capture, and a [guide](../apps/docs/content/docs/components/layout/lockup.mdx).
+- **Primitive:** the [Dialog primitives](../packages/@luke-ui/react/src/core/dialog/primitive/) keep
+  one file per part and share a `styles.css.ts`.
 
-```sh
-pnpm run scaffold:primitive --args <name> <Yes|No>
-```
+Then work through these steps. Each one says what catches it when you miss it. The root
+`pnpm run check` runs everything named here except the CI check in step 4. Paths starting with
+`src/` are in `packages/@luke-ui/react/`, and paths starting with `components/` are in
+`apps/docs/content/docs/`.
 
-The primitive argument chooses hosted docs. Pass the literal `Yes` or `No` to avoid interactive
-prompts. Scaffolds include no tests. Add `--dry-run` after the arguments to list planned files
-without writing them.
+1. Write the source in `src/core/<name>/`, or `src/core/<family>/primitive/` for a primitive, with
+   [JSDoc](DOCUMENTATION.md#comments-and-jsdoc). Nothing reports missing JSDoc.
+2. Import each style module in `src/core/styles/modules.css.ts`, after the modules it overrides. The
+   build fails and names a module you leave out, unless another listed style module imports it.
+   Nothing checks the position.
+3. Name every public export in `src/exports/<name>.ts`, or `src/exports/primitives/<name>.ts`. Knip
+   reports source files that no entrypoint reaches.
+4. Build the package and commit the new `package.json#exports` entry. CI fails without it. See
+   [Generated exports](#generated-exports).
+5. Write a guide at `components/<group>/<name>.mdx`, following
+   [MDX page structure](DOCUMENTATION.md#mdx-page-structure). Nothing reports an entrypoint that has
+   no guide. Once the guide exists, `check:docs` reports a missing required section, and a props
+   type missing from `## API`.
+6. Open the guide with an example at `apps/docs/src/examples/<name>/basic.tsx`. A primitive can use
+   `<name>-primitive/basic.tsx`. `check:docs` fails without it.
+7. Add the guide to `components/meta.json` and to its group's `meta.json`, in the same order.
+   `check:docs` fails when either entry is missing.
+8. Add a thumbnail to `apps/docs/src/components/component-thumbnails.tsx`. Nothing reports a missing
+   one, and the card on the Components page shows no picture.
+9. Add a visual capture, and behaviour tests when [Testing](TESTING.md#scope) calls for them.
+   Nothing reports a component without either.
+10. Update the guides that name components: the scope list in [Testing](TESTING.md#scope), and the
+    public recipes and `slot` rules in [Public API](PUBLIC_API.md). Nothing checks these lists.
 
-Keep validation, defaults, and scaffold rules in
-`packages/scaffolding/src/component-creation-plan.ts` and `primitive-creation-plan.ts`, not in
-one-off generator code.
-
-Each generator creates a placeholder example under `apps/docs/src/examples/`. The primitive
-generator also creates the MDX page under `components/primitives/` and updates its `meta.json`.
-Replace the placeholder with one focused, renderable use of the component or primitive.
+To add an export to an existing entrypoint, such as `GridItem` in `src/exports/grid.ts`, follow the
+steps that apply and add its props type to the existing guide's `## API` section.
 
 ## Package structure
 
@@ -54,15 +70,22 @@ Implementation lives under `src/core/`.
 A component directory contains `<component>.tsx`, `recipe.css.ts` for its public recipe,
 `styles.css.ts` when private styling is needed, and `<component>.browser.test.tsx` for behaviour,
 axe, and visual captures when [Testing](./TESTING.md#scope) calls for one. Multi-part primitives
-keep a file per part. New primitive scaffolds live in `src/core/<family>/primitive/`, alongside any
-composed control. Existing families may still use `src/core/primitives/`.
+keep a file per part. New primitives live in `src/core/<family>/primitive/`, alongside any composed
+control. Existing families may still use `src/core/primitives/`.
 
 ### Generated exports
 
-The React package's `package.json#exports` map is the public subpath contract. Scaffolding adds each
-source entry and its `./dist/` target together. `vp pack` builds those entries but does not rewrite
-the map. Keep the `stylesheet` build entry excluded from the public map in the package's
-`vite.config.ts`.
+The React package's `package.json#exports` map is the public subpath contract. `vp pack` writes it
+from the files in `src/exports/`, so do not edit it by hand. After adding or removing a file there,
+build the package and commit the change to `package.json`:
+
+```sh
+pnpm exec turbo run build --filter=@luke-ui/react
+```
+
+A local `pnpm run check` also updates the map, but passes. CI builds first and fails when the build
+changes a tracked file. Keep the `stylesheet` build entry excluded from the public map in the
+package's `vite.config.ts`.
 
 Vanilla Extract serialises recipes to the private `#recipe-engine` specifier, and utilities to
 `#responsive-engine`. Pack and Vitest alias them to `recipe-engine.ts` and `responsive-engine.ts` in

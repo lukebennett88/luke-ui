@@ -16,6 +16,7 @@ const responsiveEngineSource = fileURLToPath(
 	new URL('./src/core/styles/responsive-engine.ts', import.meta.url),
 );
 const workspaceRoot = fileURLToPath(new URL('../../../', import.meta.url));
+const stylesheetEntry = fileURLToPath(new URL('./src/core/stylesheet.css.ts', import.meta.url));
 const assetExports = ['./stylesheet.css'];
 
 /**
@@ -82,6 +83,7 @@ export default defineConfig({
 				extract: { name: 'stylesheet.css', sourcemap: true },
 				identifiers: 'short',
 			}),
+			stylesheetReachPlugin(),
 			authoritativeLayerOrderPlugin(),
 			reactCompilerPlugin(),
 			// @ts-expect-error Vite plugin compatibility
@@ -91,6 +93,35 @@ export default defineConfig({
 		sourcemap: true,
 	},
 });
+
+/**
+ * Fails the build when a style module's CSS does not come from an import in `stylesheet.css.ts`.
+ * Vanilla Extract extracts every style module in the build, so one that only a component imports
+ * still ships, but the order of the component entrypoints places it instead of `modules.css.ts`.
+ */
+function stylesheetReachPlugin(): Plugin {
+	return {
+		buildEnd() {
+			// Vanilla Extract gives a style module one import for each file whose CSS it evaluates.
+			const extractedCss = (id: string) =>
+				(this.getModuleInfo(id)?.importedIds ?? []).filter(
+					(importedId) => this.getModuleInfo(importedId)?.meta.css,
+				);
+			const reached = new Set(extractedCss(stylesheetEntry));
+			const unreached = new Set(
+				[...this.getModuleIds()].flatMap(extractedCss).filter((id) => !reached.has(id)),
+			);
+			if (unreached.size === 0) return;
+
+			const files = [...unreached].map((id) => `  ${id.replace('.vanilla.css', '')}`);
+			this.error(
+				`Style modules missing from the stylesheet order:\n${files.join('\n')}\n` +
+					'Import each one in src/core/styles/modules.css.ts, after the modules it overrides.',
+			);
+		},
+		name: 'stylesheet-reach',
+	};
+}
 
 function authoritativeLayerOrderPlugin(): Plugin {
 	return {
