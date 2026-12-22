@@ -625,9 +625,9 @@ export const removedBoxSolidHover: BoxProps['backgroundColor'] = 'warning.solid.
 export const removedBoxSolidPressed: BoxProps['backgroundColor'] = 'warning.solid.pressed';
 // @ts-expect-error — subtle fills have no state leaves
 export const removedBoxSubtleRest: BoxProps['backgroundColor'] = 'warning.subtle.rest';
-// @ts-expect-error — the old public namespace has been removed
+// @ts-expect-error — text colours are under color.foreground
 export const removedTextNamespace = vars.color.text;
-// @ts-expect-error — the old public namespace has been removed
+// @ts-expect-error — surfaces are under color.background.surface
 export const removedSurfaceNamespace = vars.color.surface;
 // @ts-expect-error — controls use the base surface
 export const removedFieldToken = vars.color.background.surface.field;

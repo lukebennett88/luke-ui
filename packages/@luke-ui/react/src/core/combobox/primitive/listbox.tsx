@@ -26,7 +26,6 @@ interface _ComboboxListBoxProps<T extends object> extends _ComboboxListBoxOmit<T
 	loadMoreItem?: ReactNode;
 }
 
-/** Props for the styled listbox. */
 export type ComboboxListBoxProps<T extends object> = Prettify<_ComboboxListBoxProps<T>>;
 
 /**

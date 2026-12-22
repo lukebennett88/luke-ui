@@ -24,7 +24,6 @@ interface _ComboboxInputProps extends _ComboboxInputOmit {
 	size?: ComboboxSize;
 }
 
-/** Props for the styled combobox text input. */
 export type ComboboxInputProps = Prettify<_ComboboxInputProps>;
 
 /**

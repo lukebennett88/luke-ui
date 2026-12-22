@@ -18,7 +18,6 @@ interface _ComboboxClearButtonProps extends _ComboboxClearButtonOmit {
 	size?: ComboboxSize;
 }
 
-/** Props for the combobox clear button. */
 export type ComboboxClearButtonProps = Prettify<_ComboboxClearButtonProps>;
 
 /**

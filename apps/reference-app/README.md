@@ -13,7 +13,7 @@ React Router Data Mode owns navigation and route errors. React Aria's `RouterPro
 `Link` navigation through React Router. The root route's loader fills the TanStack Query cache
 before anything renders, and each mutation writes its result back to that cache. Zod validates
 mutation inputs at the API boundary. Settings persist in localStorage. The fake API adds 280 ms of
-latency. Tests set latency and fail the next mutation through `settingsApi`.
+latency.
 
 Luke UI owns layout, typography, links, buttons, text fields, selects, and switches. The settings
 rows draw their own labels, so their selects and switches use Luke UI primitives. React Aria
@@ -32,7 +32,6 @@ checkout. Run commands from the repository root:
 ```bash
 pnpm run dev:reference-app
 pnpm exec turbo run check:format check:lint check:types --filter=reference-app
-TURBO_FORCE=true pnpm exec turbo run test --filter=reference-app
 pnpm run check
 ```
 
@@ -41,7 +40,6 @@ Once `@luke-ui/react` is built, the package scripts also work directly:
 ```bash
 pnpm --filter=reference-app run dev
 pnpm --filter=reference-app run build
-pnpm --filter=reference-app run test
 ```
 
 The dev server runs at http://localhost:5174.
@@ -55,5 +53,4 @@ for the app and Pages serves `dist` as static assets.
 `src/settings/` owns the stored settings aggregate: persistence, query invalidation, the shell, and
 the outlet contract. Profile, preferences, and security own their UI, workflows, and validation,
 reuse that infrastructure rather than copying it, and import neither routes nor each other.
-`src/routes/` keeps registration and composition. Keep the consumer-level tests for persistence,
-validation, mutation ordering, and navigation.
+`src/routes/` keeps registration and composition.

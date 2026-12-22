@@ -17,7 +17,6 @@ interface _ComboboxControlProps extends _ComboboxControlOmit {
 	size?: ComboboxSize;
 }
 
-/** Props for `ComboboxControl`. */
 export type ComboboxControlProps = Prettify<_ComboboxControlProps>;
 
 /**

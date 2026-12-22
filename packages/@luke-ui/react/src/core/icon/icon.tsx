@@ -29,7 +29,6 @@ interface _IconProps
 	name: IconName;
 }
 
-/** Props for the built-in `Icon` component. */
 export type IconProps = Prettify<_IconProps>;
 
 interface _CustomIconProps

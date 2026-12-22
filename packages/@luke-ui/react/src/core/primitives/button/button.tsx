@@ -17,7 +17,6 @@ type _ButtonProps = _ButtonOmit &
 		ref?: Ref<HTMLButtonElement>;
 	};
 
-/** Props for the button primitive. */
 export type ButtonProps = Prettify<_ButtonProps>;
 
 /** Primitive button. See `ButtonProps`. */

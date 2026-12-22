@@ -7,7 +7,6 @@ type _KbdOmit = DistributiveOmit<React.ComponentProps<'kbd'>, 'color' | 'slot'>;
 
 interface _KbdProps extends _KbdOmit {}
 
-/** Props for the `Kbd` component. */
 export type KbdProps = Prettify<_KbdProps>;
 
 /**

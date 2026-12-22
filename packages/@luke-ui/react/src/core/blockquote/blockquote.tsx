@@ -17,7 +17,6 @@ type _BlockquoteProps = DistributiveOmit<
 	typography?: TextElementProps['typography'];
 };
 
-/** Props for the `Blockquote` component. */
 export type BlockquoteProps = Prettify<_BlockquoteProps>;
 
 /**

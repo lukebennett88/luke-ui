@@ -6,7 +6,6 @@ import type { BoxLikeElementProps, BoxLikeRenderProps } from '../types/box-like-
 import type { Prettify } from '../types/prettify.js';
 import { aspectRatioRecipe } from './recipe.css.js';
 
-/** Props for `AspectRatio`. */
 export type AspectRatioProps = Prettify<_AspectRatioElementProps | _AspectRatioRenderProps>;
 
 /**

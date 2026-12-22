@@ -157,7 +157,7 @@ proseStyle('pre', {
 });
 
 // Nested `code` keeps the pre metrics. Without a reset, the UA `font-family: monospace` on `code`
-// can replace the stack and trigger the nested-monospace size quirk Preflight used to correct.
+// can replace the stack and trigger the browser's smaller default size for `monospace`.
 proseStyle('pre code', {
 	fontFamily: 'inherit',
 	fontSize: 'inherit',

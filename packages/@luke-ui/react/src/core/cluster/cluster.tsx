@@ -8,7 +8,6 @@ import type { SprinklesProps } from '../styles/utilities.css.js';
 import type { BoxLikeElementProps, BoxLikeRenderProps } from '../types/box-like-props.js';
 import type { Prettify } from '../types/prettify.js';
 
-/** Props for `Cluster`. */
 export type ClusterProps = Prettify<_ClusterElementProps | _ClusterRenderProps>;
 
 /** Clusters direct children on the logical inline axis. Wraps by default. */

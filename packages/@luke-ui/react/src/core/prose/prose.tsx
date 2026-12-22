@@ -1,7 +1,6 @@
 import type { ComponentProps, JSX } from 'react';
 import { proseRecipe } from './recipe.css.js';
 
-/** Props for `Prose`. */
 export interface ProseProps extends ComponentProps<'div'> {}
 
 /**

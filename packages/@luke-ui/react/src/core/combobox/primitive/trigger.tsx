@@ -14,7 +14,6 @@ interface _ComboboxTriggerProps extends _ComboboxTriggerOmit {
 	size?: ComboboxSize;
 }
 
-/** Props for the combobox trigger button. */
 export type ComboboxTriggerProps = Prettify<_ComboboxTriggerProps>;
 
 /** Trigger button used by combobox pattern. */

@@ -37,7 +37,6 @@ interface _LinkProps extends _LinkOmit {
 	ref?: Ref<HTMLAnchorElement>;
 }
 
-/** Props for the `Link` component. */
 export type LinkProps = Prettify<_LinkProps & LinkPresentationProps & LinkContentProps>;
 
 /** Link for navigation to another URL or route. */

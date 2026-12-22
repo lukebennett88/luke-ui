@@ -79,7 +79,6 @@ interface _CheckboxRootProps extends _CheckboxRootOmit {
 	value?: RacCheckboxFieldProps['value'];
 }
 
-/** Props for `CheckboxRoot`. */
 export type CheckboxRootProps = Prettify<_CheckboxRootProps>;
 
 interface _CheckboxLabelProps extends DistributiveOmit<RacCheckboxButtonProps, 'render'> {
@@ -92,17 +91,14 @@ interface _CheckboxLabelProps extends DistributiveOmit<RacCheckboxButtonProps, '
 	ref?: Ref<HTMLLabelElement>;
 }
 
-/** Props for `CheckboxLabel`. */
 export type CheckboxLabelProps = Prettify<_CheckboxLabelProps>;
 
 interface _CheckboxControlProps extends ComponentProps<'span'> {}
 
-/** Props for `CheckboxControl`. */
 export type CheckboxControlProps = Prettify<_CheckboxControlProps>;
 
 interface _CheckboxIndicatorProps extends ComponentProps<'span'> {}
 
-/** Props for `CheckboxIndicator`. */
 export type CheckboxIndicatorProps = Prettify<_CheckboxIndicatorProps>;
 
 /**

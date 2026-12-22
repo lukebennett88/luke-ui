@@ -123,7 +123,6 @@ export interface TextRenderRootProps extends TextSharedProps {
 	renderRoot: (domProps: TextResolvedRenderProps, state: Record<string, never>) => ReactElement;
 }
 
-/** Props for the `Text` component. */
 export type TextProps = Prettify<TextElementProps | TextRenderRootProps>;
 
 const blockTextElementTypes = new Set<string>([

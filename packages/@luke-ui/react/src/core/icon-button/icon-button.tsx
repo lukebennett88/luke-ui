@@ -55,7 +55,6 @@ type _IconButtonProps = _IconButtonOmit &
 	DocumentedPressProps &
 	RequiredAccessibleName;
 
-/** Props for `IconButton`. */
 export type IconButtonProps = Prettify<_IconButtonProps>;
 
 /** Button that renders only an icon. */

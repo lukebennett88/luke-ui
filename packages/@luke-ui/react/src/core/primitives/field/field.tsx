@@ -60,7 +60,6 @@ interface _FieldProps extends _FieldOmit, FieldSlotProps {
 	children: ReactNode;
 }
 
-/** Props for the field primitive. */
 export type FieldProps = Prettify<_FieldProps>;
 
 /**
@@ -104,7 +103,6 @@ interface _InlineFieldProps extends _InlineFieldOmit, InlineFieldSlotProps {
 	children: ReactNode;
 }
 
-/** Props for the inline field primitive. */
 export type InlineFieldProps = Prettify<_InlineFieldProps>;
 
 /**

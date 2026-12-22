@@ -60,7 +60,6 @@ interface _TextInputFieldBaseProps extends _TextInputFieldOmit, DocumentedInputP
 
 type _TextInputFieldProps = _TextInputFieldBaseProps & FieldAccessibleNameProps;
 
-/** Props for `TextInputField`. */
 export type TextInputFieldProps = Prettify<_TextInputFieldProps>;
 
 /**

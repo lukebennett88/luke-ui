@@ -15,7 +15,6 @@ import {
 	scrollFadeRecipe,
 } from './recipe.css.js';
 
-/** Props for `ScrollFade`. */
 export type ScrollFadeProps = Prettify<_ScrollFadeProps>;
 
 /**

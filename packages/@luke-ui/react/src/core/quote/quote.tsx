@@ -22,7 +22,6 @@ interface _QuoteProps extends _QuoteOmit, QuoteStyleProps {
 	cite?: React.ComponentProps<'q'>['cite'];
 }
 
-/** Props for the `Quote` component. */
 export type QuoteProps = Prettify<_QuoteProps>;
 
 /**

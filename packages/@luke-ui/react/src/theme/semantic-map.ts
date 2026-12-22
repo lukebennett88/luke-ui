@@ -3,7 +3,8 @@
  * contract leaf onto a private scale family's step, a generated surface, or a generated interaction
  * state. Resting role colours are a lookup. Solid hover and pressed colours are the family's
  * lightness-stepped states. Foreground hover and pressed colours mix their rest colour toward
- * `text.primary` at fixed strengths. The map never distorts a family or surface to make a leaf fit.
+ * `foreground.primary` at fixed strengths. The map never distorts a family or surface to make a leaf
+ * fit.
  *
  * The role list it keys off comes from `contrast-policy.ts`, which `build-theme.ts`'s validation
  * matrix reads too, so a role can never be emitted here without being gated there. Values are
@@ -73,8 +74,8 @@ interface MapSemanticColorsRequest {
  * Resolves every colour contract leaf onto the private families and surfaces, per the locked
  * semantic mapping table. `families` and `surfaces` are already mode-resolved. `backdrop` passes
  * through verbatim. `focus` is the resolved keyboard-focus source colour. Neutral
- * {@link FAMILY_RUNG.textPrimary} becomes `text.primary` and is the colour hover and pressed states
- * mix toward.
+ * {@link FAMILY_RUNG.textPrimary} becomes `foreground.primary` and is the colour hover and pressed
+ * states mix toward.
  */
 export function mapSemanticColors(request: MapSemanticColorsRequest): SemanticColorValues {
 	return {

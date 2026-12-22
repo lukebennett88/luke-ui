@@ -47,7 +47,6 @@ interface _RadioGroupRootProps extends _RadioGroupRootOmit {
 	ref?: Ref<HTMLDivElement>;
 }
 
-/** Props for `RadioGroupRoot`. */
 export type RadioGroupRootProps = Prettify<_RadioGroupRootProps>;
 
 /**
@@ -104,7 +103,6 @@ interface _RadioRootProps extends _RadioRootOmit {
 	size?: RadioRecipeVariants['size'];
 }
 
-/** Props for `RadioRoot`. */
 export type RadioRootProps = Prettify<_RadioRootProps>;
 
 /** Semantic root for one radio option. It renders a labelled hidden input and option description. */
@@ -139,7 +137,6 @@ type _RadioLabelProps = DistributiveOmit<RacRadioButtonProps, 'className' | 'ren
 	ref?: Ref<HTMLLabelElement>;
 };
 
-/** Props for `RadioLabel`. */
 export type RadioLabelProps = Prettify<_RadioLabelProps>;
 
 /** The clickable label that contains `RadioControl` and the option text. */
@@ -158,7 +155,6 @@ export function RadioLabel(props: RadioLabelProps): JSX.Element {
 
 interface _RadioControlProps extends ComponentProps<'span'> {}
 
-/** Props for `RadioControl`. */
 export type RadioControlProps = Prettify<_RadioControlProps>;
 
 /** Line-height-sized wrapper that centres the visual radio indicator. */
@@ -170,7 +166,6 @@ export function RadioControl(props: RadioControlProps): JSX.Element {
 
 interface _RadioIndicatorProps extends DistributiveOmit<ComponentProps<'span'>, 'children'> {}
 
-/** Props for `RadioIndicator`. */
 export type RadioIndicatorProps = Prettify<_RadioIndicatorProps>;
 
 /** Circular visual that shows whether its radio option is selected. */
