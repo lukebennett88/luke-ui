@@ -16,18 +16,10 @@ export const buttonContent = recipe({
  * appearance has no adornments.
  */
 export const buttonLabel = recipe({
-	defaultVariants: {
-		hasAdornments: false,
-	},
-	variants: {
-		hasAdornments: {
-			false: {},
-			true: {
-				alignItems: 'center',
-				display: 'inline-flex',
-				gap: vars.space['8'],
-				minInlineSize: 0,
-			},
-		},
+	base: {
+		alignItems: 'center',
+		display: 'inline-flex',
+		gap: vars.space['8'],
+		minInlineSize: 0,
 	},
 });
