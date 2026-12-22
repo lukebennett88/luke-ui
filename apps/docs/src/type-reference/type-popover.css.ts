@@ -24,7 +24,7 @@ const TOKEN_SCOPES: Record<TypeTokenKind, string> = {
 	t: 'entity.name',
 };
 
-// The layer is written out because `styleVariants` takes a rule for each key, not a class.
+// The layer is written out because the docs helpers have no `styleVariants()`.
 export const tokenKind = styleVariants(TOKEN_SCOPES, (scope) => {
 	const { dark, light } = scopeColors(scope);
 	return { '@layer': { components: { color: `light-dark(${light}, ${dark})` } } };

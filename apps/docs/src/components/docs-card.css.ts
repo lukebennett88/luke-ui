@@ -6,10 +6,7 @@ import {
 	interactionStateTransitionProperty,
 } from './interaction-state';
 
-/**
- * Soft bordered surface link. Background states live here (not on Box sprinkles) so hover/pressed
- * are not overridden by the utilities-layer `backgroundColor` class.
- */
+/** A whole-card link's surface. `Box` has no props for its hover and pressed states. */
 export const cardLink = style({
 	backgroundColor: vars.color.background.surface.base,
 	backgroundImage: interactionStateBackgroundImage,

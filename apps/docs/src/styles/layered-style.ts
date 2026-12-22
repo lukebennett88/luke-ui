@@ -1,8 +1,8 @@
 import { globalStyle as vanillaGlobalStyle, style as vanillaStyle } from '@vanilla-extract/css';
 import type { GlobalStyleRule, StyleRule } from '@vanilla-extract/css';
 
-// `app.css` sets the order of these layers. Import this module only from `.css.ts` files. It is a
-// plain `.ts` file because Vanilla Extract cannot serialise functions that a `.css.ts` file exports.
+// `app.css` sets the order of these layers. Import this module only from `.css.ts` files, because
+// Vanilla Extract can create a style only while it evaluates one.
 
 type LayeredStyleRule = Omit<StyleRule, '@layer'>;
 type LayeredGlobalStyleRule = Omit<GlobalStyleRule, '@layer'>;

@@ -3,7 +3,7 @@ import { baseStyle, style } from '../styles/layered-style.js';
 
 /**
  * Default preview height. It sits in `base`, below the `components` layer, so a host such as the
- * playground preview runner can still reset it, as it could when this was a Box utility.
+ * playground preview runner can reset it.
  */
 export const minimumHeight = baseStyle({
 	minBlockSize: '6rem',

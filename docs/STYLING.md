@@ -419,7 +419,7 @@ Author docs styles with the helpers in `apps/docs/src/styles/layered-style.ts`, 
 - `baseStyle()` writes to `base`. Use it for a default that Luke UI styles may override, such as the
   root route's body layout.
 
-Vanilla Extract's own `globalStyle` writes unlayered CSS, which beats every layer. For a rule that
-must stay unlayered, import it as `unlayeredGlobalStyle`. Write `'@layer'` by hand only where the
-helpers cannot, such as in a composed class list or `styleVariants`, and add a comment that says
-why.
+Vanilla Extract's own `globalStyle` writes unlayered CSS, which beats every layer. Use it only for a
+rule that must stay unlayered, and import it as `unlayeredGlobalStyle`. Write `'@layer'` by hand
+only where the helpers cannot, such as in a composed class list or `styleVariants`, and add a
+comment that says why.
