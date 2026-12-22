@@ -9,6 +9,7 @@ import { SelectField, SelectItem } from '@luke-ui/react/select-field';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
 import { act, Fragment } from 'react';
+import type { ReactNode } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { assert, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { page } from 'vite-plus/test/context';
@@ -568,6 +569,16 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 });
 
 const groupedOptions = [{ id: 'one', label: 'Option one' }];
+const toolbarIcons = [
+	'add',
+	'close',
+	'search',
+	'delete',
+	'chevronDown',
+	'add',
+	'search',
+	'close',
+] as const;
 
 /**
  * Standard Buttons beside each other and beside fields. `ButtonScene` spaces its Buttons apart, so it
@@ -575,59 +586,104 @@ const groupedOptions = [{ id: 'one', label: 'Option one' }];
  */
 function GroupedButtonScene() {
 	return (
-		<>
-			{(['surface.base', 'neutral.subtle'] as const).map((surface) => (
+		<div style={{ width: '42rem' }}>
+			{(['surface.base', 'surface.raised', 'neutral.subtle'] as const).map((surface) => (
 				<Box key={surface} backgroundColor={surface}>
-					<Stack width="44rem">
-						<Cluster gap="space.4">
-							<IconButton aria-label="Add" icon="add" size="small" />
-							<IconButton aria-label="Search" icon="search" size="small" />
-							<IconButton aria-label="Close" icon="close" size="small" />
-							<IconButton aria-label="Delete" icon="delete" size="small" tone="danger" />
-						</Cluster>
-						<Cluster gap="space.8">
-							<Button>Cancel</Button>
-							<Button>Save draft</Button>
-							<Button tone="danger">Delete</Button>
-							<Button prominence="high">Publish</Button>
-						</Cluster>
-						<Cluster alignItems="end" gap="space.8">
-							<div style={{ width: '14rem' }}>
-								<SelectField items={groupedOptions} label="Status" placeholder="Any status">
+					<Stack width="100%">
+						<GroupedExample label={`${surface}: small icon toolbar, 4px gap`}>
+							<Cluster gap="space.4">
+								{toolbarIcons.map((icon, index) => (
+									<IconButton
+										aria-label={`${icon} ${index + 1}`}
+										icon={icon}
+										key={`${icon}-${index}`}
+										size="small"
+									/>
+								))}
+							</Cluster>
+						</GroupedExample>
+						<GroupedExample label="Five standard Buttons, 8px gap">
+							<Cluster gap="space.8">
+								<Button>Duplicate</Button>
+								<Button>Export</Button>
+								<Button>Share</Button>
+								<Button>Archive</Button>
+								<Button>Print</Button>
+							</Cluster>
+						</GroupedExample>
+						<GroupedExample label="Mixed action row">
+							<Cluster gap="space.8">
+								<Button>Cancel</Button>
+								<Button>Save draft</Button>
+								<Button tone="danger">Delete</Button>
+								<Button prominence="high">Publish</Button>
+							</Cluster>
+						</GroupedExample>
+						<GroupedExample label="No gap (worst case)">
+							<div style={{ display: 'flex' }}>
+								<Button size="small">Day</Button>
+								<Button size="small">Week</Button>
+								<Button size="small">Month</Button>
+							</div>
+						</GroupedExample>
+						<GroupedExample label="Filter bar">
+							<div
+								style={{
+									alignItems: 'end',
+									display: 'grid',
+									gap: vars.space[8],
+									gridTemplateColumns: '1fr 1fr auto auto',
+								}}
+							>
+								<SelectField items={groupedOptions} label="Status">
 									{(item) => <SelectItem>{item.label}</SelectItem>}
 								</SelectField>
-							</div>
-							<div style={{ width: '14rem' }}>
 								<ComboboxField defaultItems={groupedOptions} label="Country">
 									{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
 								</ComboboxField>
+								<Button>Reset</Button>
+								<IconButton aria-label="Search records" icon="search" />
 							</div>
-							<Button>Reset</Button>
-							<IconButton aria-label="Search records" icon="search" />
-						</Cluster>
+						</GroupedExample>
 						<div>
-							{['First', 'Second'].map((row) => (
-								<Box key={row} paddingBlock="space.4">
-									<Cluster gap="space.4" justifyContent="space-between">
-										<Text>{row} row</Text>
-										<Cluster gap="space.4">
-											<Button size="small">Edit</Button>
-											<Button size="small">Copy</Button>
-											<IconButton
-												aria-label={`Delete ${row} row`}
-												icon="delete"
-												size="small"
-												tone="danger"
-											/>
-										</Cluster>
+							{[1, 2, 3].map((row) => (
+								<div
+									key={row}
+									style={{
+										alignItems: 'center',
+										borderTop: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
+										display: 'flex',
+										justifyContent: 'space-between',
+										paddingBlock: '6px',
+									}}
+								>
+									<Text>Table row {row}</Text>
+									<Cluster gap="space.4">
+										<Button size="small">Edit</Button>
+										<Button size="small">Copy</Button>
+										<IconButton
+											aria-label={`Delete row ${row}`}
+											icon="delete"
+											size="small"
+											tone="danger"
+										/>
 									</Cluster>
-								</Box>
+								</div>
 							))}
 						</div>
 					</Stack>
 				</Box>
 			))}
-		</>
+		</div>
+	);
+}
+
+function GroupedExample({ children, label }: { children: ReactNode; label: string }) {
+	return (
+		<div>
+			<div style={{ fontSize: '12px', marginBottom: '6px' }}>{label}</div>
+			{children}
+		</div>
 	);
 }
 
