@@ -1,28 +1,24 @@
 import { vars } from '@luke-ui/react/theme';
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle, style } from '../../styles/layered-style.js';
 
 export const root = style({
-	'@layer': {
-		components: {
-			backgroundColor: vars.color.background.surface.subdued,
-			borderColor: vars.color.border.decorative,
-			borderRadius: vars.radius.surface,
-			borderStyle: 'solid',
-			borderWidth: '1px',
-			color: vars.color.foreground.primary,
-			display: 'flex',
-			flexDirection: 'column',
-			fontFamily: vars.font.family.code,
-			// Label matches the old Fumadocs `text-sm` fence size and inline `Code` at body size.
-			fontSize: vars.font.label.fontSize,
-			lineHeight: vars.font.label.lineHeight,
-			// Own the figure margin; without Tailwind preflight the UA indent would show.
-			margin: 0,
-			maxInlineSize: '100%',
-			overflow: 'hidden',
-			position: 'relative',
-		},
-	},
+	backgroundColor: vars.color.background.surface.subdued,
+	borderColor: vars.color.border.decorative,
+	borderRadius: vars.radius.surface,
+	borderStyle: 'solid',
+	borderWidth: '1px',
+	color: vars.color.foreground.primary,
+	display: 'flex',
+	flexDirection: 'column',
+	fontFamily: vars.font.family.code,
+	// Label matches the old Fumadocs `text-sm` fence size and inline `Code` at body size.
+	fontSize: vars.font.label.fontSize,
+	lineHeight: vars.font.label.lineHeight,
+	// Own the figure margin; without Tailwind preflight the UA indent would show.
+	margin: 0,
+	maxInlineSize: '100%',
+	overflow: 'hidden',
+	position: 'relative',
 });
 
 /**
@@ -31,11 +27,7 @@ export const root = style({
  * keep the all-subdued root, which also backs the overlay copy.
  */
 export const titled = style({
-	'@layer': {
-		components: {
-			backgroundColor: vars.color.background.surface.base,
-		},
-	},
+	backgroundColor: vars.color.background.surface.base,
 });
 
 /**
@@ -43,25 +35,17 @@ export const titled = style({
  * block supplies its own; a parent Stack/Cluster owns spacing elsewhere.
  */
 export const mdxFence = style({
-	'@layer': {
-		components: {
-			marginBlockStart: vars.space['32'],
-		},
-	},
+	marginBlockStart: vars.space['32'],
 });
 
 export const flush = style({
-	'@layer': {
-		components: {
-			backgroundColor: vars.color.background.surface.base,
-			borderInlineWidth: 0,
-			borderRadius: 0,
-			// The example's stage draws the divider above, so the code adds no second hairline.
-			borderBlockStartWidth: 0,
-			borderBlockEndWidth: 0,
-			overflow: 'visible',
-		},
-	},
+	backgroundColor: vars.color.background.surface.base,
+	borderInlineWidth: 0,
+	borderRadius: 0,
+	// The example's stage draws the divider above, so the code adds no second hairline.
+	borderBlockStartWidth: 0,
+	borderBlockEndWidth: 0,
+	overflow: 'visible',
 });
 
 /**
@@ -72,57 +56,41 @@ export const flush = style({
  * header keeps a 4px inset on the top, inline-end and bottom edges (`headerWithActions`).
  */
 export const header = style({
-	'@layer': {
-		components: {
-			alignItems: 'center',
-			backgroundColor: vars.color.background.surface.subdued,
-			borderBlockEndColor: vars.color.border.decorative,
-			borderBlockEndStyle: 'solid',
-			borderBlockEndWidth: '1px',
-			display: 'flex',
-			gap: vars.space['8'],
-			minBlockSize: vars.controlSize['40'],
-			paddingBlock: vars.space['4'],
-			paddingInline: vars.space['16'],
-		},
-	},
+	alignItems: 'center',
+	backgroundColor: vars.color.background.surface.subdued,
+	borderBlockEndColor: vars.color.border.decorative,
+	borderBlockEndStyle: 'solid',
+	borderBlockEndWidth: '1px',
+	display: 'flex',
+	gap: vars.space['8'],
+	minBlockSize: vars.controlSize['40'],
+	paddingBlock: vars.space['4'],
+	paddingInline: vars.space['16'],
 });
 
 /** Inline-end inset equals the block inset around the copy button (`space.4`). */
 export const headerWithActions = style({
-	'@layer': {
-		components: {
-			paddingInlineEnd: vars.space['4'],
-		},
-	},
+	paddingInlineEnd: vars.space['4'],
 });
 
 export const title = style({
-	'@layer': {
-		components: {
-			color: vars.color.foreground.secondary,
-			flex: '1 1 auto',
-			fontFamily: vars.font.family.body,
-			fontSize: vars.font.label.fontSize,
-			lineHeight: vars.font.label.lineHeight,
-			minInlineSize: 0,
-			overflow: 'hidden',
-			textOverflow: 'ellipsis',
-			whiteSpace: 'nowrap',
-		},
-	},
+	color: vars.color.foreground.secondary,
+	flex: '1 1 auto',
+	fontFamily: vars.font.family.body,
+	fontSize: vars.font.label.fontSize,
+	lineHeight: vars.font.label.lineHeight,
+	minInlineSize: 0,
+	overflow: 'hidden',
+	textOverflow: 'ellipsis',
+	whiteSpace: 'nowrap',
 });
 
 export const actions = style({
-	'@layer': {
-		components: {
-			alignItems: 'center',
-			display: 'flex',
-			flexShrink: 0,
-			gap: vars.space['4'],
-			marginInlineStart: 'auto',
-		},
-	},
+	alignItems: 'center',
+	display: 'flex',
+	flexShrink: 0,
+	gap: vars.space['4'],
+	marginInlineStart: 'auto',
 });
 
 /**
@@ -130,29 +98,21 @@ export const actions = style({
  * Block offset centres the control on the first code line (viewport pad + half line − half control).
  */
 export const overlayActions = style({
-	'@layer': {
-		components: {
-			backgroundColor: vars.color.background.surface.subdued,
-			insetBlockStart: `calc(${vars.space['12']} + (${vars.font.label.lineHeight} / 2) - (${vars.controlSize['32']} / 2))`,
-			insetInlineEnd: vars.space['8'],
-			position: 'absolute',
-			zIndex: 1,
-		},
-	},
+	backgroundColor: vars.color.background.surface.subdued,
+	insetBlockStart: `calc(${vars.space['12']} + (${vars.font.label.lineHeight} / 2) - (${vars.controlSize['32']} / 2))`,
+	insetInlineEnd: vars.space['8'],
+	position: 'absolute',
+	zIndex: 1,
 });
 
 export const viewport = style({
-	'@layer': {
-		components: {
-			minInlineSize: 0,
-			paddingBlock: vars.space['12'],
-			paddingInline: vars.space['16'],
-			selectors: {
-				// The figure (and flush example parents) clip overflow, so inset the global ring.
-				'&:focus-visible': {
-					outlineOffset: '-2px',
-				},
-			},
+	minInlineSize: 0,
+	paddingBlock: vars.space['12'],
+	paddingInline: vars.space['16'],
+	selectors: {
+		// The figure (and flush example parents) clip overflow, so inset the global ring.
+		'&:focus-visible': {
+			outlineOffset: '-2px',
 		},
 	},
 });
@@ -162,61 +122,41 @@ export const viewport = style({
  * beneath the button. The root's recessed surface continues behind it.
  */
 export const viewportWithOverlayCopy = style({
-	'@layer': {
-		components: {
-			marginInlineEnd: vars.space['48'],
-		},
-	},
+	marginInlineEnd: vars.space['48'],
 });
 
 export const pre = style({
-	'@layer': {
-		components: {
-			// Keep the figure's code stack; without Preflight the UA sets `font-family: monospace`.
-			fontFamily: 'inherit',
-			fontSize: 'inherit',
-			lineHeight: 'inherit',
-			// max-content so long lines widen the scrollport; min 100% so short blocks fill the frame.
-			inlineSize: 'max-content',
-			margin: 0,
-			minInlineSize: '100%',
-			overflow: 'visible',
-			whiteSpace: 'pre',
-		},
-	},
+	// Keep the figure's code stack; without Preflight the UA sets `font-family: monospace`.
+	fontFamily: 'inherit',
+	fontSize: 'inherit',
+	lineHeight: 'inherit',
+	// max-content so long lines widen the scrollport; min 100% so short blocks fill the frame.
+	inlineSize: 'max-content',
+	margin: 0,
+	minInlineSize: '100%',
+	overflow: 'visible',
+	whiteSpace: 'pre',
 });
 
 globalStyle(`${pre} code`, {
-	'@layer': {
-		components: {
-			// Reset inline-code chrome so highlighted lines do not look like inline `code`.
-			backgroundColor: 'transparent',
-			borderRadius: 0,
-			borderWidth: 0,
-			display: 'flex',
-			flexDirection: 'column',
-			fontFamily: 'inherit',
-			fontSize: 'inherit',
-			lineHeight: 'inherit',
-			padding: 0,
-		},
-	},
+	// Reset inline-code chrome so highlighted lines do not look like inline `code`.
+	backgroundColor: 'transparent',
+	borderRadius: 0,
+	borderWidth: 0,
+	display: 'flex',
+	flexDirection: 'column',
+	fontFamily: 'inherit',
+	fontSize: 'inherit',
+	lineHeight: 'inherit',
+	padding: 0,
 });
 
 // Empty lines are flex items and collapse to zero height without a minimum.
 globalStyle(`${pre} code .line`, {
-	'@layer': {
-		components: {
-			minBlockSize: vars.font.label.lineHeight,
-		},
-	},
+	minBlockSize: vars.font.label.lineHeight,
 });
 
 // Dual-theme Shiki spans: light-dark picks the active colour mode.
 globalStyle(`${pre} :is(.shiki, code) span`, {
-	'@layer': {
-		components: {
-			color: 'light-dark(var(--shiki-light), var(--shiki-dark))',
-		},
-	},
+	color: 'light-dark(var(--shiki-light), var(--shiki-dark))',
 });

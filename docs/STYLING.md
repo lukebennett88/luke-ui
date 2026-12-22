@@ -465,6 +465,16 @@ positioning, and motion. Never recreate Button, Text, or Box styling there.
 
 In the docs app, import a generated class from the component or route that applies it.
 `apps/docs/src/styles/app.css` adds a `components` layer above `luke-ui` and imports no Tailwind or
-Fumadocs CSS. Docs-owned UI uses `components`-layer classes, except the root route's `base`-layer
-body layout class. Docs code never writes to Luke UI's layers. The `@import 'tailwindcss'` line in
+Fumadocs CSS. Docs code never writes to Luke UI's layers. The `@import 'tailwindcss'` line in
 `apps/docs/content/docs/docs/styling.mdx` is a teaching example, not a docs-app dependency.
+
+Author docs styles with the helpers in `apps/docs/src/styles/layered-style.ts`, which add the layer:
+
+- `style()` and `globalStyle()` write to `components`. Use them for docs-owned UI.
+- `baseStyle()` writes to `base`. Use it for a default that Luke UI styles may override, such as the
+  root route's body layout.
+
+Vanilla Extract's own `globalStyle` writes unlayered CSS, which beats every layer. For a rule that
+must stay unlayered, import it as `unlayeredGlobalStyle`. Write `'@layer'` by hand only where the
+helpers cannot, such as in a composed class list or `styleVariants`, and add a comment that says
+why.

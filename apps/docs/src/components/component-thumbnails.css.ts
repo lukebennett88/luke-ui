@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle, style } from '../styles/layered-style.js';
 
 const DIALOG_SPECIMEN_SCALE = 0.6;
 
@@ -7,28 +7,20 @@ const DIALOG_SPECIMEN_SCALE = 0.6;
  * the real actions lay out in a row.
  */
 export const dialogSpecimen = style({
-	'@layer': {
-		components: {
-			containerType: 'inline-size',
-			display: 'flex',
-			insetBlockStart: '50%',
-			insetInlineStart: '50%',
-			inlineSize: '40rem',
-			justifyContent: 'center',
-			pointerEvents: 'none',
-			position: 'absolute',
-			scale: String(DIALOG_SPECIMEN_SCALE),
-			translate: '-50% -50%',
-		},
-	},
+	containerType: 'inline-size',
+	display: 'flex',
+	insetBlockStart: '50%',
+	insetInlineStart: '50%',
+	inlineSize: '40rem',
+	justifyContent: 'center',
+	pointerEvents: 'none',
+	position: 'absolute',
+	scale: String(DIALOG_SPECIMEN_SCALE),
+	translate: '-50% -50%',
 });
 
 export const dialogSpecimenSurface = style({
-	'@layer': {
-		components: {
-			inlineSize: '18rem',
-		},
-	},
+	inlineSize: '18rem',
 });
 
 /**
@@ -36,26 +28,14 @@ export const dialogSpecimenSurface = style({
  * never loops. The spinner keeps a visible arc.
  */
 export const staticLoading = style({
-	'@layer': {
-		components: {
-			display: 'flex',
-		},
-	},
+	display: 'flex',
 });
 
 globalStyle(`${staticLoading} *`, {
-	'@layer': {
-		components: {
-			animationName: 'none',
-		},
-	},
+	animationName: 'none',
 });
 
 globalStyle(`${staticLoading} circle`, {
-	'@layer': {
-		components: {
-			strokeDasharray: '25 100',
-			strokeDashoffset: 0,
-		},
-	},
+	strokeDasharray: '25 100',
+	strokeDashoffset: 0,
 });
