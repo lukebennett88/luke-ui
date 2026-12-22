@@ -243,8 +243,9 @@ phrases, not ideas and context. Adding the missing step often makes a page feel 
 ## Where documentation lives
 
 The hosted docs app in `apps/docs` is the primary docs surface. Authored guides live under
-`apps/docs/content/docs/docs/`, at `/docs/<slug>`. Component guides live under
-`apps/docs/content/docs/components/`, at `/components/<group>/<name>`.
+`apps/docs/content/docs/docs/`, at `/docs/<slug>`. Its `meta.json` groups them into Quick start,
+Learn, Guides, and Reference, and Learn introduces a concept before a page relies on it. Component
+guides live under `apps/docs/content/docs/components/`, at `/components/<group>/<name>`.
 
 The docs `generate` script in `apps/docs/package.json` writes generated files. Do not hand-edit
 them. Walking the page tree, parsing frontmatter, extracting `<ExampleBlock>` `src` values, and
@@ -265,9 +266,11 @@ Primitives are public API. Document every primitive export path in the "Primitiv
 stays at the end of the Components area. A component page may link to its primitive pages for when
 the normal component API does not fit.
 
-`apps/docs/content/docs/components/meta.json` sets component category and order. Each category
-`meta.json` mirrors its slice. A guide's `source` names the `packages/@luke-ui/react/src/exports/`
-module for a public entry point. `check:docs` enforces all of this.
+`apps/docs/content/docs/components/meta.json` alone sets each component's category and order. Keep
+categories, and the guides in each, in alphabetical order, with Primitives last. A guide's folder
+sets its URL, so it can differ from its category. A guide's `source` names the
+`packages/@luke-ui/react/src/exports/` module for a public entry point. `check:docs` enforces all of
+this.
 
 ## MDX page structure
 
@@ -281,7 +284,8 @@ are unclear.
 3. Primary example.
 4. `## Best practices`, when the component needs explicit guidance.
 5. Feature sections, ordered by importance to a consumer. Primitive guides may include `## Anatomy`.
-6. `## Accessibility`. Required for actions, forms, and feedback. Optional elsewhere.
+6. `## Accessibility`. Required for guides in `actions/`, `forms/`, and `feedback/`. Optional
+   elsewhere.
 7. `## API`, the last section on every guide that declares `source:`.
 
 Feature section headings are free. Link to another component or primitive inline where it is

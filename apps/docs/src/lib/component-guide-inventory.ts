@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 import { findComponentPropsTableTags } from './component-props-table-tags.js';
 import { readFrontmatter } from './docs-frontmatter.js';
@@ -119,69 +119,6 @@ export function findRepeatedMetadataIssues(inventory: ComponentGuideInventory): 
 }
 
 /**
- * Each category `meta.json` must list the `<name>` part of its root metadata slice, in the same
- * order, so the sidebar and the root navigation agree.
- */
-export function findCategoryMetadataIssues(
-	inventory: ComponentGuideInventory,
-	componentsDir: string,
-): Array<string> {
-	const issues: Array<string> = [];
-	const expectedByGroup = new Map<string, Array<string>>();
-
-	for (const slug of inventory.metadataEntries) {
-		const separator = slug.indexOf('/');
-		if (separator === -1) continue;
-		const group = slug.slice(0, separator);
-		const pages = expectedByGroup.get(group) ?? [];
-		pages.push(slug.slice(separator + 1));
-		expectedByGroup.set(group, pages);
-	}
-
-	for (const guide of inventory.guides) {
-		const group = guide.slug.split('/')[0];
-		if (group === undefined) continue;
-		if (!expectedByGroup.has(group)) expectedByGroup.set(group, []);
-	}
-
-	// Leftover <group>/meta.json files are otherwise invisible once the root
-	// metadata and the guides no longer mention that category.
-	for (const group of categoryDirectories(componentsDir)) {
-		if (!expectedByGroup.has(group)) expectedByGroup.set(group, []);
-	}
-
-	for (const [group, expected] of expectedByGroup) {
-		const metaPath = resolve(componentsDir, group, 'meta.json');
-
-		if (!existsSync(metaPath)) {
-			issues.push(
-				`${group}/meta.json: missing category metadata (expected pages ${formatList(expected)})`,
-			);
-			continue;
-		}
-
-		const pages = readMetaPages(metaPath);
-		if (!sameOrder(pages, expected)) {
-			issues.push(
-				`${group}/meta.json: pages ${formatList(pages)} do not match the root metadata (expected ${formatList(expected)})`,
-			);
-		}
-	}
-
-	return issues;
-}
-
-function categoryDirectories(componentsDir: string): Array<string> {
-	if (!existsSync(componentsDir)) return [];
-
-	return readdirSync(componentsDir, { withFileTypes: true }).flatMap((entry) => {
-		if (!entry.isDirectory()) return [];
-		if (!existsSync(resolve(componentsDir, entry.name, 'meta.json'))) return [];
-		return [entry.name];
-	});
-}
-
-/**
  * A guide `source` must name a public package entry point and its exports module, so a documented
  * component is one a developer can import.
  */
@@ -255,16 +192,6 @@ function readPackageExports(packageJsonPath: string): Array<string> {
 	const exports = (parsed as { exports?: unknown }).exports;
 	if (typeof exports !== 'object' || exports === null) return [];
 	return Object.keys(exports);
-}
-
-function sameOrder(actual: ReadonlyArray<string>, expected: ReadonlyArray<string>): boolean {
-	return (
-		actual.length === expected.length && actual.every((page, index) => page === expected[index])
-	);
-}
-
-function formatList(pages: ReadonlyArray<string>): string {
-	return `[${pages.join(', ')}]`;
 }
 
 function posixRelative(from: string, to: string): string {

@@ -18,7 +18,7 @@ export interface LlmsIndexSection {
  * Splits a Fumadocs `meta.json` `pages` array into the groups its
  * `"---Name---"` separators declare, dropping the separators themselves.
  * Pages listed before the first separator have no group and are omitted —
- * every group this project's `meta.json` files use starts with one.
+ * every group in `docs/meta.json` starts with one.
  */
 export function parseMetaGroups(pages: ReadonlyArray<string>): Array<{
 	slugs: Array<string>;

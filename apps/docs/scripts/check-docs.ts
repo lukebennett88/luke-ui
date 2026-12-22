@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { findComponentDocContractIssues } from '../src/lib/component-doc-contract.js';
 import {
 	buildComponentGuideInventory,
-	findCategoryMetadataIssues,
 	findComponentGuideFiles,
 	findGuideNavigationIssues,
 	findGuideSourceIssues,
@@ -92,7 +91,6 @@ export function findDocsIssues(paths: DocsCheckPaths = defaultDocsCheckPaths): A
 		...[
 			...findGuideNavigationIssues(inventory),
 			...findRepeatedMetadataIssues(inventory),
-			...findCategoryMetadataIssues(inventory, paths.componentsDir),
 			...findGuideSourceIssues(inventory, paths.reactPackageDir),
 		].map((issue) => `component-guide-inventory: ${issue}`),
 	);
