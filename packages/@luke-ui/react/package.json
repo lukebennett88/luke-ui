@@ -110,7 +110,6 @@
 	},
 	"dependencies": {
 		"@capsizecss/core": "catalog:",
-		"@luke-ui/rainbow-sprinkles": "workspace:*",
 		"@react-aria/utils": "catalog:",
 		"@vanilla-extract/dynamic": "catalog:",
 		"@vanilla-extract/recipes": "catalog:",

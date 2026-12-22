@@ -27,7 +27,8 @@ export type RequiredInitialResponsive<Value> =
 
 /**
  * A required-initial responsive prop for a scalar or array value. Prefer this over
- * `RequiredInitialResponsive<Value>` when the value is not already a Sprinkles responsive union.
+ * `RequiredInitialResponsive<Value>` when the value is not already a responsive union, as
+ * `SprinklesProps` values are.
  */
 export type RequiredInitialResponsiveValue<Value> = RequiredInitialResponsive<
 	ResponsivePropValue<Value>

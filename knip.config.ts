@@ -42,10 +42,6 @@ export default {
 			],
 			project: ['src/**/*.ts'],
 		},
-		'packages/@luke-ui/rainbow-sprinkles': {
-			entry: ['src/index.ts', 'src/create-runtime-fn.ts'],
-			project: ['src/**/*.ts'],
-		},
 		'packages/@luke-ui/react': {
 			entry: [
 				'src/exports/**/*.ts',

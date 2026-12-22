@@ -246,10 +246,9 @@ than `:has()`, which cannot tell a disabled control from one that contains a dis
 
 ## Styling utilities
 
-`core/styles/utilities.css.ts` defines the package-internal Rainbow Sprinkles utilities that `Box`
-and the layout components apply. There is no `@luke-ui/react/styles` subpath or public
-`createSprinkles` export. Values can land on inline `style`, which is acceptable for the
-highest-priority escape hatch.
+`core/styles/utilities.css.ts` defines the package-internal utilities that `Box` and the layout
+components apply. There is no `@luke-ui/react/styles` subpath or public `createSprinkles` export.
+Values can land on inline `style`, which is acceptable for the highest-priority escape hatch.
 
 `Box` is the public layout and appearance escape hatch. It has no typography or text colour props,
 so use `Text` or `Heading`. Its `backgroundColor` sets the paired text colour. See
@@ -300,8 +299,15 @@ Utility props accept a closed vocabulary with no length scale.
 | `order`                                                                                                        | A number. It is the only numeric utility prop                                |
 
 Keyword and zero values are strings: `minInlineSize="0"`, not `minInlineSize={0}`. Every value
-accepts responsive objects. The scales are Rainbow Sprinkles `dynamicProperties`, so narrowing one
+accepts responsive objects. Each property sets its value through a variable, so narrowing a scale
 changes types, not emitted CSS.
+
+One engine serves the utilities, `Bleed`, and `Grid`. `core/styles/define-responsive-property.ts`
+defines a property's variables and classes at build time, and `core/styles/responsive-engine.ts`
+applies them at runtime. Within the same condition, ordinary longhands win over their shorthands by
+definition order. A wider shorthand can override a narrower longhand. Logical border widths have
+higher specificity and win over border shorthands. When you add a longhand to `utilities.css.ts`,
+also add it to `longhandGroups`.
 
 `overscrollBehavior` accepts `auto` and `contain` on every shared layout component. `listStyle`
 accepts only `none`, with no responsive conditions, on `Box` and `Stack` only. `Prose` keeps its own

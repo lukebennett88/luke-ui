@@ -25,7 +25,7 @@
 			"cache": false,
 			"dependsOn": ["build"],
 			"persistent": true,
-			"with": ["dev:icons", "@luke-ui/rainbow-sprinkles#dev"]
+			"with": ["dev:icons"]
 		},
 		"@luke-ui/react#fix:lint:types": {
 			"cache": false,
