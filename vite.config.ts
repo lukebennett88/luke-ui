@@ -313,8 +313,6 @@ export default defineConfig({
 						'expect',
 						'expectAccessibleNameWords',
 						'expectAxeContrastPasses',
-						'expectRenderUnchanged',
-						'expectForwardsDomProps',
 						'expectNoAxeViolations',
 						'expectTypeOf',
 					],
