@@ -269,8 +269,9 @@ the normal component API does not fit.
 `apps/docs/content/docs/components/meta.json` alone sets each component's category and order. Keep
 categories, and the guides in each, in alphabetical order, with Primitives last. A guide's folder
 sets its URL, so it can differ from its category. A guide's `source` names the
-`packages/@luke-ui/react/src/exports/` module for a public entry point. `check:docs` enforces all of
-this.
+`packages/@luke-ui/react/src/exports/` module for a public entry point. `check:docs` fails when a
+guide is missing from that file or its `source` is not a public entry point. Nothing checks the
+order.
 
 ## MDX page structure
 

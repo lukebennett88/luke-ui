@@ -48,7 +48,7 @@ are in `apps/docs/content/docs/`.
    `<name>-primitive/basic.tsx` instead. `check:docs` fails when the guide does not open with that
    example, and the docs build fails when the file is missing.
 7. Add the guide to `components/meta.json`, under its category and in alphabetical order.
-   `check:docs` fails when the entry is missing.
+   `check:docs` fails when the entry is missing. Nothing checks the category or the order.
 8. Add a thumbnail to `apps/docs/src/components/component-thumbnails.tsx`. Without one, the guide's
    card on the Components page has no picture, and nothing reports it.
 9. Add a visual capture, and behaviour tests when [Testing](TESTING.md#scope) calls for them.
