@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { style } from '../styles/layered-style.js';
 
 /** The stage width below which a comparison row stacks, as it does on a 390px screen. */
 const STACKS_BELOW = '28rem';
@@ -8,13 +8,9 @@ const STACKS_BELOW = '28rem';
  * a phone.
  */
 export const comparisonRow = style({
-	'@layer': {
-		components: {
-			'@container': {
-				[`(inline-size < ${STACKS_BELOW})`]: {
-					flexDirection: 'column',
-				},
-			},
+	'@container': {
+		[`(inline-size < ${STACKS_BELOW})`]: {
+			flexDirection: 'column',
 		},
 	},
 });

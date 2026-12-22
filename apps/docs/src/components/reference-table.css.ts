@@ -1,6 +1,6 @@
 import { vars } from '@luke-ui/react/theme';
 import { visuallyHiddenStyle } from '@luke-ui/react/visually-hidden';
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle, style } from '../styles/layered-style.js';
 
 // Styles for the docs reference tables. Everything not
 // expressed through `Box`, `Text`, `Stack`, or `Cluster` props lives here, and each rule names the
@@ -19,12 +19,8 @@ export const NARROW = `${TABLE_CONTAINER} (inline-size < 30rem)`;
 // DS gap: Box has no containerType or containerName prop, and its responsive props resolve against
 // the root container, not a component's own width.
 export const frame = style({
-	'@layer': {
-		components: {
-			containerName: TABLE_CONTAINER,
-			containerType: 'inline-size',
-		},
-	},
+	containerName: TABLE_CONTAINER,
+	containerType: 'inline-size',
 });
 
 // DS gap: Box has no tableLayout, borderCollapse, or borderSpacing prop. Separate borders keep the
@@ -33,41 +29,29 @@ export const frame = style({
 // DS gap: Box has no typography prop, so inline `Text` in a cell sits on the page's line box, not
 // the label style's. The table sets the label metrics for the cell's own line box.
 export const table = style({
-	'@layer': {
-		components: {
-			borderCollapse: 'separate',
-			borderSpacing: 0,
-			fontSize: vars.font.label.fontSize,
-			lineHeight: vars.font.label.lineHeight,
-			tableLayout: 'fixed',
-			'@container': {
-				[NARROW]: {
-					tableLayout: 'auto',
-				},
-			},
+	borderCollapse: 'separate',
+	borderSpacing: 0,
+	fontSize: vars.font.label.fontSize,
+	lineHeight: vars.font.label.lineHeight,
+	tableLayout: 'fixed',
+	'@container': {
+		[NARROW]: {
+			tableLayout: 'auto',
 		},
 	},
 });
 
 // DS gap: Box has no verticalAlign prop. Table cells inherit it from their row group.
 export const bodyGroup = style({
-	'@layer': {
-		components: {
-			verticalAlign: 'top',
-		},
-	},
+	verticalAlign: 'top',
 });
 
 // DS gap: Box has no textAlign or container-query display.
 export const cell = style({
-	'@layer': {
-		components: {
-			textAlign: 'start',
-			'@container': {
-				[NARROW]: {
-					display: 'block',
-				},
-			},
+	textAlign: 'start',
+	'@container': {
+		[NARROW]: {
+			display: 'block',
 		},
 	},
 });
@@ -76,19 +60,15 @@ export const cell = style({
 // the last body never has a rule. In the stacked layout only the last visible cell of a prop keeps
 // the rule (see `rowEnd`).
 export const ruled = style({
-	'@layer': {
-		components: {
-			borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-			selectors: {
-				'tbody:last-child > tr:last-child > &': {
-					borderBlockEnd: 'none',
-				},
-			},
-			'@container': {
-				[NARROW]: {
-					borderBlockEnd: 'none',
-				},
-			},
+	borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
+	selectors: {
+		'tbody:last-child > tr:last-child > &': {
+			borderBlockEnd: 'none',
+		},
+	},
+	'@container': {
+		[NARROW]: {
+			borderBlockEnd: 'none',
 		},
 	},
 });
@@ -98,25 +78,17 @@ export const ruled = style({
 export const rowEnd = style({});
 
 globalStyle(`${ruled}${rowEnd}`, {
-	'@layer': {
-		components: {
-			'@container': {
-				[NARROW]: {
-					borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-				},
-			},
+	'@container': {
+		[NARROW]: {
+			borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 		},
 	},
 });
 
 globalStyle(`tbody:last-child > tr:last-child > ${ruled}${rowEnd}`, {
-	'@layer': {
-		components: {
-			'@container': {
-				[NARROW]: {
-					borderBlockEnd: 'none',
-				},
-			},
+	'@container': {
+		[NARROW]: {
+			borderBlockEnd: 'none',
 		},
 	},
 });
@@ -125,17 +97,13 @@ globalStyle(`tbody:last-child > tr:last-child > ${ruled}${rowEnd}`, {
 // sit space.4 apart, with space.16 above the name and after the last line of a stacked row. A cell with a
 // description below it is not the end of its row, and the description cell is not its start.
 export const stackedCell = style({
-	'@layer': {
-		components: {
-			'@container': {
-				[NARROW]: {
-					paddingBlockEnd: 0,
-					paddingBlockStart: vars.space['4'],
-					selectors: {
-						'&:first-child:not([colspan])': {
-							paddingBlockStart: vars.space['16'],
-						},
-					},
+	'@container': {
+		[NARROW]: {
+			paddingBlockEnd: 0,
+			paddingBlockStart: vars.space['4'],
+			selectors: {
+				'&:first-child:not([colspan])': {
+					paddingBlockStart: vars.space['16'],
 				},
 			},
 		},
@@ -143,13 +111,9 @@ export const stackedCell = style({
 });
 
 globalStyle(`${stackedCell}${ruled}${rowEnd}`, {
-	'@layer': {
-		components: {
-			'@container': {
-				[NARROW]: {
-					paddingBlockEnd: vars.space['16'],
-				},
-			},
+	'@container': {
+		[NARROW]: {
+			paddingBlockEnd: vars.space['16'],
 		},
 	},
 });
@@ -157,13 +121,9 @@ globalStyle(`${stackedCell}${ruled}${rowEnd}`, {
 // DS gap: Box has no container-query display. Columns and empty default cells have no place in the
 // stacked layout. This follows `cell` so `display: none` wins over `display: block`.
 export const hideNarrow = style({
-	'@layer': {
-		components: {
-			'@container': {
-				[NARROW]: {
-					display: 'none',
-				},
-			},
+	'@container': {
+		[NARROW]: {
+			display: 'none',
 		},
 	},
 });
@@ -171,13 +131,9 @@ export const hideNarrow = style({
 // DS gap: same as `hideNarrow`, but keeps the header in the accessibility tree so columnheader
 // associations survive the stacked layout. `display: none` would remove them.
 export const visuallyHiddenNarrow = style({
-	'@layer': {
-		components: {
-			'@container': {
-				[NARROW]: {
-					...visuallyHiddenStyle,
-				},
-			},
+	'@container': {
+		[NARROW]: {
+			...visuallyHiddenStyle,
 		},
 	},
 });
@@ -190,26 +146,18 @@ export const visuallyHiddenNarrow = style({
 // which ignores soft wraps when computing min-content, and `table-layout: auto` then widens the
 // table to that min-content.
 export const monospace = style({
-	'@layer': {
-		components: {
-			fontFamily: vars.font.family.code,
-			'@container': {
-				[NARROW]: {
-					overflowWrap: 'anywhere',
-				},
-			},
+	fontFamily: vars.font.family.code,
+	'@container': {
+		[NARROW]: {
+			overflowWrap: 'anywhere',
 		},
 	},
 });
 
 globalStyle(`${monospace} *`, {
-	'@layer': {
-		components: {
-			'@container': {
-				[NARROW]: {
-					overflowWrap: 'anywhere',
-				},
-			},
+	'@container': {
+		[NARROW]: {
+			overflowWrap: 'anywhere',
 		},
 	},
 });
@@ -217,27 +165,19 @@ globalStyle(`${monospace} *`, {
 // DS gap: no primitive flattens nested code. Generator `typeDescription` and `default` nodes often
 // wrap Shiki or `Code` chips, which should read as plain monospace text in a cell.
 globalStyle(`${monospace} code`, {
-	'@layer': {
-		components: {
-			backgroundColor: 'transparent',
-			borderColor: 'transparent',
-			borderRadius: 0,
-			borderStyle: 'none',
-			borderWidth: 0,
-			fontSize: 'inherit',
-			lineHeight: 'inherit',
-			paddingBlock: 0,
-			paddingInline: 0,
-		},
-	},
+	backgroundColor: 'transparent',
+	borderColor: 'transparent',
+	borderRadius: 0,
+	borderStyle: 'none',
+	borderWidth: 0,
+	fontSize: 'inherit',
+	lineHeight: 'inherit',
+	paddingBlock: 0,
+	paddingInline: 0,
 });
 
 /** Caption metrics for the icon-gallery filter toolbar. */
 export const filterToolbarCaption = style({
-	'@layer': {
-		components: {
-			fontSize: vars.font.caption.fontSize,
-			lineHeight: vars.font.caption.lineHeight,
-		},
-	},
+	fontSize: vars.font.caption.fontSize,
+	lineHeight: vars.font.caption.lineHeight,
 });
