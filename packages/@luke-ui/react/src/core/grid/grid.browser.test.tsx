@@ -1,3 +1,4 @@
+import { Bleed } from '@luke-ui/react/bleed';
 import { Box } from '@luke-ui/react/box';
 import { Container } from '@luke-ui/react/container';
 import { Grid, GridItem } from '@luke-ui/react/grid';
@@ -6,11 +7,42 @@ import { vars } from '@luke-ui/react/theme';
 import { afterEach, expect, test } from 'vite-plus/test';
 import { page } from 'vite-plus/test/context';
 import { breakpoints } from '../../theme/breakpoints.js';
+import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { render, visualAppearances } from '../test-utils/render.js';
 import { captureVisualAppearance } from '../test-utils/visual.js';
 
 afterEach(async () => {
 	await page.viewport(1024, 800);
+});
+
+test('Grid ignores unknown breakpoint keys', () => {
+	const columns = { initial: 2, constructor: 3 };
+	const { locator } = render(
+		<>
+			<Grid columns={columns} data-testid="with-extra" />
+			<Grid columns={2} data-testid="valid" />
+		</>,
+	);
+	const extra = locator.getByTestId('with-extra').element();
+	const valid = locator.getByTestId('valid').element();
+
+	expect(extra.className).toBe(valid.className);
+	expect(extra.getAttribute('style')).toBe(valid.getAttribute('style'));
+	expect(getComputedStyle(extra).gridTemplateColumns.split(' ')).toHaveLength(2);
+});
+
+test('a composed Grid layout has no axe violations', async () => {
+	const { container } = render(
+		<Grid columns={2}>
+			<GridItem column="span 2">
+				<Box padding="space.16">
+					<Bleed inline="space.16">Visible content</Bleed>
+				</Box>
+			</GridItem>
+		</Grid>,
+	);
+
+	await expectNoAxeViolations(container);
 });
 
 test('GridItem placement follows the nearest container, not the viewport', async () => {

@@ -304,8 +304,10 @@ changes types, not emitted CSS.
 
 One engine serves the utilities, `Bleed`, and `Grid`. `core/styles/define-responsive-property.ts`
 defines a property's variables and classes at build time, and `core/styles/responsive-engine.ts`
-applies them at runtime. Overlapping utilities have equal specificity, so definition order decides
-which wins. When you add a longhand to `utilities.css.ts`, also add it to `longhandGroups`.
+applies them at runtime. Within the same condition, ordinary longhands win over their shorthands by
+definition order. A wider shorthand can override a narrower longhand. Logical border widths have
+higher specificity and win over border shorthands. When you add a longhand to `utilities.css.ts`,
+also add it to `longhandGroups`.
 
 `overscrollBehavior` accepts `auto` and `contain` on every shared layout component. `listStyle`
 accepts only `none`, with no responsive conditions, on `Box` and `Stack` only. `Prose` keeps its own

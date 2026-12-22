@@ -60,6 +60,7 @@ export function resolveResponsiveCssProperty<Value>(
 	const styleVars: Record<string, string> = {};
 
 	for (const [condition, conditionValue] of conditionEntries<Value>(value)) {
+		if (!Object.hasOwn(property.classes, condition)) continue;
 		const className = property.classes[condition];
 		const cssVar = property.vars[condition];
 		if (!className || !cssVar || conditionValue == null) continue;
@@ -95,12 +96,17 @@ export function createSprinklesFn(utilities: Record<string, Utility>): Sprinkles
 			for (const [condition, conditionValue] of conditionEntries<unknown>(value)) {
 				if (!isPopulated(conditionValue)) continue;
 				if ('tokens' in utility) {
-					const className = utility.tokens[conditionValue]?.[condition];
+					const token = Object.hasOwn(utility.tokens, conditionValue)
+						? utility.tokens[conditionValue]
+						: undefined;
+					const className = token && Object.hasOwn(token, condition) ? token[condition] : undefined;
 					if (className) classNames.push(className);
 					else reportInvalidValue(name, `one of ${Object.keys(utility.tokens).join(', ')}`, value);
 					continue;
 				}
-				const className = utility.classes[condition];
+				const className = Object.hasOwn(utility.classes, condition)
+					? utility.classes[condition]
+					: undefined;
 				const cssVar = utility.vars[condition];
 				if (!className || !cssVar) {
 					reportInvalidValue(

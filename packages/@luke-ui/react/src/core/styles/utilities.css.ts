@@ -301,8 +301,9 @@ const gridPlacementProperties = {
 type GridPlacementProperty = keyof typeof gridPlacementProperties;
 
 /**
- * Longhands, by how many configured shorthands contain them. Overlapping utilities have equal
- * specificity, so each group is defined after the properties it narrows and wins over them.
+ * Longhands, by how many configured shorthands contain them. Within a condition, ordinary
+ * longhands follow and win over the properties they narrow. Wider shorthands can override narrower
+ * longhands. Logical border widths use higher specificity.
  */
 const longhandGroups: ReadonlyArray<ReadonlyArray<string>> = [
 	[
