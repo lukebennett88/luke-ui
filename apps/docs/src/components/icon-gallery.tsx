@@ -40,6 +40,7 @@ export function IconGallery(): JSX.Element {
 	const [previewSize, setPreviewSize] = useState<GalleryIconSize>('medium');
 	const { announcement, copy, status } = useClipboardFeedback<CopyKey>();
 	const inputRef = useRef<HTMLInputElement | null>(null);
+
 	const trimmedFilter = filter.trim().toLowerCase();
 	const filteredNames = useMemo(() => {
 		if (trimmedFilter === '') return iconNames;
