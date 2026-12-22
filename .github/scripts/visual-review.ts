@@ -121,8 +121,8 @@ const COMMENT_MARKER = '<!-- luke-ui-visual-review -->';
 const COMMENT_AUTHOR = 'github-actions[bot]';
 
 /**
- * The GitHub App that owned the comment before the workflow token did. Its comment is deleted once
- * this script has posted its own, so a pull request keeps one comment.
+ * A GitHub App whose comment may still be on an open pull request. This script deletes that comment
+ * once it has posted its own, so a pull request keeps one comment.
  */
 const PREVIOUS_COMMENT_AUTHOR = 'luke-ui-visual-review[bot]';
 
@@ -132,7 +132,10 @@ const CHECK_NAME = 'visual-changes';
 /** GitHub allows 65,535 characters in a check run summary and 65,536 in a comment. */
 const MAX_BODY_CHARS = 65_000;
 
-/** The suite has about 210 captures. Past this, the report lists the rest. */
+/**
+ * The most captures the check and comment list. The suite has about 210, and the published report
+ * lists any past this limit.
+ */
 const MAX_LISTED_CAPTURES = 300;
 
 /** A longer list than this starts collapsed. */
@@ -434,8 +437,8 @@ export async function prepareSite(options: {
 /**
  * Decides what a finished Visual regression run means. A successful run skipped comparing only when
  * its `compare` job was skipped. A `compare` job that succeeded without uploading a report did not
- * finish, so a missing artefact alone never reads as a skip. Every other conclusion, including any
- * GitHub adds later, is a run without a comparison, so it fails.
+ * finish comparing, so a missing artefact alone never reads as a skip. Every other conclusion,
+ * including any GitHub adds later, is a run without a comparison, so it fails.
  */
 function decideRunOutcome(options: {
 	conclusion: string | null | undefined;
@@ -517,7 +520,7 @@ type Report = {
 
 /**
  * How one outcome reads. Differences are neutral, because they are for a reviewer to look at, not a
- * failure. Only a comparison or a report that broke fails.
+ * failure. The check fails only when the comparison or its report broke or was cancelled.
  */
 function describeOutcome(options: {
 	outcome: ReportOutcome;
@@ -995,7 +998,7 @@ function isReportOutcome(value: string): value is ReportOutcome {
 	return REPORT_OUTCOMES.includes(value);
 }
 
-/** Reads the output of `prepare`, which is not artefact content, and checks it is for this run. */
+/** Reads the summary `prepare` validated and wrote, and checks that it is for this run. */
 async function readPreparedSummary(expected: {
 	headSha: string;
 	pullRequest: number | undefined;

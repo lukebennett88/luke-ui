@@ -27,8 +27,8 @@ export function HomePage() {
 							Open a visual report
 						</Heading>
 						<Text color="secondary" elementType="p">
-							Squint shows how a pull request’s screenshots differ from main. When any do, a comment
-							on the pull request links to its report.
+							Squint shows how a pull request’s screenshots differ from main. When any screenshot
+							differs, a comment on the pull request links to the report.
 						</Text>
 					</Stack>
 					{/* A plain GET form, so submitting it opens `?pr=<number>`. */}

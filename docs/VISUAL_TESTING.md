@@ -69,9 +69,8 @@ adds a warning annotation, and uploads the expected, actual, and diff PNGs as th
 `Visual review publish` then reports the same comparison on the pull request:
 
 - The `visual-changes` check is neutral when captures differ, with a title such as "12 captures
-  changed". It passes when none do. When the comparison was skipped, so is the check. It fails only
-  when the comparison or its report broke. The check is informational, and nothing records an
-  approval.
+  changed". It passes when nothing differs, and is skipped when the comparison was skipped. It fails
+  only when the comparison or its report broke or was cancelled. The check is informational.
 - One comment names each capture that differs, by component, and links to the report. It says when
   the branch is behind `main`, because changes merged there can then appear in the diff. A pull
   request that never changed a capture gets no comment.
@@ -82,11 +81,11 @@ and do not change when `main` moves.
 ## Visual review app
 
 `apps/squint` shows a pull request's report. Its [README](../apps/squint/README.md) covers the app
-and its deployment. The comments in `visual-review-publish.yml` and
+and its deployment. The comments in
+[`visual-review-publish.yml`](../.github/workflows/visual-review-publish.yml) and
 [`visual-review.ts`](../.github/scripts/visual-review.ts) document the mechanics.
 
-Reports are public, so a capture must only ever show invented content. Never capture real names,
-messages, or data.
+Reports are public. Capture only invented content, never real names, messages, or data.
 
 ### Trust boundary
 

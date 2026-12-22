@@ -9,7 +9,7 @@ export default defineConfig({
 		visualReviewTheme(),
 		localReport(),
 		vanillaExtractPlugin(),
-		// The browser reads each report from its own origin, so the app needs no server. SPA mode
+		// The browser reads each report from that report's origin, so the app needs no server. SPA mode
 		// prerenders one shell to `dist/client/index.html`.
 		tanstackStart({ spa: { enabled: true, prerender: { outputPath: '/index.html' } } }),
 		react(),

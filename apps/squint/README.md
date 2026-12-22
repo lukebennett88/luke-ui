@@ -1,6 +1,6 @@
 # Visual review
 
-The visual review app shows a pull request's screenshot differences.
+Squint, the visual review app, shows a pull request's screenshot differences.
 [Visual regression testing](../../docs/VISUAL_TESTING.md#visual-review-app) explains where a report
 comes from and how a pull request links to it. [Deployment](#deployment) covers setup.
 
@@ -74,5 +74,5 @@ Restrict the `visual-review` environment's deployment branches to `main`, so a w
 pull request cannot read its secrets. Renovate does not update the pinned `wranglerVersion`, so
 raise it by hand in both workflows.
 
-The publisher uses a new `VISUAL_REVIEW_APP_URL` the next time it writes a check or comment.
-Existing links stay as published until then.
+After you change `VISUAL_REVIEW_APP_URL`, `Visual review publish` uses the new origin the next time
+it writes a check or comment. Existing links keep the old origin until then.
