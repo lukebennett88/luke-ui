@@ -23,7 +23,6 @@
 		"dev:playground:scope": "tsx watch --include \"../../packages/@luke-ui/react/package.json\" --include \"../../packages/@luke-ui/playground-core/dist/generate.js\" --include \"../../packages/@luke-ui/playground-core/dist/specifiers.js\" scripts/generate-playground-scope.ts",
 		"dev:playground:types": "tsx watch --include \"src/examples/docs.tsx\" --include \"package.json\" --include \"../../packages/@luke-ui/react/dist\" --include \"../../packages/@luke-ui/react/package.json\" --include \"../../packages/@luke-ui/playground-core/dist/generate.js\" scripts/generate-playground-types.ts",
 		"dev:scripts": "vp pack --watch",
-		"dev:token-reference": "tsx watch --include \"../../packages/@luke-ui/react/src/theme\" --include \"../../packages/@luke-ui/react/src/shared\" scripts/generate-token-reference.ts",
 		"fix:format": "vp fmt . --write",
 		"fix:lint": "vp lint . --fix",
 		"fix:lint:types": "vp lint . --type-aware --tsconfig tsconfig.json --fix",
@@ -34,7 +33,6 @@
 		"generate:playground:types": "node scripts/generate-playground-types.ts",
 		"generate:routes": "tsr generate",
 		"generate:scripts": "vp pack",
-		"generate:token-reference": "tsx scripts/generate-token-reference.ts",
 		"preview": "vp preview",
 		"start": "serve .output/public",
 		"test": "vp test run"

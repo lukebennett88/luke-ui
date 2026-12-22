@@ -1,9 +1,8 @@
 import { Box } from '@luke-ui/react/box';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
-import type { ThemeToken } from '../generated/token-reference.generated.js';
 import { roleLabel, tokenSections } from '../lib/token-grammar.js';
-import type { ColorFamilyId, Role } from '../lib/token-grammar.js';
+import type { ColorFamilyId, Role, ThemeToken } from '../lib/token-grammar.js';
 import { TokenGroup, TokenList, TokenPanel, TokenRow } from './token-reference-parts.js';
 
 const SAMPLE_BLOCK_SIZE = vars.space['32'];
