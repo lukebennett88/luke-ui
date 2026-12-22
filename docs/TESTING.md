@@ -11,6 +11,10 @@ break consumers:
 - Visual captures for every visually meaningful component. See
   [Visual regression](#visual-regression).
 - Unit tests for theme generation and contrast validation, and for responsive values.
+- `GridItem` placement in `core/grid/grid.browser.test.tsx`: container sizes, named areas, spans,
+  grid lines, and `renderRoot` composition with Box and Stack.
+- The responsive cascade of `Box` and `Bleed` props in their component tests: a wider breakpoint
+  overrides a narrower one, an empty value counts as omitted, and a longhand beats its shorthand.
 - Rendered contrast of `onSolid` text over solid fills and their control finish. See
   [Material contrast](#material-contrast).
 - The cascade layer order in `core/styles/layer-order.browser.test.ts`.
