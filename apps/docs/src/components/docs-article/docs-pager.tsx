@@ -49,16 +49,14 @@ const footerRule = {
 
 function findNeighbours(tree: Root, pathname: string): { next?: Item; previous?: Item } {
 	const url = normalisePathname(pathname);
-	const path = findPagePath(tree, url);
-	if (!path) return {};
-
-	const section = path.findLast(
+	const section = findPagePath(tree, url)?.findLast(
 		(node): node is Folder => node.type === 'folder' && node.root === true,
 	);
+	// A page that its section's `meta.json` leaves out has no place in the order.
+	if (!section) return {};
+
 	// A navigation link points into another section, so the pager stays in this one.
-	const pages = flattenTree(section ? [section] : tree.children).filter(
-		(page) => !page.external && !isNavLink(page),
-	);
+	const pages = flattenTree([section]).filter((page) => !page.external && !isNavLink(page));
 	const index = pages.findIndex((page) => normalisePathname(page.url) === url);
 	return { next: pages[index + 1], previous: pages[index - 1] };
 }

@@ -262,9 +262,11 @@ phrases, not ideas and context. Adding the missing step often makes a page feel 
 ## Where documentation lives
 
 The hosted docs app in `apps/docs` is the primary docs surface. Authored guides live under
-`apps/docs/content/docs/docs/`, at `/docs/<slug>`. Its `meta.json` groups them into Quick start,
-Learn, Guides, and Reference, and Learn introduces a concept before a page relies on it. Component
-guides live under `apps/docs/content/docs/components/`, at `/components/<group>/<name>`.
+`apps/docs/content/docs/docs/`, at `/docs/<slug>`. The `meta.json` in that directory groups them
+into Quick start, Learn, Guides, and Reference. Order the Learn pages so that each concept is
+introduced before a page relies on it, or link to the page that introduces it. Nothing reports a
+page missing from that file, which leaves it out of the sidebar and `llms.txt`. Component guides
+live under `apps/docs/content/docs/components/`, at `/components/<group>/<name>`.
 
 The docs `generate` script in `apps/docs/package.json` writes generated files. Do not hand-edit
 them. Walking the page tree, parsing frontmatter, extracting `<ExampleBlock>` `src` values, and
@@ -279,7 +281,7 @@ files, such as a prototype or benchmark, at a commit SHA so the link survives th
 ## Component docs
 
 The `/components` landing page lists every component guide by category. `generate` builds it from
-the guides, so a new guide appears with no further edit.
+`components/meta.json` and each guide's frontmatter.
 
 Primitives are public API. Document every primitive export path in the "Primitives" section, which
 stays at the end of the Components area. A component page may link to its primitive pages for when

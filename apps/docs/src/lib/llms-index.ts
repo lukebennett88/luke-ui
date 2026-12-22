@@ -15,10 +15,9 @@ export interface LlmsIndexSection {
 }
 
 /**
- * Splits a Fumadocs `meta.json` `pages` array into the groups its
- * `"---Name---"` separators declare, dropping the separators themselves.
- * Pages listed before the first separator have no group and are omitted —
- * every group in `docs/meta.json` starts with one.
+ * Splits a Fumadocs `meta.json` `pages` array into the groups its `"---Name---"` separators declare.
+ * An entry before the first separator has no group, so it is left out. A link entry stays in
+ * `slugs` as written. Read its URL with `parseMetaLink`.
  */
 export function parseMetaGroups(pages: ReadonlyArray<string>): Array<{
 	slugs: Array<string>;
