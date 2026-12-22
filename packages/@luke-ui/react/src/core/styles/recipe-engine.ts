@@ -76,23 +76,3 @@ export function createSingleRecipe(built: BuiltRecipe) {
 		return cx(built(selection), className);
 	};
 }
-
-/**
- * Runtime rebuild for `withDefaultVariants`. Fills each default the input leaves `undefined`, then
- * calls the wrapped recipe. The authoring wrapper in `recipe.ts` type-checks the defaults.
- * Path-imported by Vanilla Extract's function serializer.
- *
- * @public
- */
-export function withDefaultVariants<Input extends object, PublicInput extends Input = Input>(
-	recipe: (input?: Input) => string,
-	defaults: Input,
-): (input?: PublicInput) => string {
-	return (input?: PublicInput) => {
-		const selection = { ...defaults, ...input };
-		for (const key in defaults) {
-			if (selection[key] === undefined) selection[key] = defaults[key];
-		}
-		return recipe(selection);
-	};
-}
