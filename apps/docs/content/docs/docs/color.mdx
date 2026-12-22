@@ -3,7 +3,8 @@ title: Colour
 description: Use semantic surfaces, text, and roles instead of palette values.
 ---
 
-Use semantic colour tokens so custom UI follows the active theme and colour mode.
+Use semantic colour tokens so custom UI follows the active theme and colour mode. Read them from
+[`vars`](/docs/styling#use-semantic-variables-for-custom-ui).
 
 ## Surfaces and content
 
@@ -20,10 +21,9 @@ Surface roles describe where an element sits in the interface:
 Choose borders and shadow separately. A raised surface does not add either, and flat cards can use
 `base` with a border or `subdued`.
 
-The focus ring paints `color.focus`, which clears 3:1 against the three surfaces and the six subtle
-backgrounds. Inside a role's solid `Box`, such as `Box backgroundColor="accent.solid"`, the ring
-paints that role's `onSolid` colour instead, which clears 4.5:1 against the solid. Forced colours
-use `Highlight`.
+The focus ring paints `color.focus`. Inside a role's solid [`Box`](/components/layout/box), such as
+`Box backgroundColor="accent.solid"`, the ring paints that role's `onSolid` colour instead. Forced
+colours use `Highlight`.
 
 ```tsx
 import { vars } from '@luke-ui/react/theme';
@@ -81,9 +81,6 @@ vars.color.foreground.warning.pressed;
 vars.color.foreground.warning.onSolid;
 ```
 
-`onSolid` reaches at least 4.5:1 against `solid.rest`, `solid.hover`, and `solid.pressed`. Each
-state is visibly different from the one before it, whatever the theme's shadows and finishes.
-
 Built-in controls select these tokens for hover and pressed. Custom interactive elements should do
 the same.
 
@@ -93,16 +90,14 @@ Each role has one state-free border, for example `vars.color.border.warning.stro
 describes meaning. The component decides when to apply it, such as only while invalid or as a
 permanent outline.
 
-`strong` is the functional border. It reaches at least 3:1 against the three standard surfaces and
-that role's own subtle background in both modes. It carries no guarantee against other backgrounds.
-`color.border.danger.strong` marks an invalid control's boundary. Danger solid backgrounds carry the
-on-solid text guarantee, but have no 3:1 guarantee against those surfaces.
+`strong` is the functional border. Use `color.border.danger.strong` for an invalid control's
+boundary.
 
 Roles have no decorative border. Use `color.border.decorative` for a separator or other decorative
-boundary. See [contrast validation](/docs/authoring-a-theme#contrast-validation). Use
-`color.border.control.rest` when a custom element needs a guaranteed boundary, and its `hover` and
-`pressed` siblings for interaction feedback. Each reaches 3:1 against the three surfaces and every
-role's subtle background. Decorative borders have no contrast guarantee.
+boundary. Use `color.border.control.rest` when a custom element needs a guaranteed boundary, and its
+`hover` and `pressed` siblings for interaction feedback.
+[Contrast validation](/docs/authoring-a-theme#contrast-validation) lists the backgrounds each border
+is checked against.
 
 ## Text on a background
 
@@ -117,10 +112,10 @@ chip. Each sets the text colour to its readable primary, which an `Icon` inside 
 | Any role's `subtle` fill | `foreground.primary` and `foreground.secondary` | The role's foreground            |
 | A role's `solid` fill    | That role's `onSolid`                           | That role's `onSolid`            |
 
-A role keeps its hue on another role's subtle fill. The theme compiler checks every pairing in the
-table at 4.5:1 in both colour modes, and a theme that misses one does not compile. Pairings outside
-the table are not checked, such as disabled text and text on a background from your own CSS. A
-nested background sets a new context. A `Box` without `backgroundColor` keeps the surrounding one.
+A role keeps its hue on another role's subtle fill. A nested background sets a new context. A `Box`
+without `backgroundColor` keeps the surrounding one.
+[Contrast validation](/docs/authoring-a-theme#contrast-validation) lists the pairings a theme
+guarantees.
 
 `Box` takes each role's resting `subtle` and `solid` fill. `backgroundColor="accent.solid"` paints
 `vars.color.background.accent.solid.rest`, and Box values never carry a state suffix. Interactive
@@ -149,16 +144,15 @@ dark. Set the text colour in the same CSS and check its contrast yourself.
 Use the component's disabled or loading API when it has one. Those states account for interaction
 and accessibility as well as colour. Disabled is a state, not a palette: interactive controls fade
 with reduced opacity, and only field text recolours, through the public `foreground.disabled` role.
-A field's placeholder reads `foreground.placeholder`, the lowest-contrast neutral that still clears
-4.5:1, so it stays distinct from a value someone has entered. On a solid fill, disabled field text
-uses the fill's `onSolid` instead. The public `background.skeleton` role is available when you build
-an equivalent custom element.
+A field's placeholder reads `foreground.placeholder`, so it stays distinct from a value someone has
+entered. On a solid fill, disabled field text uses the fill's `onSolid` instead. The public
+`background.skeleton` role is available when you build an equivalent custom element.
 
 ## Continue learning
 
 <Cards>
-	<Card href="/docs/theming#choose-a-colour-mode" title="Choose a colour mode">
-		Follow the system preference or choose a fixed colour mode.
+	<Card href="/docs/styling" title="Styling">
+		Choose component props, layout utilities, or semantic variables.
 	</Card>
 	<Card href="/docs/token-reference" title="Token reference">
 		Browse the full public semantic-colour contract.

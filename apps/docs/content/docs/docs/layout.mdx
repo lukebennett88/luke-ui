@@ -80,12 +80,14 @@ content can adapt without a breakpoint.
 
 Padding, gap, and margin accept `0` plus value-based spacing keys such as `space.16` and `space.24`.
 The number in each key reflects its value at the default 16px root and is emitted as `rem`. Margin
-also accepts `auto`. Insets accept the same spacing keys, `0`, and `auto`.
+also accepts `auto`. Insets accept the same spacing keys, `0`, and `auto`, but no lengths,
+percentages, or negative values.
 
 Sizing properties accept `0`, `auto`, `100%`, `min-content`, `max-content`, and `fit-content`.
 Maximum sizes accept `none` instead of `auto`, and `maxInlineSize` also accepts the `container.*`
-presets. Use `flexGrow`, `flexShrink`, and `flexBasis` for flex items. There is no `flex` shorthand.
-Write zero as the string `"0"` everywhere except `order`, which takes a number.
+presets. Use `flexGrow`, `flexShrink`, and `flexBasis` for flex items. `flexGrow` and `flexShrink`
+accept `"0"` and `"1"`. `flexBasis` accepts what `inlineSize` does, plus `content`. There is no
+`flex` shorthand. Write zero as the string `"0"` everywhere except `order`, which takes a number.
 
 There is no length scale. Put a one-off length on `style`. When a size changes at a breakpoint,
 write it in CSS with a `@container` query built from `breakpoints` and pass it as `className`. Read
@@ -105,7 +107,10 @@ own.
 ## Continue learning
 
 <Cards>
-	<Card href="/docs/styling" title="Styling">
-		Choose between component props, layout utilities, and semantic variables.
+	<Card href="/docs/forms" title="Forms">
+		Build a form from Luke UI Form and fields.
+	</Card>
+	<Card href="/components" title="Components">
+		Browse the available components.
 	</Card>
 </Cards>

@@ -282,9 +282,9 @@ with no theme variable family.
 ### Layout values
 
 Layout props accept closed vocabularies with no length scale. The hosted
-[Layout](../apps/docs/content/docs/docs/layout.mdx#spacing-and-sizing) page explains the spacing and
-sizing values, and `core/styles/utilities.css.ts` defines every value. Each property sets its value
-through a variable, so narrowing a scale changes types, not emitted CSS.
+[Layout](../apps/docs/content/docs/docs/layout.mdx#spacing-and-sizing) page lists the spacing,
+sizing, and flex values. Each property sets its value through a variable, so narrowing a scale
+changes types, not emitted CSS.
 
 One engine serves the utilities, `Bleed`, and `Grid`. `core/styles/define-responsive-property.ts`
 defines a property's variables and classes at build time, and `core/styles/responsive-engine.ts`
