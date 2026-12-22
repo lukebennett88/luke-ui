@@ -1147,8 +1147,8 @@ for (const appearance of visualAppearances) {
 	});
 }
 
-// Adaptive hover and pressed must stay visible on every standard surface. `material-contrast`
-// gates the label's contrast over each of them.
+// Adaptive hover and pressed must stay visible on every standard surface. `interaction-tints.ts` caps
+// the tint so the label keeps its contrast over each of them.
 const adaptiveAppearances = [
 	...visualAppearances,
 	{ mode: 'light', theme: 'contrastEdge' },

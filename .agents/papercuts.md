@@ -122,6 +122,9 @@ not help. Silence in this log is not evidence.
   became `lead`. 2026-12-22 (PR #1148). Review of `9dbdc155` found a `ComboboxControl` comment still
   saying its chrome duplicates `TextInputControl`'s after both moved to `fieldChrome`, and a JSDoc
   block in `test-utils/visual.tsx` left above the wrong function after `isScrollDriven` moved.
+  2026-12-22 (#1180). #1130 removed the material contrast suite and the packed-consumer finish
+  check. It left the theme authoring guide linking to a removed TESTING.md heading, and comments in
+  `button.browser.test.tsx` and the Paper and Tactile fixtures naming the removed checks.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
   `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
   `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
