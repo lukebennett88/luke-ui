@@ -125,8 +125,9 @@ not help. Silence in this log is not evidence.
   2026-12-22 (#1180). #1130 removed the material contrast suite and the packed-consumer finish
   check. It left the theme authoring guide linking to a removed TESTING.md heading, and comments in
   `button.browser.test.tsx` and the Paper and Tactile fixtures naming the removed checks. 2026-12-22
-  (PR #1196). `docs/STYLING.md` said overlapping utilities have equal specificity, although logical
-  border widths use higher specificity.
+  (PR #1195). The `parseBaseline` comment said `review` verifies the current baseline, although that
+  verification had been removed. 2026-12-22 (PR #1196). `docs/STYLING.md` said overlapping utilities
+  have equal specificity, although logical border widths use higher specificity.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
   `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
   `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,

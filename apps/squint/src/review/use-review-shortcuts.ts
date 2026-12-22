@@ -31,7 +31,6 @@ export function useReviewShortcuts(shortcuts: ReadonlyArray<Shortcut>, isEnabled
 				event.isComposing
 			)
 				return;
-			if (event.target instanceof Element && event.target.closest('[data-review-panel]')) return;
 			if (isTyping(event.target)) return;
 			const handler = shortcutFor(event.key);
 			if (!handler) return;

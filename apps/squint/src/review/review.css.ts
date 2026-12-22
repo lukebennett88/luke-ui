@@ -13,15 +13,6 @@ export const app = style({
 // Keep the header and sidebar aligned when a short inspector replaces the longer overview.
 globalStyle(`html:has(.${app})`, { scrollbarGutter: 'stable' });
 
-export const status = style({
-	alignItems: 'center',
-	display: 'inline-flex',
-	gap: vars.space['4'],
-	whiteSpace: 'nowrap',
-});
-
-export const reviewButton = style({ flexShrink: 0 });
-
 export const main = style({
 	paddingBlock: 'clamp(22px, 2vw, 32px) 64px',
 	paddingInline: 'clamp(15px, 2.75vw, 40px)',

@@ -21,11 +21,11 @@
 	prConcurrentLimit: 8,
 	prHourlyLimit: 0,
 
-	// Keep every open branch level with main. Main's visual baseline moves with each merge, and
-	// `visual-review-sweep.yml` fails a check that compared against an older baseline. A rebase gives
-	// the branch a new head SHA, which reruns the comparison. Renovate rebases outside `schedule`
-	// because `updateNotScheduled` defaults to true, so leave that alone. Renovate skips a branch
-	// that carries a commit from anyone else, so such a branch needs a manual rebase.
+	// Keep every open branch level with main. Main's visual baseline moves with each merge, and a
+	// rebase gives the branch a new head SHA, which reruns CI and the comparison against the current
+	// baseline. Renovate rebases outside `schedule` because `updateNotScheduled` defaults to true, so
+	// leave that alone. Renovate skips a branch that carries a commit from anyone else, so such a
+	// branch needs a manual rebase.
 	rebaseWhen: 'behind-base-branch',
 
 	// Catalog entries carry caret ranges, and `replace` would leave them untouched for every in-range

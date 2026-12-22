@@ -28,8 +28,7 @@ export default {
 			project: ['src/**/*.{ts,tsx}'],
 		},
 		'apps/squint': {
-			// `vite.worker.config.ts` builds the worker entry into `dist/client/_worker.js`.
-			entry: ['src/routes/**/*.tsx', 'src/worker/index.ts'],
+			entry: ['src/routes/**/*.tsx'],
 			project: ['src/**/*.{ts,tsx}', 'vite.plugins.ts'],
 		},
 		'packages/@luke-ui/playground-core': {

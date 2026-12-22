@@ -9,7 +9,7 @@ export function useLocationSearch(): string {
 
 /**
  * Client-side navigation to another view of the app, such as `?pr=12`. Every view shares one path,
- * so an href to another path, such as the backend's `/api/auth/login`, loads that page instead.
+ * so an href to another path loads that page instead.
  */
 export function useNavigateHref(): (
 	href: string,
