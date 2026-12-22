@@ -105,6 +105,10 @@ hover works, `ThemeInteractionTintError` names the mode and the limiting pair. C
 encoded sRGB, matching CSS. Dark step-11 text sits at 0.79 so the tint cap stays above the floor.
 `validateContrast` measures only opaque pairs, so the tint is gated here.
 
+The floors start from the bare fill, so a recipe that tints the resting fill takes from the hover
+step. A resting standard Button instead separates from its surface with a `color.border.decorative`
+edge. No gate covers that edge, so a custom surface close to `border.decorative` hides it.
+
 A translucent tint leaves too little difference between hover and pressed on some solids, so a low
 Button on a role solid paints the solid's own states. See
 [Surface pairing](../../../../../docs/STYLING.md#surface-pairing). Checked Checkbox, Switch fills,

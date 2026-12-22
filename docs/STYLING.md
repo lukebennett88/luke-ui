@@ -387,6 +387,13 @@ reads:
   recess on a dark solid.
 - Solid and standard Buttons paint the control finish above their fill layers and under the label. A
   standard Button paints the state layer over its subtle fill.
+- A resting standard Button also paints a 1px inset edge in `border.decorative`, above its finish,
+  in both modes, because its fill nearly matches some surfaces and matches a `neutral.subtle` one.
+  The edge fades out on hover and press. It is below 3:1, so it only separates the Button from the
+  surface, and the label or icon identifies the control. A darker resting fill would do the same job
+  by using up the step to hover, which the compiler keeps to a visibility floor. A control that
+  embeds `standardButtonSurface`, such as the Combobox toggle, gets no edge, because it draws its
+  own border.
 - Forced colours clear the state layer. See
   [Interaction states](../packages/@luke-ui/react/src/theme/README.md#interaction-states) for how
   the compiler gates state fills and tints.

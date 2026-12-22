@@ -17,6 +17,16 @@ const contrastEdgeTheme: ThemeInput = {
 	name: 'contrast-edge-fixture',
 };
 
+/**
+ * A valid canvas grey enough that the compiler lowers its light hover and pressed tints toward their
+ * floors, so anything that spends the space between a control's states fails here first.
+ */
+const greyCanvasTheme: ThemeInput = {
+	...paperTheme,
+	color: { ...paperTheme.color, surface: { base: { light: 'oklch(0.96 0 0)' } } },
+	name: 'grey-canvas-fixture',
+};
+
 /** A faint highlight, shade and sheen that overlap near the middle of a control. */
 const layeredFinish = {
 	raised:
@@ -73,6 +83,7 @@ const washFailureTheme: ThemeInput = {
 const fixtureThemes = {
 	chromatic: chromaticTheme,
 	contrastEdge: contrastEdgeTheme,
+	greyCanvas: greyCanvasTheme,
 	layeredFinish: layeredFinishTheme,
 	midBandFailure: midBandFailureTheme,
 	washFailure: washFailureTheme,

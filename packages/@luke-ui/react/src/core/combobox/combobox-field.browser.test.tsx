@@ -419,6 +419,20 @@ test('an unlabeled ComboboxField exposes aria-label on the combobox', () => {
 	expect(locator.getByRole('combobox', { name: 'Country' }).element()).toBeTruthy();
 });
 
+// The toggle takes the standard Button's surface, but the control already draws a border and a divider
+// around it, so the Button's edge would double them.
+test('the ComboboxField toggle leaves out the standard Button edge', () => {
+	render(
+		<ComboboxField defaultItems={countryItems} label="Country">
+			{renderCountryItem}
+		</ComboboxField>,
+	);
+	const toggle = page.getByRole('button', { name: /^Toggle options/ }).element();
+
+	expect(getComputedStyle(toggle, '::before').content).toBe('none');
+	expect(getComputedStyle(toggle).borderInlineStartStyle).toBe('solid');
+});
+
 // The clear and toggle buttons sit side by side, so WCAG 2.5.8's spacing exception cannot excuse a
 // target under 24px. Applications may set a root font size below 16px.
 for (const size of ['small', 'medium'] as const) {

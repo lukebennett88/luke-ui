@@ -211,11 +211,11 @@ type ButtonSurface = 'transparent' | 'subtle' | 'solid';
  * A button's fill in each interaction state, paired with its foreground context through
  * `surfaceStyle`. A low Button paints the nearest managed surface's resting fill, with that
  * surface's hover or pressed fill as the state layer above it. A standard Button paints the adaptive
- * state layer over its resting subtle fill. Both keep their surrounding foreground context, and a
- * low Button on a solid keeps on-solid text in every state. Wherever a Button paints a finish, the
- * finish sits above its fill layer. Solid Buttons keep opaque state tokens and the control finish. A
- * danger tone keeps the danger hue on a surrounding surface or subtle rest, and reads on-solid
- * colour on a solid.
+ * state layer over its resting subtle fill, with a faint edge at rest. Both keep their surrounding
+ * foreground context, and a low Button on a solid keeps on-solid text in every state. Wherever a
+ * Button paints a finish, the finish sits above its fill layer. Solid Buttons keep opaque state
+ * tokens and the control finish. A danger tone keeps the danger hue on a surrounding surface or
+ * subtle rest, and reads on-solid colour on a solid.
  */
 function buttonAppearance(
 	tone: Tone,
@@ -299,7 +299,42 @@ function buttonAppearance(
 		];
 	}
 
-	return [{ style: standardSurface(toneColor), variants }];
+	const surfaceStyles = standardSurface(toneColor);
+	return [
+		{
+			style: { ...surfaceStyles, selectors: { ...surfaceStyles.selectors, ...restingEdge() } },
+			variants,
+		},
+	];
+}
+
+/** Points each selector in a comma-separated list at its element's `::before`. */
+function before(selectors: string) {
+	return selectors
+		.split(', ')
+		.map((selector) => `${selector}::before`)
+		.join(', ');
+}
+
+/**
+ * A faint edge that keeps a resting standard Button visible where its fill matches the surface. It is
+ * a pseudo-element because `shadow.resting` can be `none`, which cannot join a `box-shadow` list. It
+ * uses `::before` so the Select trigger's invalid ring, on `::after`, paints over it. It fades out on
+ * hover and press, which the fill shows, so it leaves no rim around the pressed shadow.
+ */
+function restingEdge() {
+	return {
+		'&::before': {
+			borderRadius: 'inherit',
+			boxShadow: `inset 0 0 0 ${vars.borderWidth.thin} ${vars.color.border.decorative}`,
+			content: '""',
+			inset: 0,
+			pointerEvents: 'none',
+			position: 'absolute',
+			transition: `opacity ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
+		},
+		[before(`${hovered}, ${pressed}`)]: { opacity: 0 },
+	} as const;
 }
 
 /**
@@ -335,7 +370,10 @@ function standardSurface(toneColor: { color?: string }) {
 	};
 }
 
-/** The standard Button's surface, for a control that embeds a button segment. */
+/**
+ * The standard Button's surface, for a control that embeds a button segment. It leaves out the resting
+ * edge, because the control draws its own border and divider.
+ */
 export const standardButtonSurface = standardSurface({});
 
 function buttonSize(size: 'medium' | 'small') {
