@@ -11,6 +11,8 @@ break consumers:
 - Visual captures for every visually meaningful component. See
   [Visual regression](#visual-regression).
 - Unit tests for theme generation and contrast validation, and for responsive values.
+- Rendered contrast of `onSolid` text over solid fills and their control finish. See
+  [Material contrast](#material-contrast).
 - The cascade layer order in `core/styles/layer-order.browser.test.ts`.
 - Each theme package's input test, and the packed-consumer harness for React and the theme packages.
 
@@ -119,6 +121,28 @@ Run axe with `expectNoAxeViolations` in component tests. Axe is a floor, so add 
 assertions for contracts it cannot express. For text over a gradient or a translucent layer, such as
 the control finish, axe can return `incomplete`. Measure the pixels behind it with
 `lowestRenderedTextContrast`.
+
+## Material contrast
+
+`defineTheme` checks token colours and does not see `controlFinish`, so
+`core/styles/material-contrast.browser.test.tsx` measures the painted result. It checks `onSolid`
+text at 4.5:1 in every role's rest, hover, and pressed solid, in light and dark, for Paper, Tactile,
+and a custom theme with overlapping gradient layers. A failure names the theme, mode, role, state,
+ratio, and pixel.
+
+A pass covers only those combinations. It says nothing about disabled controls, forced colours, or
+other text and layers an application adds.
+
+To run the suite on another theme, in a checkout of this repository:
+
+1. Add its `ThemeInput` to `fixtureThemes` in `core/test-utils/fixture-themes.ts`, with a unique
+   `name`.
+2. Add its `fixtureThemes` key to `appearances` in the suite, once for each mode.
+3. Run the suite:
+
+   ```sh
+   pnpm exec turbo run test:browser:run --filter=@luke-ui/react -- src/core/styles/material-contrast.browser.test.tsx
+   ```
 
 ## Visual regression
 
