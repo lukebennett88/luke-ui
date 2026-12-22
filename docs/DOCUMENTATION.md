@@ -202,9 +202,9 @@ the default export returns, and "Show full code" reveals the imports and declara
   intrinsically sized example, such as a button or an icon. Pass `layout="full-bleed"` when the
   example paints its own surface and needs no preview padding.
 
-Every component guide opens with a focused `basic.tsx` as its primary `ExampleBlock`, which the
-generator scaffolds and `component-doc-contract` enforces. An example that no page references and no
-other example imports fails `example-reachability`.
+Every component guide opens with a focused `basic.tsx` as its primary `ExampleBlock`, which
+`check:docs` enforces. Nothing reports an example that no page references, so delete an example when
+you remove its last reference.
 
 Prefer a typechecked `ExampleBlock` over an inline TSX fence when a rendered preview helps. Reserve
 an inline fence for non-renderable setup, partial composition, or an API detail that is clearer
@@ -286,7 +286,6 @@ are unclear.
 
 Feature section headings are free. Link to another component or primitive inline where it is
 relevant, not in a dedicated section. Add only sections that help a developer use the component.
-`check:docs` fails on leftover scaffold placeholders.
 
 Authored guides under `/docs` are free-form apart from a closing `## Continue learning` section that
 contains `<Cards>`. Component guides do not use it.

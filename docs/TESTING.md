@@ -25,8 +25,8 @@ with no behaviour or axe tests.
 
 Search unit tests cover result ranking and how the docs extract searchable text from MDX. Type
 checks, lint, Knip, and the build cover the rest of the docs site, the reference app, Squint, the
-playground, scaffolding, and workflow scripts. Add a test only when a contract on this list, or a
-new one of the same weight, needs it. Do not add tests for coverage.
+playground, and workflow scripts. Add a test only when a contract on this list, or a new one of the
+same weight, needs it. Do not add tests for coverage.
 
 ## Test types
 

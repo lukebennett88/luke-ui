@@ -75,8 +75,5 @@ export default {
 			],
 			project: ['src/**/*.ts'],
 		},
-		'packages/scaffolding': {
-			project: ['**/*.ts'],
-		},
 	},
 } satisfies KnipConfig;

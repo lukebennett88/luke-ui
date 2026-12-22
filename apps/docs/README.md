@@ -23,9 +23,9 @@ MDX compilation, the page tree, search data, and prop extraction. Its one UI imp
 - A module imported by browser code must not import `node:fs` or `node:path`, including through
   `src/lib/`. Such an import can leave an MDX body empty while the page still returns HTTP 200.
 - Keep both discovery roots. Fumadocs discovers `content/docs` with `baseUrl: '/'`, so content paths
-  and `meta.json` determine routes. `ExampleBlock`, remark validation, source inlining, Knip, and
-  scaffolding all know `src/examples/*/*.tsx`. Moving a guide beside its TSX changes URLs and breaks
-  example tooling.
+  and `meta.json` determine routes. `ExampleBlock`, remark validation, source inlining, and Knip all
+  know `src/examples/*/*.tsx`. Moving a guide beside its TSX changes URLs and breaks example
+  tooling.
 - `/sitemap.xml`, `/robots.txt`, and Markdown 404 links use `SITE_URL` and `VITE_BASE_URL`.
   Cloudflare Pages also reads both at request time, so keep those bindings aligned with the build.
 - The docs article and each example frame use `isolation: isolate`, so example content cannot paint

@@ -7,7 +7,6 @@ allowBuilds:
 packages:
   - .github/scripts
   - apps/*
-  - packages/*
   - packages/@luke-ui/*
 
 catalogMode: strict
