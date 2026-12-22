@@ -124,7 +124,9 @@ not help. Silence in this log is not evidence.
   block in `test-utils/visual.tsx` left above the wrong function after `isScrollDriven` moved.
   2026-12-22 (#1180). #1130 removed the material contrast suite and the packed-consumer finish
   check. It left the theme authoring guide linking to a removed TESTING.md heading, and comments in
-  `button.browser.test.tsx` and the Paper and Tactile fixtures naming the removed checks.
+  `button.browser.test.tsx` and the Paper and Tactile fixtures naming the removed checks. 2026-12-22
+  (PR #1196). `docs/STYLING.md` said overlapping utilities have equal specificity, although logical
+  border widths use higher specificity.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
   `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
   `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
@@ -137,3 +139,35 @@ not help. Silence in this log is not evidence.
 - Problem: Agent-authored documentation and JSDoc stated defaults and behaviour that the code
   contradicts despite the required guidance. Correcting the pages does not establish that the
   workflow checks docs against the code.
+
+## Built stylesheet changes between builds of the same source
+
+- Seen: 2026-12-22 (#1183). Builds of `bbdbac99` in two worktrees gave two `dist/stylesheet.css`
+  files with the same rules in a different module order. The task branch gave both files in one
+  worktree. Rule order within each layer matched, so rendering did not change. Compressed size
+  differed by 102 bytes.
+- Where: `packages/@luke-ui/react` `vp pack`. `@vanilla-extract/rollup-plugin` sorts CSS modules by
+  the import chain of each module's last importer, and the importer order can vary between builds.
+- Problem: A byte or size comparison of two builds can report a change that the source did not make,
+  which cost this task an investigation.
+
+## Type-definition link check fails when the minifier splits a names array
+
+- Seen: 2026-12-22 (#1183). At `8f2fb90f`, `docs#build` failed with "type-definition asset is not
+  referenced by any page module" for the Grid page, although its chunk referenced the asset. One
+  more named type in Grid's definitions made the minifier write the array as
+  `` `ResponsiveValue.BreakpointName…`.split(`.`) ``.
+- Where: `DEFINITION_NAMES_ARRAY_PATTERN` in
+  `apps/docs/src/type-reference/generate/check-type-definition-links.ts` matches only
+  `definitionNames:[`.
+- Problem: Adding a named type to a component with a long definitions list can fail the docs build
+  with a message that blames a correct asset.
+
+## Composed layout changes omit axe coverage
+
+- Seen: 2026-12-22 (PR #1196). The responsive layout migration added Grid and GridItem browser
+  coverage without an axe check for a composed layout.
+- Where: `packages/@luke-ui/react/src/core/grid/grid.browser.test.tsx`. `docs/TESTING.md`,
+  Accessibility, requires axe in component tests, and write-tests requires reading that guide.
+- Problem: Agent-authored component coverage omitted axe despite the required testing guidance.
+  Adding the check does not establish that the workflow applies the rule.

@@ -4,7 +4,7 @@ import { cx } from '../../shared/utils/utils.js';
 import { Box, omitUnsupportedSprinklesProps } from '../box/box.js';
 import { layoutProperties } from '../styles/layout-props.js';
 import type { LayoutProps } from '../styles/layout-props.js';
-import { resolveResponsiveCssProperty } from '../styles/responsive-css-property.js';
+import { resolveResponsiveCssProperty } from '../styles/responsive-engine.js';
 import type { ResponsivePropValue } from '../styles/responsive.js';
 import { isSpaceToken, spaceTokens } from '../styles/space-tokens.js';
 import type { SpaceToken } from '../styles/space-tokens.js';

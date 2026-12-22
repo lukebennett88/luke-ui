@@ -64,8 +64,9 @@ source entry and its `./dist/` target together. `vp pack` builds those entries b
 the map. Keep the `stylesheet` build entry excluded from the public map in the package's
 `vite.config.ts`.
 
-Vanilla Extract serialises recipes to the private `#recipe-engine` specifier. Pack, Vitest, and the
-docs app alias it to `src/core/styles/recipe-engine.ts`.
+Vanilla Extract serialises recipes to the private `#recipe-engine` specifier, and utilities to
+`#responsive-engine`. Pack and Vitest alias them to `recipe-engine.ts` and `responsive-engine.ts` in
+`src/core/styles/`.
 
 ## Icons
 

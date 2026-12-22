@@ -59,10 +59,6 @@ Before `@luke-ui/react` 1.0.0, no pull request needs a changeset, including one 
 or peer dependency. [#721](https://github.com/lukebennett88/luke-ui/issues/721) owns release
 mechanics, the theme packages' final peer ranges, and dependency compatibility.
 
-`@luke-ui/rainbow-sprinkles` is a publishable 0.x runtime support package outside the stable Luke UI
-1.x consumer API. Publish it with React whenever React depends on a Rainbow version that is not on
-the registry.
-
 ## Renovate
 
 Monthly `lockFileMaintenance` is the only update that moves transitive versions.

@@ -29,7 +29,6 @@ export interface Manifest {
 	inlinedDependencies?: Record<string, string>;
 	name: string;
 	peerDependencies: Record<string, string>;
-	private?: boolean;
 	version: string;
 }
 
@@ -39,7 +38,7 @@ export interface PackedPackage {
 	contents: string;
 	/** Tarball paths relative to `package/`. */
 	files: Array<string>;
-	/** Dependency specs that install the package, and any packed workspace dependencies. */
+	/** Dependency specs that install the package. */
 	installSpecs: Record<string, string>;
 	manifest: Manifest;
 }
@@ -61,8 +60,6 @@ export interface Consumer {
 interface PackedConsumerContext {
 	consumers: Array<Consumer>;
 	react: PackedPackage;
-	/** The published React version under test, or `undefined` for the workspace build. */
-	registrySpec: string | undefined;
 	/** The packed theme packages. Empty when the run tests a published React. */
 	themes: Array<PackedPackage>;
 }

@@ -9,6 +9,9 @@ const dirname =
 const recipeEngineSource = fileURLToPath(
 	new URL('./src/core/styles/recipe-engine.ts', import.meta.url),
 );
+const responsiveEngineSource = fileURLToPath(
+	new URL('./src/core/styles/responsive-engine.ts', import.meta.url),
+);
 const repoRoot = path.resolve(dirname, '../../..');
 
 /** Its npm installs need network access, so it runs only with `test:consumer`. */
@@ -38,6 +41,7 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'#recipe-engine': recipeEngineSource,
+			'#responsive-engine': responsiveEngineSource,
 		},
 	},
 	server: {
