@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export interface VitePlusManifest {
+interface VitePlusManifest {
 	version: string;
 	dependencies?: Record<string, string>;
 	peerDependencies?: Record<string, string>;
@@ -17,7 +17,7 @@ const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const VITE_PLUS_CORE = 'npm:@voidzero-dev/vite-plus-core@';
 
 /** Maps each catalog entry that has to match vite-plus to the value vite-plus pins. */
-export function vitePlusPins(manifest: VitePlusManifest) {
+function vitePlusPins(manifest: VitePlusManifest) {
 	const vite = manifest.dependencies?.vite ?? '';
 	if (!vite.startsWith(VITE_PLUS_CORE) || !isExact(vite.slice(VITE_PLUS_CORE.length))) {
 		throw new Error(
@@ -41,7 +41,7 @@ export function vitePlusPins(manifest: VitePlusManifest) {
 }
 
 /** Reads an entry from the `catalog:` block of pnpm-workspace.yaml. */
-export function catalogEntry(workspace: string, name: string) {
+function catalogEntry(workspace: string, name: string) {
 	for (const entry of catalogEntries(workspace.split('\n'))) {
 		if (entry.name === name) return entry.value;
 	}
@@ -49,7 +49,7 @@ export function catalogEntry(workspace: string, name: string) {
 }
 
 /** Rewrites `catalog:` entries in pnpm-workspace.yaml, leaving every other line as it was. */
-export function setCatalogEntries(workspace: string, values: Map<string, string>) {
+function setCatalogEntries(workspace: string, values: Map<string, string>) {
 	const lines = workspace.split('\n');
 	const missing = new Set(values.keys());
 	for (const entry of catalogEntries(lines)) {
@@ -86,7 +86,7 @@ function isExact(version: string) {
 	return EXACT_VERSION.test(version);
 }
 
-export interface SyncOptions {
+interface SyncOptions {
 	/** Path to the pnpm-workspace.yaml whose catalog to update. */
 	workspacePath: string;
 	fetchManifest: (version: string) => Promise<VitePlusManifest>;
@@ -95,7 +95,7 @@ export interface SyncOptions {
 }
 
 /** Sets the catalog to the pins of its vite-plus release, then regenerates the lockfile. */
-export async function syncVitePlusPins(options: SyncOptions) {
+async function syncVitePlusPins(options: SyncOptions) {
 	const { workspacePath, fetchManifest, regenerateLockfile, log } = options;
 	const workspace = readFileSync(workspacePath, 'utf8');
 	const version = catalogEntry(workspace, 'vite-plus') ?? '';

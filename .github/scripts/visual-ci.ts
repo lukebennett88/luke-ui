@@ -16,9 +16,7 @@ import type {
 	VisualStatus,
 } from '../../packages/@luke-ui/react/scripts/visual-regression-lib.js';
 
-export type { VisualCounts, VisualStatus };
-
-export type VisualSummary = {
+type VisualSummary = {
 	counts: VisualCounts;
 	results: Array<VisualResult>;
 };
@@ -30,16 +28,14 @@ export type BaselineRun = {
 	run_attempt?: number;
 };
 
-export type BaselineRunDecision =
+type BaselineRunDecision =
 	| { ok: true; runId: number; runAttempt: number }
 	| { ok: false; reason: string };
 
 /** One entry of a workflow run's artefacts list. */
-export type RunArtifact = { id: number; name: string; expired: boolean };
+type RunArtifact = { id: number; name: string; expired: boolean };
 
-export type BaselineArtifactDecision =
-	| { ok: true; artifactId: number }
-	| { ok: false; reason: string };
+type BaselineArtifactDecision = { ok: true; artifactId: number } | { ok: false; reason: string };
 
 /** GitHub Actions run statuses that mean the newest baseline is not finished yet. */
 const WAITABLE_BASELINE_STATUSES = new Set([
@@ -51,10 +47,10 @@ const WAITABLE_BASELINE_STATUSES = new Set([
 ]);
 
 /** Default poll spacing while the newest main baseline is still running. */
-export const DEFAULT_BASELINE_POLL_MS = 30_000;
+const DEFAULT_BASELINE_POLL_MS = 30_000;
 
 /** Bound on waiting for that single newest run before failing the compare job. */
-export const DEFAULT_BASELINE_TIMEOUT_MS = 25 * 60_000;
+const DEFAULT_BASELINE_TIMEOUT_MS = 25 * 60_000;
 
 const ARTIFACT_NAME = 'visual-baseline';
 const DIFF_ARTIFACT_NAME = 'visual-regression-diff';
@@ -68,7 +64,7 @@ function fromRepoRoot(relativePath: string): string {
 }
 
 /** True when the newest baseline run is still queued or running. */
-export function isBaselineRunWaitable(status: string | null): boolean {
+function isBaselineRunWaitable(status: string | null): boolean {
 	return status !== null && WAITABLE_BASELINE_STATUSES.has(status);
 }
 
@@ -119,7 +115,7 @@ export function decideBaselineRun(
  * replaces the artefact with a new id, and a download of the old id then fails. Zero or several
  * candidates fail rather than guess.
  */
-export function decideBaselineArtifact(
+function decideBaselineArtifact(
 	artifacts: ReadonlyArray<RunArtifact>,
 	runId: number,
 ): BaselineArtifactDecision {
@@ -140,13 +136,13 @@ export function decideBaselineArtifact(
 }
 
 /** GitHub answers 404 when the workflow file is absent from `main` (bootstrap). */
-export function isWorkflowMissingStatus(status: number): boolean {
+function isWorkflowMissingStatus(status: number): boolean {
 	return status === 404;
 }
 
-export type FetchNewestBaselineRun = () => Promise<BaselineRun | undefined | 'workflow-missing'>;
+type FetchNewestBaselineRun = () => Promise<BaselineRun | undefined | 'workflow-missing'>;
 
-export type WaitForNewestBaselineOptions = {
+type WaitForNewestBaselineOptions = {
 	fetchNewest: FetchNewestBaselineRun;
 	runUrl: (runId: number) => string;
 	/** Resolves after `ms`. Tests inject a no-delay stub. */
@@ -167,7 +163,7 @@ export type WaitForNewestBaselineOptions = {
  * with diagnostics naming the run still awaited. Fails when that run completes
  * unsuccessfully.
  */
-export async function waitForNewestBaseline(
+async function waitForNewestBaseline(
 	options: WaitForNewestBaselineOptions,
 ): Promise<{ runId: number; runAttempt: number }> {
 	const { fetchNewest, runUrl, sleep: delay, now, pollIntervalMs, timeoutMs } = options;
@@ -259,7 +255,7 @@ function readPositiveIntEnv(name: string, fallback: number): number {
 const COUNT_ORDER: ReadonlyArray<VisualStatus> = ['changed', 'added', 'removed', 'unchanged'];
 
 /** Job-summary table rows with the statuses that differ from the baseline first. */
-export function countsTableRows(counts: VisualCounts): Array<[string, string]> {
+function countsTableRows(counts: VisualCounts): Array<[string, string]> {
 	return COUNT_ORDER.map((status) => [status, String(counts[status])]);
 }
 
@@ -267,7 +263,7 @@ export function countsTableRows(counts: VisualCounts): Array<[string, string]> {
  * Counts `.png` files under `directory`. A missing directory counts as zero so
  * "nothing rendered" and "output never created" share one failure path.
  */
-export async function countPngs(directory: string): Promise<number> {
+async function countPngs(directory: string): Promise<number> {
 	const entries = await readdir(directory, { recursive: true, withFileTypes: true }).catch(
 		() => [],
 	);
@@ -432,7 +428,7 @@ async function checkCaptures() {
 }
 
 /** Job-summary Markdown: the counts table, then each capture that differs from the baseline. */
-export function summaryMarkdown(summary: VisualSummary): string {
+function summaryMarkdown(summary: VisualSummary): string {
 	const rows = countsTableRows(summary.counts)
 		.map(([status, count]) => `| ${status} | ${count} |`)
 		.join('\n');
