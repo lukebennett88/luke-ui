@@ -95,14 +95,15 @@ export default defineConfig({
 });
 
 /**
- * Fails the build when a style module's CSS does not come from an import in `stylesheet.css.ts`.
- * Vanilla Extract extracts every style module in the build, so one that only a component imports
- * still ships, but the order of the component entrypoints places it instead of `modules.css.ts`.
+ * Fails the build when `stylesheet.css.ts` does not import a style module's CSS, directly or through
+ * another style module. Vanilla Extract also ships the CSS of a module that only a component imports,
+ * but its position then depends on the order of the component entrypoints, not on `modules.css.ts`.
  */
 function stylesheetReachPlugin(): Plugin {
 	return {
 		buildEnd() {
-			// Vanilla Extract gives a style module one import for each file whose CSS it evaluates.
+			// Vanilla Extract compiles a style module to one import for each file whose CSS it evaluates,
+			// including files it reaches indirectly.
 			const extractedCss = (id: string) =>
 				(this.getModuleInfo(id)?.importedIds ?? []).filter(
 					(importedId) => this.getModuleInfo(importedId)?.meta.css,

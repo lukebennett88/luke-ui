@@ -64,7 +64,7 @@ common field anatomy and validation presentation.
 
 [Components](COMPONENTS.md) owns file shapes and the steps for adding a component,
 [Styling](STYLING.md) owns styling contracts, and [Testing](TESTING.md) owns test placement. Update
-the steps when changing source layouts.
+the steps for adding a component when you change a source layout.
 
 ## Enforcement
 

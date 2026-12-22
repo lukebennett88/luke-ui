@@ -26,16 +26,16 @@ Copy an existing one and change it:
 - **Primitive:** the [Dialog primitives](../packages/@luke-ui/react/src/core/dialog/primitive/) keep
   one file per part and share a `styles.css.ts`.
 
-Then work through these steps. Each one says what catches it when you miss it. The root
-`pnpm run check` runs everything named here except the CI check in step 4. Paths starting with
-`src/` are in `packages/@luke-ui/react/`, and paths starting with `components/` are in
-`apps/docs/content/docs/`.
+Then work through these steps. Each one names the check that fails when you miss it, or says that
+nothing reports it. Root `pnpm run check` runs all of these checks except the CI one in step 4.
+Paths starting with `src/` are in `packages/@luke-ui/react/`, and paths starting with `components/`
+are in `apps/docs/content/docs/`.
 
 1. Write the source in `src/core/<name>/`, or `src/core/<family>/primitive/` for a primitive, with
    [JSDoc](DOCUMENTATION.md#comments-and-jsdoc). Nothing reports missing JSDoc.
-2. Import each style module in `src/core/styles/modules.css.ts`, after the modules it overrides. The
-   build fails and names a module you leave out, unless another listed style module imports it.
-   Nothing checks the position.
+2. Import each style module in `src/core/styles/modules.css.ts`,
+   [after the modules it overrides](STYLING.md#structure). The build fails and names a module you
+   leave out, unless another listed style module imports it. Nothing checks the position.
 3. Name every public export in `src/exports/<name>.ts`, or `src/exports/primitives/<name>.ts`. Knip
    reports source files that no entrypoint reaches.
 4. Build the package and commit the new `package.json#exports` entry. CI fails without it. See
@@ -45,13 +45,14 @@ Then work through these steps. Each one says what catches it when you miss it. T
    no guide. Once the guide exists, `check:docs` reports a missing required section, and a props
    type missing from `## API`.
 6. Open the guide with an example at `apps/docs/src/examples/<name>/basic.tsx`. A primitive can use
-   `<name>-primitive/basic.tsx`. `check:docs` fails without it.
+   `<name>-primitive/basic.tsx` instead. `check:docs` fails when the guide does not open with that
+   example, and the docs build fails when the file is missing.
 7. Add the guide to `components/meta.json` and to its group's `meta.json`, in the same order.
-   `check:docs` fails when either entry is missing.
-8. Add a thumbnail to `apps/docs/src/components/component-thumbnails.tsx`. Nothing reports a missing
-   one, and the card on the Components page shows no picture.
+   `check:docs` fails when either entry is missing or the orders differ.
+8. Add a thumbnail to `apps/docs/src/components/component-thumbnails.tsx`. Without one, the guide's
+   card on the Components page has no picture, and nothing reports it.
 9. Add a visual capture, and behaviour tests when [Testing](TESTING.md#scope) calls for them.
-   Nothing reports a component without either.
+   Nothing reports a missing capture or test.
 10. Update the guides that name components: the scope list in [Testing](TESTING.md#scope), and the
     public recipes and `slot` rules in [Public API](PUBLIC_API.md). Nothing checks these lists.
 
@@ -83,9 +84,9 @@ build the package and commit the change to `package.json`:
 pnpm exec turbo run build --filter=@luke-ui/react
 ```
 
-A local `pnpm run check` also updates the map, but passes. CI builds first and fails when the build
-changes a tracked file. Keep the `stylesheet` build entry excluded from the public map in the
-package's `vite.config.ts`.
+Root `pnpm run check` also updates the map, but passes even when you have not committed the change.
+CI fails when the build changes a tracked file. Keep the `stylesheet` build entry excluded from the
+public map in the package's `vite.config.ts`.
 
 Vanilla Extract serialises recipes to the private `#recipe-engine` specifier, and utilities to
 `#responsive-engine`. Pack and Vitest alias them to `recipe-engine.ts` and `responsive-engine.ts` in

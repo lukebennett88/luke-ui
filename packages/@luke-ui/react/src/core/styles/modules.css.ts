@@ -2,8 +2,8 @@
 // priority. Within a layer, later equal-specificity rules win. Put overridden modules first — for
 // example `text/recipe.css` before `code/recipe.css` and `kbd/recipe.css`, so their concrete fonts
 // beat `shouldInheritFont`'s `inherit`. Inherited custom properties (for example
-// `inlineFieldIndent`) ignore source order. The build fails when a module with CSS is
-// neither listed here nor imported by another style module that is.
+// `inlineFieldIndent`) ignore source order. The build fails when a module with CSS is neither listed
+// here nor imported by a listed module.
 import '../primitives/button/recipe.css.js';
 import '../primitives/field/recipe.css.js';
 import '../checkbox/primitive/styles.css.js';

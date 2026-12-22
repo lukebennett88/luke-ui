@@ -203,8 +203,8 @@ the default export returns, and "Show full code" reveals the imports and declara
   example paints its own surface and needs no preview padding.
 
 Every component guide opens with a focused `basic.tsx` as its primary `ExampleBlock`, which
-`check:docs` enforces. Nothing reports an example that no page references, so delete an example with
-its last reference.
+`check:docs` enforces. Nothing reports an example that no page references, so delete an example when
+you remove its last reference.
 
 Prefer a typechecked `ExampleBlock` over an inline TSX fence when a rendered preview helps. Reserve
 an inline fence for non-renderable setup, partial composition, or an API detail that is clearer
