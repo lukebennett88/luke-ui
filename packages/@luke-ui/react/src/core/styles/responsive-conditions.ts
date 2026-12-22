@@ -5,8 +5,8 @@ function fromBreakpoint(minimumInlineSize: number) {
 }
 
 /**
- * Container-query conditions for responsive props. Shared by Sprinkles and layout helpers so
- * breakpoint names and query sizes stay one source of truth.
+ * Container-query conditions for responsive props. Every responsive property uses them, so breakpoint
+ * names and query sizes stay one source of truth.
  */
 export const responsiveConditions = {
 	initial: {},

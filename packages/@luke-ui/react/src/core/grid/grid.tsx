@@ -3,7 +3,7 @@ import { mergeProps } from '../../shared/utils/merge-props.js';
 import { Box, omitUnsupportedSprinklesProps } from '../box/box.js';
 import { layoutProperties } from '../styles/layout-props.js';
 import type { LayoutProps } from '../styles/layout-props.js';
-import { resolveResponsiveCssProperty } from '../styles/responsive-css-property.js';
+import { resolveResponsiveCssProperty } from '../styles/responsive-engine.js';
 import { isPopulatedString, isPositiveInteger } from '../styles/responsive.js';
 import type {
 	RequiredInitialResponsive,

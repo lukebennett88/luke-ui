@@ -1,4 +1,3 @@
-import { defineProperties, defineSprinkles } from '@luke-ui/rainbow-sprinkles';
 import { style } from '@vanilla-extract/css';
 import type { Properties as CSSProperties } from 'csstype';
 import { typedEntries } from '../../shared/utils/utils.js';
@@ -6,8 +5,15 @@ import { vars } from '../../theme/contract.css.js';
 import { SEMANTIC_ROLES } from '../../theme/contrast-policy.js';
 import type { Prettify } from '../types/prettify.js';
 import { containerMaxInlineSizeTokens } from './container-tokens.js';
+import {
+	allConditions,
+	defineResponsiveProperty,
+	defineSprinkles,
+	withCondition,
+} from './define-responsive-property.js';
 import { layers } from './layers.css.js';
-import { responsiveConditions } from './responsive-conditions.js';
+import type { responsiveConditions } from './responsive-conditions.js';
+import type { ConditionNames, Utility } from './responsive-engine.js';
 import { spaceTokens } from './space-tokens.js';
 import { surfaceStyle } from './surface.js';
 import type { SurfaceBackground } from './surface.js';
@@ -83,33 +89,21 @@ const backgroundColors = [
 	}),
 ] satisfies ReadonlyArray<readonly [BackgroundColorToken, SurfaceBackground]>;
 
-const backgroundColorTokens = backgroundColors.map(([token]) => token);
-
 type BreakpointName = keyof typeof responsiveConditions;
 
 /**
  * One utilities-layer class per background and condition. Each pairs the fill with its text colour
- * and foreground context. Conditions are the outer loop, so each breakpoint's rules follow the
- * narrower breakpoints' rules and win when both match. `initial` comes first, so its class is each
- * token's default.
+ * and foreground context. Conditions are the outer loop, so each breakpoint's rules follow every
+ * narrower breakpoint's rules and win when both match.
  */
-const backgroundColorValues: Partial<
-	Record<
-		BackgroundColorToken,
-		{ default: string; conditions: Partial<Record<BreakpointName, string>> }
-	>
-> = {};
-for (const [condition, query] of typedEntries(responsiveConditions)) {
+const backgroundColorTokens: Record<string, ConditionNames> = {};
+for (const condition of allConditions) {
 	for (const [token, background] of backgroundColors) {
-		const rule = surfaceStyle(background);
-		const conditionalRule =
-			'@container' in query ? { '@container': { [query['@container']]: rule } } : rule;
 		const className = style(
-			{ '@layer': { [layers.utilities]: conditionalRule } },
+			{ '@layer': { [layers.utilities]: withCondition(condition, surfaceStyle(background)) } },
 			`backgroundColor-${token.replace('.', '-')}-${condition}`,
 		);
-		const value = (backgroundColorValues[token] ??= { default: className, conditions: {} });
-		value.conditions[condition] = className;
+		(backgroundColorTokens[token] ??= {})[condition] = className;
 	}
 }
 
@@ -306,6 +300,47 @@ const gridPlacementProperties = {
 
 type GridPlacementProperty = keyof typeof gridPlacementProperties;
 
+/**
+ * Longhands, by how many configured shorthands contain them. Overlapping utilities have equal
+ * specificity, so each group is defined after the properties it narrows and wins over them.
+ */
+const longhandGroups: ReadonlyArray<ReadonlyArray<string>> = [
+	[
+		'alignSelf',
+		'columnGap',
+		'gridColumn',
+		'gridRow',
+		'insetBlock',
+		'insetInline',
+		'justifySelf',
+		'marginBlock',
+		'marginInline',
+		'overflowX',
+		'overflowY',
+		'paddingBlock',
+		'paddingInline',
+		'rowGap',
+	],
+	[
+		'gridColumnEnd',
+		'gridColumnStart',
+		'gridRowEnd',
+		'gridRowStart',
+		'insetBlockEnd',
+		'insetBlockStart',
+		'insetInlineEnd',
+		'insetInlineStart',
+		'marginBlockEnd',
+		'marginBlockStart',
+		'marginInlineEnd',
+		'marginInlineStart',
+		'paddingBlockEnd',
+		'paddingBlockStart',
+		'paddingInlineEnd',
+		'paddingInlineStart',
+	],
+] satisfies ReadonlyArray<ReadonlyArray<GridPlacementProperty | keyof typeof dynamicProperties>>;
+
 /** Properties whose public value type is narrower than their csstype value. */
 type ValueOverrides = {
 	order: number;
@@ -313,8 +348,8 @@ type ValueOverrides = {
 
 /**
  * Value accepted by one utility property. Constrained scales use their keys. `ValueOverrides`
- * narrow unconstrained (`true`) properties. Other unconstrained properties keep the previous
- * Rainbow Sprinkles contract: the csstype value for that CSS property name.
+ * narrow unconstrained (`true`) properties. Other unconstrained properties take the csstype value
+ * for that CSS property name.
  */
 type ScaleValue<Property extends PropertyKey, Scale> = Property extends keyof ValueOverrides
 	? ValueOverrides[Property]
@@ -355,7 +390,7 @@ const singleValueProperties = {
  */
 type UtilityScales = typeof dynamicProperties &
 	typeof logicalBorderProperties &
-	Record<'backgroundColor', Record<(typeof backgroundColorTokens)[number], string>>;
+	Record<'backgroundColor', Record<(typeof backgroundColors)[number][0], string>>;
 
 type SprinklesPropsShape = {
 	[Property in keyof UtilityScales]?: ResponsiveValue<
@@ -394,37 +429,38 @@ type CreateSprinkles = {
 	readonly properties: ReadonlySet<keyof SprinklesProps | GridPlacementProperty>;
 };
 
+/** The index of a property's group in `longhandGroups`, or -1 when no shorthand contains it. */
+function longhandDepth(name: string): number {
+	return longhandGroups.findIndex((group) => group.includes(name));
+}
+
+type Scales = Record<string, Record<string, string> | true>;
+
+/** Defines a utility for each scale, with shorthands before their longhands. */
+function defineUtilities(
+	scales: Scales,
+	options?: Parameters<typeof defineResponsiveProperty>[2],
+): Record<string, Utility> {
+	const ordered = Object.entries(scales).toSorted(
+		([a], [b]) => longhandDepth(a) - longhandDepth(b),
+	);
+
+	return Object.fromEntries(
+		ordered.map(([name, scale]) => {
+			const property = defineResponsiveProperty(name, (cssVar) => ({ [name]: cssVar }), {
+				...options,
+				layer: 'utilities',
+			});
+			return [name, scale === true ? property : { ...property, scale }];
+		}),
+	);
+}
+
 /** Package-internal utilities, including paired background classes. */
-export const createSprinkles: CreateSprinkles = defineSprinkles(
-	defineProperties({
-		'@layer': layers.utilities,
-		conditions: responsiveConditions,
-		defaultCondition: 'initial',
-		dynamicProperties: { ...dynamicProperties, ...gridPlacementProperties },
-	}),
+export const createSprinkles = defineSprinkles({
+	...defineUtilities({ ...dynamicProperties, ...gridPlacementProperties }),
 	// Side widths must beat the all-sides shorthand even across responsive conditions.
-	defineProperties({
-		'@layer': layers.utilities,
-		conditions: Object.fromEntries(
-			typedEntries(responsiveConditions).map(([name, condition]) => [
-				name,
-				{ ...condition, selector: '&&' },
-			]),
-		),
-		defaultCondition: 'initial',
-		dynamicProperties: logicalBorderProperties,
-	}),
-	defineProperties({
-		'@layer': layers.utilities,
-		dynamicProperties: singleValueProperties,
-	}),
-	{
-		config: {
-			backgroundColor: {
-				name: 'backgroundColor',
-				staticScale: backgroundColorTokens,
-				values: backgroundColorValues,
-			},
-		},
-	},
-);
+	...defineUtilities(logicalBorderProperties, { selector: '&&' }),
+	...defineUtilities(singleValueProperties, { conditions: ['initial'] }),
+	backgroundColor: { tokens: backgroundColorTokens },
+}) as CreateSprinkles;

@@ -110,7 +110,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
 		),
 	);
 
-	project.provide('packedConsumer', { consumers, react, registrySpec, themes });
+	project.provide('packedConsumer', { consumers, react, themes });
 	return () => rm(workDir, { force: true, recursive: true });
 }
 
@@ -206,26 +206,17 @@ function tsconfig(module: string, moduleResolution: string, files: Array<string>
 	);
 }
 
-/**
- * Packs a workspace package. npm cannot resolve an unreleased workspace dependency, so its
- * `@luke-ui/*` dependencies are packed beside it.
- */
+/** Packs a workspace package. The published packages do not depend on each other at runtime. */
 async function packWorkspacePackage(workDir: string, name: string): Promise<PackedPackage> {
 	const slug = name.slice('@luke-ui/'.length);
 	const tarball = await pnpmPack(workDir, slug);
 	const contents = await extract(workDir, tarball, slug);
-	const manifest = readManifest(path.join(contents, 'package.json'));
-
-	const workspaceDependencies = await Promise.all(
-		Object.keys(manifest.dependencies ?? {})
-			.filter((dependency) => dependency.startsWith('@luke-ui/'))
-			.map(async (dependency) => {
-				const dependencyTarball = await pnpmPack(workDir, dependency.slice('@luke-ui/'.length));
-				return [dependency, `file:${dependencyTarball}`] as const;
-			}),
-	);
-	const installSpecs = { [name]: `file:${tarball}`, ...Object.fromEntries(workspaceDependencies) };
-	return { contents, files: listFiles(contents), installSpecs, manifest };
+	return {
+		contents,
+		files: listFiles(contents),
+		installSpecs: { [name]: `file:${tarball}` },
+		manifest: readManifest(path.join(contents, 'package.json')),
+	};
 }
 
 async function fetchFromRegistry(workDir: string, version: string): Promise<PackedPackage> {

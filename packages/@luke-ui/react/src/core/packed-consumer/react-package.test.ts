@@ -1,6 +1,5 @@
 import { lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { transform } from 'lightningcss';
 import { chromium } from 'playwright';
@@ -14,10 +13,8 @@ import {
 	measureBundle,
 	npm,
 	packageContentProblems,
-	readManifest,
 	repoRoot,
 	run,
-	scopeRoot,
 	serveBuild,
 	themeGenerationIn,
 	tryRun,
@@ -25,7 +22,7 @@ import {
 import type { Manifest } from './environment.js';
 import { boundaryEntry, bundleBoundaries } from './react-fixture.js';
 
-const { consumers, react, registrySpec } = inject('packedConsumer');
+const { consumers, react } = inject('packedConsumer');
 
 const WORKSPACE_PROTOCOL_PATTERN = /^(?:catalog|file|link|portal|workspace):/;
 const ASSET_EXPORT_PATTERN = /\.(?:css|svg)$/;
@@ -37,13 +34,10 @@ const WHITESPACE_PATTERN = /\s+/g;
 /** Every cascade layer the shared stylesheet uses, in precedence order. */
 const LAYER_ORDER = ['base', 'luke-ui', 'luke-ui.reset', 'luke-ui.recipes', 'luke-ui.utilities'];
 const MODULE_SCRIPT_PATTERN = /<script type="module"[^>]+src="\/assets\/[^"]+\.js"/;
-/**
- * Styling authoring: the Vanilla Extract authoring API, and the Luke UI and Rainbow authoring
- * modules.
- */
+/** Styling authoring: the Vanilla Extract authoring API, and the Luke UI authoring modules. */
 const STYLING_AUTHORING_PACKAGES = new Set(['@vanilla-extract/css']);
 const STYLING_AUTHORING_SOURCE_PATTERN =
-	/^@luke-ui\/(?:react\/src\/core\/styles\/recipe\.ts|rainbow-sprinkles\/.*\/define-(?:properties|sprinkles)\.[jt]s)$/;
+	/^@luke-ui\/react\/src\/core\/styles\/(?:define-responsive-property|recipe)\.ts$/;
 const LUKE_SOURCE_PATTERN = /^@luke-ui\/react\/src\//;
 const GENERATED_CONTRACT_PATTERN = /^@luke-ui\/react\/dist\/contract\.css-[\w-]+\.js$/;
 
@@ -60,9 +54,7 @@ describe('the packed @luke-ui/react', () => {
 			Object.entries(ranges).filter(([, range]) => WORKSPACE_PROTOCOL_PATTERN.test(range)),
 		).toEqual([]);
 		expect(
-			Object.entries(manifest.dependencies ?? {}).filter(
-				([name, range]) => name.startsWith('@luke-ui/') && !isReleasable(name, range),
-			),
+			Object.keys(manifest.dependencies ?? {}).filter((name) => name.startsWith('@luke-ui/')),
 		).toEqual([]);
 	});
 
@@ -88,26 +80,6 @@ describe('the packed @luke-ui/react', () => {
 for (const consumer of consumers) {
 	describe(`consumer with ${consumer.label}`, () => {
 		const { dir, peers } = consumer;
-
-		test('support packages declare every dependency their JavaScript and types import', () => {
-			const supportPackages = Object.keys(react.manifest.dependencies ?? {}).filter((name) =>
-				name.startsWith('@luke-ui/'),
-			);
-			for (const name of supportPackages) {
-				const contents = path.join(dir, 'node_modules', name);
-				const manifest = readManifest(path.join(contents, 'package.json'));
-				const declared = new Set([
-					...Object.keys(manifest.dependencies ?? {}),
-					...Object.keys(manifest.peerDependencies ?? {}),
-				]);
-				expect({
-					name,
-					undeclared: [...importedPackages({ contents, manifest })].filter(
-						(dependency) => !declared.has(dependency),
-					),
-				}).toEqual({ name, undeclared: [] });
-			}
-		});
 
 		test('installs the package without workspace links', () => {
 			expect(path.relative(repoRoot, dir).startsWith('..')).toBe(true);
@@ -436,25 +408,6 @@ for (const consumer of consumers) {
 			});
 		}
 	});
-}
-
-/**
- * Whether a `@luke-ui/*` dependency can be released at the range React declares. A packed run checks
- * that the sibling workspace package is not private and has exactly that version. A registry run
- * checks that a published version satisfies the range.
- */
-function isReleasable(name: string, range: string): boolean {
-	if (registrySpec === undefined) {
-		const workspaceManifest = readManifest(
-			path.join(scopeRoot, name.slice('@luke-ui/'.length), 'package.json'),
-		);
-		return workspaceManifest.private !== true && workspaceManifest.version === range;
-	}
-	try {
-		return npm(['view', `${name}@${range}`, 'version'], tmpdir()).trim() !== '';
-	} catch {
-		return false;
-	}
 }
 
 /** Whether an asset export holds what its path promises. */

@@ -12,6 +12,9 @@ import { cascadeLayerOrder } from './src/core/styles/layer-names.js';
 const recipeEngineSource = fileURLToPath(
 	new URL('./src/core/styles/recipe-engine.ts', import.meta.url),
 );
+const responsiveEngineSource = fileURLToPath(
+	new URL('./src/core/styles/responsive-engine.ts', import.meta.url),
+);
 const workspaceRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const assetExports = ['./stylesheet.css'];
 
@@ -38,9 +41,10 @@ function severityLabel(severity: Severity): string {
 export default defineConfig({
 	pack: {
 		alias: {
-			// Vanilla Extract serializes recipes to `#recipe-engine`; resolve it to source so pack
-			// can bundle a relative runtime chunk.
+			// Vanilla Extract serializes recipes to `#recipe-engine` and utilities to
+			// `#responsive-engine`. Resolve both to source so pack bundles relative runtime chunks.
 			'#recipe-engine': recipeEngineSource,
+			'#responsive-engine': responsiveEngineSource,
 		},
 		attw: {
 			// Exclude static asset exports. CSS files do not need type definitions.
