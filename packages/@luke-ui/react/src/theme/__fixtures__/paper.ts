@@ -3,7 +3,7 @@ import type { ThemeInput } from '../define-theme.js';
 
 /**
  * The visual-test copy of Paper. It may differ from the published input except for solid fills,
- * on-solid text, and control finish, which the packed-consumer harness checks. Its light status
+ * on-solid text, and control finish, which the material contrast suite measures. Its light status
  * sources supply the hues for the generated dark info, success, and warning counterparts.
  */
 export const paperTheme: ThemeInput = {
