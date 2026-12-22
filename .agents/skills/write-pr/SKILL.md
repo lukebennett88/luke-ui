@@ -29,10 +29,10 @@ pull requests as models, not templates:
    stays the same when a reviewer might expect it to change. Add a `## Changes` list only when
    paragraphs can't carry the detail.
 4. Include implementation details when they explain behaviour, a decision, a constraint, or a
-   review risk, not as an inventory of touched files or helpers. Use a table for comparisons or migration
-   mappings, and a small diagram, diff sketch, or tree when it clarifies the flow or structure.
-   Put long supporting audits or reproduction instructions in `<details>`, preserving the
-   important conclusions and qualifications in the visible text.
+   review risk, not as an inventory of touched files or helpers. Use a table for comparisons or
+   migration mappings, and a small diagram, diff sketch, or tree when it clarifies the flow or
+   structure. Put long supporting audits or reproduction instructions in `<details>` with a
+   meaningful `<summary>`. Keep important conclusions and qualifications in the visible text.
 5. Describe public API changes, breaking changes, and what a consumer must change, when there are
    any. Call out material merge risks, what they affect, whether the change is hard to reverse,
    and what the checks cannot establish when that helps the reviewer. Include an actionable
