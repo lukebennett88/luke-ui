@@ -15,6 +15,8 @@ const root = `${resolveSiteUrl(origin, base)}/`;
 const TAG_PATTERN = /<(?:meta|link)\b[^>]*>/g;
 const ATTRIBUTE_PATTERN = /([\w:-]+)="([^"]*)"/g;
 const JSON_LD_PATTERN = /<script\b[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs;
+/** Tags that `remarkInlineExampleSource` replaces with the source they show. */
+const UNPROCESSED_TAG_PATTERN = /<(?:ExampleBlock|SourceCodeBlock)\b/;
 
 const pages = [
 	{ path: '', title: 'Luke UI', description: HOME_INTRO, markdown: 'index.md' },
@@ -92,6 +94,8 @@ assert.deepEqual(JSON.parse(structuredData[0]![1]!), {
 });
 assert.ok(read('robots.txt').includes(`Sitemap: ${root}sitemap.xml`));
 assert.ok(read('llms.txt').includes(`${root}llms-full.txt`));
+const unprocessedTag = UNPROCESSED_TAG_PATTERN.exec(read('llms-full.txt'));
+assert.ok(unprocessedTag === null, `llms-full.txt has an unprocessed ${unprocessedTag?.[0]}>`);
 assert.equal(
 	readTags(read('404.html')).some((tag) => tag.rel === 'canonical'),
 	false,

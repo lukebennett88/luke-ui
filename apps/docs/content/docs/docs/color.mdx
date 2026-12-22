@@ -25,17 +25,7 @@ The focus ring paints `color.focus`. Inside a role's solid [`Box`](/components/l
 `Box backgroundColor="accent.solid"`, the ring paints that role's `onSolid` colour instead. Forced
 colours use `Highlight`.
 
-```tsx
-import { vars } from '@luke-ui/react/theme';
-
-<section
-	style={{
-		backgroundColor: vars.color.background.surface.subdued,
-		borderColor: vars.color.border.decorative,
-		color: vars.color.foreground.primary,
-	}}
-/>;
-```
+<SourceCodeBlock src="color/subdued-section" />
 
 ## Semantic roles
 
@@ -60,26 +50,12 @@ pairs in light and dark mode.
 Each role has a resting `subtle` background and a `solid` background with `rest`, `hover`, and
 `pressed` states. Adaptive hover and pressed feedback uses the shared interaction tint pair:
 
-```tsx
-import { vars } from '@luke-ui/react/theme';
-
-vars.color.background.warning.subtle;
-vars.interaction.tint.hover;
-vars.interaction.tint.pressed;
-vars.color.background.warning.solid.rest;
-vars.color.background.warning.solid.hover;
-vars.color.background.warning.solid.pressed;
-```
+<SourceCodeBlock src="color/role-backgrounds.ts" />
 
 Use a role's `rest`, `hover`, and `pressed` foreground on any standard surface or any role's subtle
 background. Use `onSolid` on that role's solid backgrounds:
 
-```tsx
-vars.color.foreground.warning.rest;
-vars.color.foreground.warning.hover;
-vars.color.foreground.warning.pressed;
-vars.color.foreground.warning.onSolid;
-```
+<SourceCodeBlock src="color/role-foregrounds.ts" />
 
 Built-in controls select these tokens for hover and pressed. Custom interactive elements should do
 the same.
@@ -127,12 +103,7 @@ components own the hover and pressed fills and pair them for you. Use
 To make a custom element a Luke UI background, set `backgroundColor` on a `Box` that also carries
 your class. Put both on the same element rather than wrapping one in the other.
 
-```tsx
-<Box backgroundColor="accent.solid" className={styles.card}>
-	<Heading>Example heading</Heading>
-	<Text>Inherits the fill's readable colour.</Text>
-</Box>
-```
+<SourceCodeBlock src="color/custom-surface" />
 
 A background from your own CSS, such as `vars.color.background.accent.solid.rest`, sets no text
 colour and does not change which colours `Text` reads. Nor does an image, a gradient, a translucent

@@ -4,7 +4,6 @@ import { createFileSystemGeneratorCache, remarkAutoTypeTable } from 'fumadocs-ty
 import type { RemarkAutoTypeTableOptions } from 'fumadocs-typescript';
 import { rehypeServerOnlyMarkdown } from './src/lib/rehype-server-only-markdown.js';
 import { remarkInlineExampleSource } from './src/lib/remark-inline-example-source.js';
-import { remarkValidateExamples } from './src/lib/remark-validate-examples';
 import { SHIKI_THEMES } from './src/lib/shiki-theme.js';
 import { createComponentPropsGenerator } from './src/type-reference/generate/create-component-props-generator.js';
 import { createLiveTypescriptGenerator } from './src/type-reference/generate/create-live-typescript-generator.js';
@@ -86,7 +85,6 @@ export default defineConfig({
 				} satisfies RemarkAutoTypeTableOptions,
 			],
 			remarkInlineExampleSource,
-			remarkValidateExamples,
 		],
 	},
 });

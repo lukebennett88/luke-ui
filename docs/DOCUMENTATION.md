@@ -16,10 +16,25 @@ or weakening it. When a skill and a guide disagree, the guide wins.
 - Schema-owned files such as `apps/docs/PRODUCT.md` keep the headings their schema requires. Edit
   only the body.
 
-`check:docs` enforces heading order, navigation, the API contract, and the regex prose rules in
-`apps/docs/src/lib/docs-prose-rules.ts`, across hosted MDX and `docs/*.md`. A rule that needs
-judgement stays editorial guidance here. One example is whether a third-person reference means
-someone using an interface, which is correct, or the reader, which is not.
+`check:docs` enforces these rules:
+
+- **Structure.** Heading order, navigation, and the position of props tables.
+- **Exports.** Every public export of `@luke-ui/react` is on a hosted page, and every props table
+  names a real export. See [API reference](#api-reference).
+- **Links.** Every internal link and anchor in hosted MDX resolves, and so does every link from
+  hosted MDX to a file or heading on this repository's `main` branch. It does not check other
+  external links.
+- **Examples.** A TypeScript or JavaScript fence is marked as a fragment. See
+  [Example files](#example-files).
+- **Prose.** The regex rules in `apps/docs/src/lib/docs-prose-rules.ts`, across hosted MDX and
+  `docs/*.md`.
+
+`check:types` checks every example file. The docs build, which `check` leaves to CI, fails when a
+page names a missing example file or when the Markdown output keeps an example tag. Run
+`pnpm run build:docs` after you add or move an example.
+
+A rule that needs judgement stays editorial guidance here. One example is whether a third-person
+reference means someone using an interface, which is correct, or the reader, which is not.
 
 ## Surfaces
 
@@ -206,11 +221,15 @@ Every component guide opens with a focused `basic.tsx` as its primary `ExampleBl
 `check:docs` enforces. Nothing reports an example that no page references, so delete an example when
 you remove its last reference.
 
-Prefer a typechecked `ExampleBlock` over an inline TSX fence when a rendered preview helps. Reserve
-an inline fence for non-renderable setup, partial composition, or an API detail that is clearer
-outside a complete example. Samples that cannot render, such as installation, provider setup, and
-configuration, live in `apps/docs/src/samples/` and appear through
-`<SourceCodeBlock src="<path>" />`, which shows source with no preview.
+Use an `ExampleBlock` when a rendered preview helps. Put any other complete example, such as
+provider setup or a recipe call, in `apps/docs/src/samples/<topic>/` and show it with
+`<SourceCodeBlock src="<topic>/<name>" />`, which has no preview. Add the extension to `src` for a
+`.ts` file.
+
+Keep a TSX fence inline only for a few lines that cannot compile alone, such as one element or a
+prop whose value comes from the surrounding application. Open that fence with `tsx fragment` instead
+of `tsx`. The page does not show the mark. Nothing type-checks a fragment, so `check:docs` rejects
+one that has an import.
 
 ## Instructions
 
@@ -301,7 +320,13 @@ Write the `## API` section by hand. Add a `<component-props-table path="…" nam
 exported prop type, where `path` is the repo-relative file that exports it and `name` is the type
 name, for example `ButtonProps`. `remarkAutoTypeTable` expands it at MDX compile time, and `vp dev`
 refreshes it when the documented file or its relative imports change. With several tables, add a
-`### <TypeName>` heading above each. `check:docs` enforces the section's position and tag placement.
+`### <TypeName>` heading above each.
+
+`check:docs` compares the guide with the entrypoint its `source` names. Each exported `*Props` type
+needs a table. Any other export, such as a hook or a type, needs a mention in inline code on that
+guide or on an authored guide under `/docs`. An entrypoint with no component guide, and a `*Props`
+type with no table, is an exception listed with its reason in
+`apps/docs/src/lib/export-coverage.ts`.
 
 The table's prose comes from JSDoc where each prop is declared. The generator adds the notice that a
 type accepts arbitrary DOM and ARIA attributes and event handlers, and the `#### Type definitions`

@@ -27,9 +27,9 @@ Copy an existing one and change it:
   one file per part and share a `styles.css.ts`.
 
 Then work through these steps. Each one names the check that fails when you miss it, or says that
-nothing reports it. Root `pnpm run check` runs all of these checks except the CI one in step 4.
-Paths starting with `src/` are in `packages/@luke-ui/react/`, and paths starting with `components/`
-are in `apps/docs/content/docs/`.
+nothing reports it. Root `pnpm run check` runs all of these checks except the CI one in step 4 and
+the docs build in step 6, which CI also runs. Paths starting with `src/` are in
+`packages/@luke-ui/react/`, and paths starting with `components/` are in `apps/docs/content/docs/`.
 
 1. Write the source in `src/core/<name>/`, or `src/core/<family>/primitive/` for a primitive, with
    [JSDoc](DOCUMENTATION.md#comments-and-jsdoc). Nothing reports missing JSDoc.
@@ -41,9 +41,9 @@ are in `apps/docs/content/docs/`.
 4. Build the package and commit the new `package.json#exports` entry. CI fails without it. See
    [Generated exports](#generated-exports).
 5. Write a guide at `components/<group>/<name>.mdx`, following
-   [MDX page structure](DOCUMENTATION.md#mdx-page-structure). Nothing reports an entrypoint that has
-   no guide. Once the guide exists, `check:docs` reports a missing required section, and a props
-   type missing from `## API`.
+   [MDX page structure](DOCUMENTATION.md#mdx-page-structure). `check:docs` reports an entrypoint
+   with no guide, a missing required section, a props type missing from `## API`, and any other
+   export that no page names.
 6. Open the guide with an example at `apps/docs/src/examples/<name>/basic.tsx`. A primitive can use
    `<name>-primitive/basic.tsx` instead. `check:docs` fails when the guide does not open with that
    example, and the docs build fails when the file is missing.

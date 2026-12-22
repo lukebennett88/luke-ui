@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
-import { findComponentPropsTableTags } from './component-props-table-tags.js';
 import { readFrontmatter } from './docs-frontmatter.js';
 import { findMdxFiles } from './docs-mdx-files.js';
 
@@ -10,7 +9,6 @@ const MDX_EXTENSION_PATTERN = /\.mdx$/;
 
 /** One authored component guide, keyed by the slug the navigation uses. */
 interface ComponentGuide {
-	props: ReadonlyArray<{ name: string; path: string }>;
 	relativePath: string;
 	slug: string;
 	source: string | undefined;
@@ -67,7 +65,6 @@ export function buildComponentGuideInventory(
 		guides: input.guides.map((guide) => {
 			const name = guide.relativePath.replace(MDX_EXTENSION_PATTERN, '').split('/').at(-1) ?? '';
 			return {
-				props: findComponentPropsTableTags(guide.source),
 				relativePath: guide.relativePath,
 				slug: `${guide.group}/${name}`,
 				source: readFrontmatter(guide.source).source,
