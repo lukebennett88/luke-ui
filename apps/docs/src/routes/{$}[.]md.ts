@@ -5,7 +5,7 @@ import { homeMarkdown } from '../lib/home-content.js';
 import { slugsFromMarkdownRequest } from '../lib/markdown-page-path.js';
 import { siteUrl } from '../lib/site-url.js';
 import { source } from '../lib/source';
-import { encodeDocsPlaygroundHash } from '../playground/docs-playground-hash.js';
+import { encodeDocsPlaygroundHash } from '../playground/hash.js';
 import notificationSettings from '../samples/home/notification-settings.tsx?raw';
 
 export const Route = createFileRoute('/{$}.md')({

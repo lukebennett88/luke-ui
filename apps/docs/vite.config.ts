@@ -84,13 +84,12 @@ export default defineConfig(async ({ command }) => {
 			// which corrupts the in-flight React render with an "Invalid hook call".
 			exclude: ['@luke-ui/react'],
 			include: [
-				'@luke-ui/playground-core > lz-string',
-				'@luke-ui/playground-core > sucrase',
 				'@monaco-editor/react',
 				'@react-aria/utils',
 				'@tanstack/react-router',
 				'@vanilla-extract/recipes',
 				'@vanilla-extract/recipes/createRuntimeFn',
+				'lz-string',
 				'monaco-editor',
 				'react-aria-components/Breadcrumbs',
 				'react-aria-components/Button',
@@ -110,6 +109,7 @@ export default defineConfig(async ({ command }) => {
 				'react-aria-components/Text',
 				'react-aria-components/TextField',
 				'react-aria-components/useAsyncList',
+				'sucrase',
 			],
 		},
 		// `vp pack` compiles each pre-hydration script to an inline-able IIFE

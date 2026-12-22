@@ -3,18 +3,14 @@
  * the React specifiers the compiler needs, and the third-party and `#docs`
  * helpers that documented examples import in the playground.
  *
- * `@luke-ui/playground-core/specifiers` turns an `exports` map into
- * specifiers. Docs owns the package name, its `package.json` path, and the list
- * order below.
+ * `specifiers.ts` turns an `exports` map into specifiers. This module owns the
+ * package name, its `package.json` path, and the list order below.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-	PLAYGROUND_BASE_SPECIFIERS,
-	packageExportSpecifiers,
-} from '@luke-ui/playground-core/specifiers';
 import * as z from 'zod';
+import { PLAYGROUND_BASE_SPECIFIERS, packageExportSpecifiers } from './specifiers.ts';
 
 /**
  * Third-party packages that docs examples import directly. Add a package here

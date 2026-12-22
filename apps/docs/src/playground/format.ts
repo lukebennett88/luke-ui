@@ -1,29 +1,34 @@
-import type { Options } from 'prettier';
 import type * as EstreePlugin from 'prettier/plugins/estree';
 import type * as TypeScriptPlugin from 'prettier/plugins/typescript';
 import type * as Prettier from 'prettier/standalone';
 
-/**
- * Prettier options a host passes to {@link formatPlaygroundSource}. The parser
- * and plugins are fixed to TypeScript, so hosts cannot set them.
- */
-export type PlaygroundFormatOptions = Omit<Options, 'parser' | 'plugins'>;
+/** The docs playground's Prettier style, matching the repo's own formatting. */
+const FORMAT_OPTIONS = {
+	arrowParens: 'always',
+	bracketSameLine: false,
+	bracketSpacing: true,
+	jsxSingleQuote: false,
+	printWidth: 100,
+	quoteProps: 'as-needed',
+	semi: true,
+	singleAttributePerLine: false,
+	singleQuote: true,
+	tabWidth: 2,
+	trailingComma: 'all',
+	useTabs: true,
+} as const;
 
 /**
- * Formats playground source with Prettier's TypeScript parser and the host's
- * style options. Returns `null` when the source does not parse.
+ * Formats playground source with Prettier's TypeScript parser. Returns `null` when the source does
+ * not parse.
  *
- * Prettier loads on the first call. A failed load rejects and the next call
- * retries it.
+ * Prettier loads on the first call. A failed load rejects and the next call retries it.
  */
-export async function formatPlaygroundSource(
-	source: string,
-	options: PlaygroundFormatOptions,
-): Promise<string | null> {
+export async function formatDocsPlaygroundSource(source: string): Promise<string | null> {
 	const { prettier, typescript, estree } = await loadPrettier();
 	try {
 		return await prettier.format(source, {
-			...options,
+			...FORMAT_OPTIONS,
 			parser: 'typescript',
 			plugins: [typescript, estree],
 		});

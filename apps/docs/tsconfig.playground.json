@@ -1,0 +1,15 @@
+{
+	// The playground's runtime-neutral modules, checked without Node types so they cannot use Node
+	// globals. The generators under `src/playground/generate/` run in Node and stay out.
+	"compilerOptions": {
+		"types": []
+	},
+	"extends": "./tsconfig.json",
+	"include": [
+		"src/playground/compiler.ts",
+		"src/playground/format.ts",
+		"src/playground/hash.ts",
+		"src/playground/protocol.ts",
+		"src/playground/specifiers.ts"
+	]
+}

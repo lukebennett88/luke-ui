@@ -4,14 +4,14 @@
  *
  * Reads the docs specifier list from `docs-playground-specifiers.ts`, so new
  * `@luke-ui/react` subpaths and the shared third-party allowlist stay aligned,
- * and renders it with `@luke-ui/playground-core/generate`. The `generate:playground:scope` script
- * is a prerequisite of `docs#generate`, so dev and build prepare it automatically.
+ * and renders it with `playground-files.ts`. The `generate:playground:scope` script is
+ * a prerequisite of `docs#generate`, so dev and build prepare it automatically.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderPlaygroundScopeModule } from '@luke-ui/playground-core/generate';
 import { docsPlaygroundRuntimeSpecifierList } from '../docs-playground-specifiers.ts';
+import { renderPlaygroundScopeModule } from './playground-files.ts';
 
 export function generatePlaygroundScope(): void {
 	const scriptDir = dirname(fileURLToPath(import.meta.url));

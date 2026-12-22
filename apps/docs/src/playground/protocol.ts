@@ -4,9 +4,9 @@ import * as z from 'zod';
  * Message schemas, trust checks, and the page-side handshake session shared by a
  * playground page and its preview iframe.
  *
- * Core owns only the code/result round trip. A host that needs more messages,
- * such as theme updates, defines its own schema and validates it with
- * {@link isTrustedMessageSource} so it gets the same origin and source check.
+ * This module owns only the code/result round trip. Another message, such as a
+ * theme update, defines its own schema and is validated with
+ * {@link isTrustedMessageSource}, so it gets the same origin and source check.
  */
 
 const codeMessageSchema = z.object({
@@ -75,7 +75,7 @@ export function isPlaygroundCodeMessage(data: unknown): data is PlaygroundCodeMe
 	return codeMessageSchema.safeParse(data).success;
 }
 
-export function isPlaygroundPreviewMessage(data: unknown): data is PlaygroundPreviewMessage {
+function isPlaygroundPreviewMessage(data: unknown): data is PlaygroundPreviewMessage {
 	return previewMessageSchema.safeParse(data).success;
 }
 

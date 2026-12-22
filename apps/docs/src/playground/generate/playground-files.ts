@@ -1,14 +1,13 @@
 /**
- * Build-time helpers that a host runs under Node to generate the playground's
- * runtime scope module and the editor's type map. Browser subpaths must not
- * import this module.
+ * Build-time helpers that run under Node to generate the playground's runtime scope module and the
+ * editor's type map. Browser modules must not import this module.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, sep } from 'node:path';
 import * as z from 'zod';
 
-export type AddPlaygroundTypePackageOptions = {
+type AddPlaygroundTypePackageOptions = {
 	/**
 	 * Replaces the package's `package.json` in the map, serialised with
 	 * `JSON.stringify`. Pass a stub such as `{ exports, name }` to keep only the
@@ -69,7 +68,7 @@ ${entryLines.join('')}};
 }
 
 /** The virtual `file:///node_modules/<packageName>/<relativePath>` path the editor resolves. */
-export function playgroundVirtualPath(packageName: string, relativePath: string): string {
+function playgroundVirtualPath(packageName: string, relativePath: string): string {
 	return `file:///node_modules/${packageName}/${relativePath.split(sep).join('/')}`;
 }
 

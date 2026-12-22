@@ -30,11 +30,7 @@ export const docsLintOverrides = [
 					patterns: [
 						{
 							allowTypeImports: true,
-							group: [
-								'**/generate/**',
-								'**/docs-playground-specifiers*',
-								'@luke-ui/playground-core/generate',
-							],
+							group: ['**/generate/**', '**/docs-playground-specifiers*'],
 							message:
 								'Playground browser modules must not import generators or build-only host policy.',
 						},
