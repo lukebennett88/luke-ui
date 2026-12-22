@@ -59,7 +59,10 @@ async function readDocsPage(path: string, file: string): Promise<DocsPage> {
 	const collect = () => (tree: unknown) => {
 		visit(tree as never, (node: SourceNode) => {
 			const line = matterLines + (node.position?.start.line ?? 0);
-			if (node.type === 'link') page.links.push({ href: node.url ?? '', line });
+			// A `definition` holds the URL of a reference link, such as `[text][ref]`.
+			if (node.type === 'link' || node.type === 'definition') {
+				page.links.push({ href: node.url ?? '', line });
+			}
 			if (node.type === 'inlineCode') page.inlineCode.push(node.value ?? '');
 			if (node.type === 'code') {
 				const { lang, meta, value } = node;

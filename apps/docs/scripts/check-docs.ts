@@ -22,7 +22,7 @@ const MARKDOWN_H2_PATTERN = /^##\s+(.+?)\s*$/;
 const FENCED_CODE_PATTERN = /```[\s\S]*?```/g;
 const PROPS_TABLE_TAG_PATTERN = /<component-props-table\b/g;
 const IMPORT_PATTERN = /^import\b/m;
-const SCRIPT_LANGUAGES = new Set(['js', 'jsx', 'ts', 'tsx']);
+const SCRIPT_LANGUAGES = new Set(['javascript', 'js', 'jsx', 'ts', 'tsx', 'typescript']);
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const docsAppRoot = resolve(scriptDir, '..');
@@ -77,7 +77,7 @@ async function findDocsIssues(): Promise<Array<string>> {
 
 /**
  * Type checking cannot reach a fence, so a complete example lives in a file. A fence that stays
- * inline says `fragment` after its language. An import makes a fence complete.
+ * inline says `fragment` after its language. A fence with an import counts as complete.
  */
 function findInlineExampleIssues({ fences, file }: DocsPage): Array<string> {
 	return fences.flatMap(({ code, lang, line, meta }) => {

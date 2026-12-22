@@ -27,9 +27,9 @@ Copy an existing one and change it:
   one file per part and share a `styles.css.ts`.
 
 Then work through these steps. Each one names the check that fails when you miss it, or says that
-nothing reports it. Root `pnpm run check` runs all of these checks except the CI one in step 4.
-Paths starting with `src/` are in `packages/@luke-ui/react/`, and paths starting with `components/`
-are in `apps/docs/content/docs/`.
+nothing reports it. Root `pnpm run check` runs all of these checks except the CI one in step 4 and
+the docs build in step 6, which CI also runs. Paths starting with `src/` are in
+`packages/@luke-ui/react/`, and paths starting with `components/` are in `apps/docs/content/docs/`.
 
 1. Write the source in `src/core/<name>/`, or `src/core/<family>/primitive/` for a primitive, with
    [JSDoc](DOCUMENTATION.md#comments-and-jsdoc). Nothing reports missing JSDoc.
