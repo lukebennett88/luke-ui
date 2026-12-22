@@ -1,7 +1,5 @@
 /**
- * Registers Prettier as the playground's Monaco document formatting provider.
- *
- * The provider registration, the save keybinding, and the dedupe live here.
+ * Registers Prettier once per Monaco instance and binds the save shortcut in each editor.
  * `format.ts` holds the Prettier style, loads Prettier, and runs it.
  */
 import type * as Monaco from 'monaco-editor';

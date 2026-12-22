@@ -183,9 +183,8 @@ export interface TokenSections {
 }
 
 /**
- * Sorts every token into exactly one section. Throws when a token matches no section or more than
- * one, or when a grammar cell has no token, because a reference that quietly omits or duplicates
- * part of the contract is worse than one that fails to build.
+ * Sorts every token into exactly one section.
+ * Throws if a token matches no section or more than one, or if a grammar cell has no token.
  */
 function buildTokenSections(tokens: ReadonlyArray<ThemeToken> = themeTokens): TokenSections {
 	const unclassified: Array<string> = [];
@@ -245,7 +244,6 @@ function scaleOf(path: string): ScaleId | undefined {
 	return;
 }
 
-/** One per section: colours, typography, and scales. */
 const SECTION_MATCHERS: ReadonlyArray<(path: string) => boolean> = [
 	(path) => colorFamilyOf(path) !== undefined,
 	(path) => typographyPartOf(path) !== undefined,

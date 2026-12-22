@@ -31,7 +31,6 @@ const SIZE_OPTIONS = [
 
 type CopyKind = 'jsx' | 'name';
 
-/** Names one cell's copy button. */
 type CopyKey = `${CopyKind}:${IconName}`;
 
 /** Searchable index of the first-party icon set, sized at the token you'll ship it at. */

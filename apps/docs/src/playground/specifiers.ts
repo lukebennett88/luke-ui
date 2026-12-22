@@ -14,8 +14,8 @@ const IMPORT_SPECIFIER_PATTERN = /\bfrom\s+["']([^"']+)["']/g;
 const SIDE_EFFECT_IMPORT_PATTERN = /^import\s+["']([^"']+)["']/gm;
 
 /**
- * Import specifiers for a package's JavaScript subpath exports, sorted. `.` maps to the package name
- * and `./button` maps to `<packageName>/button`. Skips `*` patterns, which name no one module.
+ * Import specifiers for a package's JavaScript exports, sorted. `.` maps to the package name
+ * and `./button` maps to `<packageName>/button`. Skips `*` patterns, which can match multiple modules.
  */
 export function packageExportSpecifiers(
 	packageName: string,
