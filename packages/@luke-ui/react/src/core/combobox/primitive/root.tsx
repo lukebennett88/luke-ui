@@ -92,7 +92,6 @@ interface _ComboboxRootProps<T extends object>
 	value?: Key | null;
 }
 
-/** Props for the primitive combobox root. */
 export type ComboboxRootProps<T extends object> = Prettify<_ComboboxRootProps<T>>;
 
 /**

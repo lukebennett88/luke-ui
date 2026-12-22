@@ -108,11 +108,10 @@ interface _ComboboxFieldBaseProps<T extends object>
 
 type _ComboboxFieldProps<T extends object> = _ComboboxFieldBaseProps<T> & FieldAccessibleNameProps;
 
-/** Props for `ComboboxField` (searchable single-select). */
 export type ComboboxFieldProps<T extends object> = Prettify<_ComboboxFieldProps<T>>;
 
 /**
- * Composes `ComboboxRoot` with label, description, and error slots.
+ * Searchable single-select field. Composes `ComboboxRoot` with label, description, and error slots.
  *
  * `id`, `className`, and `ref` target the field's root element. `inputId` and `inputRef` target the
  * input.

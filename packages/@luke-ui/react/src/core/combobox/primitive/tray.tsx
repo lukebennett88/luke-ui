@@ -19,7 +19,6 @@ interface _ComboboxTrayProps {
 	children: ReactNode;
 }
 
-/** Props for the combobox tray. */
 export type ComboboxTrayProps = Prettify<_ComboboxTrayProps>;
 
 /** Full-screen options tray, paired with a `ComboboxTrayTrigger`. */

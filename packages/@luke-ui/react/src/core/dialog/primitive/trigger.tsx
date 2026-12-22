@@ -20,7 +20,6 @@ interface _DialogTriggerProps extends _DialogTriggerOmit {
 	onOpenChange?: RacDialogTriggerProps['onOpenChange'];
 }
 
-/** Props for `DialogTrigger`. */
 export type DialogTriggerProps = Prettify<_DialogTriggerProps>;
 
 /**

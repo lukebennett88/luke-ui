@@ -45,7 +45,6 @@ interface _FormProps extends _FormOmit {
 	ref?: Ref<HTMLFormElement>;
 }
 
-/** Props for the `Form` component. */
 export type FormProps = Prettify<_FormProps>;
 
 /**

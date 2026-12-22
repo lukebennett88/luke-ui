@@ -13,7 +13,7 @@ export const root = style({
 			display: 'flex',
 			flexDirection: 'column',
 			fontFamily: vars.font.family.code,
-			// Label matches the old Fumadocs `text-sm` fence size and inline `Code` at body size.
+			// Label matches inline `Code` at body size.
 			fontSize: vars.font.label.fontSize,
 			lineHeight: vars.font.label.lineHeight,
 			// Own the figure margin; without Tailwind preflight the UA indent would show.

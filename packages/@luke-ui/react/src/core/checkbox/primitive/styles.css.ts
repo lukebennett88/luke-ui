@@ -39,7 +39,7 @@ function markPath(drawn: string) {
 		strokeDashoffset: 1,
 		strokeLinecap: 'butt',
 		strokeLinejoin: 'round',
-		// 3 of 24 units keeps the stroke as heavy as the old 2 of 16.
+		// 3 of the 24 viewBox units, a 2px stroke on the 16px mark.
 		strokeWidth: 3,
 		transitionDuration: vars.motion.feedback.duration,
 		transitionProperty: 'stroke-dashoffset',

@@ -19,7 +19,6 @@ type _StrongOmit = DistributiveOmit<React.ComponentProps<'strong'>, 'color' | 's
 
 interface _StrongProps extends _StrongOmit, StrongStyleProps {}
 
-/** Props for the `Strong` component. */
 export type StrongProps = Prettify<_StrongProps>;
 
 /**

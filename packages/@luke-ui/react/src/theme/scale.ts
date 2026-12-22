@@ -34,10 +34,10 @@ type ColorMode = 'light' | 'dark';
  * A generated 12-step colour family plus its on-solid `contrast` colour. Semantic consumers read
  * named rungs via {@link FAMILY_RUNG}: step 3 is the public subtle rest, step 7 the semantic
  * border, step 9 the public solid rest, step 11 the resting foreground, and neutral step 12 is
- * `text.primary`. Unnamed steps are private scale geometry, not public hover or pressed colours.
- * `solidHover` and `solidPressed` are the public solid states: the solid's lightness stepped away
- * from step 9, never mixed toward text. `contrast` is on-solid text that must read over solid rest,
- * hover, and pressed.
+ * `foreground.primary`. Unnamed steps are private scale geometry, not public hover or pressed
+ * colours. `solidHover` and `solidPressed` are the public solid states: the solid's lightness
+ * stepped away from step 9, never mixed toward text. `contrast` is on-solid text that must read over
+ * solid rest, hover, and pressed.
  */
 export interface ScaleFamily {
 	1: Oklch;
@@ -76,13 +76,15 @@ export const FAMILY_RUNG = {
 } as const satisfies Record<string, ScaleStep>;
 
 /**
- * Share of `text.primary` mixed into a resting foreground to produce its public hover state. Solid
- * fills do not use it: their states step OKLCH lightness away from the on-solid text. The
+ * Share of `foreground.primary` mixed into a resting foreground to produce its public hover state.
+ * Solid fills do not use it: their states step OKLCH lightness away from the on-solid text. The
  * interaction-tint targets share it.
  */
 export const INTERACTION_HOVER_STRENGTH = 0.05;
 
-/** Share of `text.primary` mixed into a resting foreground to produce its public pressed state. */
+/**
+ * Share of `foreground.primary` mixed into a resting foreground to produce its public pressed state.
+ */
 export const INTERACTION_PRESSED_STRENGTH = 0.1;
 
 /** Mixes a resting colour toward `toward` at `strength`, then maps the result into sRGB. */
@@ -205,7 +207,7 @@ const NEUTRAL_SOLID = {
 } as const satisfies Record<ColorMode, SolidBand>;
 
 // Text lightness targets: step 11 (low contrast) and step 12 (high contrast). Step 12 is also
-// `text.primary`, the mix target for public foreground states. Light `low` sits below 0.5
+// `foreground.primary`, the mix target for public foreground states. Light `low` sits below 0.5
 // so step 11 keeps AA over the visible black tint. Dark `low` sits at 0.79 so the white tint's
 // contrast cap stays above the hover-to-pressed visibility floor.
 const TEXT_LIGHTNESS = {

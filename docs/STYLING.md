@@ -63,8 +63,7 @@ declares every mode token and sets `color-scheme`. A panel that contrasts with t
 ## Global styles
 
 `core/styles/global-styles.css.ts` is the only module that styles the document. Its rules sit in
-`luke-ui.reset` and use `:where()` for zero specificity. Pseudo-elements are invalid inside
-`:where()`, so `::before` and `::after` sit outside it and each adds (0,0,1).
+`luke-ui.reset` and use `:where()` for zero specificity. Comments in the module explain each rule.
 
 A global rule must correct a cross-browser difference or replace a default almost every application
 overrides, without erasing native structure such as heading sizes, list markers, table spacing, or
@@ -73,15 +72,12 @@ button chrome. Everything else belongs in the component:
 - A component that renders a native element with UA styles, such as `<button>`, `<p>`, or `<ul>`,
   sets the declarations it depends on in its own recipe.
 - A pressable control spreads `pressFeedback` from `core/styles/press-feedback.ts`.
-- `Text` zeroes its elements' margins at zero specificity, so `Prose` spacing and utility props
-  still apply.
 
 Decision record: [#717](https://github.com/lukebennett88/luke-ui/issues/717).
 
-Only native `:focus-visible` draws the global ring. React Aria also sets `data-focus-visible` on
-wrappers such as labels and groups, so a recipe that rings from that attribute draws on the element
-that should show it. Keep exactly one focus indicator per control. Remove an `outline: none` only
-when nothing else would draw a second ring.
+The global focus ring follows only the native `:focus-visible`. A recipe that rings from React
+Aria's `data-focus-visible` draws on the element that should show the ring. Keep exactly one focus
+indicator per control. Remove an `outline: none` only when nothing else would draw a second ring.
 
 ## Cascade layers
 
@@ -148,14 +144,11 @@ Under `forced-colors: active`, use system colours such as `Canvas`, `CanvasText`
 
 ### Icons
 
-`Icon` renders a `<span data-icon>` that fills `currentColor` behind a `mask-image` from the
-generated `iconMaskUrls`. A component that owns a decorative icon, such as the field error, spreads
-`iconMaskStyle()` from `core/icon/mask-style.ts` into its own part and renders no `Icon`.
-
-Masked icons paint with `background-color`, so a rule that clears descendant backgrounds must leave
-`Icon` out. Icons set `forced-color-adjust: preserve-parent-color`, as the UA does for `<svg>`, so
-`currentColor` resolves to the inherited forced colour. `none` would paint the author colour. Icons
-also set `print-color-adjust: exact`, because print drops background colours.
+`Icon` paints its mask with `background-color`, so a rule that clears descendant backgrounds must
+leave `Icon` out. A component that owns a decorative icon, such as the field error, renders no
+`Icon`. It spreads `iconMaskStyle()` from `core/icon/mask-style.ts` into its own part, with a mask
+from the generated `iconMaskUrls`. That module explains how a masked icon survives forced colours
+and print.
 
 ## Recipes
 
@@ -286,43 +279,26 @@ conditions, with no `px`/`py` shorthands.
 `container.*` presets set a fixed `rem` maximum inline size and a local container-query boundary,
 with no theme variable family.
 
-### Sizing, inset, flex, and order values
+### Layout values
 
-Utility props accept a closed vocabulary with no length scale.
-
-| Props                                                                                                          | Values                                                                       |
-| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `inlineSize`, `blockSize`, `minInlineSize`, `minBlockSize`                                                     | `"0"`, `auto`, `100%`, `min-content`, `max-content`, `fit-content`           |
-| `maxInlineSize`, `maxBlockSize`                                                                                | `"0"`, `none`, `100%`, `min-content`, `max-content`, `fit-content`           |
-| `maxInlineSize` only                                                                                           | The five `container.*` presets as well                                       |
-| `inset`, `insetBlock`, `insetBlockStart`, `insetBlockEnd`, `insetInline`, `insetInlineStart`, `insetInlineEnd` | Space tokens, `"0"`, and `auto`. No lengths, percentages, or negative values |
-| `flexBasis`                                                                                                    | The `inlineSize` values plus `content`                                       |
-| `flexGrow`, `flexShrink`                                                                                       | `"0"` and `"1"`                                                              |
-| `order`                                                                                                        | A number. It is the only numeric utility prop                                |
-
-Keyword and zero values are strings: `minInlineSize="0"`, not `minInlineSize={0}`. Every value
-accepts responsive objects. Each property sets its value through a variable, so narrowing a scale
-changes types, not emitted CSS.
+Layout props accept closed vocabularies with no length scale.
+[Layout](../apps/docs/content/docs/docs/layout.mdx#spacing-and-sizing) lists the values, and
+`utilities.css.ts` defines them. Each property sets its value through a variable, so narrowing a
+scale changes types, not emitted CSS.
 
 One engine serves the utilities, `Bleed`, and `Grid`. `core/styles/define-responsive-property.ts`
 defines a property's variables and classes at build time, and `core/styles/responsive-engine.ts`
-applies them at runtime. Within the same condition, ordinary longhands win over their shorthands by
-definition order. A wider shorthand can override a narrower longhand. Logical border widths have
-higher specificity and win over border shorthands. When you add a longhand to `utilities.css.ts`,
-also add it to `longhandGroups`.
-
-`overscrollBehavior` accepts `auto` and `contain` on every shared layout component. `listStyle`
-accepts only `none`, with no responsive conditions, on `Box` and `Stack` only. `Prose` keeps its own
-list styles.
+applies them at runtime. When you add a longhand to `utilities.css.ts`, also add it to
+`longhandGroups`, whose comment explains how overlapping properties cascade.
 
 There is no `flex` shorthand prop, because it silently resets basis and shrink. `flexGrow="1"` is
 usually enough. Add `flexBasis="0"` only when items must share space regardless of content, and
 `flexShrink="0"` to stop an item shrinking. Do not reintroduce the shorthand through `style` without
 a demonstrated need.
 
-Put a one-off fixed dimension on `style`, such as `style={{ maxInlineSize: '42rem' }}` or
-`vars.controlSize['40']`. Author a responsive one-off in CSS through `className`. See
-[Responsive values](#responsive-values).
+Put a one-off length, percentage, or CSS function on `style`, such as
+`style={{ maxInlineSize: '42rem' }}` or `vars.controlSize['40']`. Author a responsive one-off in CSS
+through `className`. See [Responsive values](#responsive-values).
 
 ### Control recipe sizes
 
@@ -332,71 +308,45 @@ Buttons and fields keep 32px and 40px geometry, and Checkbox and Switch keep 16p
 indicators. Buttons use `xsmall` icons and spinners at both sizes. Field controls use `xsmall` icons
 at `small` and `small` icons at `medium`.
 
-A `small` TextInput or Combobox uses 16px type metrics under `@media (pointer: coarse)`, because iOS
-Safari zooms into a focused input under 16px. Block size and padding stay. `touchInputTypography` in
-`text-input/styles.css.ts` holds the rule.
+A `small` text-entry control spreads `touchInputTypography` from
+`core/primitives/text-input/styles.css.ts`, so iOS Safari does not zoom into it on focus.
 
 `ControlSizeContext` carries inherited defaults. Composed components pass an omitted size through
 until the owning primitive resolves it. Control-specific contexts preserve explicit part overrides
 and carry resolved sizes through Select and Combobox portals.
 
 Icon size context is CSS. A recipe spreads `iconSizeVars(size)` from `core/icon/icon-sizing.ts` to
-set the inherited `--luke-icon-size`, which icons and the spinner read when they have no `size`
-variant. An explicit `Icon.size` wins. Inheritance follows the DOM, so a portalled part such as a
+size the icons and spinners inside it. Inheritance follows the DOM, so a portalled part such as a
 list box item sets its own. `--luke-icon-size` and `iconSizeVars` are public.
 
 ### Surface pairing
 
-`surfaceStyle(background)` in `core/styles/surface.ts` returns a recognised opaque background, its
-contextual primary `color`, and the private `--luke-internal-foreground-*` overrides. Spread it into
-the same rule, condition, or state selector that sets the background. Never set a recognised
-background without it. Controls pair their fill in every interaction state.
+`surfaceStyle(background)` in `core/styles/surface.ts` pairs a recognised opaque background with its
+text colour. It also sets the private context that text, focus rings, and low Buttons inside the
+surface read. Comments in that module explain what each kind of surface sets.
 
-- `contextualForeground(slot)` reads `primary`, `secondary`, or a role's colour from the nearest
-  surface. `Text` `color` values use it. `Text` without `color`, and typography built on it,
-  inherit.
-- Standard surfaces and subtle fills reset the overrides, so reads fall back to the neutral
-  hierarchy or the role's resting hue. The compiler gates those pairs against every subtle fill,
-  including other roles'. A solid fill sets every override to its on-solid colour.
-
-Text a component draws on whatever surrounds it, such as field labels and errors, text actions, and
-Prose links, reads `contextualForeground`. Its `state` argument gives a role's hover or pressed hue.
-`contextualDisabledForeground()` gives the disabled token, or on-solid on a solid fill, which has no
-disabled leaf. `transparentSurfaceStyle()` hands an element that stops painting back to its parent's
-context, as inline `Code` does inside `pre`. Fills that hold no text, such as the switch and the
-loading skeleton, keep their own colours.
+- Spread `surfaceStyle()` into the same rule, condition, or state selector that sets the background.
+  Never set a recognised background without it. Controls pair their fill in every interaction state.
+- Text a component draws on whatever surrounds it, such as field labels and errors, text actions,
+  and Prose links, reads `contextualForeground()`, or `contextualDisabledForeground()` when it is
+  disabled.
+- An element that stops painting its fill, as inline `Code` does inside `pre`, spreads
+  `transparentSurfaceStyle()`.
+- Fills that hold no text, such as the switch and the loading skeleton, keep their own colours.
 
 A role's colour collapses to on-solid on a solid fill, so a state cue cannot be hue alone. Text
 Links toggle the underline on hover and press. A field error adds an icon hidden from assistive
 technology.
 
-`Box` pairs each resting standard surface and each role's resting `subtle` and `solid` fill, with
-one utilities-layer class per condition. A background outside the pairing, such as raw `vars` in
-custom CSS, an image, or a gradient, sets no foreground, low Button, or focus ring context. Anything
-inside it reads the nearest managed surface.
+A background outside the pairing, such as raw `vars` in custom CSS, an image, or a gradient, sets no
+foreground, low Button, or focus ring context. Anything inside it reads the nearest managed surface.
 
-Every pairing also sets private inherited fills, finishes, and a pressed shadow that a low Button
-reads:
-
-- A low Button paints the nearest managed surface's resting fill, opaque, with no finish or shadow
-  at rest. Hover and pressed paint that fill in the adaptive state layer, a registered `<color>`
-  property in `core/styles/state-layer.css.ts` painted as a `background-image`. It keeps the
-  surrounding foreground context in every state.
-- A low Button paints a finish only over a role solid, because a finish stacked with the translucent
-  tint can break text contrast. The solid's pressed shadow repeats `shadow.inset` to strengthen the
-  recess on a dark solid.
-- Solid and standard Buttons paint the control finish above their fill layers and under the label. A
-  standard Button paints the state layer over its subtle fill.
-- A resting standard Button also paints a 1px inset edge in `border.decorative`, above its finish,
-  in both modes, because its fill nearly matches some surfaces and matches a `neutral.subtle` one.
-  The edge fades out on hover and press. It is below 3:1, so it only separates the Button from the
-  surface, and the label or icon identifies the control. A darker resting fill would do the same job
-  by using up the step to hover, which the compiler keeps to a visibility floor. A control that
-  embeds `standardButtonSurface`, such as the Combobox toggle, gets no edge, because it draws its
-  own border.
-- Forced colours clear the state layer. See
-  [Interaction states](../packages/@luke-ui/react/src/theme/README.md#interaction-states) for how
-  the compiler gates state fills and tints.
+A low Button paints the nearest managed surface's rest, hover, and pressed fills, and paints a
+finish only over a role solid. `core/styles/surface.ts` gives the reasons. Comments in
+`core/primitives/button/recipe.css.ts` explain the fill, state layer, finish, and resting edge of
+each prominence. See
+[Interaction states](../packages/@luke-ui/react/src/theme/README.md#interaction-states) for how the
+compiler gates state fills and tints.
 
 A high Button keeps its own solid pairing, so a neutral high Button on `accent.solid`, or a danger
 one on `danger.solid`, paints its parent's fill. This known limitation is deliberate. See
@@ -404,15 +354,10 @@ one on `danger.solid`, paints its parent's fill. This known limitation is delibe
 
 #### Focus ring context
 
-`focusRing()` in `core/styles/focus-ring.ts` paints every focus ring, including the global one. It
-reads the private `--luke-internal-focus`, falling back to `color.focus`. A role solid's pairing
-sets its on-solid colour, which the compiler gates at 4.5:1 against the solid's fills. A page
-surface or subtle fill sets `initial`.
-
-A ring sits outside its element, on the parent's fill, so `focusRing()` sets the property to
-`inherit !important` on that element. A solid Button on a page surface keeps a `color.focus` ring. A
-text field on a solid `Box` gets the on-solid ring, and a Combobox clear button inside that field
-gets the field's `color.focus` ring.
+Draw every focus ring with `focusRing()` from `core/styles/focus-ring.ts`. A ring sits outside its
+element, so it takes the colour that the parent's fill sets: on-solid on a role solid, and
+`color.focus` elsewhere. `surfaceStyle()` sets that colour, so a recipe never picks one. The module
+explains the `!important` reset that keeps an element's own fill from recolouring its ring.
 
 ### Responsive values
 

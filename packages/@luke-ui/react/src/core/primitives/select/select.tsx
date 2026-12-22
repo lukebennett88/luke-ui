@@ -114,7 +114,6 @@ interface _SelectRootProps extends _SelectRootOmit, SelectRootRedeclaredRACProps
 	value?: Key | null;
 }
 
-/** Props for `SelectRoot`. */
 export type SelectRootProps = Prettify<_SelectRootProps>;
 
 type _SelectTriggerOmit = DistributiveOmit<
@@ -136,7 +135,6 @@ interface _SelectTriggerProps extends _SelectTriggerOmit {
 	ref?: Ref<HTMLButtonElement>;
 }
 
-/** Props for `SelectTrigger`. */
 export type SelectTriggerProps = Prettify<_SelectTriggerProps>;
 
 interface _SelectValueProps<T extends object> extends DistributiveOmit<
@@ -147,7 +145,6 @@ interface _SelectValueProps<T extends object> extends DistributiveOmit<
 	ref?: Ref<HTMLSpanElement>;
 }
 
-/** Props for `SelectValue`. */
 export type SelectValueProps<T extends object> = Prettify<_SelectValueProps<T>>;
 
 interface _SelectIndicatorProps extends DistributiveOmit<ComponentProps<'span'>, 'children'> {
@@ -155,7 +152,6 @@ interface _SelectIndicatorProps extends DistributiveOmit<ComponentProps<'span'>,
 	children?: ReactNode;
 }
 
-/** Props for `SelectIndicator`. */
 export type SelectIndicatorProps = Prettify<_SelectIndicatorProps>;
 
 type _SelectPopoverOmit = DistributiveOmit<RacPopoverProps, 'render' | 'UNSTABLE_portalContainer'>;
@@ -170,15 +166,12 @@ interface _SelectPopoverProps extends _SelectPopoverOmit {
 	ref?: Ref<HTMLElement>;
 }
 
-/** Props for `SelectPopover`. */
 export type SelectPopoverProps = Prettify<_SelectPopoverProps>;
 
-/** Props for `SelectListBox`. */
 export type SelectListBoxProps<T extends object> = Prettify<
 	DistributiveOmit<RacListBoxProps<T>, 'render'>
 >;
 
-/** Props for `SelectItem`. */
 export type SelectItemProps<T extends object> = Prettify<
 	DistributiveOmit<ComboboxItemProps<T>, 'size'>
 >;

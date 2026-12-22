@@ -7,7 +7,6 @@ interface _DialogActionsProps {
 	children: ReactNode;
 }
 
-/** Props for `DialogActions`. */
 export type DialogActionsProps = Prettify<_DialogActionsProps>;
 
 /**

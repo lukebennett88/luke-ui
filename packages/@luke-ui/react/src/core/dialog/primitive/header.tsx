@@ -29,7 +29,6 @@ interface _DialogHeaderProps {
 	title: string;
 }
 
-/** Props for `DialogHeader`. */
 export type DialogHeaderProps = Prettify<_DialogHeaderProps>;
 
 /**

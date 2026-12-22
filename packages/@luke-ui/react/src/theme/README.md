@@ -61,7 +61,7 @@ change, or a separately gated indicator. See
 It checks that the near-white or near-black on-solid colour clears the AA text ratio plus search
 headroom over the emitted solid rest, hover, and pressed.
 
-- A single-value accent (`accent: '#...'`) is pre-adapted by `defineTheme`'s `adaptAccent`, which
+- A single-value accent (`accent: '#...'`) is pre-adapted by `defineTheme`'s `adaptChromatic`, which
   calls the same gate and walks the same `lightness-candidates.ts` grid. Its band is deliberately
   wider than the generator's window, so it rescues accents, such as a mid-lightness red, that the
   generator alone would reject.
@@ -73,7 +73,7 @@ headroom over the emitted solid rest, hover, and pressed.
 Hover and pressed colours are public semantic tokens generated at compile time. Theme authors set
 none of them.
 
-**Foregrounds** mix the resting colour toward `text.primary` in OKLab: 5% for hover, 10% for
+**Foregrounds** mix the resting colour toward `foreground.primary` in OKLab: 5% for hover, 10% for
 pressed.
 
 **Solid fills** step OKLCH lightness away from the on-solid text, keeping hue and chroma subject to

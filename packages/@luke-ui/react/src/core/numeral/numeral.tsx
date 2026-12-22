@@ -46,7 +46,6 @@ type _NumeralProps = _NumeralOmit & {
 	value: number;
 };
 
-/** Props for `Numeral`. */
 export type NumeralProps = Prettify<_NumeralProps>;
 
 /** Formats a number and renders it with the same typography props as `Text`. */

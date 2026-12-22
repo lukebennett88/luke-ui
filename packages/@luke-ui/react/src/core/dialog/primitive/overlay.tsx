@@ -45,7 +45,6 @@ interface _DialogOverlayProps extends _DialogOverlayOmit {
 	ref?: Ref<HTMLDivElement>;
 }
 
-/** Props for `DialogOverlay`. */
 export type DialogOverlayProps = Prettify<_DialogOverlayProps>;
 
 /**

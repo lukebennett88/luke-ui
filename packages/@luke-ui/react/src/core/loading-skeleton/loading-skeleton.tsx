@@ -17,7 +17,6 @@ const LoadingSkeletonContext = createContext<boolean | null>(null);
 /** Supported native elements for the loading skeleton overlay. */
 type LoadingSkeletonElementType = 'div' | 'li' | 'span';
 
-/** Props for `LoadingSkeletonProvider`. */
 export interface LoadingSkeletonProviderProps {
 	children: ReactNode;
 	/** Default loading state for descendant `LoadingSkeleton` components without an `isLoading` prop. */
@@ -52,7 +51,6 @@ interface _LoadingSkeletonProps extends HTMLAttributes<HTMLElement> {
 	ref?: Ref<HTMLElement>;
 }
 
-/** Props for `LoadingSkeleton`. */
 export type LoadingSkeletonProps = Prettify<_LoadingSkeletonProps>;
 
 /**

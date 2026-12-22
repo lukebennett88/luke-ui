@@ -15,7 +15,6 @@ interface _FieldDescriptionProps extends _FieldDescriptionOmit {
 	id?: RacTextProps['id'];
 }
 
-/** Props for `FieldDescription`. */
 export type FieldDescriptionProps = Prettify<_FieldDescriptionProps>;
 
 /**

@@ -32,7 +32,6 @@ interface _ComboboxTrayTriggerProps extends _ComboboxTrayTriggerOmit {
 	size?: ComboboxSize;
 }
 
-/** Props for the combobox tray trigger. */
 export type ComboboxTrayTriggerProps = Prettify<_ComboboxTrayTriggerProps>;
 
 /**

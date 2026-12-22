@@ -47,7 +47,6 @@ interface _GridItemElementProps extends BoxLikeElementProps, _GridItemPlacementP
 
 interface _GridItemRenderProps extends BoxLikeRenderProps, _GridItemPlacementProps {}
 
-/** Props for `GridItem`. */
 export type GridItemProps = Prettify<_GridItemElementProps | _GridItemRenderProps>;
 
 /**

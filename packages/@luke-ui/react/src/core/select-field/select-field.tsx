@@ -92,7 +92,6 @@ interface _SelectFieldBaseProps<T extends object> extends _SelectFieldOmit {
 
 type _SelectFieldProps<T extends object> = _SelectFieldBaseProps<T> & FieldAccessibleNameProps;
 
-/** Props for `SelectField`. */
 export type SelectFieldProps<T extends object> = Prettify<_SelectFieldProps<T>>;
 
 /**

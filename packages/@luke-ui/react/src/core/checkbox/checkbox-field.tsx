@@ -38,7 +38,6 @@ interface _CheckboxFieldProps extends _CheckboxFieldOmit {
 	necessityIndicator?: NecessityIndicator;
 }
 
-/** Props for `CheckboxField`. */
 export type CheckboxFieldProps = Prettify<_CheckboxFieldProps>;
 
 /**

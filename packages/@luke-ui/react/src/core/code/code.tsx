@@ -23,7 +23,6 @@ type _CodeOmit = DistributiveOmit<React.ComponentProps<'code'>, 'color' | 'slot'
 
 interface _CodeProps extends _CodeOmit, CodeStyleProps {}
 
-/** Props for the `Code` component. */
 export type CodeProps = Prettify<_CodeProps>;
 
 /**

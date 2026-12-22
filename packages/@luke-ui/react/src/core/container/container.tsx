@@ -9,7 +9,6 @@ import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
 import { containerRecipe } from './recipe.css.js';
 
-/** Props for `Container`. */
 export type ContainerProps = Prettify<_ContainerElementProps | _ContainerRenderProps>;
 
 /** Constrains content to a maximum inline size and establishes a size container for descendants. */

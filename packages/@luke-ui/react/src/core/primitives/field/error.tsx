@@ -16,7 +16,6 @@ import {
 } from './recipe.css.js';
 import { useHeldBlockSize } from './use-held-block-size.js';
 
-/** Props for `FieldError`. */
 export type FieldErrorProps = Prettify<
 	DistributiveOmit<RacFieldErrorProps, 'elementType' | 'render'>
 >;

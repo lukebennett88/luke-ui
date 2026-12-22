@@ -60,7 +60,6 @@ interface _CheckboxGroupBaseProps extends _CheckboxGroupOmit {
 
 type _CheckboxGroupProps = _CheckboxGroupBaseProps & FieldAccessibleNameProps;
 
-/** Props for `CheckboxGroup`. */
 export type CheckboxGroupProps = Prettify<_CheckboxGroupProps>;
 
 /** A labelled set of independently selectable checkboxes with shared validation. */

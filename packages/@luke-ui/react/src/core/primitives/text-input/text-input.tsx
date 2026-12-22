@@ -76,7 +76,6 @@ interface _TextInputRootProps extends _TextInputRootOmit {
 	value?: RacTextFieldProps['value'];
 }
 
-/** Props for `TextInputRoot`. */
 export type TextInputRootProps = Prettify<_TextInputRootProps>;
 
 /** Native input props a `TextInputRoot` owns when a `TextInput` renders inside it. */
@@ -146,7 +145,6 @@ interface _TextInputProps extends _TextInputOmit {
 	value?: RacInputProps['value'];
 }
 
-/** Props for `TextInput`. */
 export type TextInputProps = Prettify<_TextInputProps>;
 
 type _TextInputControlOmit = DistributiveOmit<
@@ -166,13 +164,10 @@ interface _TextInputControlProps extends _TextInputControlOmit {
 	size?: TextInputSize;
 }
 
-/** Props for `TextInputControl`. */
 export type TextInputControlProps = Prettify<_TextInputControlProps>;
 
-/** Props for `TextInputPrefix`. */
 export type TextInputPrefixProps = Prettify<ComponentProps<'span'>>;
 
-/** Props for `TextInputSuffix`. */
 export type TextInputSuffixProps = Prettify<ComponentProps<'span'>>;
 
 /**

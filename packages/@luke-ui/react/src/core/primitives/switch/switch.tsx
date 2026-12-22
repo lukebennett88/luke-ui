@@ -77,7 +77,6 @@ interface _SwitchRootProps extends _SwitchRootOmit {
 	value?: RacSwitchFieldProps['value'];
 }
 
-/** Props for `SwitchRoot`. */
 export type SwitchRootProps = Prettify<_SwitchRootProps>;
 
 interface _SwitchLabelProps extends DistributiveOmit<RacSwitchButtonProps, 'render'> {
@@ -90,17 +89,14 @@ interface _SwitchLabelProps extends DistributiveOmit<RacSwitchButtonProps, 'rend
 	ref?: Ref<HTMLLabelElement>;
 }
 
-/** Props for `SwitchLabel`. */
 export type SwitchLabelProps = Prettify<_SwitchLabelProps>;
 
 interface _SwitchControlProps extends ComponentProps<'span'> {}
 
-/** Props for `SwitchControl`. */
 export type SwitchControlProps = Prettify<_SwitchControlProps>;
 
 interface _SwitchThumbProps extends ComponentProps<'span'> {}
 
-/** Props for `SwitchThumb`. */
 export type SwitchThumbProps = Prettify<_SwitchThumbProps>;
 
 /**

@@ -78,7 +78,6 @@ interface VisuallyHiddenRenderProps extends VisuallyHiddenBaseProps {
 	) => ReactElement;
 }
 
-/** Props for `VisuallyHidden`. */
 export type VisuallyHiddenProps = Prettify<VisuallyHiddenElementProps | VisuallyHiddenRenderProps>;
 
 /**

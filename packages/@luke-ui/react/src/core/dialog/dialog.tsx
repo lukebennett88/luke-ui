@@ -63,7 +63,6 @@ interface _DialogProps {
 	title: string;
 }
 
-/** Props for `Dialog`. */
 export type DialogProps = Prettify<_DialogProps & DialogOpenStateProps>;
 
 /**

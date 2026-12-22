@@ -25,7 +25,6 @@ interface _ComboboxItemProps<T extends object> extends _ComboboxItemOmit<T> {
 	size?: ComboboxSize;
 }
 
-/** Props for a combobox list item. */
 export type ComboboxItemProps<T extends object> = Prettify<_ComboboxItemProps<T>>;
 
 export function ComboboxItem<T extends object>(props: ComboboxItemProps<T>): JSX.Element {
@@ -51,9 +50,9 @@ interface _ComboboxLoadMoreItemProps extends _ComboboxLoadMoreItemOmit {
 	size?: ComboboxSize;
 }
 
-/** Props for the combobox load-more sentinel item. */
 export type ComboboxLoadMoreItemProps = Prettify<_ComboboxLoadMoreItemProps>;
 
+/** The listbox's load-more sentinel. */
 export function ComboboxLoadMoreItem(props: ComboboxLoadMoreItemProps): JSX.Element {
 	const { size: sizeProp, ...loadMoreItemProps } = props;
 	const size = useComboboxSize(sizeProp);

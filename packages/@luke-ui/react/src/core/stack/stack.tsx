@@ -8,7 +8,6 @@ import type { SprinklesProps } from '../styles/utilities.css.js';
 import type { BoxLikeElementProps, BoxLikeRenderProps } from '../types/box-like-props.js';
 import type { Prettify } from '../types/prettify.js';
 
-/** Props for `Stack`. */
 export type StackProps = Prettify<_StackElementProps | _StackRenderProps>;
 
 /** Stacks direct children on the logical block axis. */
