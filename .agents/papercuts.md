@@ -163,10 +163,9 @@ not help. Silence in this log is not evidence.
 
 ## Cleanup script deletes dependencies when given an unknown flag
 
-- Seen: 2026-12-22 (#1191, part 1). Running `node .github/scripts/clean.ts --help` to check that the
-  script starts removed `node_modules` in the root and every workspace, with the build caches,
-  before any check ran. The install had to be restored before the pre-commit hook could run.
+- Seen: 2026-12-22 (#1191, part 1). Running `node .github/scripts/clean.ts --help` deleted
+  `node_modules` and the build caches in the repository root and every workspace. The pre-commit
+  hook could only run after reinstalling dependencies.
 - Where: `.github/scripts/clean.ts`, which the root `clean` script runs. No guide says which
   arguments are safe, and the script prints no usage.
-- Problem: The script treats every argument except `--build` as a full clean, so a start-up check
-  deletes the dependencies that the rest of the task needs.
+- Problem: The script ignores unknown flags. Unless `--build` is present, it runs a full clean.
