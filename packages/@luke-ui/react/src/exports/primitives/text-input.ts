@@ -1,6 +1,5 @@
 export {
 	type TextInputRecipeVariants,
-	type TextInputSize,
 	textInputRecipe,
 } from '../../core/primitives/text-input/recipe.css.js';
 export {

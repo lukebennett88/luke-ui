@@ -6,11 +6,11 @@ import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
 
 /** Number format style used by `Numeral`. */
-export type NumeralFormat = 'decimal' | 'percent' | 'currency' | 'unit';
+type NumeralFormat = 'decimal' | 'percent' | 'currency' | 'unit';
 /** Compact number display mode. */
-export type NumeralAbbreviation = boolean | 'long';
+type NumeralAbbreviation = boolean | 'long';
 /** Fixed precision or `[min, max]` precision range. */
-export type NumeralPrecision = number | readonly [number, number];
+type NumeralPrecision = number | readonly [number, number];
 
 type _NumeralOmit = DistributiveOmit<
 	TextElementProps,

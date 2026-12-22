@@ -12,6 +12,3 @@ export function linkRecipe(variants: LinkPresentationProps & RecipeComposition =
 		appearance: variants.appearance === 'button' ? 'button' : 'link',
 	});
 }
-
-/** Link's supported appearance and prominence variants. */
-export type LinkRecipeVariants = LinkPresentationProps;

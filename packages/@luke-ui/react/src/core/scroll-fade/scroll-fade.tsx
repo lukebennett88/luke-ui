@@ -63,7 +63,7 @@ export function ScrollFade(props: ScrollFadeProps): JSX.Element {
 }
 
 /** Logical axis whose start and end fade while content overflows. */
-export type ScrollFadeAxis = 'inline' | 'block';
+type ScrollFadeAxis = 'inline' | 'block';
 
 /** Physical side that corresponds to the active axis's logical end. */
 type ScrollFadePhysicalSide = 'bottom' | 'left' | 'right' | 'top';

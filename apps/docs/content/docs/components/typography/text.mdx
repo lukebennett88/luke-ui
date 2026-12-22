@@ -35,6 +35,17 @@ The two props are mutually exclusive. A `Text` `renderRoot` callback must return
 <Text elementType="label">Email address</Text>
 ```
 
+To write a component that passes its props on to `Text`, type them with `TextElementProps`. It has
+every `Text` prop except `renderRoot`. Omit the props your component sets.
+
+```tsx
+import { Text, type TextElementProps } from '@luke-ui/react/text';
+
+function Caption(props: Omit<TextElementProps, 'typography'>) {
+	return <Text {...props} typography="caption" />;
+}
+```
+
 ## Typography styles
 
 Pass `typography` to choose a font family, size, weight, line height, letter spacing, and trim

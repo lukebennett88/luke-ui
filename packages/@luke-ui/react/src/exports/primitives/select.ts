@@ -14,4 +14,3 @@ export {
 	SelectValue,
 	type SelectValueProps,
 } from '../../core/primitives/select/select.js';
-export type { SelectSize } from '../../core/primitives/select/styles.css.js';

@@ -15,7 +15,7 @@ export type { ComboboxListBoxProps } from '../../core/combobox/primitive/listbox
 export { ComboboxListBox } from '../../core/combobox/primitive/listbox.js';
 export type { ComboboxPopoverProps } from '../../core/combobox/primitive/popover.js';
 export { ComboboxPopover } from '../../core/combobox/primitive/popover.js';
-export type { ComboboxRootProps, ComboboxSize } from '../../core/combobox/primitive/root.js';
+export type { ComboboxRootProps } from '../../core/combobox/primitive/root.js';
 export { ComboboxRoot } from '../../core/combobox/primitive/root.js';
 export type { ComboboxSectionProps } from '../../core/combobox/primitive/section.js';
 export { ComboboxSection } from '../../core/combobox/primitive/section.js';
