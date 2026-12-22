@@ -50,7 +50,7 @@ const layeredFinishTheme: ThemeInput = {
  * A finish whose two ends are transparent and whose middle band is a heavy mid-tone. Every declared
  * endpoint passes, and only the intermediate pixels pull text below 4.5:1. The band is dark in
  * light mode, where the text is dark, and light in dark mode, where the text is light. It exists
- * to prove the material contrast gate catches that, so no passing suite renders it.
+ * to prove the material contrast gate catches that.
  */
 function midBandFinish(band: string) {
 	const finish = `linear-gradient(to bottom, transparent 20%, ${band} 50%, transparent 80%)`;

@@ -51,13 +51,15 @@ async function contrastFailures(appearance: VisualAppearance) {
 	for (const { id } of specimens) {
 		const specimen = locator.getByTestId(id).element();
 		assert(specimen instanceof HTMLElement);
+		// Screenshots share a page and hide text, so they must run serially.
 		// oxlint-disable-next-line no-await-in-loop
 		const { contrast, x, y } = await lowestRenderedTextContrastAt(specimen);
 		if (contrast >= 4.5) continue;
 		const { height, width } = specimen.getBoundingClientRect();
+		const rounded = contrast.toFixed(2);
 		failures.push({
 			message:
-				`${appearance.theme} ${appearance.mode} ${id}: ${contrast.toFixed(2)}:1 ` +
+				`${appearance.theme} ${appearance.mode} ${id}: ${rounded === '4.50' ? contrast : rounded}:1 ` +
 				`at ${x.toFixed(0)},${y.toFixed(0)}px of ${width.toFixed(0)}x${height.toFixed(0)}px`,
 			relativeY: y / height,
 		});
@@ -83,7 +85,7 @@ for (const mode of ['light', 'dark'] as const) {
 			expect(message).toMatch(
 				new RegExp(
 					`^midBandFailure ${mode} (${SEMANTIC_ROLES.join('|')}) (rest|hover|pressed): ` +
-						String.raw`\d\.\d\d:1 at \d+,\d+px of \d+x\d+px$`,
+						String.raw`\d\.\d{2,}:1 at \d+,\d+px of \d+x\d+px$`,
 				),
 			);
 			expect(relativeY).toBeGreaterThan(0.3);
