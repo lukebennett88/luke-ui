@@ -9,6 +9,20 @@ export default {
 			entry: ['functions/**/*.ts'],
 			project: ['functions/**/*.ts'],
 		},
+		'.github/scripts': {
+			// Each file runs as a CLI from a package script, a root script or a workflow. Their exports
+			// have no importer unless another script imports them, so report those too.
+			entry: [
+				'clean.ts',
+				'sync-vite-plus-pins.ts',
+				'visual-ci.ts',
+				'visual-impact.ts',
+				'visual-local.ts',
+				'visual-review.ts',
+			],
+			includeEntryExports: true,
+			project: ['*.ts'],
+		},
 		'apps/docs': {
 			entry: [
 				'scripts/**/*.ts',
