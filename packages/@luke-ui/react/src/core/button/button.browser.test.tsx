@@ -1,7 +1,11 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
+import { Cluster } from '@luke-ui/react/cluster';
+import { ComboboxField, ComboboxItem } from '@luke-ui/react/combobox-field';
 import { Icon } from '@luke-ui/react/icon';
+import { IconButton } from '@luke-ui/react/icon-button';
 import { Link } from '@luke-ui/react/link';
+import { SelectField, SelectItem } from '@luke-ui/react/select-field';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
 import { act, Fragment } from 'react';
@@ -560,6 +564,77 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
 		const { locator } = render(<ButtonScene />, { appearance });
 		await captureVisualAppearance(locator, 'button/kitchen-sink', appearance);
+	}
+});
+
+const groupedOptions = [{ id: 'one', label: 'Option one' }];
+
+/**
+ * Standard Buttons beside each other and beside fields. `ButtonScene` spaces its Buttons apart, so it
+ * cannot show how their edges and fills read together, or against a surface that matches their fill.
+ */
+function GroupedButtonScene() {
+	return (
+		<>
+			{(['surface.base', 'neutral.subtle'] as const).map((surface) => (
+				<Box key={surface} backgroundColor={surface}>
+					<Stack width="44rem">
+						<Cluster gap="space.4">
+							<IconButton aria-label="Add" icon="add" size="small" />
+							<IconButton aria-label="Search" icon="search" size="small" />
+							<IconButton aria-label="Close" icon="close" size="small" />
+							<IconButton aria-label="Delete" icon="delete" size="small" tone="danger" />
+						</Cluster>
+						<Cluster gap="space.8">
+							<Button>Cancel</Button>
+							<Button>Save draft</Button>
+							<Button tone="danger">Delete</Button>
+							<Button prominence="high">Publish</Button>
+						</Cluster>
+						<Cluster alignItems="end" gap="space.8">
+							<div style={{ width: '14rem' }}>
+								<SelectField items={groupedOptions} label="Status" placeholder="Any status">
+									{(item) => <SelectItem>{item.label}</SelectItem>}
+								</SelectField>
+							</div>
+							<div style={{ width: '14rem' }}>
+								<ComboboxField defaultItems={groupedOptions} label="Country">
+									{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
+								</ComboboxField>
+							</div>
+							<Button>Reset</Button>
+							<IconButton aria-label="Search records" icon="search" />
+						</Cluster>
+						<div>
+							{['First', 'Second'].map((row) => (
+								<Box key={row} paddingBlock="space.4">
+									<Cluster gap="space.4" justifyContent="space-between">
+										<Text>{row} row</Text>
+										<Cluster gap="space.4">
+											<Button size="small">Edit</Button>
+											<Button size="small">Copy</Button>
+											<IconButton
+												aria-label={`Delete ${row} row`}
+												icon="delete"
+												size="small"
+												tone="danger"
+											/>
+										</Cluster>
+									</Cluster>
+								</Box>
+							))}
+						</div>
+					</Stack>
+				</Box>
+			))}
+		</>
+	);
+}
+
+test('grouped standard Buttons', { tags: ['visual'] }, async () => {
+	for (const appearance of visualAppearances) {
+		const { locator } = render(<GroupedButtonScene />, { appearance });
+		await captureVisualAppearance(locator, 'button/grouped', appearance);
 	}
 });
 
