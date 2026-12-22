@@ -1,10 +1,10 @@
 {
 	"title": "Typography",
 	"pages": [
+		"emoji",
 		"blockquote",
 		"code",
 		"em",
-		"emoji",
 		"heading",
 		"kbd",
 		"numeral",

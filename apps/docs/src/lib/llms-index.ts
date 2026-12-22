@@ -1,4 +1,5 @@
 const SEPARATOR_PATTERN = /^---(?:\[[^\]]+])?(?<name>.+)---$/;
+const LINK_PATTERN = /^\[[^\]]+]\((?<url>[^)]+)\)$/;
 
 /** A page within an `/llms.txt` section, as a single Markdown list entry. */
 export interface LlmsIndexPage {
@@ -35,6 +36,11 @@ export function parseMetaGroups(pages: ReadonlyArray<string>): Array<{
 	}
 
 	return groups;
+}
+
+/** The URL of a `meta.json` link entry such as `[Components](/components)`. */
+export function parseMetaLink(entry: string): string | undefined {
+	return LINK_PATTERN.exec(entry)?.groups?.url;
 }
 
 /**

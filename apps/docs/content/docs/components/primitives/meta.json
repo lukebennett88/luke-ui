@@ -3,12 +3,12 @@
 	"pages": [
 		"button",
 		"checkbox",
-		"field",
-		"radio",
-		"text-input",
 		"combobox",
 		"dialog",
+		"field",
+		"radio",
 		"select",
-		"switch"
+		"switch",
+		"text-input"
 	]
 }
