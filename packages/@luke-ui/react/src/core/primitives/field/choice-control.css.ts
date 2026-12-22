@@ -4,7 +4,6 @@
 import { createVar, fallbackVar } from '@vanilla-extract/css';
 import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
-import { interactionTintVarName } from '../../../theme/interaction-tint-vars.js';
 import { CHOICE_SIZES } from '../../sizing/choice-sizing.js';
 import { focusRing } from '../../styles/focus-ring.js';
 import { INTERACTION_STATE_LAYER_PROPERTY } from '../../styles/interaction-state-layer.js';
@@ -34,7 +33,7 @@ function stateLayer(state: 'hover' | 'pressed') {
 	const strength = state === 'hover' ? 60 : 80;
 	return {
 		vars: {
-			[interactionStateLayer]: `color-mix(in srgb, var(${interactionTintVarName(state)}) ${strength}%, transparent)`,
+			[interactionStateLayer]: `color-mix(in srgb, ${vars.interaction.tint[state]} ${strength}%, transparent)`,
 		},
 	};
 }
