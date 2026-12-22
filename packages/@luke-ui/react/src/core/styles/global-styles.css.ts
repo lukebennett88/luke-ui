@@ -9,7 +9,8 @@ import { surfaceStyle } from './surface.js';
 // Component resets belong in the component's recipe. Read `docs/STYLING.md#global-styles` before
 // adding a rule.
 
-// Pseudo-elements are invalid inside `:where()`, so they sit outside it and each adds (0,0,1).
+// Pseudo-elements are invalid inside `:where()`, so they sit outside it, and each adds
+// (0,0,1) specificity.
 globalStyleInLayer('reset', ':where(*), :where(*)::before, :where(*)::after', {
 	boxSizing: 'border-box',
 });

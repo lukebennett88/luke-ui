@@ -52,7 +52,10 @@ interface _ComboboxLoadMoreItemProps extends _ComboboxLoadMoreItemOmit {
 
 export type ComboboxLoadMoreItemProps = Prettify<_ComboboxLoadMoreItemProps>;
 
-/** The listbox's load-more sentinel. */
+/**
+ * Calls `onLoadMore` when someone scrolls near the end of the listbox. Place it after the items. Its
+ * children show only while `isLoading` is set.
+ */
 export function ComboboxLoadMoreItem(props: ComboboxLoadMoreItemProps): JSX.Element {
 	const { size: sizeProp, ...loadMoreItemProps } = props;
 	const size = useComboboxSize(sizeProp);

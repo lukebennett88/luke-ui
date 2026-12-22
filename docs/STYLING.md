@@ -145,10 +145,10 @@ Under `forced-colors: active`, use system colours such as `Canvas`, `CanvasText`
 ### Icons
 
 `Icon` paints its mask with `background-color`, so a rule that clears descendant backgrounds must
-leave `Icon` out. A component that owns a decorative icon, such as the field error, renders no
-`Icon`. It spreads `iconMaskStyle()` from `core/icon/mask-style.ts` into its own part, with a mask
-from the generated `iconMaskUrls`. That module explains how a masked icon survives forced colours
-and print.
+leave `Icon` out. A component that owns a decorative icon, such as the field error, does not render
+`Icon`. It spreads `iconMaskStyle()` from `core/icon/mask-style.ts` into its own part and passes a
+mask from the generated `iconMaskUrls`. That module explains how a masked icon survives forced
+colours and print.
 
 ## Recipes
 
@@ -281,10 +281,10 @@ with no theme variable family.
 
 ### Layout values
 
-Layout props accept closed vocabularies with no length scale.
-[Layout](../apps/docs/content/docs/docs/layout.mdx#spacing-and-sizing) lists the values, and
-`utilities.css.ts` defines them. Each property sets its value through a variable, so narrowing a
-scale changes types, not emitted CSS.
+Layout props accept closed vocabularies with no length scale. The hosted
+[Layout](../apps/docs/content/docs/docs/layout.mdx#spacing-and-sizing) page explains the spacing and
+sizing values, and `core/styles/utilities.css.ts` defines every value. Each property sets its value
+through a variable, so narrowing a scale changes types, not emitted CSS.
 
 One engine serves the utilities, `Bleed`, and `Grid`. `core/styles/define-responsive-property.ts`
 defines a property's variables and classes at build time, and `core/styles/responsive-engine.ts`

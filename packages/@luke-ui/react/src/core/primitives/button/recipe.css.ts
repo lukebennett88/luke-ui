@@ -324,7 +324,7 @@ function before(selectors: string) {
  *
  * The edge is below 3:1, so it only separates the Button from the surface. The label or icon
  * identifies the control. A darker resting fill would also separate it, but would use up the step to
- * hover, which the compiler keeps to a visibility floor.
+ * hover, which must clear the compiler's visibility floor.
  */
 function restingEdge() {
 	return {

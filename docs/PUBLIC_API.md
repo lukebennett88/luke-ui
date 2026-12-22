@@ -131,8 +131,8 @@ wins, then the nearest inherited default, then `medium`. Both props are fixed sc
 ### Layout values
 
 Layout props take closed vocabularies. The hosted
-[Layout](../apps/docs/content/docs/docs/layout.mdx#spacing-and-sizing) page lists the values, and
-[Styling](STYLING.md#layout-values) gives the reasons for them.
+[Layout](../apps/docs/content/docs/docs/layout.mdx#spacing-and-sizing) page explains the spacing and
+sizing values, and [Styling](STYLING.md#layout-values) gives the reasons for them.
 
 - `Container.maxInlineSize` is required and accepts only the `container.*` presets. Shared layout
   props do not widen it.
