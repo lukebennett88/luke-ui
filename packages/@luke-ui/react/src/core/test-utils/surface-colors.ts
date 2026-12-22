@@ -52,7 +52,7 @@ function pairedTokens(background: PairedBackground): Record<ForegroundSlot, stri
 	} as Record<ForegroundSlot, string>;
 }
 
-/** The colours `background` pairs with, resolved in `element`'s own colour mode. */
+/** The colours `background` pairs with, resolved inside `element`. */
 export function pairedColors(element: Element, background: PairedBackground) {
 	const [group, level, state = 'rest'] = background.split('.') as [string, string, string?];
 	let fill: string;

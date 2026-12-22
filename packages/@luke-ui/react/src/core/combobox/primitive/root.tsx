@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import type { JSX, Ref } from 'react';
 import { ComboBoxContext, ComboBox as RacComboBox } from 'react-aria-components/ComboBox';
 import type { Key, ComboBoxProps as RacComboBoxProps } from 'react-aria-components/ComboBox';
@@ -9,7 +8,6 @@ import { rootIdProps } from '../../primitives/root-id.js';
 import { useControlSize } from '../../sizing/control-size-context.js';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
-import { ComboboxInputGroupContext } from './input-group-context.js';
 import { ComboboxSizeProvider } from './size-context.js';
 import { comboboxRecipe } from './styles.css.js';
 import type { ComboboxSize } from './styles.css.js';
@@ -133,27 +131,23 @@ export function ComboboxRoot<T extends object>(props: ComboboxRootProps<T>): JSX
 		validationBehavior: comboboxProps.validationBehavior,
 	};
 
-	const inputGroupRef = useRef<HTMLDivElement>(null);
-
 	return (
-		<ComboboxInputGroupContext.Provider value={inputGroupRef}>
-			<ComboboxSizeProvider size={size}>
-				<ComboboxValidationProvider value={validationContextValue}>
-					<FieldStateContext.Provider value={fieldState}>
-						<RacComboBox
-							{...comboboxProps}
-							{...rootIdProps(id, inputId)}
-							allowsEmptyCollection={allowsEmptyCollection}
-							className={composeRenderProps(className, (renderedClassName) => {
-								return comboboxRecipe().root({ className: renderedClassName });
-							})}
-							isRequired={isRequired}
-							menuTrigger={menuTrigger}
-							ref={ref}
-						/>
-					</FieldStateContext.Provider>
-				</ComboboxValidationProvider>
-			</ComboboxSizeProvider>
-		</ComboboxInputGroupContext.Provider>
+		<ComboboxSizeProvider size={size}>
+			<ComboboxValidationProvider value={validationContextValue}>
+				<FieldStateContext.Provider value={fieldState}>
+					<RacComboBox
+						{...comboboxProps}
+						{...rootIdProps(id, inputId)}
+						allowsEmptyCollection={allowsEmptyCollection}
+						className={composeRenderProps(className, (renderedClassName) => {
+							return comboboxRecipe().root({ className: renderedClassName });
+						})}
+						isRequired={isRequired}
+						menuTrigger={menuTrigger}
+						ref={ref}
+					/>
+				</FieldStateContext.Provider>
+			</ComboboxValidationProvider>
+		</ComboboxSizeProvider>
 	);
 }

@@ -4,8 +4,8 @@ import { lukeUiLayerNames } from './layer-names.js';
 /**
  * Luke UI's cascade layers, inside the top-level `luke-ui` layer, from lowest to highest priority:
  *
- * - **reset** — The global stylesheet: box sizing, root containment, the `<body>` baseline, scoped
- *   colour-mode repaint, form-control font, and the native focus ring.
+ * - **reset** — The global stylesheet: box sizing, root containment, the `<body>` baseline,
+ *   form-control font, and the native focus ring.
  * - **recipes** — All component styling, including variants, compound styles, and component-owned
  *   descendant or combinator selectors.
  * - **utilities** — `Box` and the other utility props.

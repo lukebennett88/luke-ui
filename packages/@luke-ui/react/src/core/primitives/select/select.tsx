@@ -1,4 +1,3 @@
-import { mergeRefs } from '@react-aria/utils';
 import { assignInlineVars } from '@vanilla-extract/dynamic';
 import { createContext, use, useId } from 'react';
 import type { ComponentProps, JSX, ReactNode, Ref } from 'react';
@@ -36,7 +35,6 @@ import {
 	resolveOverlayContainerPadding,
 	useAvailableOverlayInlineSize,
 } from '../../overlays/available-overlay-inline-size.js';
-import { copyScopeColorMode } from '../../overlays/scope-color-mode.js';
 import { useControlSize } from '../../sizing/control-size-context.js';
 import type { DistributiveOmit } from '../../types/distributive-omit.js';
 import type { Prettify } from '../../types/prettify.js';
@@ -318,7 +316,7 @@ export function SelectIndicator(props: SelectIndicatorProps): JSX.Element {
 
 /** Popover surface for the listbox. */
 export function SelectPopover(props: SelectPopoverProps): JSX.Element {
-	const { containerPadding: containerPaddingProp, offset = 4, ref, ...popoverProps } = props;
+	const { containerPadding: containerPaddingProp, offset = 4, ...popoverProps } = props;
 	const popoverContext = useSlottedContext(PopoverContext);
 	const selectState = use(RacSelectStateContext);
 	const containerPadding = resolveOverlayContainerPadding(
@@ -338,7 +336,6 @@ export function SelectPopover(props: SelectPopoverProps): JSX.Element {
 			})}
 			containerPadding={containerPadding}
 			offset={offset}
-			ref={mergeRefs(ref, copyScopeColorMode(popoverContext?.triggerRef))}
 			style={composeRenderProps(popoverProps.style, (style) => ({
 				...style,
 				...assignInlineVars({
