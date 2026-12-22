@@ -24,15 +24,20 @@ change.
 Use a recipe when you own the element and need the component's visual treatment. For button-shaped
 navigation, use [`Link`](/components/actions/link) with `appearance="button"`.
 
-Each recipe lives on the component or primitive entrypoint that owns it. Import `buttonRecipe` from
-`@luke-ui/react/button`. There is no `@luke-ui/react/recipes` barrel.
+Import a recipe and the type of its variants from the entrypoint that owns them:
 
-Recipes follow a fixed name. The function is the component in camel case plus `Recipe`. Recipes with
-variants also export a type named after the component in Pascal case plus `RecipeVariants`.
+| Recipe            | Variants type             | Entrypoint                             |
+| ----------------- | ------------------------- | -------------------------------------- |
+| `buttonRecipe`    | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
+| `iconRecipe`      | `IconRecipeVariants`      | `@luke-ui/react/icon`                  |
+| `textInputRecipe` | `TextInputRecipeVariants` | `@luke-ui/react/primitives/text-input` |
 
-A single-part recipe such as `buttonRecipe` returns the finished class string. Pass the same variant
-names the component accepts, plus an optional `className` of your own. The recipe appends your class
-after its own, so do not wrap the result in another composition helper.
+`buttonRecipe` styles a `<button>`, `textInputRecipe` styles an `<input>`, and `iconRecipe` styles
+an [`<svg>` you render yourself](/components/visuals/icon#custom-icons).
+
+A recipe returns the finished class string. Pass the same variant names the component accepts, plus
+an optional `className` of your own. The recipe appends your class after its own, so do not wrap the
+result in another composition helper.
 
 ```tsx
 import { buttonRecipe, type ButtonRecipeVariants } from '@luke-ui/react/button';
@@ -45,14 +50,18 @@ const variants: ButtonRecipeVariants = {
 const className = buttonRecipe({ ...variants, className: 'my-class' });
 ```
 
-A primitive's recipe imports from the primitive's entrypoint. `textInputRecipe` styles an input you
-own:
-
 ```tsx
 import { textInputRecipe } from '@luke-ui/react/primitives/text-input';
 
 <input aria-label="Example input" className={textInputRecipe({ size: 'medium' })} />;
 ```
+
+### Join class names
+
+Use `cx` from `@luke-ui/react/utils` to join class names. It skips `undefined`, `null`, `false`, and
+empty strings, so you can pass a condition inline.
+
+<SourceCodeBlock src="styling/join-class-names" />
 
 ### Use layout components for structure
 
@@ -65,6 +74,10 @@ background, border colour, radius, or shadow.
 For a size outside the [layout values](/docs/layout#spacing-and-sizing), put a fixed length on
 `style`. For a size that changes at a breakpoint, write a `@container` query using `breakpoints`
 from `@luke-ui/react/theme` and pass the class as `className`.
+
+Use `pxToRem` from `@luke-ui/react/utils` to write a pixel size in `rem`, so the size scales with
+the root font size. It assumes a 16px root, so `pxToRem(244)` returns `15.25rem`. For another root
+size, pass its pixel value as the second argument.
 
 <SourceCodeBlock src="styling/responsive-size.css.ts" />
 

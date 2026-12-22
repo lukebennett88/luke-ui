@@ -165,8 +165,8 @@ also set `print-color-adjust: exact`, because print drops background colours.
 
 Public recipes export from the owning component or primitive entrypoint, separate from layout
 utilities. Build every recipe with the internal `recipe()` engine, which wraps every style in the
-`recipes` layer. A public recipe that maps its value onto a different value of a shared recipe is a
-plain function in `recipe.ts`, such as `linkRecipe`.
+`recipes` layer. A recipe that maps its value onto a different value of a shared recipe is a plain
+function in `recipe.ts`, such as `linkRecipe`.
 
 Pass optional `className` into the recipe, which appends it after its own classes:
 

@@ -14,4 +14,3 @@ export {
 	InlineLabelText,
 	type InlineLabelTextProps,
 } from '../../core/primitives/field/inline-label-text.js';
-export type { NecessityIndicator } from '../../core/primitives/field/necessity-context.js';

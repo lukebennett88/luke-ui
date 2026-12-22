@@ -359,7 +359,6 @@ import { TextInputField } from '@luke-ui/react/text-input-field';
 import { breakpoints, getThemeClassName, vars } from '@luke-ui/react/theme';
 import {
 	defineTheme,
-	type FontMetrics,
 	type ThemeFont,
 	type ThemeInput,
 	ThemeValidationError,
@@ -388,7 +387,6 @@ export const css: string = defineTheme(theme);
 export const identityClassName: string = getThemeClassName(theme.name);
 export const validationIssues: ReadonlyArray<{ message: string; path: string; theme: string }> =
 	new ThemeValidationError([]).issues;
-export const fullMetrics: Partial<FontMetrics> = metrics;
 export const borderWidths: string[] = [vars.borderWidth.thin, vars.borderWidth.thick];
 export const textColor: string = vars.color.foreground.primary;
 export const mobileBreakpoint: number = breakpoints.bp640;
@@ -663,7 +661,7 @@ export const removedIconNumericSize = h(Icon, { name: 'add', size: 'size.24' });
 // @ts-expect-error — border widths use semantic names
 export const removedBoxNumericBorder: BoxProps['borderWidth'] = 'border.1';
 
-// No public entrypoint exports a private structural constant or the Capsize name helper.
+// No public entrypoint exports a private structural constant, recipe, helper, or error.
 type ExportNames<Entry> = Entry extends unknown ? keyof Entry : never;
 type PublicExportName = ExportNames<(typeof entries)[number]>;
 type LeakedName = Extract<
@@ -676,6 +674,15 @@ type LeakedName = Extract<
 	| 'COMBOBOX_ACTION_SIZE'
 	| 'CONTROL_SIZE_VALUES'
 	| 'capsizeTrimVarName'
+	| 'blockquoteRecipe'
+	| 'codeRecipe'
+	| 'iconButtonRecipe'
+	| 'kbdRecipe'
+	| 'linkRecipe'
+	| 'proseRecipe'
+	| 'textRecipe'
+	| 'mergeProps'
+	| 'ThemeGenerationError'
 >;
 export const leakedNames: [LeakedName] extends [never] ? true : LeakedName = true;
 

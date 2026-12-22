@@ -131,7 +131,7 @@ export interface ThemeDiagnostics {
 /**
  * Partial diagnostics for a build that failed part-way through family generation. A half-finished
  * build cannot have complete {@link ThemeDiagnostics}, so this carries only what was resolved before
- * the failing role threw. Attached to {@link import('./build-theme.js').ThemeGenerationError}.
+ * the failing role threw. Attached to `ThemeGenerationError` in `build-theme.ts`.
  */
 export interface ThemeGenerationDiagnostics {
 	/** The families successfully generated for the failing mode before the failure. */

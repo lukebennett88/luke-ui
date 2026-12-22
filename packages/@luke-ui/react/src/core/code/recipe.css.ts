@@ -1,5 +1,4 @@
 import { style } from '../styles/layered-style.css.js';
-import type { RecipeSelection } from '../styles/recipe-types.js';
 import { recipe } from '../styles/recipe.js';
 import { transparentSurfaceStyle } from '../styles/surface.js';
 import { codeAppearance } from './appearance.js';
@@ -39,5 +38,3 @@ export const codeRecipe = recipe({
 		},
 	},
 });
-
-export type CodeRecipeVariants = RecipeSelection<typeof codeRecipe>;

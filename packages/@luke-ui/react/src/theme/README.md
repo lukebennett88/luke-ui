@@ -88,7 +88,7 @@ measure fills alone, so `controlFinish` and `shadow` never count.
 The solid-anchor search moves the resting solid within ±0.035 L of its source, clamped to 0.30–0.92,
 until the text clears 4.5:1 in all three states. The on-solid dead zone, where neither near-white
 nor near-black text reads, is narrower than that window, so the search never fails inside it.
-`ThemeGenerationError` stays exported as a guard.
+`ThemeGenerationError` guards the search and is not a public export.
 
 **Adaptive tint.** Buttons and unchecked or invalid Checkbox controls paint a registered `<color>`
 state layer as their first `background-image`. `solveInteractionTints` emits the per-mode

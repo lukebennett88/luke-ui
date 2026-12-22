@@ -118,7 +118,7 @@ function describeFocusSource(failure: ThemeContrastFailure): string {
  * {@link ScaleGenerationError} with the failing `role`/`mode`, the closest `bestAttempt`, and the
  * partial {@link ThemeGenerationDiagnostics} resolved before the failure.
  */
-export class ThemeGenerationError extends Error {
+class ThemeGenerationError extends Error {
 	/** The role whose family could not be generated. */
 	readonly role: FamilyRole;
 	/** The mode the family was being generated for. */

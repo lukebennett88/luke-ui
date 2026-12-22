@@ -39,7 +39,8 @@ component's consumers need, not on what a sibling component or React Aria expose
   entrypoint has a docs page.
 - A recipe is public when an app would style an element it owns without the component, and the
   recipe works on that element alone. A recipe that needs the component's private anatomy, internal
-  hooks, or undocumented state attributes stays private.
+  hooks, or undocumented state attributes stays private. The public recipes are `buttonRecipe`,
+  `iconRecipe`, and `textInputRecipe`.
 - A utility is public when consumers need it to combine Luke UI output with their own props.
 
 Export a public recipe from the entrypoint of the component or primitive that owns it. Export its

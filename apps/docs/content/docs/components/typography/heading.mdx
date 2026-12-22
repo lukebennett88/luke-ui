@@ -34,8 +34,9 @@ resolved heading tag. This preserves automatic levels inside nested `HeadingLeve
 </Heading>
 ```
 
-To read the current level in a custom heading-like component, use `useHeadingLevel`. Like `Heading`,
-it does not advance the level.
+To read the current level in a custom heading-like component, use `useHeadingLevel`. It returns the
+`level` and the matching `element`, such as `h3`. Like `Heading`, it does not advance the level. To
+accept a level as a prop, type the prop as `HeadingLevel`, which allows 1 to 6.
 
 Do not skip levels, such as an h2 followed by an h4. Someone who uses a screen reader navigates a
 page by heading level.
