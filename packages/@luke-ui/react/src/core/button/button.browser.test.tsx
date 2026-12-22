@@ -11,12 +11,13 @@ import { page } from 'vite-plus/test/context';
 import { parseColor } from '../../theme/color.js';
 import {
 	INTERACTION_HOVER_TO_PRESSED_VISIBILITY,
+	INTERACTION_HOVER_VISIBILITY,
 	SEMANTIC_ROLES,
 } from '../../theme/contrast-policy.js';
 import { oklabDeltaE } from '../../theme/scale.js';
 import { INTERACTION_STATE_LAYER_PROPERTY } from '../styles/interaction-state-layer.js';
-import { restingStateLayer } from '../styles/state-layer.js';
 import { watchSpinner } from '../test-utils/action-spinner.js';
+import { renderedPixels } from '../test-utils/autofill.js';
 import { expectAxeContrastPasses, expectNoAxeViolations } from '../test-utils/axe.js';
 import { emulateReducedMotion } from '../test-utils/emulate-media.js';
 import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
@@ -732,8 +733,7 @@ const buttonFills = [
 		tone: 'neutral',
 	},
 	{
-		// Standard Buttons keep the resting subtle fill under the state layer, which light mode also
-		// paints at rest.
+		// Standard Buttons keep the resting subtle fill; hover and pressed add the state layer.
 		fill: (_state: InteractionState) => 'neutral.subtle',
 		label: 'Neutral standard',
 		prominence: 'standard',
@@ -813,11 +813,7 @@ for (const appearance of visualAppearances) {
 				const layer = getComputedStyle(button).getPropertyValue(INTERACTION_STATE_LAYER_PROPERTY);
 				return layer.trim() !== TRANSPARENT;
 			});
-			expect(layerUsed).toEqual([
-				prominence === 'standard' && appearance.mode === 'light',
-				prominence !== 'high',
-				prominence !== 'high',
-			]);
+			expect(layerUsed).toEqual([false, prominence !== 'high', prominence !== 'high']);
 		}
 	});
 
@@ -1067,17 +1063,22 @@ for (const appearance of adaptiveAppearances) {
 	});
 }
 
-// A standard Button's fill sits close to the page surfaces in light mode, and matches a
-// `neutral.subtle` surface. Its resting layer must keep it visible, and leave room for hover.
+// A resting standard Button's fill can match the surface, so its edge keeps it visible there.
 const standardButtonSurfaces = [
 	'surface.base',
 	'surface.subdued',
 	'surface.raised',
 	...SEMANTIC_ROLES.map((role) => `${role}.subtle` as const),
 ] as const;
+const standardButtonAppearances = [
+	...adaptiveAppearances,
+	{ mode: 'light', theme: 'greyCanvas' },
+] as const;
 
-for (const appearance of adaptiveAppearances.filter(({ mode }) => mode === 'light')) {
-	test(`standard Buttons stand out from every surface at rest and step to hover in ${appearance.theme} light`, async () => {
+for (const appearance of standardButtonAppearances) {
+	const name = `${appearance.theme} ${appearance.mode}`;
+
+	test(`a resting standard Button paints an edge that stands out from every surface in ${name}`, async () => {
 		const { locator } = render(
 			<>
 				{standardButtonSurfaces.map((surface) => (
@@ -1088,29 +1089,102 @@ for (const appearance of adaptiveAppearances.filter(({ mode }) => mode === 'ligh
 			</>,
 			{ appearance },
 		);
-		const misses: Array<{ atRest: number; surface: string; toHover: number }> = [];
+		const misses: Array<{ separation: number; surface: string }> = [];
 		for (const surface of standardButtonSurfaces) {
 			const region = locator.getByTestId(surface);
-			const button = region.getByRole('button').element();
-			assert(button instanceof HTMLElement);
+			const button = region.getByRole('button', { name: `Standard on ${surface}` }).element();
+			const { data, height, width } = await renderedPixels(button);
+			// The leftmost pixel halfway down, clear of the rounded corners.
+			const offset = Math.floor(height / 2) * width * 4;
+			const bytes = data.slice(offset, offset + 3);
+			const edge = parseColor(
+				`#${Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('')}`,
+			);
 			const behind = parseColor(getComputedStyle(region.element()).backgroundColor);
-			const rest = await renderedFill(button);
-			setInteractionState(button, 'hover');
-			settledSurfaceColors(button);
-			const hover = await renderedFill(button);
-			const atRest = oklabDeltaE(behind, rest);
-			const toHover = oklabDeltaE(rest, hover);
-			if (Math.min(atRest, toHover) < INTERACTION_HOVER_TO_PRESSED_VISIBILITY) {
-				misses.push({
-					atRest: Number(atRest.toFixed(3)),
-					surface,
-					toHover: Number(toHover.toFixed(3)),
-				});
+			const separation = oklabDeltaE(edge, behind);
+			if (separation < INTERACTION_HOVER_VISIBILITY) {
+				misses.push({ separation: Number(separation.toFixed(3)), surface });
 			}
 		}
 		expect(misses).toEqual([]);
 	});
+
+	// The visibility floors measure fills alone, so this clears the theme's finish and shadow.
+	test(`a standard Button's painted fill clears both visibility floors in ${name}`, async () => {
+		const { locator } = render(
+			<>
+				<Button>Neutral standard</Button>
+				<Button tone="danger">Danger standard</Button>
+			</>,
+			{ appearance },
+		);
+		for (const label of ['Neutral standard', 'Danger standard']) {
+			const button = locator.getByRole('button', { name: label }).element();
+			assert(button instanceof HTMLElement);
+			button.style.boxShadow = 'none';
+			button.style.backgroundImage = `linear-gradient(var(${INTERACTION_STATE_LAYER_PROPERTY}), var(${INTERACTION_STATE_LAYER_PROPERTY}))`;
+			const rest = await settledFill(button, 'rest');
+			const hover = await settledFill(button, 'hover');
+			const pressed = await settledFill(button, 'pressed');
+
+			expect(oklabDeltaE(rest, hover), `${label} rest to hover`).toBeGreaterThanOrEqual(
+				INTERACTION_HOVER_VISIBILITY,
+			);
+			expect(oklabDeltaE(hover, pressed), `${label} hover to pressed`).toBeGreaterThanOrEqual(
+				INTERACTION_HOVER_TO_PRESSED_VISIBILITY,
+			);
+		}
+	});
+
+	test(`standard Button text keeps 4.5:1 as painted in every state in ${name}`, async () => {
+		const { locator } = render(
+			<>
+				<Button>Neutral standard</Button>
+				<Button tone="danger">Danger standard</Button>
+			</>,
+			{ appearance },
+		);
+		for (const label of ['Neutral standard', 'Danger standard']) {
+			const button = locator.getByRole('button', { name: label }).element();
+			assert(button instanceof HTMLElement);
+			for (const state of INTERACTION_STATES) {
+				setInteractionState(button, state);
+				settledSurfaceColors(button);
+				expect(
+					await lowestRenderedTextContrast(button),
+					`${label} ${state}`,
+				).toBeGreaterThanOrEqual(4.5);
+			}
+		}
+	});
 }
+
+async function settledFill(button: HTMLElement, state: InteractionState) {
+	setInteractionState(button, state);
+	settledSurfaceColors(button);
+	return await renderedFill(button);
+}
+
+test('a standard Button paints its edge only at rest', () => {
+	const { locator } = render(
+		<>
+			<Button>Standard</Button>
+			<Button isPending>Pending</Button>
+		</>,
+	);
+	const edgeOpacity = (name: string) => {
+		const button = locator.getByRole('button', { name }).element();
+		return INTERACTION_STATES.map((state) => {
+			setInteractionState(button, state);
+			settledSurfaceColors(button);
+			return getComputedStyle(button, '::before').opacity;
+		});
+	};
+
+	expect(edgeOpacity('Standard')).toEqual(['1', '0', '0']);
+	// A pending Button gives no hover or press feedback, so it keeps its resting edge.
+	expect(edgeOpacity('Pending')).toEqual(['1', '1', '1']);
+});
 
 const solidRoles = ['accent', 'info', 'success', 'warning', 'danger', 'neutral'] as const;
 
@@ -1332,6 +1406,9 @@ test('forced colours remove the control finish and state layer from every Button
 				expect(getComputedStyle(button).backgroundImage, `${name} ${state}`).toMatch(isNone);
 			}
 		}
+		// The system border replaces a standard Button's edge.
+		const standard = locator.getByRole('button', { name: 'Standard' }).element();
+		expect(getComputedStyle(standard, '::before').boxShadow).toBe('none');
 		// Forced colours paint `ButtonFace` behind every Button, including a low Button's opaque fill.
 		for (const { button, name } of buttons) {
 			for (const state of INTERACTION_STATES) {
@@ -1464,18 +1541,14 @@ for (const appearance of visualAppearances) {
 		);
 		const outer = locator.getByTestId('outer').element();
 		const scoped = [
-			{ fill: vars.color.background.surface.base, name: 'Scoped low', rest: 'transparent' },
-			{
-				fill: vars.color.background.neutral.subtle,
-				name: 'Scoped standard',
-				rest: restingStateLayer,
-			},
+			{ fill: vars.color.background.surface.base, name: 'Scoped low' },
+			{ fill: vars.color.background.neutral.subtle, name: 'Scoped standard' },
 		];
 		const layerOf = (button: Element) => {
 			return getComputedStyle(button).getPropertyValue(INTERACTION_STATE_LAYER_PROPERTY);
 		};
 
-		for (const { fill, name, rest } of scoped) {
+		for (const { fill, name } of scoped) {
 			const button = locator.getByRole('button', { name }).element();
 			// The scope's tint differs from the outer mode's, so an inherited one would fail below.
 			expect(resolvedColor('var(--luke-interaction-tint-hover)', button), `${name} tint`).not.toBe(
@@ -1489,7 +1562,7 @@ for (const appearance of visualAppearances) {
 					color: resolvedColor(vars.color.foreground.primary, button),
 					layer:
 						state === 'rest'
-							? resolvedColor(rest, button)
+							? TRANSPARENT
 							: resolvedColor(`var(--luke-interaction-tint-${state})`, button),
 				});
 			}

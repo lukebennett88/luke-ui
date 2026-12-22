@@ -18,10 +18,3 @@ function stateLayerValue(value: string) {
 export function adaptiveStateLayer(state: interactionTints.InteractionTintState) {
 	return stateLayerValue(`var(${interactionTints.interactionTintVarName(state)})`);
 }
-
-/**
- * A standard Button's layer at rest: half the hover tint in light mode, where `neutral.subtle` alone
- * almost matches the surfaces around it, and none in dark mode. It is always fainter than the hover
- * tint, so the compiler's text contrast gate for hover covers it in every theme.
- */
-export const restingStateLayer = `light-dark(color-mix(in srgb, var(${interactionTints.interactionTintVarName('hover')}) 50%, transparent), transparent)`;
