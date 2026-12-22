@@ -10,8 +10,7 @@ export default {
 			project: ['functions/**/*.ts'],
 		},
 		'.github/scripts': {
-			// Each file runs as a CLI from a package script, a root script or a workflow. Their exports
-			// have no importer unless another script imports them, so report those too.
+			// These scripts run as CLIs, so Knip can flag exports that no other script imports.
 			entry: [
 				'clean.ts',
 				'sync-vite-plus-pins.ts',
