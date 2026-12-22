@@ -42,7 +42,7 @@ export function HomePage() {
 							isRequired
 							label="Pull request number"
 							name="pr"
-							pattern="[1-9][0-9]*"
+							pattern="[1-9][0-9]{0,8}"
 						/>
 						<Button prominence="high" type="submit">
 							Open report

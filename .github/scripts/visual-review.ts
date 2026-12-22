@@ -286,9 +286,8 @@ export function parseMeta(
 
 /**
  * Reads the baseline run, attempt, and artefact the comparison recorded. The artefact is hostile, so
- * this only proves the shape. `review` checks through the GitHub API that they name the current
- * baseline from `main`. A run with no file, or with a file that names only the run, recorded no
- * exact baseline and gets `null`, which `review` records as unverified.
+ * this only proves the shape. A run with no file, or with a file that names only the run,
+ * recorded no exact baseline and gets `null`.
  */
 export function parseBaseline(raw: string | undefined): RecordedBaseline | null {
 	if (raw === undefined) return null;
@@ -1052,6 +1051,22 @@ async function report() {
 		runId,
 		summary,
 	});
+
+	const latest = await fetchLatestComparison({ headSha, repository, token });
+	if (latest?.id !== runId || latest.run_attempt !== runAttempt) {
+		info('The comparison is stale, so no report is posted.');
+		return;
+	}
+	if (pullRequest !== undefined) {
+		const pull = await githubGet<{ state: string; head: { sha: string } }>(
+			token,
+			`https://api.github.com/repos/${repository}/pulls/${pullRequest}`,
+		);
+		if (pull.state !== 'open' || pull.head.sha !== headSha) {
+			info('The pull request is closed or has a newer head, so no report is posted.');
+			return;
+		}
+	}
 
 	// Always a new check run. GitHub shows the newest one with a name, and can refuse the workflow
 	// token's update of an existing one. It also replaces `details_url` on a check run the workflow
