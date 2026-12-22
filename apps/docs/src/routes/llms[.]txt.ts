@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import docsMeta from '../../content/docs/docs/meta.json' with { type: 'json' };
 import { componentIndexGroups } from '../generated/components-index.generated.js';
 import { HOME_INTRO } from '../lib/home-content.js';
-import { buildLlmsIndex, parseMetaGroups } from '../lib/llms-index.js';
+import { buildLlmsIndex, parseMetaGroups, parseMetaLink } from '../lib/llms-index.js';
 import type { LlmsIndexPage, LlmsIndexSection } from '../lib/llms-index.js';
 import { markdownUrlForPage } from '../lib/markdown-page-path.js';
 import { siteUrl } from '../lib/site-url.js';
@@ -24,36 +24,28 @@ export const Route = createFileRoute('/llms.txt')({
 });
 
 /**
- * One `LlmsIndexSection` per docs group (in `docs/meta.json` order), then the
- * `/components` catalogue page, then one section per `componentIndexGroups`
- * entry — the same generated, sidebar-ordered groups the components landing
- * page renders from, so the two never drift apart. Docs group membership
- * still comes from parsing the statically imported `meta.json`, since docs
- * pages have no generated index of their own; each page's title, description,
- * and Markdown URL come from `source.getPages()`.
+ * One `LlmsIndexSection` per docs group (in `docs/meta.json` order), then one section per
+ * `componentIndexGroups` entry, the same generated, sidebar-ordered groups the components landing
+ * page renders from. Docs group membership comes from parsing the statically imported `meta.json`,
+ * since docs pages have no generated index of their own. Each page's title, description, and
+ * Markdown URL come from `source.getPages()`.
  */
 function buildSections(origin: string): Array<LlmsIndexSection> {
-	const pageBySlug = new Map(
-		source.getPages().map((page) => [page.path.replace(/\.mdx$/, ''), page] as const),
-	);
+	const pages = source.getPages();
+	const pageBySlug = new Map(pages.map((page) => [page.path.replace(/\.mdx$/, ''), page] as const));
+	const pageByUrl = new Map(pages.map((page) => [page.url, page] as const));
+	const findDocsPage = (entry: string) => {
+		const url = parseMetaLink(entry);
+		return url === undefined ? pageBySlug.get(`docs/${entry}`) : pageByUrl.get(url);
+	};
 
-	const docsGroups = parseMetaGroups(readMetaPages(docsMeta)).map((group) =>
-		Object.assign({}, group, { slugs: group.slugs.map((slug) => `docs/${slug}`) }),
-	);
-
-	const docsSections = docsGroups.map((group): LlmsIndexSection => ({
-		pages: group.slugs.flatMap((slug) => {
-			const page = pageBySlug.get(slug);
+	const docsSections = parseMetaGroups(readMetaPages(docsMeta)).map((group): LlmsIndexSection => ({
+		pages: group.slugs.flatMap((entry) => {
+			const page = findDocsPage(entry);
 			return page ? [toIndexPage(page, origin)] : [];
 		}),
 		title: group.title,
 	}));
-
-	const componentsIndexPage = pageBySlug.get('components/index');
-	const componentsIndexSection: LlmsIndexSection = {
-		pages: componentsIndexPage ? [toIndexPage(componentsIndexPage, origin)] : [],
-		title: 'Components',
-	};
 
 	const componentSections = componentIndexGroups.map((group): LlmsIndexSection => ({
 		pages: group.entries.map((entry) => ({
@@ -64,7 +56,7 @@ function buildSections(origin: string): Array<LlmsIndexSection> {
 		title: `Components: ${group.title}`,
 	}));
 
-	return [...docsSections, componentsIndexSection, ...componentSections];
+	return [...docsSections, ...componentSections];
 }
 
 function toIndexPage(

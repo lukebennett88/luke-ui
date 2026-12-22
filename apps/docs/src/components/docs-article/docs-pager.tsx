@@ -6,10 +6,10 @@ import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
 import { useRouterState } from '@tanstack/react-router';
-import { findPath, flattenTree } from 'fumadocs-core/page-tree';
-import type { Folder, Item, Node, Root } from 'fumadocs-core/page-tree';
+import { flattenTree } from 'fumadocs-core/page-tree';
+import type { Folder, Item, Root } from 'fumadocs-core/page-tree';
 import type { CSSProperties, ReactNode } from 'react';
-import { normalisePathname } from '../../lib/page-section.js';
+import { findPagePath, isNavLink, normalisePathname } from '../../lib/page-section.js';
 import { DocsCardLink } from '../docs-card.js';
 import * as styles from './docs-article.css.js';
 
@@ -49,22 +49,16 @@ const footerRule = {
 
 function findNeighbours(tree: Root, pathname: string): { next?: Item; previous?: Item } {
 	const url = normalisePathname(pathname);
-	const isCurrentPage = (node: Node) => node.type === 'page' && normalisePathname(node.url) === url;
+	const section = findPagePath(tree, url)?.findLast(
+		(node): node is Folder => node.type === 'folder' && node.root === true,
+	);
+	// A page that its section's `meta.json` leaves out has no place in the order.
+	if (!section) return {};
 
-	for (let current: Root | undefined = tree; current; current = current.fallback) {
-		const path = findPath(current.children, isCurrentPage);
-		if (!path) continue;
-
-		const section = path.findLast(
-			(node): node is Folder => node.type === 'folder' && node.root === true,
-		);
-		const pages = flattenTree(section ? [section] : current.children).filter(
-			(page) => !page.external,
-		);
-		const index = pages.findIndex((page) => normalisePathname(page.url) === url);
-		return { next: pages[index + 1], previous: pages[index - 1] };
-	}
-	return {};
+	// A navigation link points into another section, so the pager stays in this one.
+	const pages = flattenTree([section]).filter((page) => !page.external && !isNavLink(page));
+	const index = pages.findIndex((page) => normalisePathname(page.url) === url);
+	return { next: pages[index + 1], previous: pages[index - 1] };
 }
 
 type PagerDirection = 'next' | 'previous';

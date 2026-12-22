@@ -2,19 +2,20 @@
 	"title": "Documentation",
 	"root": true,
 	"pages": [
-		"---Overview---",
+		"---Quick start---",
 		"installation",
-		"---Foundations---",
-		"styling",
-		"layout",
-		"---Theming---",
+		"---Learn---",
 		"theming",
 		"color",
-		"authoring-a-theme",
-		"token-reference",
+		"styling",
+		"layout",
 		"---Guides---",
 		"forms",
 		"validation",
-		"form-libraries"
+		"form-libraries",
+		"authoring-a-theme",
+		"---Reference---",
+		"[Components](/components)",
+		"token-reference"
 	]
 }

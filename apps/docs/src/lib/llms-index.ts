@@ -1,4 +1,5 @@
 const SEPARATOR_PATTERN = /^---(?:\[[^\]]+])?(?<name>.+)---$/;
+const LINK_PATTERN = /^\[[^\]]+]\((?<url>[^)]+)\)$/;
 
 /** A page within an `/llms.txt` section, as a single Markdown list entry. */
 export interface LlmsIndexPage {
@@ -14,10 +15,9 @@ export interface LlmsIndexSection {
 }
 
 /**
- * Splits a Fumadocs `meta.json` `pages` array into the groups its
- * `"---Name---"` separators declare, dropping the separators themselves.
- * Pages listed before the first separator have no group and are omitted —
- * every group this project's `meta.json` files use starts with one.
+ * Splits a Fumadocs `meta.json` `pages` array into the groups its `"---Name---"` separators declare.
+ * An entry before the first separator has no group, so it is left out. A link entry stays in
+ * `slugs` as written. Read its URL with `parseMetaLink`.
  */
 export function parseMetaGroups(pages: ReadonlyArray<string>): Array<{
 	slugs: Array<string>;
@@ -35,6 +35,11 @@ export function parseMetaGroups(pages: ReadonlyArray<string>): Array<{
 	}
 
 	return groups;
+}
+
+/** The URL of a `meta.json` link entry such as `[Components](/components)`. */
+export function parseMetaLink(entry: string): string | undefined {
+	return LINK_PATTERN.exec(entry)?.groups?.url;
 }
 
 /**

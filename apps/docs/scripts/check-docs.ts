@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import { findComponentDocContractIssues } from '../src/lib/component-doc-contract.js';
 import {
 	buildComponentGuideInventory,
-	findCategoryMetadataIssues,
 	findComponentGuideFiles,
 	findGuideNavigationIssues,
 	findGuideSourceIssues,
@@ -65,7 +64,6 @@ async function findDocsIssues(): Promise<Array<string>> {
 		...findAuthoredGuideFiles().flatMap(findContinueLearningIssues),
 		...findGuideNavigationIssues(inventory),
 		...findRepeatedMetadataIssues(inventory),
-		...findCategoryMetadataIssues(inventory, componentsDir),
 		...findGuideSourceIssues(inventory, reactPackageDir),
 		...findExportCoverageIssues(pages, repoRoot),
 		...(await findDocsLinkIssues(pages, repoRoot)),

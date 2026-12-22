@@ -42,10 +42,9 @@ Set `isRequired` to require at least one selection, or pass `validate` to check 
 Set `isRequired` or pass `validate` on a `CheckboxField` when that option needs its own rule. The
 group shows these native validation messages below its options.
 
-Pass `errorMessage` to `CheckboxGroup` for a controlled error from a form library or server. A
-non-empty message marks the group invalid and takes precedence over native validation messages. The
-description stays visible while the group is invalid. Read [Validation](/docs/validation) for where
-messages come from and how to write them.
+A non-empty `errorMessage` on `CheckboxGroup` takes precedence over native validation messages. The
+description stays visible while the group is invalid. Read [Validation](/docs/validation) for when
+messages appear, errors from a form library or your server, and how to write them.
 
 By default, a required group shows a marker after its label. Read
 [Required fields](/docs/forms#required-fields) for the `necessityIndicator` values.

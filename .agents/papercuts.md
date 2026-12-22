@@ -127,7 +127,9 @@ not help. Silence in this log is not evidence.
   `button.browser.test.tsx` and the Paper and Tactile fixtures naming the removed checks. 2026-12-22
   (PR #1195). The `parseBaseline` comment said `review` verifies the current baseline, although that
   verification had been removed. 2026-12-22 (PR #1196). `docs/STYLING.md` said overlapping utilities
-  have equal specificity, although logical border widths use higher specificity.
+  have equal specificity, although logical border widths use higher specificity. 2026-12-22 (#1189).
+  A committed draft of `docs/DOCUMENTATION.md` said `check:docs` enforces the alphabetical component
+  order, which nothing checks.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
   `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
   `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
