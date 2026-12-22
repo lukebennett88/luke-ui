@@ -10,7 +10,7 @@ import { vars } from '@luke-ui/react/theme';
  */
 
 /** A top-level branch of the public theme contract, for example `color` or `motion`. */
-export type ThemeTokenFamily = keyof typeof vars;
+type ThemeTokenFamily = keyof typeof vars;
 
 /** One public token: the `vars` path and the `--luke-*` custom property it resolves to. */
 export interface ThemeToken {
