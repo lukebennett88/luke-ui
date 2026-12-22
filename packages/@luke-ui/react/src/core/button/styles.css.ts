@@ -11,10 +11,7 @@ export const buttonContent = recipe({
 	},
 });
 
-/**
- * Lays out `startContent`/`endContent` around the label in the button appearance. The text
- * appearance has no adornments.
- */
+/** Lays out `startContent` and `endContent` around the label in the button appearance. */
 export const buttonLabel = recipe({
 	base: {
 		alignItems: 'center',
