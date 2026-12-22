@@ -16,13 +16,11 @@ export interface ClipboardFeedbackStatus<Key extends string> {
 export function useCopyButton(
 	onCopy: () => unknown,
 ): readonly [ClipboardFeedbackStatus<string>['state'] | 'idle', () => void] {
-	const { clear, run, status } = useCopyStatus<'button'>();
+	const { run, status } = useCopyStatus<'button'>();
 
 	return [
 		status?.state ?? 'idle',
 		() => {
-			// Emptying the live region first means a repeat copy is announced again.
-			clear();
 			void run('button', onCopy);
 		},
 	];
@@ -71,29 +69,32 @@ function useCopyStatus<Key extends string>() {
 		};
 	}, []);
 
-	function clear() {
-		setFeedback((feedback) => ({ ...feedback, status: null }));
-	}
-
 	async function run(
 		key: Key,
 		write: () => unknown,
 		announce?: (state: ClipboardFeedbackStatus<Key>['state']) => string,
 	) {
 		const attempt = ++attemptRef.current;
+		window.clearTimeout(timeoutRef.current);
+		// Empty the live region so a repeat result can be announced again.
+		setFeedback({ announcement: '', status: null });
+
 		let state: ClipboardFeedbackStatus<Key>['state'] = 'copied';
 		try {
 			// Called before the first `await`, so the write keeps the press's user activation.
 			await write();
 		} catch {
+			// Let the cleared feedback render even if the write throws synchronously.
+			await Promise.resolve();
 			state = 'error';
 		}
 		if (attempt !== attemptRef.current) return;
 
-		window.clearTimeout(timeoutRef.current);
 		setFeedback({ announcement: announce?.(state) ?? '', status: { key, state } });
-		timeoutRef.current = window.setTimeout(clear, COPY_FEEDBACK_DURATION_MS);
+		timeoutRef.current = window.setTimeout(() => {
+			setFeedback((feedback) => ({ ...feedback, status: null }));
+		}, COPY_FEEDBACK_DURATION_MS);
 	}
 
-	return { announcement, clear, run, status };
+	return { announcement, run, status };
 }
