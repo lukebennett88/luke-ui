@@ -10,7 +10,7 @@ import { style } from '../../styles/layered-style.css.js';
 import { pressFeedback, unselectableLabel } from '../../styles/press-feedback.js';
 import { recipe } from '../../styles/recipe.js';
 import { interactionStateLayer } from '../../styles/state-layer.css.js';
-import { adaptiveStateLayer } from '../../styles/state-layer.js';
+import { adaptiveStateLayer, restingStateLayer } from '../../styles/state-layer.js';
 import {
 	contextualForeground,
 	surfaceFill,
@@ -211,11 +211,11 @@ type ButtonSurface = 'transparent' | 'subtle' | 'solid';
  * A button's fill in each interaction state, paired with its foreground context through
  * `surfaceStyle`. A low Button paints the nearest managed surface's resting fill, with that
  * surface's hover or pressed fill as the state layer above it. A standard Button paints the adaptive
- * state layer over its resting subtle fill. Both keep their surrounding foreground context, and a
- * low Button on a solid keeps on-solid text in every state. Wherever a Button paints a finish, the
- * finish sits above its fill layer. Solid Buttons keep opaque state tokens and the control finish. A
- * danger tone keeps the danger hue on a surrounding surface or subtle rest, and reads on-solid
- * colour on a solid.
+ * state layer over its subtle fill, faintly at rest in light mode. Both keep their surrounding
+ * foreground context, and a low Button on a solid keeps on-solid text in every state. Wherever a
+ * Button paints a finish, the finish sits above its fill layer. Solid Buttons keep opaque state
+ * tokens and the control finish. A danger tone keeps the danger hue on a surrounding surface or
+ * subtle rest, and reads on-solid colour on a solid.
  */
 function buttonAppearance(
 	tone: Tone,
@@ -320,7 +320,7 @@ function standardSurface(toneColor: { color?: string }) {
 		backgroundImage: `${vars.controlFinish.resting}, ${layerGradient}`,
 		vars: {
 			...subtleRest.vars,
-			[interactionStateLayer]: 'transparent',
+			[interactionStateLayer]: restingStateLayer,
 		},
 		selectors: {
 			[hovered]: {

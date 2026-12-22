@@ -386,7 +386,9 @@ reads:
   tint can break text contrast. The solid's pressed shadow repeats `shadow.inset` to strengthen the
   recess on a dark solid.
 - Solid and standard Buttons paint the control finish above their fill layers and under the label. A
-  standard Button paints the state layer over its subtle fill.
+  standard Button paints the state layer over its subtle fill. In light mode it also paints half the
+  hover tint at rest, because `neutral.subtle` almost matches the page surfaces. Hover and pressed
+  replace that layer.
 - Forced colours clear the state layer. See
   [Interaction states](../packages/@luke-ui/react/src/theme/README.md#interaction-states) for how
   the compiler gates state fills and tints.

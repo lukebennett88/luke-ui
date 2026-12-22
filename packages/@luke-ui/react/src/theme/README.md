@@ -105,6 +105,11 @@ hover works, `ThemeInteractionTintError` names the mode and the limiting pair. C
 encoded sRGB, matching CSS. Dark step-11 text sits at 0.79 so the tint cap stays above the floor.
 `validateContrast` measures only opaque pairs, so the tint is gated here.
 
+A standard Button in light mode paints half the hover tint at rest, so it stays visible on every
+surface and subtle fill. That is fainter than hover, so the same contrast gate covers it. Hover
+replaces the resting layer, so the step between them is smaller than a low Button's. The Button
+tests check both steps. The compiler does not gate them.
+
 A translucent tint leaves too little difference between hover and pressed on some solids, so a low
 Button on a role solid paints the solid's own states. See
 [Surface pairing](../../../../../docs/STYLING.md#surface-pairing). Checked Checkbox, Switch fills,

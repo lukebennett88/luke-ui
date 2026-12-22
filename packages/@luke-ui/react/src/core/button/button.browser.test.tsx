@@ -8,9 +8,14 @@ import { act, Fragment } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { assert, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { page } from 'vite-plus/test/context';
-import { INTERACTION_HOVER_TO_PRESSED_VISIBILITY } from '../../theme/contrast-policy.js';
+import { parseColor } from '../../theme/color.js';
+import {
+	INTERACTION_HOVER_TO_PRESSED_VISIBILITY,
+	SEMANTIC_ROLES,
+} from '../../theme/contrast-policy.js';
 import { oklabDeltaE } from '../../theme/scale.js';
 import { INTERACTION_STATE_LAYER_PROPERTY } from '../styles/interaction-state-layer.js';
+import { restingStateLayer } from '../styles/state-layer.js';
 import { watchSpinner } from '../test-utils/action-spinner.js';
 import { expectAxeContrastPasses, expectNoAxeViolations } from '../test-utils/axe.js';
 import { emulateReducedMotion } from '../test-utils/emulate-media.js';
@@ -727,7 +732,8 @@ const buttonFills = [
 		tone: 'neutral',
 	},
 	{
-		// Standard Buttons keep the resting subtle fill; hover and pressed add the state layer.
+		// Standard Buttons keep the resting subtle fill under the state layer, which light mode also
+		// paints at rest.
 		fill: (_state: InteractionState) => 'neutral.subtle',
 		label: 'Neutral standard',
 		prominence: 'standard',
@@ -807,7 +813,11 @@ for (const appearance of visualAppearances) {
 				const layer = getComputedStyle(button).getPropertyValue(INTERACTION_STATE_LAYER_PROPERTY);
 				return layer.trim() !== TRANSPARENT;
 			});
-			expect(layerUsed).toEqual([false, prominence !== 'high', prominence !== 'high']);
+			expect(layerUsed).toEqual([
+				prominence === 'standard' && appearance.mode === 'light',
+				prominence !== 'high',
+				prominence !== 'high',
+			]);
 		}
 	});
 
@@ -1051,6 +1061,51 @@ for (const appearance of adaptiveAppearances) {
 						visibility: Number(visibility.toFixed(3)),
 					});
 				}
+			}
+		}
+		expect(misses).toEqual([]);
+	});
+}
+
+// A standard Button's fill sits close to the page surfaces in light mode, and matches a
+// `neutral.subtle` surface. Its resting layer must keep it visible, and leave room for hover.
+const standardButtonSurfaces = [
+	'surface.base',
+	'surface.subdued',
+	'surface.raised',
+	...SEMANTIC_ROLES.map((role) => `${role}.subtle` as const),
+] as const;
+
+for (const appearance of adaptiveAppearances.filter(({ mode }) => mode === 'light')) {
+	test(`standard Buttons stand out from every surface at rest and step to hover in ${appearance.theme} light`, async () => {
+		const { locator } = render(
+			<>
+				{standardButtonSurfaces.map((surface) => (
+					<Box key={surface} backgroundColor={surface} data-testid={surface} padding="space.8">
+						<Button>Standard on {surface}</Button>
+					</Box>
+				))}
+			</>,
+			{ appearance },
+		);
+		const misses: Array<{ atRest: number; surface: string; toHover: number }> = [];
+		for (const surface of standardButtonSurfaces) {
+			const region = locator.getByTestId(surface);
+			const button = region.getByRole('button').element();
+			assert(button instanceof HTMLElement);
+			const behind = parseColor(getComputedStyle(region.element()).backgroundColor);
+			const rest = await renderedFill(button);
+			setInteractionState(button, 'hover');
+			settledSurfaceColors(button);
+			const hover = await renderedFill(button);
+			const atRest = oklabDeltaE(behind, rest);
+			const toHover = oklabDeltaE(rest, hover);
+			if (Math.min(atRest, toHover) < INTERACTION_HOVER_TO_PRESSED_VISIBILITY) {
+				misses.push({
+					atRest: Number(atRest.toFixed(3)),
+					surface,
+					toHover: Number(toHover.toFixed(3)),
+				});
 			}
 		}
 		expect(misses).toEqual([]);
@@ -1409,14 +1464,18 @@ for (const appearance of visualAppearances) {
 		);
 		const outer = locator.getByTestId('outer').element();
 		const scoped = [
-			{ fill: vars.color.background.surface.base, name: 'Scoped low' },
-			{ fill: vars.color.background.neutral.subtle, name: 'Scoped standard' },
+			{ fill: vars.color.background.surface.base, name: 'Scoped low', rest: 'transparent' },
+			{
+				fill: vars.color.background.neutral.subtle,
+				name: 'Scoped standard',
+				rest: restingStateLayer,
+			},
 		];
 		const layerOf = (button: Element) => {
 			return getComputedStyle(button).getPropertyValue(INTERACTION_STATE_LAYER_PROPERTY);
 		};
 
-		for (const { fill, name } of scoped) {
+		for (const { fill, name, rest } of scoped) {
 			const button = locator.getByRole('button', { name }).element();
 			// The scope's tint differs from the outer mode's, so an inherited one would fail below.
 			expect(resolvedColor('var(--luke-interaction-tint-hover)', button), `${name} tint`).not.toBe(
@@ -1430,7 +1489,7 @@ for (const appearance of visualAppearances) {
 					color: resolvedColor(vars.color.foreground.primary, button),
 					layer:
 						state === 'rest'
-							? TRANSPARENT
+							? resolvedColor(rest, button)
 							: resolvedColor(`var(--luke-interaction-tint-${state})`, button),
 				});
 			}
