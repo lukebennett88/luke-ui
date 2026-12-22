@@ -124,7 +124,9 @@ not help. Silence in this log is not evidence.
   block in `test-utils/visual.tsx` left above the wrong function after `isScrollDriven` moved.
   2026-12-22 (#1180). #1130 removed the material contrast suite and the packed-consumer finish
   check. It left the theme authoring guide linking to a removed TESTING.md heading, and comments in
-  `button.browser.test.tsx` and the Paper and Tactile fixtures naming the removed checks.
+  `button.browser.test.tsx` and the Paper and Tactile fixtures naming the removed checks. 2026-12-22
+  (PR #1196). `docs/STYLING.md` said overlapping utilities have equal specificity, although logical
+  border widths use higher specificity.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
   `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
   `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
@@ -160,3 +162,12 @@ not help. Silence in this log is not evidence.
   `definitionNames:[`.
 - Problem: Adding a named type to a component with a long definitions list can fail the docs build
   with a message that blames a correct asset.
+
+## Composed layout changes omit axe coverage
+
+- Seen: 2026-12-22 (PR #1196). The responsive layout migration added Grid and GridItem browser
+  coverage without an axe check for a composed layout.
+- Where: `packages/@luke-ui/react/src/core/grid/grid.browser.test.tsx`. `docs/TESTING.md`,
+  Accessibility, requires axe in component tests, and write-tests requires reading that guide.
+- Problem: Agent-authored component coverage omitted axe despite the required testing guidance.
+  Adding the check does not establish that the workflow applies the rule.
