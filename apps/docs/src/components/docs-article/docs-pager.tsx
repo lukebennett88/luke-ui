@@ -55,21 +55,12 @@ function findNeighbours(tree: Root, pathname: string): { next?: Item; previous?:
 	const section = path.findLast(
 		(node): node is Folder => node.type === 'folder' && node.root === true,
 	);
-	const pages = flattenTree(section ? [section] : tree.children).filter((page) => !page.external);
+	// A navigation link points into another section, so the pager stays in this one.
+	const pages = flattenTree(section ? [section] : tree.children).filter(
+		(page) => !page.external && !isNavLink(page),
+	);
 	const index = pages.findIndex((page) => normalisePathname(page.url) === url);
-	const next = pages[index + 1];
-	const previous = pages[index - 1];
-	return {
-		next: next && linkedPage(tree, next),
-		previous: previous && linkedPage(tree, previous),
-	};
-}
-
-/** A navigation link has no description, so the pager shows the page it points at. */
-function linkedPage(tree: Root, item: Item): Item {
-	if (!isNavLink(item)) return item;
-	const target = findPagePath(tree, item.url)?.at(-1);
-	return target?.type === 'page' ? target : item;
+	return { next: pages[index + 1], previous: pages[index - 1] };
 }
 
 type PagerDirection = 'next' | 'previous';
