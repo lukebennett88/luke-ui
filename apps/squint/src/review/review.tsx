@@ -4,12 +4,14 @@ import { Dialog } from '@luke-ui/react/dialog';
 import { Grid } from '@luke-ui/react/grid';
 import { Icon } from '@luke-ui/react/icon';
 import { IconButton } from '@luke-ui/react/icon-button';
+import { Link } from '@luke-ui/react/link';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Dialog as AriaDialog, Modal, ModalOverlay } from 'react-aria-components';
 import { AppHeader } from '../app-header.js';
+import { pullRequestUrl } from '../config.js';
 import { hrefWithParams, useLocationSearch, useNavigateHref } from '../navigation/location.js';
 import type { ReportSource } from '../report/report-source.js';
 import type { Capture, Report } from '../report/schema.js';
@@ -21,7 +23,7 @@ import * as overlays from './overlays.css.js';
 import { ReviewHeading, sourceLabel } from './report-title.js';
 import { ReviewInspector } from './review-inspector.js';
 import { ReviewOverview } from './review-overview.js';
-import { REVIEW_SECTION_ID, ReviewPanel } from './review-panel.js';
+import { ReviewPanel } from './review-panel.js';
 import {
 	DEFAULT_CAPTURE_VIEW,
 	filterCaptures,
@@ -35,7 +37,6 @@ import { useSeen } from './seen-store.js';
 import { ReviewShortcuts } from './shortcuts.js';
 import { nextZoomForScale, useRegions } from './stage.js';
 import { UndoToast } from './undo-toast.js';
-import { usePullRequestReview } from './use-pull-request-review.js';
 import { useReviewShortcuts } from './use-review-shortcuts.js';
 import type { Shortcut } from './use-review-shortcuts.js';
 
@@ -50,9 +51,6 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 	const params = parseReviewParams(search);
 	const { capture: captureId, hideViewed, query, status } = params;
 	const { isFlagged, restoreSeen, setFlagged, setSeen, stateOf, storedFor } = useSeen();
-	const pullRequestReview = usePullRequestReview(
-		source.kind === 'pull-request' ? source.number : undefined,
-	);
 	const isCompact = useIsCompact();
 	const isDrawer = useIsDrawer();
 	const [drawer, setDrawer] = useState<'contents' | 'search'>();
@@ -324,25 +322,23 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 			/>
 		</Contents>
 	);
-	const reviewTitle =
-		pullRequestReview?.pullReview.kind === 'loaded'
-			? pullRequestReview.pullReview.title
-			: undefined;
 
 	return (
 		<Box backgroundColor="surface.subdued" className={styles.app}>
 			<title>{`${capture ? captureLabel(capture) : 'Overview'} · ${sourceLabel(source)} · Squint`}</title>
 			<AppHeader
 				actions={
-					<Button
-						className={styles.reviewButton}
-						onPress={revealReviewPanel}
-						prominence="high"
-						size="medium"
-						startContent={<Icon name="check" size="small" />}
-					>
-						Review
-					</Button>
+					source.kind === 'pull-request' ? (
+						<Link
+							appearance="button"
+							endContent={<Icon name="externalLink" size="xsmall" />}
+							href={pullRequestUrl(source.number)}
+							prominence="low"
+							target="_blank"
+						>
+							View on GitHub
+						</Link>
+					) : null
 				}
 			>
 				<IconButton
@@ -406,7 +402,6 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 								flagged={flags.length}
 								report={report}
 								source={source}
-								title={reviewTitle}
 								total={total}
 								viewed={viewed}
 							/>
@@ -436,14 +431,12 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 					<Box paddingBlockStart="space.32">
 						<ReviewPanel
 							flags={flags}
-							isCompact={isCompact}
 							onFlagSelect={(id) => {
 								const item = allCaptures.find((candidate) => candidate.id === id);
 								if (item) openCapture(item);
 							}}
-							report={report}
-							progress={{ total, viewed }}
-							review={pullRequestReview}
+							total={total}
+							viewed={viewed}
 						/>
 					</Box>
 				</Box>
@@ -524,10 +517,4 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 			</VisuallyHidden>
 		</Box>
 	);
-}
-
-function revealReviewPanel() {
-	const section = document.getElementById(REVIEW_SECTION_ID);
-	section?.focus({ preventScroll: true });
-	section?.scrollIntoView({ block: 'start' });
 }

@@ -48,18 +48,15 @@ export function ReviewHeading({
 	flagged = 0,
 	report,
 	source,
-	title,
 	total,
 	viewed,
 }: {
 	flagged?: number;
 	report: Report;
 	source: ReportSource;
-	title?: string;
 	total: number;
 	viewed: number;
 }) {
-	const pullTitle = source.kind === 'pull-request' ? title?.trim() : undefined;
 	return (
 		<Grid
 			alignItems="end"
@@ -76,10 +73,9 @@ export function ReviewHeading({
 					level={1}
 					shouldDisableTrim
 					tabIndex={-1}
-					title={pullTitle}
 					typography="heading2"
 				>
-					{pullTitle || 'Overview'}
+					Overview
 				</Heading>
 			</Stack>
 			<Stack flexShrink="0" gap="space.8">

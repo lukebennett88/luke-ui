@@ -5,12 +5,12 @@ import { Box } from '@luke-ui/react/box';
 import { LoadingSpinner } from '@luke-ui/react/loading-spinner';
 import { Suspense } from 'react';
 import { RouterProvider } from 'react-aria-components';
-import { DashboardPage } from './dashboard/dashboard-page.js';
+import { HomePage } from './home/home-page.js';
 import { useLocationSearch, useNavigateHref } from './navigation/location.js';
 import { parseReportSource, reportSourceKey } from './report/report-source.js';
 import { ReviewPage } from './review/review-page.js';
 
-/** The app's one page. It reviews the report the query string names, or lists the pull requests. */
+/** The app's one page. It shows the report the query string names, or a way to open one. */
 export function App() {
 	const navigate = useNavigateHref();
 	const search = useLocationSearch();
@@ -20,11 +20,7 @@ export function App() {
 		<RouterProvider navigate={navigate}>
 			<Box backgroundColor="surface.subdued">
 				<Suspense fallback={<PageLoading />}>
-					{source ? (
-						<ReviewPage key={reportSourceKey(source)} source={source} />
-					) : (
-						<DashboardPage />
-					)}
+					{source ? <ReviewPage key={reportSourceKey(source)} source={source} /> : <HomePage />}
 				</Suspense>
 			</Box>
 		</RouterProvider>

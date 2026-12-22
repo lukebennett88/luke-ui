@@ -9,8 +9,8 @@ export default defineConfig({
 		visualReviewTheme(),
 		localReport(),
 		vanillaExtractPlugin(),
-		// Everything the app shows is read in the browser: reports from their own origin, and the
-		// review from the Pages worker. SPA mode prerenders one shell to `dist/client/index.html`.
+		// The browser reads each report from its own origin, so the app needs no server. SPA mode
+		// prerenders one shell to `dist/client/index.html`.
 		tanstackStart({ spa: { enabled: true, prerender: { outputPath: '/index.html' } } }),
 		react(),
 	],

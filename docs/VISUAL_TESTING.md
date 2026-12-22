@@ -66,40 +66,35 @@ do not fail it. The compare job lists each changed, added, and removed capture i
 adds a warning annotation, and uploads the expected, actual, and diff PNGs as the
 `visual-regression-diff` artefact. Check those diffs before you merge.
 
-Approval is the separate `visual-review` check. See [Review check](#review-check) for the branch
-protection both need.
+`Visual review publish` then reports the same comparison on the pull request:
+
+- The `visual-changes` check is neutral when captures differ, with a title such as "12 captures
+  changed". It passes when none do. When the comparison was skipped, so is the check. It fails only
+  when the comparison or its report broke. The check is informational, and nothing records an
+  approval.
+- One comment names each capture that differs, by component, and links to the report. It says when
+  the branch is behind `main`, because changes merged there can then appear in the diff. A pull
+  request that never changed a capture gets no comment.
+
+Re-run `Visual regression` to replace a result. The check and comment describe the commit they name,
+and do not change when `main` moves.
 
 ## Visual review app
 
-`apps/squint` shows a pull request's screenshot differences and records the reviewer's decision on
-the `visual-review` check run. Its [README](../apps/squint/README.md) covers the app, its backend,
-and deployment. `Visual review publish` deploys each pull request's report and records the check
-run. The header comments of the `visual-review-*` workflows and the functions in
+`apps/squint` shows a pull request's report. Its [README](../apps/squint/README.md) covers the app
+and its deployment. The comments in `visual-review-publish.yml` and
 [`visual-review.ts`](../.github/scripts/visual-review.ts) document the mechanics.
 
-### Review check
-
-A verified, successful comparison against the newest `Visual baseline` run passes `visual-review`
-automatically when every capture matches, including when the pull request changes visual testing
-infrastructure. Screenshot differences need approval. A new commit, a re-run, or a replaced baseline
-resets the check, so approval never carries over. Re-run the comparison to record a new result.
-
-`Visual review sweep` fails a recorded result with "Baseline is out of date" when `main`'s baseline
-moves after the comparison ran, so a pass always describes the current baseline. An idle pull
-request goes stale this way, and its author brings the branch up to date to get a fresh comparison.
-Renovate does this itself: it rebases a branch that falls behind `main`, and the new head SHA reruns
-`Visual regression`. See [Renovate](DEPENDENCIES.md#renovate).
-
-Branch protection requires `visual-regression` and `visual-review`, with the visual review App as
-the source of `visual-review`, and requires branches to be up to date.
+Reports are public, so a capture must only ever show invented content. Never capture real names,
+messages, or data.
 
 ### Trust boundary
 
 `Visual regression` runs pull request code, so its screenshots and `summary.json` are the pull
-request's own claim. The check catches unintended visual changes, and code review catches deliberate
-tampering. Never check out or run pull request code in `Visual review publish` or
-`Visual review sweep`. They run only the scripts on `main` and treat the diff artefact as hostile
-data.
+request's own claim. The report catches unintended visual changes, and code review catches
+deliberate tampering. Never check out or run pull request code in `Visual review publish`, which
+holds the Cloudflare secrets and can write checks and comments. It runs only the scripts on `main`
+and treats the diff artefact as hostile data.
 
 ## Capture helpers
 
