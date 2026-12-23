@@ -74,45 +74,6 @@ export interface GenerateFamilyRequest {
 	source: Oklch;
 }
 
-/**
- * Thrown when a family has no lightness in its solid band where a near-white or near-black
- * on-solid text clears WCAG AA over the resting solid. The text is chosen from the resting solid, and
- * the generated hover and pressed states step away from it, so their contrast is checked too. The
- * solid band is wider than the on-solid dead zone, so a vibrant family does not reach this. It
- * guards a band that could lack a passing lightness. Carries the `role` and `mode` so the caller can
- * name the failing family, plus the best attempt for diagnostics.
- */
-export class ScaleGenerationError extends Error {
-	/** The role whose family could not be generated. */
-	readonly role: FamilyRole;
-	/** The mode the family was being generated for. */
-	readonly mode: ColorMode;
-	/** The closest the solid-anchor search came to satisfying the on-solid gate. */
-	readonly bestAttempt: {
-		/** The solid step the search targets. */
-		step: 9;
-		/** The lightness of the best attempt. */
-		lightness: number;
-		/** The best-attempt step-9 solid colour. */
-		solid: Oklch;
-		/** The on-solid contrast the best attempt achieved across rest, hover, and pressed. */
-		onSolidRatio: number;
-	};
-
-	constructor(role: FamilyRole, mode: ColorMode, bestAttempt: ScaleGenerationError['bestAttempt']) {
-		super(
-			`Cannot generate the ${mode} "${role}" family: no solid lightness in the search band lets ` +
-				'near-white or near-black on-solid text clear 4.5:1 over the resting solid ' +
-				`(best attempt reached ${bestAttempt.onSolidRatio.toFixed(2)}:1 at lightness ` +
-				`${bestAttempt.lightness.toFixed(3)}). Author an explicit, more accessible source colour.`,
-		);
-		this.role = role;
-		this.mode = mode;
-		this.bestAttempt = bestAttempt;
-		this.name = 'ScaleGenerationError';
-	}
-}
-
 // The ratio the on-solid gate solves for: the AA text ratio plus the rounding headroom every contrast
 // search adds (see contrast-policy.ts). Validation re-measures the emitted values at TEXT_RATIO.
 const ON_SOLID_TARGET = TEXT_RATIO + RATIO_HEADROOM;
@@ -283,10 +244,13 @@ export function generateFamily(request: GenerateFamilyRequest): ScaleFamily {
 }
 
 /**
- * Resolves the solid lightness. Searches the solid band for a lightness whose public rest,
- * hover, and pressed colours all clear the on-solid gate, preferring the lightness nearest the
- * source (vibrant) or the curated target (neutral), and throwing when none clears. Every semantic
- * role publishes a solid, so every family is searched.
+ * Resolves the solid lightness. Searches the solid band for a lightness whose public rest, hover, and
+ * pressed colours all clear the on-solid gate, preferring the lightness nearest the source (vibrant)
+ * or the curated target (neutral). Every semantic role publishes a solid, so every family is
+ * searched.
+ *
+ * Throws when no lightness in the band clears the gate. The vibrant band is wider than the on-solid
+ * dead zone, so this guards an invariant of the search.
  */
 function resolveSolidAnchor(request: GenerateFamilyRequest): number {
 	const { mode, role, source } = request;
@@ -296,58 +260,38 @@ function resolveSolidAnchor(request: GenerateFamilyRequest): number {
 	// window around the source lightness.
 	const anchorLightness = clamp(source.l, rangeLow, rangeHigh);
 	const target = isNeutral ? NEUTRAL_SOLID[mode].target : source.l;
-	const band: [number, number] = isNeutral
+	const [low, high] = isNeutral
 		? NEUTRAL_SOLID[mode].band
 		: [
 				Math.max(rangeLow, anchorLightness - VIBRANT_SOLID_MAX_DEVIATION),
 				Math.min(rangeHigh, anchorLightness + VIBRANT_SOLID_MAX_DEVIATION),
 			];
-	const [low, high] = band;
 
 	const preferred = clamp(target, low, high);
-	const gateRequest = { source };
-	const gateRatio = (lightness: number): number => onSolidGateRatio({ ...gateRequest, lightness });
+	const passes = (lightness: number) => passesOnSolidGate({ lightness, source });
+	if (passes(preferred)) return preferred;
 
-	if (passesOnSolidGate({ ...gateRequest, lightness: preferred })) return preferred;
-
-	const { best, bestAttemptLightness, bestAttemptRatio } = (() => {
-		let passingLightness: number | null = null;
-		let bestDistance = Number.POSITIVE_INFINITY;
-		let nearestLightness = preferred;
-		let nearestRatio = gateRatio(preferred);
-		for (const lightness of lightnessCandidates(low, high)) {
-			const ratio = gateRatio(lightness);
-			if (ratio > nearestRatio) {
-				nearestRatio = ratio;
-				nearestLightness = lightness;
-			}
-			if (ratio < ON_SOLID_TARGET) continue;
-			const distance = Math.abs(lightness - preferred);
-			if (distance < bestDistance) {
-				bestDistance = distance;
-				passingLightness = lightness;
-			}
+	let best: number | null = null;
+	for (const lightness of lightnessCandidates(low, high)) {
+		if (!passes(lightness)) continue;
+		if (best === null || Math.abs(lightness - preferred) < Math.abs(best - preferred)) {
+			best = lightness;
 		}
-		return {
-			best: passingLightness,
-			bestAttemptLightness: nearestLightness,
-			bestAttemptRatio: nearestRatio,
-		};
-	})();
-	if (best === null) {
-		const solid = gamutMapOklch({
-			l: clampUnit(bestAttemptLightness),
-			c: source.c,
-			h: source.h,
-		});
-		throw new ScaleGenerationError(role, mode, {
-			lightness: bestAttemptLightness,
-			onSolidRatio: bestAttemptRatio,
-			solid,
-			step: 9,
-		});
 	}
-	return best;
+	if (best !== null) return best;
+
+	// Name the closest miss, so the author can see how far the source is from passing.
+	let closest = { lightness: preferred, ratio: onSolidGateRatio({ lightness: preferred, source }) };
+	for (const lightness of lightnessCandidates(low, high)) {
+		const ratio = onSolidGateRatio({ lightness, source });
+		if (ratio > closest.ratio) closest = { lightness, ratio };
+	}
+	throw new Error(
+		`Cannot generate the ${mode} "${role}" family: no solid lightness in the search band lets ` +
+			'near-white or near-black on-solid text clear 4.5:1 over the resting solid ' +
+			`(best attempt reached ${closest.ratio.toFixed(2)}:1 at lightness ` +
+			`${closest.lightness.toFixed(3)}). Author an explicit, more accessible source colour.`,
+	);
 }
 
 /** Whether on-solid text is light (near-white) or dark (near-black). */

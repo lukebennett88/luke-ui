@@ -8,7 +8,7 @@ import type { ThemeFoundation, ThemeModeFoundation } from './foundation.js';
 import { solveInteractionTints } from './interaction-tints.js';
 import type { InteractionTintPair } from './interaction-tints.js';
 import { solvePlaceholderForeground } from './placeholder-foreground.js';
-import { generateFamily, ScaleGenerationError } from './scale.js';
+import { generateFamily } from './scale.js';
 import type { FamilyRole, ScaleFamily } from './scale.js';
 import { solveStrongBorder } from './semantic-border.js';
 import { mapSemanticColors } from './semantic-map.js';
@@ -25,10 +25,10 @@ import { INTERACTION_VALUES } from './token-values.js';
  * applies the one default semantic mapping onto the colour contract, and runs the full WCAG 2.2
  * validation matrix — which stays authoritative for text, boundary, and on-solid pairs.
  *
- * Pure and Node-compatible: no DOM and deterministic output. Throws {@link ThemeGenerationError}
- * when a role that must guarantee on-solid contrast cannot reach an accessible solid (an inaccessible
- * explicit per-mode accent, for example), and {@link ThemeContrastError} when a generated text or
- * on-solid pair misses AA. Colours are computed and emitted in OKLCH.
+ * Pure and Node-compatible: no DOM and deterministic output. Throws when a role cannot reach a solid
+ * that on-solid text can read on, {@link ThemeContrastError} when a generated pair misses WCAG AA,
+ * and {@link import('./interaction-tints.js').ThemeInteractionTintError} when no interaction tint
+ * is both visible and readable. Colours are computed and emitted in OKLCH.
  */
 export function buildTheme(foundation: ThemeFoundation): string {
 	const light = buildModeValues('light', foundation.light);
@@ -88,30 +88,6 @@ function describeFocusSource(failure: ThemeContrastFailure): string {
 	}
 }
 
-/**
- * Thrown by {@link buildTheme} when a role that must guarantee on-solid contrast cannot reach an
- * accessible solid — for example an explicit per-mode accent whose whole tone band is an on-solid
- * dead zone. Single-value chromatic sources are pre-conditioned into an accessible band by `defineTheme`, so
- * this surfaces for explicit mode sources. Re-raises the scale generator's
- * {@link ScaleGenerationError} with the failing `role`/`mode` and the closest `bestAttempt`.
- */
-class ThemeGenerationError extends Error {
-	/** The role whose family could not be generated. */
-	readonly role: FamilyRole;
-	/** The mode the family was being generated for. */
-	readonly mode: ColorMode;
-	/** The closest the solid-anchor search came to satisfying the on-solid gate. */
-	readonly bestAttempt: ScaleGenerationError['bestAttempt'];
-
-	constructor(cause: ScaleGenerationError) {
-		super(cause.message);
-		this.role = cause.role;
-		this.mode = cause.mode;
-		this.bestAttempt = cause.bestAttempt;
-		this.name = 'ThemeGenerationError';
-	}
-}
-
 type ColorMode = 'light' | 'dark';
 
 interface ModeValues {
@@ -143,7 +119,6 @@ function buildModeValues(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 /**
  * Runs the v2 colour pipeline for one mode: take the resolved source colours and base surface,
  * generate the six colour families, resolve the three surfaces, and apply the semantic map.
- * Rethrows a scale-level {@link ScaleGenerationError} as a {@link ThemeGenerationError}.
  */
 function buildModeColors(
 	mode: ColorMode,
@@ -155,14 +130,8 @@ function buildModeColors(
 	const base = source.surface.base;
 
 	const families = {} as Record<FamilyRole, ScaleFamily>;
-	// Every role publishes a solid, so any of them can be the one that throws.
 	for (const role of SEMANTIC_ROLES) {
-		try {
-			families[role] = generateFamily({ background: base, mode, role, source: source[role] });
-		} catch (error) {
-			if (error instanceof ScaleGenerationError) throw new ThemeGenerationError(error);
-			throw error;
-		}
+		families[role] = generateFamily({ background: base, mode, role, source: source[role] });
 	}
 
 	const surfaces = generateSurfaces({ mode, surface: source.surface });
