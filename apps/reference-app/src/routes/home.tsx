@@ -7,6 +7,7 @@ import { Text } from '@luke-ui/react/text';
 import { useQuery } from '@tanstack/react-query';
 import { settingsQueryOptions } from '../settings/settings-query.js';
 import * as styles from '../settings/settings.css.js';
+import { buttonLink } from '../styles/global.css.js';
 
 const NAME_PARTS_PATTERN = /\s+/;
 
@@ -50,7 +51,7 @@ export function HomePage() {
 							<Text color="secondary" elementType="p">
 								Your workspace is ready whenever you need it.
 							</Text>
-							<Link appearance="button" href="/settings" prominence="high">
+							<Link appearance="button" className={buttonLink} href="/settings" prominence="high">
 								Open settings
 							</Link>
 						</Stack>
