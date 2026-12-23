@@ -13,7 +13,6 @@ export const DEFAULT_SETTINGS: Settings = {
 		colorMode: 'system',
 		fontSize: 'default',
 		pointerCursor: false,
-		underlineLinks: false,
 	},
 	profile: {
 		avatarDataUrl: null,

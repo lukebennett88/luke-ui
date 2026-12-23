@@ -33,5 +33,4 @@ function applyInterfaceSettings(settings: Preferences) {
 	}
 	root.dataset.fontSize = settings.fontSize;
 	root.dataset.pointerCursor = settings.pointerCursor ? 'true' : 'false';
-	root.dataset.underlineLinks = settings.underlineLinks ? 'true' : 'false';
 }
