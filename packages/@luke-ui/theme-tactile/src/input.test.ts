@@ -49,14 +49,8 @@ describe('custom canvases composed from the published input', () => {
 				caught = error;
 			}
 
-			if (mode === 'dark') {
-				if (!(caught instanceof Error) || !caught.message.includes('unsatisfiable in dark')) {
-					throw new Error(`Expected an unsatisfiable dark theme error, received ${String(caught)}`);
-				}
-				return;
-			}
-
 			expect(caught).toBeInstanceOf(ThemeInteractionTintError);
+			expect(caught).toHaveProperty('mode', mode);
 		});
 	}
 });
