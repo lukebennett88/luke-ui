@@ -131,11 +131,12 @@ the control finish, axe can return `incomplete`. Measure the pixels behind it wi
 `defineTheme` checks token colours and does not see `controlFinish`, so
 `core/styles/material-contrast.browser.test.tsx` measures the painted result. It checks `onSolid`
 text at 4.5:1 in every role's rest, hover, and pressed solid, in light and dark, for Paper, Tactile,
-and a custom theme with overlapping gradient layers. A failure names the theme, mode, role, state,
-ratio, and pixel.
+and a custom theme with overlapping gradient layers. It also presses a low Button inside every role
+solid, because that Button paints the `recessed` finish twice. A failure names the theme, mode,
+role, state, ratio, and pixel.
 
-A pass covers only those combinations. It says nothing about disabled controls, forced colours, or
-other text and layers an application adds.
+A pass covers only those combinations. It says nothing about disabled controls, forced colours, a
+High Button's shadow, or other text and layers an application adds.
 
 To run the suite on another theme, in a checkout of this repository:
 
