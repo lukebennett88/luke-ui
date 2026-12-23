@@ -1,139 +1,165 @@
 ---
 title: Create custom components
-description: Build application components from Luke UI components, tokens, primitives, and recipes.
+description: Build your own components from Luke UI's components, tokens, primitives, and recipes.
 ---
 
-Build a custom component when a Luke UI component's props don't cover what you need. It is an
-ordinary React component that uses Luke UI's public APIs. Compose existing components first, and
-move down the page only when they don't fit.
+When a Luke UI component's props do not cover what you need, write your own React component using
+Luke UI's public APIs. Where to start depends on what is missing:
+
+- You repeat the same arrangement of components.
+  [Compose them into one component](#compose-luke-ui-components).
+- No Luke UI component renders the element you need. [Style your own](#style-your-own-element).
+- A component behaves the way you want, but its props cannot change its layout.
+  [Use its primitive](#use-a-primitive).
+- You render the element yourself, and it should look like a Luke UI button, icon, or text input.
+  [Reuse a recipe](#reuse-a-recipe).
 
 ## Compose Luke UI components
 
-Give an arrangement you repeat a name. Each Button keeps its own behaviour and accessibility.
+Wrap components that you use together in a component of your own. `FormActions` gives every form the
+same buttons in the same order. Each `Button` keeps its own behaviour and accessibility.
 
 <SourceCodeBlock src="custom-components/form-actions" />
 
 ## Style your own element
 
-When no component renders the element you need, style it with the public `vars` so it follows the
-active theme. They work in inline styles and in Vanilla Extract's `style()` without an adapter. CSS
-Modules and plain CSS can read the matching [`--luke-*` variables](/docs/token-reference).
+Import `vars` from `@luke-ui/react/theme` and use its tokens for colour, radius, shadow, and other
+styles. The tokens read the active theme, so your element changes with the theme and colour mode.
 
 <SourceCodeBlock src="styling/semantic-variables" />
 
-A background from `vars` changes neither the text colour nor the focus ring colour inside it, so set
-`color` in the same rule. A `Box` `backgroundColor` sets the text colour for you. Read
-[Custom surfaces](/docs/color#custom-surfaces).
+`vars` works in inline styles and in Vanilla Extract's `style()` without an adapter. In CSS Modules
+or plain CSS, use the matching [`--luke-*` variables](/docs/token-reference).
+
+When you set a background from `vars`, set `color` in the same rule. The background does not change
+the colour of the text or focus ring inside it. If you use a `Box` with a `backgroundColor` instead,
+Box sets the text colour for you. Read [Custom surfaces](/docs/color#custom-surfaces) for the
+difference.
 
 ### Build an interactive control
 
-This filter chip is a React Aria
-[`ToggleButton`](https://react-spectrum.adobe.com/react-aria/ToggleButton.html), styled with
-[Vanilla Extract](https://vanilla-extract.style/documentation/getting-started). Your build needs the
-Vanilla Extract plugin to compile the `.css.ts` file.
-
-<SourceCodeBlock src="custom-components/filter-chip.css.ts" />
-
-<SourceCodeBlock src="custom-components/filter-chip" />
+For a control that Luke UI does not have, start with a React Aria component and style it with
+`vars`. This filter chip uses React Aria's
+[`ToggleButton`](https://react-spectrum.adobe.com/react-aria/ToggleButton.html).
 
 <ExampleBlock src="custom-components/filter-chip" title="Custom components: Filter chip" />
 
-- **Size.** `vars.controlSize` lines the chip up with Luke UI controls of the same size.
-- **Border.** The `color.border.control` states keep a control's boundary at 3:1. Read
-  [Borders](/docs/color#borders).
-- **Hover and pressed.** `interactionState()` paints the theme's tint over the resting
-  `backgroundColor`, so keep that in the rule. The tint is checked over surfaces and subtle fills
-  only. On a solid fill, use the role's
-  [`solid.hover` and `solid.pressed` backgrounds](/docs/color#background-and-foreground) instead.
-  The function sets `backgroundImage`, so it replaces a `controlFinish` on the same element.
-- **Disabled.** Fade the control with `vars.interaction.disabledOpacity`.
-- **Focus.** The shared stylesheet draws the [focus ring](/docs/styling#set-up-static-styles), so
-  the chip adds none.
-- **States.** React Aria passes `isHovered`, `isPressed`, and `isSelected` to `className`. On a
-  native element, use `:hover:not(:disabled)` and `:active:not(:disabled)`.
-- **Contrast.** A theme is validated for the
-  [listed pairings](/docs/authoring-a-theme#contrast-validation). Check any gradient or layer you
-  add yourself.
+The component passes its hover, pressed, and selected states to the matching styles:
+
+<SourceCodeBlock src="custom-components/filter-chip" />
+
+The styles are in a `.css.ts` file, so your build needs the
+[Vanilla Extract plugin](https://vanilla-extract.style/documentation/getting-started):
+
+<SourceCodeBlock src="custom-components/filter-chip.css.ts" />
+
+`vars.controlSize` lines the chip up with Luke UI controls of the same size. The
+`color.border.control` colours keep its outline at 3:1 contrast or higher against the theme's
+surfaces, including on hover and when pressed. Read [Borders](/docs/color#borders) for when to use
+the other border colours.
+
+`interactionState()` returns the hover and pressed styles. It paints the theme's tint over the
+element's `backgroundColor`, so keep the resting colour in the rule. Before you use it, check the
+element's background:
+
+- On a surface or a `subtle` fill, use `interactionState()`. The theme checks the tint over these
+  backgrounds only.
+- On a solid fill, use the role's
+  [`solid.hover` and `solid.pressed` backgrounds](/docs/color#background-and-foreground).
+- On an element with a `controlFinish`, the tint replaces the finish, because both set
+  `backgroundImage`.
+
+On a native element, write the states as `:hover:not(:disabled)` and `:active:not(:disabled)`, so a
+disabled control does not respond. Fade a disabled control with `vars.interaction.disabledOpacity`.
+
+Do not add a focus style. The shared stylesheet already draws a
+[focus ring](/docs/styling#set-up-static-styles) for keyboard focus.
+
+`defineTheme` checks a theme's contrast for a
+[fixed list of pairings](/docs/authoring-a-theme#contrast-validation). If you add a gradient or
+another layer, check its contrast yourself.
 
 ## Use a primitive
 
-Start with the component that provides the behaviour and accessibility you need. Reach for a
-documented primitive when its component's props do not fit. For example, use the
-[Button primitive](/components/primitives/button#composition) to change Button's child layout or
-[pending treatment](/components/primitives/button#pending).
+A primitive keeps a component's behaviour and lets you arrange what goes inside it. For example, use
+the [Button primitive](/components/primitives/button#composition) to lay out a button's children
+yourself, or to design its [pending state](/components/primitives/button#pending).
 
 <SourceCodeBlock src="styling/primitive" />
 
-Follow the primitive's documented structure and keep its accessible name, keyboard behaviour, and
-focus behaviour. Use ordinary React elements for surrounding content.
+Follow the structure in the primitive's guide, and keep its accessible name, keyboard behaviour, and
+focus behaviour. The content around it can be ordinary React elements.
+
+For navigation, use [Link](/components/actions/link) or [IconLink](/components/actions/icon-link)
+instead of a button.
 
 ### Compose a field
 
-Start with the control's semantic root, such as
+Start with the root for the control you need, such as
 [`TextInputRoot`](/components/primitives/text-input#choosing-a-composition) or
-[`ComboboxRoot`](/components/primitives/combobox#anatomy). Its documented parts connect the label,
-description, and error to the control. Use [`Field`](/components/primitives/field) inside the root
-for the standard field layout.
+[`ComboboxRoot`](/components/primitives/combobox#anatomy). The parts inside it connect the label,
+description, and error to the control. For the standard field layout, put
+[`Field`](/components/primitives/field) inside the root.
 
 <ExampleBlock src="composition/amount-field" title="Custom components: Compose a field" />
 
-For a layout with a label beside a switch, place `FieldLabel` and `FieldDescription` inside
-`SwitchRoot`. The root names and describes the control without explicit IDs. See
+To put a label beside a switch, place `FieldLabel` and `FieldDescription` inside `SwitchRoot`.
+`SwitchRoot` connects them to the switch, so you do not need to pass IDs. See
 [Labels from the layout](/components/primitives/switch#labels-from-the-layout).
 
-### Style from interaction state
+### Style hover and pressed states
 
-Use a state-aware `className` or `style` callback to change a primitive's visual feedback while
-keeping its root and semantics.
+To change how a primitive looks on hover or press, pass a function as its `className` or `style`.
+The function receives the current state. This button grows on hover and shrinks when pressed:
 
 <ExampleBlock
 	src="composition/animated-button"
-	title="Custom components: Style from interaction state"
+	title="Custom components: Style hover and pressed states"
 />
 
-Use [Link](/components/actions/link) or [IconLink](/components/actions/icon-link) for navigation.
+### Change the rendered element
 
-### Choose or own the rendered element
+Some components let you change the element they render:
 
-Use `elementType` to choose a supported element. Use `renderRoot` when a callback must own the
-element and its DOM attributes. Pass one prop on components that expose both, such as
+- Pass `elementType` to choose another element that the component supports.
+- Pass `renderRoot` to return the element yourself, when you need control of its DOM attributes.
+
 [Box](/components/layout/box#own-the-rendered-element) and
-[Text](/components/typography/text#element-type). Use
-[Heading's resolved tag](/components/typography/heading#heading-level) when a callback owns a
-heading.
+[Text](/components/typography/text#element-type) have both props. Pass only one of them. If you
+return a heading from `renderRoot`, use the
+[tag that Heading resolves](/components/typography/heading#heading-level).
 
 ## Reuse a recipe
 
-Use a recipe when you own the element and need the component's visual treatment. For button-shaped
-navigation, use [`Link`](/components/actions/link) with `appearance="button"`.
+A recipe is a function that returns the classes for a component's appearance. It adds no behaviour,
+so use one only when you render the element yourself. For a link that looks like a button, use
+[`Link`](/components/actions/link) with `appearance="button"`.
 
-Import a recipe and the type of its variants from the entrypoint that owns them:
+Luke UI exports three recipes, each with a type for its variants:
 
-| Recipe            | Variants type             | Entrypoint                             |
-| ----------------- | ------------------------- | -------------------------------------- |
-| `buttonRecipe`    | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
-| `iconRecipe`      | `IconRecipeVariants`      | `@luke-ui/react/icon`                  |
-| `textInputRecipe` | `TextInputRecipeVariants` | `@luke-ui/react/primitives/text-input` |
+| Recipe            | Element                                                        | Variants type             | Import from                            |
+| ----------------- | -------------------------------------------------------------- | ------------------------- | -------------------------------------- |
+| `buttonRecipe`    | `<button>`                                                     | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
+| `iconRecipe`      | An [`<svg>` you render](/components/visuals/icon#custom-icons) | `IconRecipeVariants`      | `@luke-ui/react/icon`                  |
+| `textInputRecipe` | `<input>`                                                      | `TextInputRecipeVariants` | `@luke-ui/react/primitives/text-input` |
 
-`buttonRecipe` styles a `<button>`, `textInputRecipe` styles an `<input>`, and `iconRecipe` styles
-an [`<svg>` you render yourself](/components/visuals/icon#custom-icons).
-
-A recipe returns the finished class string. Pass the same variant names the component accepts, plus
-an optional `className` of your own. The recipe appends your class after its own, so do not wrap the
-result in another composition helper.
-
-<SourceCodeBlock src="styling/button-recipe.ts" />
+Pass the same variant names that the component accepts:
 
 <SourceCodeBlock src="styling/text-input-recipe" />
 
-These are the only public recipes. For variants on your own component, use
+To add a class of your own, pass it as `className`. The recipe puts it after its own classes and
+returns one string, so do not join them again with `cx` or another helper.
+
+<SourceCodeBlock src="styling/button-recipe.ts" />
+
+To give your own component variants, use
 [Vanilla Extract recipes](https://vanilla-extract.style/documentation/packages/recipes/) with
 `vars`.
 
 ## Add layout
 
 Use [Box and the layout components](/docs/layout) inside or around your component for spacing,
-sizing, and responsive structure. For a size outside their values, or one that changes at a
+sizing, and responsive structure. If you need a size they do not offer, or one that changes at a
 breakpoint, read
 [Size elements outside the utility values](/docs/styling#size-elements-outside-the-utility-values).
 
@@ -144,7 +170,7 @@ breakpoint, read
 		Choose between props, layout utilities, custom components, and themes.
 	</Card>
 	<Card href="/docs/color" title="Colour">
-		Choose semantic surfaces and roles for custom UI.
+		Choose surface and role colours for custom UI.
 	</Card>
 	<Card href="/docs/token-reference" title="Token reference">
 		Browse the public tokens supplied by the active theme.

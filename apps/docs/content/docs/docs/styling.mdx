@@ -11,8 +11,8 @@ shared stylesheet and a theme.
 1. Use a component's props for its supported appearance, size, state, and behaviour.
 2. Use [layout utilities](/docs/layout) for spacing, sizing, and responsive structure, and Box for
    visual styles.
-3. [Create a custom component](/docs/custom-components) for UI your application owns, with semantic
-   variables, primitives, or recipes.
+3. [Create a custom component](/docs/custom-components) when Luke UI has no component or prop for
+   what you need.
 4. Author a custom theme to change the product's visual foundation.
 
 <SourceCodeBlock src="styling/component-props" />
@@ -123,8 +123,8 @@ markers outside `Prose`.
 
 ### Application styles
 
-Put Tailwind classes on surrounding elements or `Box`. To give your own element theme values in CSS,
-read [Style your own element](/docs/custom-components#style-your-own-element).
+Put Tailwind classes on surrounding elements or `Box`. To use theme values on your own element, read
+[Style your own element](/docs/custom-components#style-your-own-element).
 
 <SourceCodeBlock src="styling/tailwind-box" />
 
@@ -132,7 +132,7 @@ read [Style your own element](/docs/custom-components#style-your-own-element).
 
 <Cards>
 	<Card href="/docs/custom-components" title="Create custom components">
-		Build your own components on Luke UI's public APIs.
+		Build what Luke UI's components and props do not cover.
 	</Card>
 	<Card href="/docs/layout" title="Layout">
 		Use Box and layout components for responsive structure.

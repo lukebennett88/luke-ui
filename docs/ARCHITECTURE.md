@@ -17,9 +17,9 @@ Group code by what it does, not by its technical type.
   and orchestration. Keep dependencies explicit, without internal barrels, feature allowlists, or
   abstractions that only hide an import.
 - Across workspaces, use declared package interfaces. Libraries never depend on apps, and apps never
-  import each other's implementation. The one exception is the
-  [custom control test](TESTING.md#scope), which renders a docs example. Build tooling may inspect
-  source and package metadata. [Public API](PUBLIC_API.md) owns export eligibility.
+  import each other's implementation. One React package test is an exception: the
+  [custom control test](TESTING.md#scope) imports an example from the docs app. Build tooling may
+  inspect source and package metadata. [Public API](PUBLIC_API.md) owns export eligibility.
 - Routing entrypoints own registration, parameters, loaders, metadata, and delegation. Substantial
   state, UI, and workflows belong to the responsible vertical. Root composition wires providers and
   app-wide services without owning the features it mounts.

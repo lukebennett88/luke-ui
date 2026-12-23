@@ -19,7 +19,8 @@ break consumers:
   [Material contrast](#material-contrast).
 - The cascade layer order in `core/styles/layer-order.browser.test.ts`.
 - A custom control built from the public tokens, in `core/styles/custom-control.browser.test.tsx`.
-  It renders the custom components guide's own example from `apps/docs`.
+  The test imports the filter chip from the custom components guide in `apps/docs`, so it checks the
+  code that developers copy.
 - Each theme package's input test, and the packed-consumer harness for React and the theme packages.
 
 Visual coverage is separate from behavioural coverage. A component can have a capture-only test file

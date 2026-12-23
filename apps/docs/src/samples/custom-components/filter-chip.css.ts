@@ -29,7 +29,7 @@ export const hovered = style({
 	borderColor: vars.color.border.control.hover,
 });
 
-// Declared after `hovered`, so it wins while both apply.
+// A pressed chip is usually hovered too, so this comes after `hovered` to override it.
 export const pressed = style({
 	...interactionState('pressed'),
 	borderColor: vars.color.border.control.pressed,

@@ -1,8 +1,8 @@
 import { vars } from '@luke-ui/react/theme';
 import { assert, expect, test } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
-// The custom control from the custom components guide. Rendering the docs example, not a copy,
-// keeps what the guide teaches and what this suite checks the same.
+// Import the custom components guide's example instead of copying it, so a change to the guide is
+// tested here.
 import FilterChips from '../../../../../../apps/docs/src/examples/custom-components/filter-chip.js';
 import {
 	INTERACTION_HOVER_TO_PRESSED_VISIBILITY,
@@ -25,7 +25,7 @@ function chipNamed(name: string) {
 	return chip;
 }
 
-/** What someone sees of a chip: its painted fill, its text contrast, and its border. */
+/** Measures a chip as painted: its fill, text contrast, border colour, and border contrast. */
 async function appearanceOf(chip: HTMLElement) {
 	const surface = paintedColor(getComputedStyle(document.body).backgroundColor);
 	const border = getComputedStyle(chip).borderTopColor;
@@ -43,7 +43,7 @@ async function appearanceOf(chip: HTMLElement) {
 for (const appearance of visualAppearances) {
 	const { mode, theme } = appearance;
 
-	// One chip rests on the base surface and the other on the accent subtle fill.
+	// `Unread` has the base surface as its fill, and `Flagged` has the accent subtle fill.
 	for (const name of ['Unread', 'Flagged']) {
 		test(`the guide's ${name} filter chip shows hover and press, and stays readable, in ${theme} ${mode}`, async () => {
 			const { container } = render(<FilterChips />, { appearance });
