@@ -35,6 +35,10 @@ Squint is a TanStack Start app in SPA mode with no server. The build prerenders 
 route: the query string picks the view, so links in pull request comments keep working. The router
 keeps search values as strings, as the app reads them.
 
+The shell holds no view. The root route wraps its `<Outlet />` in `<ClientOnly>`, so the browser's
+first render matches the shell. Without it, React can report a hydration error when the app loads. A
+route's `ssr: false` does not help: the client build drops the option.
+
 ## Reports
 
 The app reads a report over HTTP: `summary.json`, and one PNG per image at
