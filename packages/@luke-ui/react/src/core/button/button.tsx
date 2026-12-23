@@ -83,26 +83,16 @@ export type ButtonViewProps = DistributiveOmit<
  * the pending state of an Action it runs through the button.
  */
 export function ButtonView(props: ButtonViewProps): JSX.Element {
-	const {
-		appearance = 'button',
-		children,
-		endContent,
-		inlineSize: _inlineSize,
-		pressState,
-		prominence: _prominence,
-		size: _size,
-		startContent,
-		tone: _tone,
-		...restProps
-	} = props;
-	const presentationProps = getPrimitivePresentationProps(props);
+	const { children, endContent, pressState, startContent, ...restProps } = props;
 	const { isPendingState, onPress: handlePress, showSpinner } = pressState;
 
-	if (appearance === 'text') {
+	if (props.appearance === 'text') {
 		return (
 			<PrimitiveButton
 				{...restProps}
-				{...presentationProps}
+				// The types forbid both, but `inlineSize="full"` would stretch an untyped caller's text.
+				inlineSize={undefined}
+				size={undefined}
 				isPending={isPendingState}
 				onPress={handlePress}
 			>
@@ -124,21 +114,11 @@ export function ButtonView(props: ButtonViewProps): JSX.Element {
 	}
 
 	return (
-		<PrimitiveButton
-			{...restProps}
-			{...presentationProps}
-			isPending={isPendingState}
-			onPress={handlePress}
-		>
+		<PrimitiveButton {...restProps} isPending={isPendingState} onPress={handlePress}>
 			{(renderProps) => (
 				<span className={buttonContent()}>
 					{showSpinner && <PendingSpinner />}
-					<span
-						className={cx(
-							pendingContent({ isPending: showSpinner }),
-							buttonLabel({ hasAdornments: true }),
-						)}
-					>
+					<span className={cx(pendingContent({ isPending: showSpinner }), buttonLabel())}>
 						{startContent}
 						<Text elementType="span" lineClamp shouldInheritFont>
 							{typeof children === 'function' ? children(renderProps) : children}
@@ -149,30 +129,4 @@ export function ButtonView(props: ButtonViewProps): JSX.Element {
 			)}
 		</PrimitiveButton>
 	);
-}
-
-function getPrimitivePresentationProps(props: ButtonPresentationProps): ButtonPresentationProps {
-	if (props.appearance === 'text') {
-		if (props.tone === 'danger') {
-			return {
-				appearance: 'text',
-				prominence: props.prominence,
-				tone: 'danger',
-			};
-		}
-
-		return {
-			appearance: 'text',
-			prominence: props.prominence,
-			tone: 'neutral',
-		};
-	}
-
-	return {
-		appearance: 'button',
-		inlineSize: props.inlineSize,
-		prominence: props.prominence,
-		size: props.size,
-		tone: props.tone,
-	};
 }

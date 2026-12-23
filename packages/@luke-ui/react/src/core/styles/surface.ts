@@ -2,7 +2,6 @@ import { createGlobalVar, fallbackVar } from '@vanilla-extract/css';
 import { typedEntries } from '../../shared/utils/utils.js';
 import { vars } from '../../theme/contract.css.js';
 import { SEMANTIC_ROLES } from '../../theme/contrast-policy.js';
-import { interactionTintVarName } from '../../theme/interaction-tint-vars.js';
 import { focusContext } from './focus-ring.js';
 
 type SemanticRole = (typeof SEMANTIC_ROLES)[number];
@@ -135,8 +134,8 @@ function neutralContext(backgroundColor: string): SurfaceStyle {
 			[surfaceFinish.pressed]: 'initial',
 			[surfaceShadow.pressed]: 'initial',
 			[surfaceFill.rest]: backgroundColor,
-			[surfaceFill.hover]: `var(${interactionTintVarName('hover')})`,
-			[surfaceFill.pressed]: `var(${interactionTintVarName('pressed')})`,
+			[surfaceFill.hover]: vars.interaction.tint.hover,
+			[surfaceFill.pressed]: vars.interaction.tint.pressed,
 		},
 	};
 }

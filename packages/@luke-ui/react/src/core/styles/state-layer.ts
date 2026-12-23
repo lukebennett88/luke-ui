@@ -3,7 +3,7 @@
  * one tint pair per mode; this helper only applies CSS.
  */
 
-import * as interactionTints from '../../theme/interaction-tint-vars.js';
+import { vars } from '../../theme/contract.css.js';
 import { interactionStateLayer } from './state-layer.css.js';
 
 function stateLayerValue(value: string) {
@@ -15,6 +15,6 @@ function stateLayerValue(value: string) {
 }
 
 /** Sets the registered state layer to the theme's tint for `state`. */
-export function adaptiveStateLayer(state: interactionTints.InteractionTintState) {
-	return stateLayerValue(`var(${interactionTints.interactionTintVarName(state)})`);
+export function adaptiveStateLayer(state: keyof typeof vars.interaction.tint) {
+	return stateLayerValue(vars.interaction.tint[state]);
 }

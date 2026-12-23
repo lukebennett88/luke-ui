@@ -4,12 +4,7 @@ import { addFunctionSerializer } from '@vanilla-extract/css/functionSerializer';
 import { recipe as vanillaRecipe } from '@vanilla-extract/recipes';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import { cascadeLayers } from './layer-names.js';
-import {
-	withDefaultVariants as applyDefaultVariants,
-	createRecipe,
-	createSingleRecipe,
-	pickGroups,
-} from './recipe-engine.js';
+import { createRecipe, createSingleRecipe, pickGroups } from './recipe-engine.js';
 import type { BuiltRecipe, SlotFn, SlottedRecipeDescriptor } from './recipe-engine.js';
 import type { RecipeComposition } from './recipe-types.js';
 
@@ -225,26 +220,6 @@ function registerSerializer(fn: object, importName: string, args: ReadonlyArray<
 		importName,
 		importPath: SERIALIZER_IMPORT_PATH,
 	});
-}
-
-/**
- * Adds defaults to a recipe without changing consumer-supplied variant selections. `Defaults`
- * feeds `RejectUnknownKeys` the authored defaults.
- */
-export function withDefaultVariants<
-	Input extends object,
-	PublicInput extends Input = Input,
-	const Defaults extends Input = Input,
->(
-	baseRecipe: (input?: Input) => string,
-	checkedDefaults: Defaults & RejectUnknownKeys<Defaults, Input>,
-): (input?: PublicInput) => string {
-	// The rejection map only exists to fail the call; past it, the defaults are an `Input`.
-	const defaults: Input = checkedDefaults;
-	const wrapped = applyDefaultVariants(baseRecipe, defaults);
-
-	registerSerializer(wrapped, 'withDefaultVariants', [baseRecipe, defaults]);
-	return wrapped;
 }
 
 function buildSinglePart(config: SinglePartConfig<VariantGroups>): BuiltRecipe {

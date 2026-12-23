@@ -1,7 +1,6 @@
 import { fallbackVar } from '@vanilla-extract/css';
 import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
-import * as interactionTints from '../../../theme/interaction-tint-vars.js';
 import { BUTTON_ICON_SIZE } from '../../button/button-sizing.js';
 import { iconSizeVars } from '../../icon/icon-sizing.js';
 import { MIN_TARGET_SIZE } from '../../sizing/control-size.js';
@@ -248,7 +247,7 @@ function buttonAppearance(
 							vars: {
 								[interactionStateLayer]: fallbackVar(
 									surfaceFill.hover,
-									`var(${interactionTints.interactionTintVarName('hover')})`,
+									vars.interaction.tint.hover,
 								),
 							},
 							backgroundImage: `${fallbackVar(surfaceFinish.hover, 'none')}, ${layerGradient}`,
@@ -258,7 +257,7 @@ function buttonAppearance(
 							vars: {
 								[interactionStateLayer]: fallbackVar(
 									surfaceFill.pressed,
-									`var(${interactionTints.interactionTintVarName('pressed')})`,
+									vars.interaction.tint.pressed,
 								),
 							},
 							backgroundImage: `${fallbackVar(surfaceFinish.pressed, 'none')}, ${layerGradient}`,

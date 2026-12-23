@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { INTERACTION_STATE_LAYER_PROPERTY } from '../core/styles/interaction-state-layer.js';
 import { vars } from '../theme/contract.css.js';
 
 export { cx, pxToRem } from '../shared/utils/utils.js';
@@ -10,8 +11,7 @@ export { cx, pxToRem } from '../shared/utils/utils.js';
  */
 export function interactionState(state: 'hover' | 'pressed'): CSSProperties {
 	return {
-		backgroundImage:
-			'linear-gradient(var(--luke-interaction-state-layer), var(--luke-interaction-state-layer))',
-		'--luke-interaction-state-layer': vars.interaction.tint[state],
+		backgroundImage: `linear-gradient(var(${INTERACTION_STATE_LAYER_PROPERTY}), var(${INTERACTION_STATE_LAYER_PROPERTY}))`,
+		[INTERACTION_STATE_LAYER_PROPERTY]: vars.interaction.tint[state],
 	} as CSSProperties;
 }
