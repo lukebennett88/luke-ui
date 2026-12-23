@@ -18,6 +18,8 @@ break consumers:
 - Rendered contrast of `onSolid` text over solid fills and their control finish. See
   [Material contrast](#material-contrast).
 - The cascade layer order in `core/styles/layer-order.browser.test.ts`.
+- A custom control built from the public tokens, in `core/styles/custom-control.browser.test.tsx`.
+  It renders the custom components guide's own example from `apps/docs`.
 - Each theme package's input test, and the packed-consumer harness for React and the theme packages.
 
 Visual coverage is separate from behavioural coverage. A component can have a capture-only test file
