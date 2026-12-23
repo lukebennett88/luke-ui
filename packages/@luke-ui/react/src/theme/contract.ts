@@ -171,11 +171,12 @@ export const themeContractTree = {
 	},
 	/** Shared border widths. */
 	borderWidth: { thin: null, thick: null },
-	/** Corner radii for details, controls, surfaces, and full rounding. */
+	/** Corner radii for details, controls, surfaces, overlays, and full rounding. */
 	radius: {
 		detail: null,
 		control: null,
 		surface: null,
+		overlay: null,
 		full: null,
 	},
 	/** Spacing in rem that scales with the root font size. */

@@ -53,7 +53,7 @@ export const dialogSurface = style(
 		rule: {
 			...raisedSurface,
 			borderColor: vars.color.border.decorative,
-			borderRadius: vars.radius.surface,
+			borderRadius: vars.radius.overlay,
 			borderStyle: 'solid',
 			borderWidth: vars.borderWidth.thin,
 			boxShadow: vars.shadow.overlay,

@@ -88,8 +88,8 @@ interface ThemeInputCommon {
 	 */
 	name: string;
 	/**
-	 * Corner radii in pixels, emitted as `rem`. After defaults apply, `detail` must not be larger than
-	 * `control`, and `control` must not be larger than `surface`. `radius.full` is fixed at 9999px.
+	 * Corner radii in pixels, emitted as `rem`. After defaults apply, they must be in order: `detail` ≤
+	 * `control` ≤ `surface` ≤ `overlay`. `radius.full` is fixed at 9999px.
 	 */
 	radius?: {
 		/**
@@ -103,10 +103,15 @@ interface ThemeInputCommon {
 		 */
 		control?: number;
 		/**
-		 * Radius for cards, popovers, menus, dialogs, and sheets.
+		 * Radius for cards, popovers, and menus.
 		 * @default 12
 		 */
 		surface?: number;
+		/**
+		 * Radius for dialogs, sheets, and large overlays.
+		 * @default 16
+		 */
+		overlay?: number;
 	};
 }
 

@@ -16,6 +16,7 @@ type RadiusRole = keyof typeof defaultRadius;
 const ORDERED_PAIRS = [
 	['detail', 'control'],
 	['control', 'surface'],
+	['surface', 'overlay'],
 ] as const;
 
 /** Lists every problem with `radius`. Ordering is checked after defaults fill the omitted roles. */
@@ -26,10 +27,7 @@ export function validateRadius(radius: unknown): Array<RadiusIssue> {
 	}
 	const authored: Partial<Record<RadiusRole, unknown>> = radius;
 	const issues: Array<RadiusIssue> = [];
-	if (Object.hasOwn(radius, 'overlay')) {
-		issues.push({ message: 'is not a radius role; use radius.surface', path: 'radius.overlay' });
-	}
-	for (const role of ['detail', 'control', 'surface'] as const) {
+	for (const role of ['detail', 'control', 'surface', 'overlay'] as const) {
 		if (authored[role] !== undefined && !isPixels(authored[role])) {
 			issues.push({ message: 'must be a number of pixels, 0 or greater', path: `radius.${role}` });
 		}

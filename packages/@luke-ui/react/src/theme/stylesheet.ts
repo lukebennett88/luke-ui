@@ -109,6 +109,7 @@ function buildIdentityValues(foundation: ThemeFoundation): { [Path in IdentityPa
 		'radius.detail': rem(radius?.detail ?? defaultRadius.detail),
 		// Pill technique: a large fixed pixel radius, not scalable design geometry.
 		'radius.full': '9999px',
+		'radius.overlay': rem(radius?.overlay ?? defaultRadius.overlay),
 		'radius.surface': rem(radius?.surface ?? defaultRadius.surface),
 		...spaceValues(),
 		...MOTION_VALUES,

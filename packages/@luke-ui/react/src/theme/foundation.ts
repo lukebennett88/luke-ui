@@ -25,8 +25,8 @@ export interface ThemeFoundation {
 	 */
 	name: string;
 	/**
-	 * Corner radii shared by both modes, ordered `detail` ≤ `control` ≤ `surface`. Emitted as `rem`.
-	 * `radius.full` is fixed at 9999px.
+	 * Corner radii shared by both modes, ordered `detail` ≤ `control` ≤ `surface` ≤ `overlay`. Emitted
+	 * as `rem`. `radius.full` is fixed at 9999px.
 	 */
 	radius?: {
 		/**
@@ -40,10 +40,15 @@ export interface ThemeFoundation {
 		 */
 		control?: number;
 		/**
-		 * Radius for cards, popovers, menus, dialogs, and sheets.
+		 * Radius for cards, popovers, and menus.
 		 * @default 12
 		 */
 		surface?: number;
+		/**
+		 * Radius for dialogs, sheets, and large overlays.
+		 * @default 16
+		 */
+		overlay?: number;
 	};
 	/** Fonts and weights shared by both modes. */
 	typography: {
@@ -165,7 +170,7 @@ export const codeFontFamilyStack =
 export const defaultFontWeights = { body: 400, emphasis: 700, heading: 600, label: 500 } as const;
 
 /** Default corner radii. Emitted as `rem`. */
-export const defaultRadius = { control: 8, detail: 4, surface: 12 } as const;
+export const defaultRadius = { control: 8, detail: 4, overlay: 16, surface: 12 } as const;
 
 /**
  * Mode-aware defaults for the optional source colours: info blue, success green, warning amber,

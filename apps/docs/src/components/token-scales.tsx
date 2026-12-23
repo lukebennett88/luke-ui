@@ -70,7 +70,8 @@ const RADIUS_NOTES: Record<string, string> = {
 	'radius.control': 'A button, input, or select',
 	'radius.detail': 'A checkbox or a small part',
 	'radius.full': 'A pill or a switch track',
-	'radius.surface': 'A card, popover, dialog, or sheet',
+	'radius.overlay': 'A dialog or sheet',
+	'radius.surface': 'A card or a panel',
 };
 
 /** The radius roles, each on a shape large enough to tell the steps apart. */

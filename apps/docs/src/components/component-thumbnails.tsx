@@ -128,7 +128,7 @@ function DialogSpecimen({ children }: { children: ReactNode }) {
 			<Box
 				backgroundColor="surface.raised"
 				borderColor="decorative"
-				borderRadius="surface"
+				borderRadius="overlay"
 				borderStyle="solid"
 				borderWidth="thin"
 				boxShadow="overlay"
