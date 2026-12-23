@@ -231,9 +231,11 @@ Luke UI tests rendered text contrast across finishes for Paper and Tactile. Use 
 to run the same checks on your theme. Check any additional layering, text or states in your
 application separately.
 
-Validation does not check other pairings, such as disabled text or text on a background from your
-own CSS. A `strong` border has no guarantee against other backgrounds. A role's solid background has
-no 3:1 guarantee against the surfaces, so do not rely on the fill alone to mark a boundary.
+Disabled controls are deliberately outside the 4.5:1 checks.
+[WCAG sets no contrast minimum for inactive controls](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum).
+Validation does not check other pairings either, such as text on a background from your own CSS. A
+`strong` border has no guarantee against other backgrounds. A role's solid background has no 3:1
+guarantee against the surfaces, so do not rely on the fill alone to mark a boundary.
 
 `color.border.decorative` never fails validation. Never rely on it alone to show a required state
 such as selected, invalid, or checked. Pair it with text, an icon, or one of the colours above.
@@ -245,8 +247,10 @@ author one chromatic role as one string, `defineTheme` keeps its hue, searches f
 works, and may reduce its chroma to fit sRGB. It also adapts a missing mode from the side you set.
 
 When you set a mode explicitly, `defineTheme` uses that colour for the mode instead of adapting it.
-Its solid can still come out lighter or darker than you authored, because the compiler adjusts a
-solid's lightness until `onSolid` text reaches 4.5:1.
+Its solid can still come out lighter or darker than you authored. For an accent or status colour,
+the compiler first holds the solid's OKLCH lightness between 0.30 and 0.92. It may then move the
+lightness by up to 0.035 within that range so `onSolid` text reaches 4.5:1. For example, an explicit
+accent of `#000000` gives a solid with a lightness of about 0.30.
 
 ## Continue learning
 

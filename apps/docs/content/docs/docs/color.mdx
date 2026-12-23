@@ -48,7 +48,8 @@ pairs in light and dark mode.
 ### Background and foreground
 
 Each role has a resting `subtle` background and a `solid` background with `rest`, `hover`, and
-`pressed` states. Adaptive hover and pressed feedback uses the shared interaction tint pair:
+`pressed` states. A `subtle` background has no hover or pressed token. Over it, or over a surface,
+use the shared [interaction tint](/docs/styling#use-semantic-variables-for-custom-ui) pair:
 
 <SourceCodeBlock src="color/role-backgrounds.ts" />
 
@@ -106,9 +107,12 @@ your class. Put both on the same element rather than wrapping one in the other.
 <SourceCodeBlock src="color/custom-surface" />
 
 A background from your own CSS, such as `vars.color.background.accent.solid.rest`, sets no text
-colour and does not change which colours `Text` reads. Nor does an image, a gradient, a translucent
-colour, or CSS that overrides a `Box` background. Luke UI does not detect whether a background is
-dark. Set the text colour in the same CSS and check its contrast yourself.
+colour and does not change the colours that `Text` and the focus ring use. Nor does an image, a
+gradient, a translucent colour, or CSS that overrides a `Box` background. A control inside an accent
+solid painted this way on a page surface keeps a `color.focus` ring, which can be close to invisible
+there. Luke UI does not detect whether a background is dark. Set the text colour in the same CSS and
+check its contrast yourself. For a solid, use `Box` with a solid `backgroundColor` instead, which
+sets both the text colour and the ring.
 
 ## Disabled and loading states
 
