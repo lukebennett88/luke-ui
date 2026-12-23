@@ -1,14 +1,14 @@
 # Theme colour generation
 
-`build-theme.ts` generates every colour token from a private 12-step scale engine (`scale.ts`,
+`build-theme.ts` generates every colour token from one private colour family per role (`scale.ts`,
 `surfaces.ts`, `semantic-map.ts`). [STYLING.md](../../../../../docs/STYLING.md#themes) owns the
 theme contract.
 
 - Missing surfaces are fixed, mode-specific lightness offsets from `base`, never from a sibling, and
   are never adjusted for contrast. Validation throws instead, and the author can set the surface.
 - `validateContrast` is the authoritative WCAG 2.2 matrix. It runs on the final emitted, rounded,
-  and gamut-mapped colours, throws `ThemeContrastError` on a hard-gate miss, and never repairs a
-  cross-role failure.
+  and gamut-mapped colours, throws `ThemeContrastError` when a pair misses its ratio, and never
+  repairs a cross-role failure.
 - `contrast-policy.ts` owns the shared thresholds and `SEMANTIC_ROLES`.
 
 ## Generator changes
@@ -24,17 +24,17 @@ repaints that leaf, so review it like any other repaint.
 ## Border contrast policy
 
 WCAG 2.2 SC 1.4.11 requires 3:1 only for visual information needed to identify a component or state,
-so some colours are hard gates and others are advisory. Gates cover all three surfaces, because
-forms, links, and semantic text appear on `subdued` as well as `base` and `raised`. They hold in
-both modes and for custom themes.
+so some colours are gated and others are not. Gates cover all three surfaces, because forms, links,
+and semantic text appear on `subdued` as well as `base` and `raised`. They hold in both modes and
+for custom themes.
 
 - `color.border.control.{rest,hover,pressed}` reach 3:1 against the three surfaces and all six role
-  subtle fills. They are dedicated contrast boundaries rather than step-7 aliases, because the
-  border is often a form control's only resting boundary. Hover and pressed mix the emitted rest 20%
-  and 40% toward `foreground.primary` in encoded sRGB, and are published as tokens so no CSS mixes
-  at paint time.
+  subtle fills. They are solved contrast boundaries rather than aliases of the neutral family's
+  `border`, because the border is often a form control's only resting boundary. Hover and pressed
+  mix the emitted rest 20% and 40% toward `foreground.primary` in encoded sRGB, and are published as
+  tokens so no CSS mixes at paint time.
 - `color.border.<role>.strong` reaches 3:1 against every surface and that role's own subtle fill
-  only. The solver starts at the role's step-7 border, walks lightness away from the backgrounds,
+  only. The solver starts at the role family's `border`, walks lightness away from the backgrounds,
   keeps hue and chroma, and checks the emitted colour.
 - Invalid controls use `color.border.danger.strong` for borders and outline edges. Their selected or
   checked fills use `color.background.danger.solid.*`, whose on-solid foregrounds are gated at 4.5:1
@@ -44,13 +44,10 @@ both modes and for custom themes.
   never repairs it. Inside a role solid the ring paints `onSolid`, already gated at 4.5:1, so solids
   need no extra focus gate. See
   [Focus ring context](../../../../../docs/STYLING.md#focus-ring-context).
-- `color.foreground.accent.onSolid` reaches 3:1 against `color.background.accent.solid.rest` and
-  `color.background.accent.solid.pressed`, because a focus ring inside an accent solid paints it
-  beside those fills. The compiler never changes an authored accent to pass this gate.
-- `color.border.decorative` is advisory: a deliberately subtle separator below 3:1. Roles have no
-  decorative border.
+- `color.border.decorative` is not gated: it is a deliberately subtle separator below 3:1. Roles
+  have no decorative border.
 
-A component that uses an advisory border as the only cue for a required state (invalid, selected,
+A component that uses an ungated border as the only cue for a required state (invalid, selected,
 checked) must add another 3:1 or non-colour cue, such as error text, an icon, a thickness or shape
 change, or a separately gated indicator. See
 [#247](https://github.com/lukebennett88/luke-ui/issues/247).
@@ -87,8 +84,8 @@ measure fills alone, so `controlFinish` and `shadow` never count.
 
 The solid-anchor search moves the resting solid within ±0.035 L of its source, clamped to 0.30–0.92,
 until the text clears 4.5:1 in all three states. The on-solid dead zone, where neither near-white
-nor near-black text reads, is narrower than that window, so the search never fails inside it.
-`ThemeGenerationError` guards the search and is not a public export.
+nor near-black text reads, is narrower than that window, so the search never fails inside it. It
+still throws an `Error` naming the role, mode, best ratio, and lightness if that stops being true.
 
 **Adaptive tint.** Buttons and unchecked or invalid Checkbox controls paint a registered `<color>`
 state layer as their first `background-image`. `solveInteractionTints` emits the per-mode
@@ -102,8 +99,8 @@ picks the nearest pair where both conditions hold over the three surfaces and si
 
 The solver lowers hover alpha to make room, keeping pressed within its contrast cap. When no lower
 hover works, `ThemeInteractionTintError` names the mode and the limiting pair. Compositing uses
-encoded sRGB, matching CSS. Dark step-11 text sits at 0.79 so the tint cap stays above the floor.
-`validateContrast` measures only opaque pairs, so the tint is gated here.
+encoded sRGB, matching CSS. Dark `foreground` text sits at lightness 0.79 so the tint cap stays
+above the floor. `validateContrast` measures only opaque pairs, so the tint is gated here.
 
 The floors start from the bare fill, so a recipe that tints the resting fill takes from the hover
 step. A resting standard Button instead separates from its surface with a `color.border.decorative`
