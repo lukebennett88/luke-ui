@@ -54,8 +54,8 @@ export const mobileModal = style(
 			borderColor: vars.color.border.decorative,
 			borderEndEndRadius: 0,
 			borderEndStartRadius: 0,
-			borderStartEndRadius: vars.radius.overlay,
-			borderStartStartRadius: vars.radius.overlay,
+			borderStartEndRadius: vars.radius.surface,
+			borderStartStartRadius: vars.radius.surface,
 			borderStyle: 'solid',
 			borderWidth: trayBorderWidth,
 			// Physical on purpose, paired with `top` below. The two preserve an intended over-constraint
@@ -92,8 +92,8 @@ export const mobileModal = style(
 				// Past the cap the tray is inset from the viewport edges, so its bottom corners are
 				// no longer flush and have to be rounded like the top ones.
 				[`(width > ${trayMaxInlineSize})`]: {
-					borderEndEndRadius: vars.radius.overlay,
-					borderEndStartRadius: vars.radius.overlay,
+					borderEndEndRadius: vars.radius.surface,
+					borderEndStartRadius: vars.radius.surface,
 				},
 			},
 		},

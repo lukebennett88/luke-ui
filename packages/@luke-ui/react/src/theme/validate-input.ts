@@ -5,7 +5,8 @@ import type { ThemeInput } from './define-theme.js';
 import { SOURCE_COLOR_FIELDS, SURFACE_ROLES } from './foundation.js';
 import { getThemeClassName } from './theme-class-name.js';
 import { fontWeightRoles } from './type-styles.js';
-import { isInvalidRadius, isUnsafeCssValue } from './validate-foundation.js';
+import { isUnsafeCssValue } from './validate-foundation.js';
+import { validateRadius } from './validate-radius.js';
 
 /** One problem in a theme input. */
 interface ThemeValidationIssue {
@@ -67,18 +68,7 @@ export function validateThemeInput(input: ThemeInput): Array<ThemeValidationIssu
 	validateColors(input.color, report);
 	validateMaterials(input.shadow, 'shadow', 'box-shadow', report);
 	validateMaterials(input.controlFinish, 'controlFinish', 'background-image', report);
-	const radius: unknown = input.radius;
-	if (radius !== undefined) {
-		if (isRecord(radius)) {
-			for (const role of ['detail', 'control', 'surface', 'overlay'] as const) {
-				if (radius[role] !== undefined && isInvalidRadius(radius[role])) {
-					report(`radius.${role}`, 'must be a number of pixels, 0 or greater');
-				}
-			}
-		} else {
-			report('radius', 'must be an object');
-		}
-	}
+	for (const { path, message } of validateRadius(input.radius)) report(path, message);
 
 	const typography: unknown = input.typography;
 	if (typography === undefined) return issues;

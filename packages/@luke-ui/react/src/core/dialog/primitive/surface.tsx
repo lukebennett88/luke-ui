@@ -24,7 +24,7 @@ export type DialogSurfaceProps = Prettify<_DialogSurfaceProps>;
  * fits within the viewport, and scrolls its content when the content is taller than the viewport.
  * Place a `DialogContent` inside it.
  *
- * Its corner radius is the theme's `radius.overlay`.
+ * Its corner radius is the theme's `radius.surface`.
  *
  * Inside a `DialogOverlay`, the overlay owns the open state and dismissal, as in React Aria.
  */

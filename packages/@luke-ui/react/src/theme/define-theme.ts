@@ -87,7 +87,10 @@ interface ThemeInputCommon {
 	 * `luke-ui-theme-${name}`.
 	 */
 	name: string;
-	/** Corner radii in pixels, emitted as `rem`. `radius.full` is fixed at 9999px. */
+	/**
+	 * Corner radii in pixels, emitted as `rem`. After defaults apply, `detail` must not be larger than
+	 * `control`, and `control` must not be larger than `surface`. `radius.full` is fixed at 9999px.
+	 */
 	radius?: {
 		/**
 		 * Radius for checkbox boxes, tags, badges, and compact details.
@@ -100,15 +103,10 @@ interface ThemeInputCommon {
 		 */
 		control?: number;
 		/**
-		 * Radius for cards, popovers, and menus.
+		 * Radius for cards, popovers, menus, dialogs, and sheets.
 		 * @default 12
 		 */
 		surface?: number;
-		/**
-		 * Radius for dialogs, sheets, and large overlays.
-		 * @default 16
-		 */
-		overlay?: number;
 	};
 }
 

@@ -91,6 +91,22 @@ A background you set with `vars` does not set the text colour for `Text` inside 
 colour in the same rule. Use a `Box` `backgroundColor` when the element should set it for you. Read
 [Colour](/docs/color#custom-surfaces) for the difference.
 
+### Round a nested corner
+
+A radius token has one value wherever you use it, so a child in the corner of a rounded element may
+not follow its curve. To match the curve, subtract the gap between them from the outer radius. Here
+the gap is the outer Box's padding:
+
+<SourceCodeBlock src="styling/nested-radius" />
+
+The result follows the active theme, and `max(0px, …)` gives a square corner when the gap is larger
+than the radius. The calculation only knows about what you subtract:
+
+- If the outer element has a border, subtract its width too, such as `vars.borderWidth.thin`.
+- If the padding is responsive, change the calculation at the same breakpoints.
+- One radius assumes the same inset on both sides of the corner. It cannot match unequal insets.
+- Use it only for a child that sits in the corner. Count any margin on the child as part of the gap.
+
 ### Change the visual foundation with a custom theme
 
 Use [`defineTheme`](/docs/authoring-a-theme) to build a static theme stylesheet when a product needs

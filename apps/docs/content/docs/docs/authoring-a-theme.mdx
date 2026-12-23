@@ -43,13 +43,14 @@ be omitted. How each colour treats them differs:
 `color.background.backdrop`. Hover and pressed colours are generated from the resting semantic
 colours. Do not author them.
 
-`radius` overrides the `detail`, `control`, `surface`, and `overlay` corners, which default to 4, 8,
-12, and 16px. Radius inputs are pixels at a 16px root and emit as `rem`. `shadow` and
-`controlFinish` can be set per mode and per rung. An omitted `shadow` rung uses a subtle default
-shadow, and an omitted `controlFinish` rung is `none`. Solid and standard Buttons paint the finish
-at rest, hover, and pressed. Low Buttons paint it on hover and pressed only over a solid fill, and
-paint just the interaction state layer over a page surface. Typography sizes, line heights, letter
-spacing, and motion are not authored. Read [Fonts](#fonts) for the font input.
+`radius` overrides the `detail`, `control`, and `surface` corners, which default to 4, 8, and 12px.
+`surface` covers cards, popovers, menus, dialogs, and sheets. Radius inputs are pixels at a 16px
+root and emit as `rem`. `shadow` and `controlFinish` can be set per mode and per rung. An omitted
+`shadow` rung uses a subtle default shadow, and an omitted `controlFinish` rung is `none`. Solid and
+standard Buttons paint the finish at rest, hover, and pressed. Low Buttons paint it on hover and
+pressed only over a solid fill, and paint just the interaction state layer over a page surface.
+Typography sizes, line heights, letter spacing, and motion are not authored. Read [Fonts](#fonts)
+for the font input.
 
 <auto-type-table path="packages/@luke-ui/react/src/theme/define-theme.ts" name="ThemeInput" />
 
@@ -160,6 +161,9 @@ The rules for colours and materials:
 - `shadow`, `controlFinish`, and `backdrop` values must be non-empty strings without `;`, `{`, or
   `}`. Backdrop values are emitted verbatim and may include alpha.
 - Radii must be finite numbers, 0 or greater.
+- After defaults apply, `detail` must not be larger than `control`, and `control` must not be larger
+  than `surface`. Equal values are valid. A theme that sets only `surface: 6` fails, because
+  `control` defaults to 8.
 
 The rules for fonts:
 

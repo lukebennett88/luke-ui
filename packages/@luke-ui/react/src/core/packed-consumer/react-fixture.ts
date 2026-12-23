@@ -429,6 +429,8 @@ export const retainedTokens: Array<string> = [
 ];
 // @ts-expect-error — shadow is the material family
 export const removedDepth = vars.depth;
+// @ts-expect-error — dialogs and sheets use the surface radius
+export const removedRadiusOverlay = vars.radius.overlay;
 // @ts-expect-error — inset is the inset shadow rung
 export const removedShadowRecessed = vars.shadow.recessed;
 // @ts-expect-error — adaptive subtle states use vars.interaction.tint
