@@ -51,7 +51,7 @@ export function buildTheme(foundation: ThemeFoundation): string {
 export type { ThemeContrastFailure } from './contrast-validation.js';
 
 /**
- * Thrown by `buildTheme` when generated colours miss WCAG 2.2 AA contrast. Aggregates every
+ * Thrown by `defineTheme` when generated colours miss WCAG 2.2 AA contrast. Aggregates every
  * failing mode-and-pair before throwing, one per message line.
  */
 export class ThemeContrastError extends Error {
