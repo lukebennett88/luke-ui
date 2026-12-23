@@ -1,10 +1,4 @@
-import {
-	ClientOnly,
-	createRootRoute,
-	HeadContent,
-	Outlet,
-	Scripts,
-} from '@tanstack/react-router';
+import { ClientOnly, createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import logo from '../assets/squint-logo.png';
 
