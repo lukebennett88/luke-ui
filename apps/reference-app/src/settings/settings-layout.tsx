@@ -9,7 +9,6 @@ import { Text } from '@luke-ui/react/text';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, Link as RouterLink, useLocation } from 'react-router';
-import { buttonLink } from '../styles/global.css.js';
 import { usePreferencesMutation } from './preferences/preferences-mutation.js';
 import type { Settings } from './schemas.js';
 import { SETTINGS_NAV, SettingsNav, SettingsNavSearch } from './settings-nav.js';
@@ -68,7 +67,6 @@ export function SettingsLayout() {
 						<Box>
 							<Link
 								appearance="button"
-								className={buttonLink}
 								href="/"
 								prominence="low"
 								size="small"

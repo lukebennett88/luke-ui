@@ -7,7 +7,6 @@ export const preferencesSchema = z.object({
 	colorMode: colorModeSchema,
 	fontSize: fontSizeSchema,
 	pointerCursor: z.boolean(),
-	underlineLinks: z.boolean(),
 });
 export type Preferences = z.infer<typeof preferencesSchema>;
 

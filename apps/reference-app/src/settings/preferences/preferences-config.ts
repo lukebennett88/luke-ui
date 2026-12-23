@@ -18,7 +18,7 @@ type SelectPref = {
 type SwitchPref = {
 	hint: string;
 	id: string;
-	key: 'pointerCursor' | 'underlineLinks';
+	key: 'pointerCursor';
 	kind: 'switch';
 	label: string;
 };
@@ -56,12 +56,5 @@ export const INTERFACE_PREFS = [
 		key: 'pointerCursor',
 		kind: 'switch',
 		label: 'Pointer cursor',
-	},
-	{
-		hint: 'Keep links underlined.',
-		id: 'underline-links',
-		key: 'underlineLinks',
-		kind: 'switch',
-		label: 'Underline links',
 	},
 ] as const satisfies ReadonlyArray<PrefRow>;

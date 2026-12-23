@@ -1,5 +1,5 @@
 import { vars } from '@luke-ui/react/theme';
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle } from '@vanilla-extract/css';
 
 globalStyle('html', {
 	fontSize: '87.5%',
@@ -49,13 +49,3 @@ globalStyle(
 		cursor: 'pointer',
 	},
 );
-
-// Unlayered, so this beats Luke UI's layered text Link styles. `:where()` keeps the specificity at
-// `a`, so a link that is not a text link opts out with a class that sets `text-decoration`.
-globalStyle(':where(:root[data-underline-links="true"]) a', {
-	textDecoration: 'underline',
-	textUnderlineOffset: '0.2em',
-});
-
-/** Opts `Link appearance="button"` out, because Luke UI's own `none` is layered and loses. */
-export const buttonLink = style({ textDecoration: 'none' });
