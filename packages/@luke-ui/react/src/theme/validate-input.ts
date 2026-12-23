@@ -2,10 +2,11 @@
 
 import { parseColor } from './color.js';
 import type { ThemeInput } from './define-theme.js';
-import { SOURCE_COLOR_FIELDS, SURFACE_ROLES } from './foundation.js';
+import { defaultFontWeights, SOURCE_COLOR_FIELDS, SURFACE_ROLES } from './foundation.js';
 import { getThemeClassName } from './theme-class-name.js';
 import { fontWeightRoles } from './type-styles.js';
-import { isInvalidRadius, isUnsafeCssValue } from './validate-foundation.js';
+
+const UNSAFE_CSS_VALUE_PATTERN = /[;{}]/;
 
 /** One problem in a theme input. */
 interface ThemeValidationIssue {
@@ -106,11 +107,11 @@ export function validateThemeInput(input: ThemeInput): Array<ThemeValidationIssu
 		if (isRecord(fontWeight)) {
 			for (const role of fontWeightRoles) {
 				const value = fontWeight[role];
-				if (value === undefined) continue;
-				if (!isFiniteNumber(value) || value < 1 || value > 1000) {
+				if (value !== undefined && !isFontWeight(value)) {
 					report(`typography.fontWeight.${role}`, 'must be a number from 1 to 1000');
 				}
 			}
+			validateLabelWeightGap(fontWeight, report);
 		} else {
 			report('typography.fontWeight', 'must be an object');
 		}
@@ -250,6 +251,25 @@ function validateMaterials(
 				);
 			}
 		}
+	}
+}
+
+/** A low-prominence text link relies on `label` outweighing `body` as its resting cue. */
+const MIN_LABEL_WEIGHT_GAP = 100;
+
+/** Checks the gap between the weights the theme ends up with, so an omitted one uses its default. */
+function validateLabelWeightGap(
+	fontWeight: Record<string, unknown>,
+	report: (path: string, message: string) => void,
+): void {
+	const { body = defaultFontWeights.body, label = defaultFontWeights.label } = fontWeight;
+	// An invalid weight is already reported, and has no gap to measure.
+	if (!isFontWeight(body) || !isFontWeight(label)) return;
+	if (label - body < MIN_LABEL_WEIGHT_GAP) {
+		report(
+			'typography.fontWeight.label',
+			`must be at least ${MIN_LABEL_WEIGHT_GAP} heavier than typography.fontWeight.body (label is ${label}, body is ${body})`,
+		);
 	}
 }
 
@@ -397,4 +417,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isFiniteNumber(value: unknown): value is number {
 	return typeof value === 'number' && Number.isFinite(value);
+}
+
+function isFontWeight(value: unknown): value is number {
+	return isFiniteNumber(value) && value >= 1 && value <= 1000;
+}
+
+/** Whether a radius is not a finite, non-negative number of pixels. */
+function isInvalidRadius(value: unknown): boolean {
+	return !isFiniteNumber(value) || value < 0;
+}
+
+/** Whether a CSS value is empty or breaks its declaration or block. */
+function isUnsafeCssValue(value: unknown): boolean {
+	return typeof value !== 'string' || value.trim() === '' || UNSAFE_CSS_VALUE_PATTERN.test(value);
 }

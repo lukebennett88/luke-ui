@@ -23,7 +23,6 @@ import { assembleStylesheet } from './stylesheet.js';
 import { generateSurfaces } from './surfaces.js';
 import type { GeneratedSurfaces } from './surfaces.js';
 import { INTERACTION_VALUES } from './token-values.js';
-import { validateFoundation } from './validate-foundation.js';
 
 /**
  * Compiles a theme foundation into a complete static stylesheet plus its {@link ThemeDiagnostics}.
@@ -43,7 +42,6 @@ export function compileTheme(foundation: ThemeFoundation): {
 	css: string;
 	diagnostics: ThemeDiagnostics;
 } {
-	validateFoundation(foundation);
 	const light = buildModeValues('light', foundation.light);
 	const dark = buildModeValues('dark', foundation.dark);
 	const failures = [...light.failures, ...dark.failures];

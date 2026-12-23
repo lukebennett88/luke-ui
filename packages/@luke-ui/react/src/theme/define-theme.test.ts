@@ -269,6 +269,26 @@ describe('defineTheme backdrop validation', () => {
 	});
 });
 
+describe('defineTheme font weights', () => {
+	// The default `label` weight is 500, so a heavier `body` alone closes the gap.
+	it('rejects a label weight less than 100 heavier than the body weight, after defaults', () => {
+		expect(() =>
+			defineTheme({
+				color: { accent: '#3b82f6' },
+				name: 'close-weights',
+				typography: { ...testTypography, fontWeight: { body: 450 } },
+			}),
+		).toThrow(
+			expect.objectContaining({
+				name: 'ThemeValidationError',
+				message: expect.stringContaining(
+					'typography.fontWeight.label: must be at least 100 heavier than typography.fontWeight.body (label is 500, body is 450)',
+				),
+			}),
+		);
+	});
+});
+
 describe('normalizeTheme resolves `surface.base` split from `neutral`', () => {
 	it('omitted base resolves to the resolved neutral base anchor in both modes', () => {
 		const foundation = normalizeTheme({
