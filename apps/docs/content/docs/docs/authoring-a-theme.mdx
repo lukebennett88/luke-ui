@@ -102,12 +102,12 @@ and keeps its lightness. If a surface fails [contrast validation](#contrast-vali
 explicitly or choose a different value.
 
 Keep light surfaces close to white and dark surfaces close to black. Hover and pressed states need
-room to show while text stays readable. As a guide, keep the OKLCH lightness of `base` at 0.95 or
-above in light mode (a grey of about `#f0f0f0`) and at 0.26 or below in dark mode (about `#242424`).
+room to show while text stays readable. As a guide, keep the OKLCH lightness of `base` at 0.96 or
+above in light mode (a grey of about `#f2f2f2`) and at 0.26 or below in dark mode (about `#242424`).
 When you omit `base`, this applies to `neutral.light` and `neutral.dark`. A `subdued` or `raised`
 surface that you set can go further, to about 0.92 in light mode and 0.33 in dark mode. Role colours
 and the chroma of `base` can move the limits for `base` by about 0.01, so they are not a guarantee.
-Just past these values, `defineTheme` throws `ThemeInteractionTintError`.
+Past the limits, `defineTheme` throws `ThemeInteractionTintError`.
 
 ## Compose a theme
 
