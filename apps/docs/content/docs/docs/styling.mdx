@@ -83,7 +83,13 @@ The public `vars` token contract lets an application-owned element follow the ac
 
 Use `interactionState('hover')` or `interactionState('pressed')` from `@luke-ui/react/utils` in a
 state style. The utility paints the active theme's tint as a registered background layer over the
-element's resting fill. Keep the resting `backgroundColor` in the rule.
+element's resting fill. Keep the resting `backgroundColor` in the rule. The layer sets
+`backgroundImage`, so it replaces a background image on the same element, such as a
+[control finish](/docs/token-reference#shadow-and-finish).
+
+Use it over surfaces and `subtle` fills. The theme
+[checks the tint](/docs/authoring-a-theme#contrast-validation) over those backgrounds only. On a
+solid fill, use that role's `solid.hover` and `solid.pressed` backgrounds instead.
 
 <SourceCodeBlock src="styling/interaction-state" />
 
