@@ -54,6 +54,13 @@ export interface InteractionTintContrastMiss {
 	ratio: number;
 }
 
+// A surface further from the middle of the lightness range leaves a stronger tint readable. The
+// canvas and any authored surface can each be the limit, and subtle fills follow the canvas.
+const SURFACE_ADVICE = {
+	dark: { change: 'lower', surfaces: 'darker' },
+	light: { change: 'raise', surfaces: 'lighter' },
+} as const satisfies Record<ColorMode, { change: string; surfaces: string }>;
+
 /**
  * Thrown when a theme cannot meet both the 4.5:1 tint contrast cap and the visibility floors. The
  * compiler must not silently weaken interaction feedback until it disappears.
@@ -74,9 +81,10 @@ export class ThemeInteractionTintError extends Error {
 		limitingMiss: InteractionTintContrastMiss | null;
 		reason: string;
 	}) {
+		const { change, surfaces } = SURFACE_ADVICE[input.mode];
 		const message = [
-			`Theme interaction tints are unsatisfiable in ${input.mode}: ${input.reason}`,
-			`Target hover ${input.targetHoverAlpha.toFixed(3)}, pressed ${input.targetPressedAlpha.toFixed(3)}; contrast cap ${input.maxAlpha.toFixed(3)}.`,
+			`Use ${surfaces} surfaces in ${input.mode} mode: ${change} the lightness of color.surface.base.${input.mode} (or color.neutral.${input.mode}, if you set no color.surface.base), and of any color.surface.subdued.${input.mode} or color.surface.raised.${input.mode} you set.`,
+			`Hover and pressed states cannot be built: ${input.reason}.`,
 			input.limitingMiss === null
 				? null
 				: `Limiting pair: ${input.limitingMiss.foreground} on tinted ${input.limitingMiss.background} at ${input.limitingMiss.ratio.toFixed(3)}:1.`,
@@ -141,8 +149,7 @@ export function solveInteractionTints(
 			targetHoverAlpha,
 			targetPressedAlpha,
 			limitingMiss: contrastCap.limitingMiss,
-			reason:
-				'no hover and pressed pair clears both visibility floors, and their margin, over every surface and subtle fill below the contrast cap by lowering the hover alone',
+			reason: 'no tint keeps both visible and text at 4.5:1',
 		});
 	}
 	const { hoverAlpha, pressedAlpha } = pair;

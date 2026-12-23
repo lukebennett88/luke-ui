@@ -410,9 +410,9 @@ describe('placeholder foreground', () => {
 });
 
 describe('custom-canvas interaction tint contrast', () => {
-	for (const { mode, base } of [
-		{ mode: 'light', base: 'oklch(0.94 0 30)' },
-		{ mode: 'dark', base: 'oklch(0.31 0 30)' },
+	for (const { mode, base, advice } of [
+		{ mode: 'light', base: 'oklch(0.94 0 30)', advice: 'Use lighter surfaces in light mode' },
+		{ mode: 'dark', base: 'oklch(0.31 0 30)', advice: 'Use darker surfaces in dark mode' },
 	] as const) {
 		it(`rejects the Tactile ${mode} custom canvas when interaction tints cannot preserve AA`, () => {
 			let caught: unknown;
@@ -436,7 +436,8 @@ describe('custom-canvas interaction tint contrast', () => {
 			expect(caught.limitingMiss.background).toMatch(TINT_CONTRAST_BACKGROUND_PATTERN);
 			expect(caught.limitingMiss.foreground).toMatch(ROLE_FOREGROUND_PATTERN);
 			expect(caught.limitingMiss.ratio).toBeLessThan(TEXT_RATIO);
-			expect(caught.message).toContain('visibility floors');
+			expect(caught.message).toContain(advice);
+			expect(caught.message).toContain(`color.surface.base.${mode}`);
 		});
 	}
 });
