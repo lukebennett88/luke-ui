@@ -44,17 +44,6 @@ export default {
 			entry: ['src/routes/**/*.tsx'],
 			project: ['src/**/*.{ts,tsx}', 'vite.plugins.ts'],
 		},
-		'packages/@luke-ui/playground-core': {
-			entry: [
-				'src/compiler.ts',
-				'src/format.ts',
-				'src/hash.ts',
-				'src/node/generate.ts',
-				'src/protocol.ts',
-				'src/specifiers.ts',
-			],
-			project: ['src/**/*.ts'],
-		},
 		'packages/@luke-ui/react': {
 			entry: [
 				'src/exports/**/*.ts',

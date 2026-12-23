@@ -9,7 +9,7 @@
  * it degrade to `any` in hovers — no user-visible errors.
  *
  * The walk, virtual paths, and package resolution come from
- * `@luke-ui/playground-core/generate`. This script owns the Luke UI package,
+ * `playground-files.ts`. This script owns the Luke UI package,
  * the type-dependency allowlist, and the docs helpers file.
  *
  * Runs via the `generate:playground:types` script (wired into `docs#generate` in
@@ -19,8 +19,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
-import { createPlaygroundTypeMap, resolvePackageDir } from '@luke-ui/playground-core/generate';
 import * as z from 'zod';
+import { createPlaygroundTypeMap, resolvePackageDir } from './playground-files.ts';
 
 export function generatePlaygroundTypes(): void {
 	const scriptDir = dirname(fileURLToPath(import.meta.url));

@@ -13,7 +13,7 @@ import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { createContext, use } from 'react';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
-import { useCopyButton } from '../../lib/use-copy-button.js';
+import { useCopyButton } from '../../lib/use-clipboard-feedback.js';
 import * as codeBlockStyles from '../code-block/code-block.css.js';
 import { CodeBlock } from '../code-block/code-block.js';
 import type { CodeBlockProps } from '../code-block/code-block.js';

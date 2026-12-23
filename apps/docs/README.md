@@ -32,9 +32,9 @@ MDX compilation, the page tree, search data, and prop extraction. Its one UI imp
 
 ## Ownership
 
-- `src/playground/` owns host policy. Generic compilation and protocol belong to
-  `@luke-ui/playground-core`, imported only through its subpaths. Playground depends on
-  `src/appearance/` for theme appearance, never the reverse.
+- `src/playground/` contains the playground compiler, editor, and preview. Import modules from
+  `src/playground/generate/` only in Node scripts. The playground imports theme settings from
+  `src/appearance/`. Keep `src/appearance/` independent of the playground.
 - `src/navigation/` owns sidebar preference persistence and consumes search and appearance controls.
 - `src/lib/theme-prefs-script.ts` composes the appearance and sidebar pre-hydration setup outside
   both owners. It runs inline before first paint, so keep it aligned with both browser stores.

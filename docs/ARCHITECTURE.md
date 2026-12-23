@@ -36,8 +36,6 @@ configuration and does not merge workspace overrides itself.
 ## Workspace boundaries
 
 - `@luke-ui/react` never depends on docs or the published themes.
-- `playground-core` imports no Luke UI components, themes, or docs. Its browser subpaths never
-  import its Node generator.
 - Apps consume public entrypoints. `apps/squint` redeclares the report contract instead of importing
   a workflow script.
 - App-specific ownership lives in each app's README.

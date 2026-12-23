@@ -1,4 +1,3 @@
-import { canRunInPlayground } from '@luke-ui/playground-core/specifiers';
 import { readFile } from 'node:fs/promises';
 import { createHighlighterCore } from 'shiki/core';
 // These Shiki entry points load only the core, TSX grammar, and selected themes.
@@ -6,8 +5,9 @@ import type { HighlighterCore, ShikiTransformer } from 'shiki/core';
 import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 import tsx from 'shiki/langs/tsx.mjs';
 import type { Plugin } from 'vite-plus';
-import { encodeDocsPlaygroundHash } from '../playground/docs-playground-hash.js';
 import { docsPlaygroundSpecifiers } from '../playground/docs-playground-specifiers.js';
+import { encodeDocsPlaygroundHash } from '../playground/hash.js';
+import { canRunInPlayground } from '../playground/specifiers.js';
 import { findCollapsedLines } from './collapsed-source.js';
 import type { CollapsedLines } from './collapsed-source.js';
 import { COLLAPSED_HIDDEN_ATTRIBUTE, COLLAPSED_INDENT_PROPERTY } from './highlighted-source.js';

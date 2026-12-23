@@ -3,12 +3,6 @@
 	"agentGuidance": false,
 	"globalDependencies": ["vite.config.ts"],
 	"tasks": {
-		"@luke-ui/playground-core#check:lint:types": {
-			"dependsOn": ["^build", "check:lint:types:node"]
-		},
-		"@luke-ui/playground-core#check:types": {
-			"dependsOn": ["check:types:browser", "check:types:node"]
-		},
 		"@luke-ui/react#check:barrels": {
 			"dependsOn": ["build"]
 		},
@@ -164,11 +158,6 @@
 			"dependsOn": ["generate"],
 			"persistent": true
 		},
-		"dev:token-reference": {
-			"cache": false,
-			"dependsOn": ["generate"],
-			"persistent": true
-		},
 		"docs#dev": {
 			"cache": false,
 			"dependsOn": ["generate", "^build"],
@@ -177,10 +166,8 @@
 				"@luke-ui/react#dev",
 				"@luke-ui/theme-paper#dev",
 				"@luke-ui/theme-tactile#dev",
-				"@luke-ui/playground-core#dev",
 				"dev:scripts",
 				"dev:components-index",
-				"dev:token-reference",
 				"dev:playground:scope",
 				"dev:playground:types"
 			]
@@ -189,7 +176,6 @@
 			"dependsOn": [
 				"generate:routes",
 				"generate:components-index",
-				"generate:token-reference",
 				"generate:playground:scope",
 				"generate:playground:types",
 				"generate:scripts"
@@ -229,11 +215,6 @@
 		"generate:scripts": {
 			"dependsOn": ["^build"],
 			"outputs": ["src/generated/*.iife.js"]
-		},
-		"generate:token-reference": {
-			"dependsOn": ["^build"],
-			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/@luke-ui/react/src/theme/**"],
-			"outputs": ["src/generated/token-reference.generated.ts"]
 		},
 		"reference-app#dev": {
 			"cache": false,

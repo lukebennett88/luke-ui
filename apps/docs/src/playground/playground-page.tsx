@@ -1,10 +1,3 @@
-import { decodeCodeHash } from '@luke-ui/playground-core/hash';
-import { createPlaygroundPageSession } from '@luke-ui/playground-core/protocol';
-import type {
-	PlaygroundPagePorts,
-	PlaygroundPageSession,
-	PlaygroundResult,
-} from '@luke-ui/playground-core/protocol';
 import { Box } from '@luke-ui/react/box';
 import { Cluster } from '@luke-ui/react/cluster';
 import { Stack } from '@luke-ui/react/stack';
@@ -17,13 +10,15 @@ import { useSpinDoctor } from 'spin-doctor';
 import { useDocsTheme } from '../appearance/theme-controls.js';
 import { withBasePath } from '../lib/base-path.js';
 import { SiteHeader } from '../navigation/site-header.js';
-import { encodeDocsPlaygroundHash } from './docs-playground-hash.js';
 import { EditorSkeleton, EditorSkeletonShapeScript, LoadingPill } from './editor-skeleton';
+import { decodeCodeHash, encodeDocsPlaygroundHash } from './hash.js';
 import { postPlaygroundAppearance } from './playground-appearance-message.js';
 import type { PlaygroundAppearance } from './playground-appearance-message.js';
 import rawDefaultCode from './playground-default-code.tsx?raw';
 import * as styles from './playground.css.js';
 import { PreviewToolbar } from './preview-toolbar';
+import { createPlaygroundPageSession } from './protocol.js';
+import type { PlaygroundPagePorts, PlaygroundPageSession, PlaygroundResult } from './protocol.js';
 import { RESIZE_TARGET_MINIMUM_SIZE } from './resize-target';
 import { useIsDesktop } from './use-is-desktop';
 import type { ViewportWidth } from './viewport-toggle';

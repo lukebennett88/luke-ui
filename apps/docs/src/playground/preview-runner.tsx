@@ -1,7 +1,3 @@
-import { createPlaygroundCompiler } from '@luke-ui/playground-core/compiler';
-import { decodeCodeHash } from '@luke-ui/playground-core/hash';
-import { isPlaygroundCodeMessage, isTrustedMessageSource } from '@luke-ui/playground-core/protocol';
-import type { PlaygroundPreviewMessage } from '@luke-ui/playground-core/protocol';
 import { Stack } from '@luke-ui/react/stack';
 import { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
@@ -9,8 +5,12 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { previewThemePrefs } from '../appearance/theme-prefs.js';
 import { playgroundScope } from '../generated/playground-scope.generated';
 import { StoryWrapper } from '../lib/story-wrapper';
+import { createPlaygroundCompiler } from './compiler.js';
+import { decodeCodeHash } from './hash.js';
 import { isPlaygroundAppearanceMessage } from './playground-appearance-message.js';
 import * as styles from './playground.css.js';
+import { isPlaygroundCodeMessage, isTrustedMessageSource } from './protocol.js';
+import type { PlaygroundPreviewMessage } from './protocol.js';
 
 type PreviewRun = { UserComponent: ComponentType; runId: number };
 

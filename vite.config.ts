@@ -182,27 +182,6 @@ export default defineConfig({
 					],
 				},
 			},
-			{
-				// These modules back the browser subpaths, so they must not pull in
-				// Node-only code, including the Node-only implementation under `node/`.
-				excludeFiles: ['**/*.test.*', 'packages/@luke-ui/playground-core/src/node/**'],
-				files: ['packages/@luke-ui/playground-core/src/**/*.ts'],
-				rules: {
-					'import/no-nodejs-modules': 'error',
-					'no-restricted-imports': [
-						'error',
-						{
-							patterns: [
-								{
-									group: ['**/node/**'],
-									message:
-										'Browser subpaths must not import Node built-ins or the node/ directory.',
-								},
-							],
-						},
-					],
-				},
-			},
 			...docsLintOverrides,
 			...referenceAppLintOverrides,
 			{
@@ -307,7 +286,7 @@ export default defineConfig({
 					overrides: [
 						{
 							// The playground compiler intentionally executes editor code with new Function.
-							files: ['packages/@luke-ui/playground-core/src/compiler.ts'],
+							files: ['apps/docs/src/playground/compiler.ts'],
 							rules: { 'typescript/no-implied-eval': 'off' },
 						},
 					],

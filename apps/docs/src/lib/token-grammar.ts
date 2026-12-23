@@ -1,15 +1,42 @@
 import { vars } from '@luke-ui/react/theme';
-import { themeTokens } from '../generated/token-reference.generated.js';
-import type { ThemeToken } from '../generated/token-reference.generated.js';
 
 /*
  * The token contract as a grammar: which names exist and how their segments combine. The token
  * reference page renders these sections instead of one flat list. Names come from the public `vars`
  * object so an invalid or missing segment fails TypeScript. Building the sections still throws when
- * generated data is unclassified or classified twice.
+ * a token is unclassified or classified twice.
  *
  * Client-safe: no Node built-ins.
  */
+
+/** A top-level branch of the public theme contract, for example `color` or `motion`. */
+type ThemeTokenFamily = keyof typeof vars;
+
+/** One public token: the `vars` path and the `--luke-*` custom property it resolves to. */
+export interface ThemeToken {
+	family: ThemeTokenFamily;
+	path: string;
+	variable: string;
+}
+
+/** Every leaf of `vars`, in contract order. */
+const themeTokens: ReadonlyArray<ThemeToken> = (
+	Object.keys(vars) as Array<ThemeTokenFamily>
+).flatMap((family) => tokensUnder(family, family, vars[family]));
+
+/** Lists the leaves at and below `node`. A leaf is the `var(--luke-*)` reference for its path. */
+function tokensUnder(
+	family: ThemeTokenFamily,
+	path: string,
+	node: object | string,
+): Array<ThemeToken> {
+	if (typeof node === 'string') {
+		return [{ family, path, variable: node.slice('var('.length, -')'.length) }];
+	}
+	return Object.entries(node).flatMap(([key, child]) =>
+		tokensUnder(family, `${path}.${key}`, child),
+	);
+}
 
 /** Fails compilation when `List` omits any `Key`. Invalid extras are rejected by `satisfies`. */
 type AssertExhaustive<Key extends string, List extends ReadonlyArray<Key>> =
@@ -149,32 +176,24 @@ true satisfies AssertExhaustive<ScaleId, ReadonlyArray<ScaleIdFromPrefixes>>;
 
 const SCALE_IDS = SCALE_PREFIXES.map(([, scale]) => scale);
 
-type TokenSectionId = 'colors' | 'typography' | 'scales';
-
 export interface TokenSections {
 	colors: ReadonlyArray<ColorFamilySection>;
 	scales: Readonly<Record<ScaleId, TokenScale>>;
-	/** The section each token path belongs to. Every contract token has exactly one. */
-	sectionByPath: ReadonlyMap<string, TokenSectionId>;
 	typography: TypographySection;
 }
 
 /**
- * Sorts every generated token into exactly one section. Throws when a token matches no section or
- * more than one, or when a grammar cell has no token, because a reference that quietly omits or
- * duplicates part of the contract is worse than one that fails to build.
+ * Sorts every token into exactly one section.
+ * Throws if a token matches no section or more than one, or if a grammar cell has no token.
  */
 function buildTokenSections(tokens: ReadonlyArray<ThemeToken> = themeTokens): TokenSections {
-	const sectionByPath = new Map<string, TokenSectionId>();
 	const unclassified: Array<string> = [];
 	const duplicated: Array<string> = [];
 
 	for (const token of tokens) {
-		const matches = SECTION_MATCHERS.filter((matcher) => matcher.matches(token.path));
-		const [match] = matches;
-		if (match === undefined) unclassified.push(token.path);
-		else if (matches.length > 1) duplicated.push(token.path);
-		else sectionByPath.set(token.path, match.id);
+		const matchCount = SECTION_MATCHERS.filter((matches) => matches(token.path)).length;
+		if (matchCount === 0) unclassified.push(token.path);
+		else if (matchCount > 1) duplicated.push(token.path);
 	}
 
 	if (unclassified.length > 0) {
@@ -189,7 +208,6 @@ function buildTokenSections(tokens: ReadonlyArray<ThemeToken> = themeTokens): To
 	return {
 		colors: buildColorFamilies(tokens),
 		scales: buildScales(tokens),
-		sectionByPath,
 		typography: buildTypography(tokens, byPath),
 	};
 }
@@ -226,12 +244,11 @@ function scaleOf(path: string): ScaleId | undefined {
 	return;
 }
 
-const SECTION_MATCHERS: ReadonlyArray<{ id: TokenSectionId; matches: (path: string) => boolean }> =
-	[
-		{ id: 'colors', matches: (path) => colorFamilyOf(path) !== undefined },
-		{ id: 'typography', matches: (path) => typographyPartOf(path) !== undefined },
-		{ id: 'scales', matches: (path) => scaleOf(path) !== undefined },
-	];
+const SECTION_MATCHERS: ReadonlyArray<(path: string) => boolean> = [
+	(path) => colorFamilyOf(path) !== undefined,
+	(path) => typographyPartOf(path) !== undefined,
+	(path) => scaleOf(path) !== undefined,
+];
 
 function buildColorFamilies(tokens: ReadonlyArray<ThemeToken>): ReadonlyArray<ColorFamilySection> {
 	const byFamily = new Map<ColorFamilyId, Array<ThemeToken>>(COLOR_FAMILIES.map((id) => [id, []]));

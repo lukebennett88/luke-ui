@@ -11,7 +11,7 @@ import { cx } from '@luke-ui/react/utils';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { Fragment, useId } from 'react';
 import type { ReactNode } from 'react';
-import type { ThemeToken } from '../generated/token-reference.generated.js';
+import type { ThemeToken } from '../lib/token-grammar.js';
 import { tokenRowId } from '../lib/token-navigation.js';
 import { useClipboardFeedback } from '../lib/use-clipboard-feedback.js';
 import { useTokenValue } from '../lib/use-token-value.js';

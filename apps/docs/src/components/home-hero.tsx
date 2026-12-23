@@ -6,7 +6,7 @@ import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { HOME_INTRO, HOME_LINKS, HOME_TITLE, INSTALL_COMMAND } from '../lib/home-content.js';
-import { useCopyButton } from '../lib/use-copy-button.js';
+import { useCopyButton } from '../lib/use-clipboard-feedback.js';
 import { DocsLink } from './docs-link.js';
 import * as styles from './home-hero.css.js';
 

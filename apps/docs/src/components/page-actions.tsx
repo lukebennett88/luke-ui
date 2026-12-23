@@ -7,7 +7,7 @@ import { vars } from '@luke-ui/react/theme';
 import type { ReactNode } from 'react';
 import { MenuTrigger, Menu, MenuItem } from 'react-aria-components/Menu';
 import { Popover } from 'react-aria-components/Popover';
-import { useCopyButton } from '../lib/use-copy-button.js';
+import { useCopyButton } from '../lib/use-clipboard-feedback.js';
 import { CodeBlockIcon } from './docs-icons.js';
 import { GithubMark } from './github-mark.js';
 import * as styles from './page-actions.css.js';
