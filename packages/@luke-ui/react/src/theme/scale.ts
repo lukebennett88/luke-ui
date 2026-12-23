@@ -16,7 +16,6 @@ import {
 	VISIBILITY_MARGIN,
 } from './contrast-policy.js';
 import type { SEMANTIC_ROLES } from './contrast-policy.js';
-import type { FamilyDiagnostics, GamutReduction, SolidAnchorDiagnostics } from './diagnostics.js';
 import { lightnessCandidates } from './lightness-candidates.js';
 
 /** A scale family's semantic role. Derived from the canonical role list, never restated. */
@@ -24,9 +23,6 @@ export type FamilyRole = (typeof SEMANTIC_ROLES)[number];
 
 /** A step index in the 12-step scale. */
 export type ScaleStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-
-/** Maps a muted-rung array index to its 1-based scale step, without widening through arithmetic. */
-const MUTED_RUNG_STEP = [1, 2, 3, 4, 5, 6, 7, 8] as const satisfies ReadonlyArray<ScaleStep>;
 
 type ColorMode = 'light' | 'dark';
 
@@ -262,18 +258,6 @@ function onSolidGateRatio(request: OnSolidGateRequest): number {
 	return planSolid(solid)?.minRatio ?? 0;
 }
 
-/**
- * Generates a family together with its family-level {@link FamilyDiagnostics}: the resolved solid
- * anchor, the on-solid colour and its rest/hover/pressed ratios, and any gamut-driven chroma
- * reductions.
- */
-export function generateFamilyWithDiagnostics(request: GenerateFamilyRequest): {
-	family: ScaleFamily;
-	diagnostics: FamilyDiagnostics;
-} {
-	return buildFamily(request);
-}
-
 /** The OKLab ΔE (Euclidean distance in OKLab) between two OKLCH colours. */
 export function oklabDeltaE(a: Oklch, b: Oklch): number {
 	const [aA, aB] = oklabAxes(a);
@@ -281,35 +265,26 @@ export function oklabDeltaE(a: Oklch, b: Oklch): number {
 	return Math.hypot(a.l - b.l, aA - bA, aB - bB);
 }
 
-function buildFamily(request: GenerateFamilyRequest): {
-	family: ScaleFamily;
-	diagnostics: FamilyDiagnostics;
-} {
+/** Generates one role's scale family for one mode. */
+export function generateFamily(request: GenerateFamilyRequest): ScaleFamily {
 	const { background, mode, role, source } = request;
 	const hue = source.h;
 	const direction = mode === 'light' ? -1 : 1;
 	const backgroundLightness = clampUnit(background.l);
-	const reductions: Array<GamutReduction> = [];
 
-	const rung = (step: ScaleStep, lightness: number, requestedChroma: number): Oklch => {
-		const mapped = gamutMapOklch({
+	const rung = (lightness: number, requestedChroma: number): Oklch => {
+		return gamutMapOklch({
 			l: clampUnit(lightness),
 			c: Math.max(requestedChroma, 0),
 			h: hue,
 		});
-		if (requestedChroma - mapped.c > GAMUT_REDUCTION_EPSILON) {
-			reductions.push({ requestedChroma, resolvedChroma: mapped.c, step });
-		}
-		return mapped;
 	};
 
 	// Steps 1-8: the muted ramp away from the background. `index` is a literal so the spec tuple
-	// lookup is exact (never `undefined`). Built before the solid/text rungs so gamut-reduction
-	// diagnostics accumulate in step order.
+	// lookup is exact (never `undefined`).
 	const mutedRung = (index: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7): Oklch => {
 		const spec = RAMP_SPEC[mode][index];
 		return rung(
-			MUTED_RUNG_STEP[index],
 			backgroundLightness + direction * spec.offset,
 			Math.min(source.c * spec.chromaFraction, spec.chromaCap),
 		);
@@ -325,8 +300,8 @@ function buildFamily(request: GenerateFamilyRequest): {
 
 	// Step 9: the solid anchor, searched so on-solid text clears AA across rest, hover, and pressed.
 	const anchor = resolveSolidAnchor(request);
-	const solid = rung(9, anchor.lightness, source.c);
-	const step10 = rung(10, anchor.lightness + direction * SOLID_STEP_10_DELTA, source.c);
+	const solid = rung(anchor, source.c);
+	const step10 = rung(anchor + direction * SOLID_STEP_10_DELTA, source.c);
 	const plan = planSolid(solid);
 	if (plan === null) {
 		// The anchor search only returns a lightness whose states step apart, so this is unreachable.
@@ -334,20 +309,17 @@ function buildFamily(request: GenerateFamilyRequest): {
 			`The ${mode} "${role}" solid has no room to step its hover and pressed states.`,
 		);
 	}
-	const { hover: publicHover, pressed: publicPressed } = plan.states;
-	const onSolid = { color: plan.text, minRatio: plan.minRatio };
 	assertSolidStatesVisible(role, mode, plan.states);
 
 	const text = TEXT_LIGHTNESS[mode];
 	const lowText = rung(
-		11,
 		text.low,
 		Math.min(source.c * TEXT_LOW_CHROMA_FRACTION, TEXT_LOW_CHROMA_CAP),
 	);
 	const highTextRequest = highContrastTextRequest(source, mode);
-	const highText = rung(12, highTextRequest.l, highTextRequest.c);
+	const highText = rung(highTextRequest.l, highTextRequest.c);
 
-	const family: ScaleFamily = {
+	return {
 		1: step1,
 		2: step2,
 		3: step3,
@@ -360,58 +332,10 @@ function buildFamily(request: GenerateFamilyRequest): {
 		10: step10,
 		11: lowText,
 		12: highText,
-		solidHover: publicHover,
-		solidPressed: publicPressed,
-		contrast: onSolid.color,
+		solidHover: plan.states.hover,
+		solidPressed: plan.states.pressed,
+		contrast: plan.text,
 	};
-
-	const solidAnchor: SolidAnchorDiagnostics = {
-		adaptedForOnSolid: anchor.adapted,
-		band: anchor.band,
-		distanceToEdge:
-			role === 'neutral'
-				? Math.min(anchor.lightness - anchor.band[0], anchor.band[1] - anchor.lightness)
-				: VIBRANT_SOLID_MAX_DEVIATION -
-					Math.abs(
-						anchor.lightness - clamp(source.l, VIBRANT_SOLID_RANGE[0], VIBRANT_SOLID_RANGE[1]),
-					),
-		resolvedLightness: anchor.lightness,
-		satisfied: onSolid.minRatio >= TEXT_RATIO,
-		targetLightness: anchor.target,
-	};
-
-	const diagnostics: FamilyDiagnostics = {
-		background,
-		family,
-		gamutReductions: reductions,
-		mode,
-		onSolid: {
-			color: onSolid.color,
-			ratioRest: contrastRatio(onSolid.color, solid),
-			ratioHover: contrastRatio(onSolid.color, publicHover),
-			ratioPressed: contrastRatio(onSolid.color, publicPressed),
-		},
-		role,
-		solidAnchor,
-		solidStates: {
-			direction: plan.direction,
-			hover: publicHover,
-			hoverToPressedVisibility: oklabDeltaE(emittedColor(publicHover), emittedColor(publicPressed)),
-			pressed: publicPressed,
-			rest: solid,
-			restToHoverVisibility: oklabDeltaE(emittedColor(solid), emittedColor(publicHover)),
-		},
-		source,
-	};
-
-	return { diagnostics, family };
-}
-
-interface ResolvedAnchor {
-	adapted: boolean;
-	band: [number, number];
-	lightness: number;
-	target: number;
 }
 
 /**
@@ -420,7 +344,7 @@ interface ResolvedAnchor {
  * source (vibrant) or the curated target (neutral), and throwing when none clears. Every semantic
  * role publishes a solid, so every family is searched.
  */
-function resolveSolidAnchor(request: GenerateFamilyRequest): ResolvedAnchor {
+function resolveSolidAnchor(request: GenerateFamilyRequest): number {
 	const { mode, role, source } = request;
 	const isNeutral = role === 'neutral';
 	const [rangeLow, rangeHigh] = VIBRANT_SOLID_RANGE;
@@ -440,9 +364,7 @@ function resolveSolidAnchor(request: GenerateFamilyRequest): ResolvedAnchor {
 	const gateRequest = { source };
 	const gateRatio = (lightness: number): number => onSolidGateRatio({ ...gateRequest, lightness });
 
-	if (passesOnSolidGate({ ...gateRequest, lightness: preferred })) {
-		return { adapted: false, band, lightness: preferred, target };
-	}
+	if (passesOnSolidGate({ ...gateRequest, lightness: preferred })) return preferred;
 
 	const { best, bestAttemptLightness, bestAttemptRatio } = (() => {
 		let passingLightness: number | null = null;
@@ -481,7 +403,7 @@ function resolveSolidAnchor(request: GenerateFamilyRequest): ResolvedAnchor {
 			step: 9,
 		});
 	}
-	return { adapted: true, band, lightness: best, target };
+	return best;
 }
 
 /** Whether on-solid text is light (near-white) or dark (near-black). */
@@ -528,12 +450,8 @@ interface SolidStates {
 	pressed: Oklch;
 }
 
-/** The direction the hover and pressed states step: lighter from dark text, darker from light text. */
-type SolidStateDirection = 'lighter' | 'darker';
-
 /** A solid's on-solid text and states, resolved together. */
 interface SolidPlan {
-	direction: SolidStateDirection;
 	/** The smallest contrast of `text` over the emitted rest, hover, and pressed colours. */
 	minRatio: number;
 	states: SolidStates;
@@ -577,7 +495,6 @@ function planSolid(rest: Oklch): SolidPlan | null {
 	if (pressed === null) return null;
 	const emittedText = emittedColor(text);
 	return {
-		direction: direction === 1 ? 'lighter' : 'darker',
 		minRatio: minimumRatio(
 			emittedText,
 			[rest, hover, pressed].map((state) => emittedColor(state)),
@@ -622,8 +539,6 @@ function oklabAxes(color: Oklch): [number, number] {
 	const hueRadians = (color.h * Math.PI) / 180;
 	return [color.c * Math.cos(hueRadians), color.c * Math.sin(hueRadians)];
 }
-
-const GAMUT_REDUCTION_EPSILON = 0.0001;
 
 function clamp(value: number, low: number, high: number): number {
 	return Math.min(high, Math.max(low, value));

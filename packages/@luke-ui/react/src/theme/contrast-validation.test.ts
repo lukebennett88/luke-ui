@@ -8,7 +8,7 @@ import {
 	tactileFoundation,
 	testTypography,
 } from './__fixtures__/theme-css.js';
-import { buildTheme, compileTheme, ThemeContrastError } from './build-theme.js';
+import { buildTheme, ThemeContrastError } from './build-theme.js';
 import { contrastRatio, parseColor } from './color.js';
 import { flattenThemeContract } from './contract.js';
 import { SEMANTIC_ROLES, TEXT_RATIO, UI_RATIO } from './contrast-policy.js';
@@ -21,6 +21,15 @@ import type { SemanticColorValues } from './semantic-map.js';
 const ROLE_FOREGROUND_PATTERN = /^color\.foreground\.\w+\.(rest|hover|pressed)$/;
 const TINT_CONTRAST_BACKGROUND_PATTERN =
 	/^color\.background\.(surface\.(base|subdued|raised)|\w+\.subtle)$/;
+
+/** The colour contract as one rule block of the stylesheet emits it. */
+function emittedColors(block: string): SemanticColorValues {
+	return Object.fromEntries(
+		flattenThemeContract()
+			.filter(([path]) => path.startsWith('color.'))
+			.map(([path, variable]) => [path, extractValue(block, variable)]),
+	) as SemanticColorValues;
+}
 
 describe('buildTheme contrast failures', () => {
 	function buildFailures(foundation: ThemeFoundation): ThemeContrastError {
@@ -290,8 +299,8 @@ describe('contrast validation matrix', () => {
 		'color.background.surface.raised',
 	] as const;
 
-	function expectedChecks() {
-		const hard: Array<{ background: string; foreground: string; required: number }> = [];
+	function expectedPairs() {
+		const pairs: Array<{ background: string; foreground: string; required: number }> = [];
 		const subtleBackgrounds = SEMANTIC_ROLES.map((role) => {
 			return `color.background.${role}.subtle`;
 		});
@@ -301,13 +310,13 @@ describe('contrast validation matrix', () => {
 			'color.foreground.placeholder',
 		] as const) {
 			for (const surface of [...SURFACES, ...subtleBackgrounds]) {
-				hard.push({ background: surface, foreground: text, required: TEXT_RATIO });
+				pairs.push({ background: surface, foreground: text, required: TEXT_RATIO });
 			}
 		}
 		for (const role of SEMANTIC_ROLES) {
 			for (const state of INTERACTION_STATES) {
 				for (const background of [...SURFACES, ...subtleBackgrounds]) {
-					hard.push({
+					pairs.push({
 						background,
 						foreground: `color.foreground.${role}.${state}`,
 						required: TEXT_RATIO,
@@ -315,33 +324,49 @@ describe('contrast validation matrix', () => {
 				}
 			}
 			for (const state of INTERACTION_STATES) {
-				hard.push({
+				pairs.push({
 					background: `color.background.${role}.solid.${state}`,
 					foreground: `color.foreground.${role}.onSolid`,
 					required: TEXT_RATIO,
 				});
 			}
 			for (const background of [...SURFACES, `color.background.${role}.subtle`]) {
-				hard.push({ background, foreground: `color.border.${role}.strong`, required: UI_RATIO });
+				pairs.push({ background, foreground: `color.border.${role}.strong`, required: UI_RATIO });
 			}
 		}
 		for (const background of [...SURFACES, ...subtleBackgrounds]) {
-			hard.push({ background, foreground: 'color.focus', required: UI_RATIO });
+			pairs.push({ background, foreground: 'color.focus', required: UI_RATIO });
 		}
 		for (const state of INTERACTION_STATES) {
 			for (const background of [
 				...SURFACES,
 				...SEMANTIC_ROLES.map((role) => `color.background.${role}.subtle`),
 			]) {
-				hard.push({
+				pairs.push({
 					background,
 					foreground: `color.border.control.${state}`,
 					required: UI_RATIO,
 				});
 			}
 		}
-		return hard;
+		return pairs;
 	}
+
+	it('gates every pair in both modes', () => {
+		const pairKey = (pair: { background: string; foreground: string; required: number }) => {
+			return `${pair.foreground} ${pair.background} ${pair.required}`;
+		};
+		// Every pair fails when every colour is the same, so the failures are the whole matrix.
+		const colors = Object.fromEntries(
+			flattenThemeContract()
+				.filter(([path]) => path.startsWith('color.'))
+				.map(([path]) => [path, 'oklch(0.5 0 0)']),
+		) as SemanticColorValues;
+		for (const mode of ['light', 'dark'] as const) {
+			const failures = validateContrast(mode, colors);
+			expect(failures.map(pairKey).toSorted()).toEqual(expectedPairs().map(pairKey).toSorted());
+		}
+	});
 
 	for (const foundation of [
 		tactileFoundation,
@@ -358,27 +383,10 @@ describe('contrast validation matrix', () => {
 			typography: testTypography,
 		}),
 	]) {
-		it(`records the complete matrix for ${foundation.name}`, () => {
-			const { css, diagnostics } = compileTheme(foundation);
-			const blocks = splitBlocks(css);
-			const variableNames = new Map<string, string>(flattenThemeContract());
-			const expected = expectedChecks();
-			const pairKey = (check: { background: string; foreground: string; required: number }) => {
-				return `${check.foreground} ${check.background} ${check.required}`;
-			};
-			for (const mode of ['light', 'dark'] as const) {
-				const checks = diagnostics[mode].contrastChecks;
-				const block = mode === 'light' ? blocks.baseLight : blocks.mediaDark;
-				for (const check of checks) {
-					const foreground = extractValue(block, variableNames.get(check.foreground)!);
-					const background = extractValue(block, variableNames.get(check.background)!);
-					expect(check.ratio).toBe(contrastRatio(parseColor(foreground), parseColor(background)));
-				}
-				const actual = checks.map(({ background, foreground, required }) => {
-					return { background, foreground, required };
-				});
-				expect(actual.map(pairKey).toSorted()).toEqual(expected.map(pairKey).toSorted());
-			}
+		it(`emits colours that clear every pair for ${foundation.name}`, () => {
+			const blocks = splitBlocks(buildTheme(foundation));
+			expect(validateContrast('light', emittedColors(blocks.baseLight))).toEqual([]);
+			expect(validateContrast('dark', emittedColors(blocks.mediaDark))).toEqual([]);
 		});
 	}
 });
@@ -386,7 +394,7 @@ describe('contrast validation matrix', () => {
 describe('placeholder foreground', () => {
 	for (const foundation of [tactileFoundation, paperFoundation]) {
 		it(`reads as a hint, between secondary text and the surface, for ${foundation.name}`, () => {
-			const blocks = splitBlocks(compileTheme(foundation).css);
+			const blocks = splitBlocks(buildTheme(foundation));
 			const variableNames = new Map<string, string>(flattenThemeContract());
 			const lightness = (block: string, path: string) => {
 				return parseColor(extractValue(block, variableNames.get(path)!)).l;
@@ -455,7 +463,7 @@ describe('functional semantic borders', () => {
 				},
 				typography: testTypography,
 			});
-			const { css, diagnostics } = compileTheme({
+			const css = buildTheme({
 				...foundation,
 				light: {
 					...foundation.light,
@@ -474,22 +482,20 @@ describe('functional semantic borders', () => {
 				),
 			).toBeLessThan(UI_RATIO);
 			for (const mode of ['light', 'dark'] as const) {
-				const checks = diagnostics[mode].contrastChecks.filter(
-					(check) => check.foreground === 'color.border.danger.strong',
-				);
-				expect(checks).toHaveLength(4);
-				for (const check of checks) {
-					expect(check.ratio).toBeGreaterThanOrEqual(UI_RATIO + 0.04);
-				}
 				const block = mode === 'light' ? blocks.baseLight : blocks.mediaDark;
-
-				const colors = Object.fromEntries(
-					flattenThemeContract()
-						.filter(([path]) => path.startsWith('color.'))
-						.map(([path, variable]) => [path, extractValue(block, variable)]),
-				) as SemanticColorValues;
+				const colors = emittedColors(block);
+				const strong = parseColor(colors['color.border.danger.strong']);
+				for (const background of [
+					'color.background.surface.base',
+					'color.background.surface.subdued',
+					'color.background.surface.raised',
+					'color.background.danger.subtle',
+				] as const) {
+					const ratio = contrastRatio(strong, parseColor(colors[background]));
+					expect(ratio).toBeGreaterThanOrEqual(UI_RATIO + 0.04);
+				}
 				colors['color.border.danger.strong'] = colors['color.background.surface.base'];
-				const { failures } = validateContrast(mode, colors);
+				const failures = validateContrast(mode, colors);
 				expect(failures).toContainEqual(
 					expect.objectContaining({
 						foreground: 'color.border.danger.strong',
@@ -545,22 +551,13 @@ describe('on-solid contrast gates', () => {
 	const blocks = splitBlocks(buildTheme(tactileFoundation));
 	const solidStates = ['rest', 'hover', 'pressed'] as const;
 
-	function modeColors(mode: 'light' | 'dark'): SemanticColorValues {
-		const block = mode === 'light' ? blocks.baseLight : blocks.mediaDark;
-		return Object.fromEntries(
-			flattenThemeContract()
-				.filter(([path]) => path.startsWith('color.'))
-				.map(([path, variable]) => [path, extractValue(block, variable)]),
-		) as SemanticColorValues;
-	}
-
 	for (const mode of ['light', 'dark'] as const) {
 		it(`rejects a failing on-solid colour across every role and state in ${mode}`, () => {
-			const colors = modeColors(mode);
+			const colors = emittedColors(mode === 'light' ? blocks.baseLight : blocks.mediaDark);
 			for (const role of SEMANTIC_ROLES) {
 				colors[`color.foreground.${role}.onSolid`] = colors[`color.background.${role}.solid.rest`];
 			}
-			const { failures } = validateContrast(mode, colors);
+			const failures = validateContrast(mode, colors);
 			expect(failures).toHaveLength(SEMANTIC_ROLES.length * solidStates.length);
 			for (const role of SEMANTIC_ROLES) {
 				for (const state of solidStates) {
@@ -578,13 +575,6 @@ describe('on-solid contrast gates', () => {
 });
 
 describe('focus colour contrast gates', () => {
-	const FOCUS_BACKGROUNDS = [
-		'color.background.surface.base',
-		'color.background.surface.subdued',
-		'color.background.surface.raised',
-		...SEMANTIC_ROLES.map((role) => `color.background.${role}.subtle`),
-	];
-
 	function defineFailure(input: Parameters<typeof defineTheme>[0]): ThemeContrastError {
 		try {
 			defineTheme(input);
@@ -597,25 +587,6 @@ describe('focus colour contrast gates', () => {
 
 	// A mid-light base canvas that no curated light default can read against.
 	const unreadableLightBase = { light: 'oklch(0.6 0 0)' };
-
-	for (const foundation of [tactileFoundation, paperFoundation]) {
-		it(`clears all nine focus gates in light and dark for the ${foundation.name} defaults`, () => {
-			const { diagnostics } = compileTheme(foundation);
-			for (const mode of ['light', 'dark'] as const) {
-				const checks = diagnostics[mode].contrastChecks.filter((check) => {
-					return check.foreground === 'color.focus';
-				});
-				expect(checks.map((check) => check.background).toSorted()).toEqual(
-					FOCUS_BACKGROUNDS.toSorted(),
-				);
-				for (const check of checks) {
-					expect(check.required).toBe(UI_RATIO);
-					expect(check.ratio).toBeGreaterThanOrEqual(UI_RATIO);
-				}
-				expect(foundation[mode].color.focusOrigin).toBe('default');
-			}
-		});
-	}
 
 	it('names a failing curated default and points to ThemeInput.color.focus', () => {
 		const error = defineFailure({

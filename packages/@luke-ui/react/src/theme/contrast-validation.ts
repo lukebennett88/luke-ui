@@ -7,7 +7,6 @@
 import { contrastRatio, parseColor } from './color.js';
 import type { Oklch } from './color.js';
 import { SEMANTIC_ROLES, TEXT_RATIO, UI_RATIO } from './contrast-policy.js';
-import type { ContrastCheck } from './diagnostics.js';
 import type { FocusOrigin } from './foundation.js';
 import type { SemanticColorValues } from './semantic-map.js';
 
@@ -32,16 +31,11 @@ export interface ThemeContrastFailure {
 	source?: FocusOrigin;
 }
 
-interface ValidationResult {
-	checks: Array<ContrastCheck>;
-	failures: Array<ThemeContrastFailure>;
-}
-
 type ColorPath = keyof SemanticColorValues;
 
 /**
- * Runs the validation matrix over the emitted (rounded) colour values. Every pair is recorded as a
- * {@link ContrastCheck}; failing pairs populate `failures`, which `compileTheme` throws.
+ * Runs the validation matrix over the emitted (rounded) colour values and returns every failing
+ * pair, which `buildTheme` throws.
  *
  * Content and controls can sit on any of the three surfaces, so every surface gate covers all three.
  * At 4.5:1: primary, secondary, and placeholder text and each role's rest, hover, and pressed
@@ -55,7 +49,7 @@ type ColorPath = keyof SemanticColorValues;
  * independently of their contrast against surfaces.
  *
  * A `color.focus` failure records whether the colour was authored or the curated default, so the
- * diagnostic can say whether to change the authored value or set `ThemeInput.color.focus`. The
+ * error can say whether to change the authored value or set `ThemeInput.color.focus`. The
  * compiler never repairs the colour.
  *
  * `border.decorative` is a separator, not checked, so a component must never rely on it alone for a
@@ -65,36 +59,24 @@ export function validateContrast(
 	mode: ColorMode,
 	colorValues: SemanticColorValues,
 	focusOrigin: FocusOrigin = 'authored',
-): ValidationResult {
+): Array<ThemeContrastFailure> {
 	const failures: Array<ThemeContrastFailure> = [];
-	const checks: Array<ContrastCheck> = [];
 	const colorAt = (path: ColorPath): Oklch => {
 		const value = colorValues[path];
 		if (value === undefined) throw new Error(`buildTheme did not generate "${path}"`);
 		return parseColor(value);
 	};
-	function checkValue(
-		foreground: string,
-		foregroundColor: Oklch,
-		background: ColorPath,
-		required: number,
-	) {
-		const ratio = contrastRatio(foregroundColor, colorAt(background));
-		const passes = ratio >= required;
-		checks.push({ background, foreground, passes, ratio, required });
-		if (!passes) {
-			failures.push({
-				background,
-				foreground,
-				mode,
-				ratio,
-				required,
-				...(foreground === 'color.focus' ? { source: focusOrigin } : {}),
-			});
-		}
-	}
 	function check(foreground: ColorPath, background: ColorPath, required: number) {
-		checkValue(foreground, colorAt(foreground), background, required);
+		const ratio = contrastRatio(colorAt(foreground), colorAt(background));
+		if (ratio >= required) return;
+		failures.push({
+			background,
+			foreground,
+			mode,
+			ratio,
+			required,
+			...(foreground === 'color.focus' ? { source: focusOrigin } : {}),
+		});
 	}
 
 	const surfacePaths = [
@@ -141,5 +123,5 @@ export function validateContrast(
 		}
 	}
 
-	return { checks, failures };
+	return failures;
 }

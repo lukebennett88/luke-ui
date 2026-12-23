@@ -4,28 +4,21 @@ import { SEMANTIC_ROLES } from './contrast-policy.js';
 import { validateContrast } from './contrast-validation.js';
 import type { ThemeContrastFailure } from './contrast-validation.js';
 import { solveControlBorder } from './control-border.js';
-import type {
-	FamilyDiagnostics,
-	ThemeDiagnostics,
-	ThemeGenerationDiagnostics,
-	ThemeModeDiagnostics,
-} from './diagnostics.js';
 import type { ThemeFoundation, ThemeModeFoundation } from './foundation.js';
 import { solveInteractionTints } from './interaction-tints.js';
 import type { InteractionTintPair } from './interaction-tints.js';
 import { solvePlaceholderForeground } from './placeholder-foreground.js';
-import { generateFamilyWithDiagnostics, FAMILY_RUNG, ScaleGenerationError } from './scale.js';
+import { generateFamily, FAMILY_RUNG, ScaleGenerationError } from './scale.js';
 import type { FamilyRole, ScaleFamily } from './scale.js';
 import { solveStrongBorder } from './semantic-border.js';
 import { mapSemanticColors } from './semantic-map.js';
 import type { SemanticColorValues } from './semantic-map.js';
 import { assembleStylesheet } from './stylesheet.js';
 import { generateSurfaces } from './surfaces.js';
-import type { GeneratedSurfaces } from './surfaces.js';
 import { INTERACTION_VALUES } from './token-values.js';
 
 /**
- * Compiles a theme foundation into a complete static stylesheet plus its {@link ThemeDiagnostics}.
+ * Compiles a theme foundation into a complete static stylesheet.
  *
  * Per mode: takes the already-resolved source colours and base surface, generates the six private
  * scale families (neutral / accent / info / success / warning / danger), resolves the three surfaces,
@@ -35,13 +28,9 @@ import { INTERACTION_VALUES } from './token-values.js';
  * Pure and Node-compatible: no DOM and deterministic output. Throws {@link ThemeGenerationError}
  * when a role that must guarantee on-solid contrast cannot reach an accessible solid (an inaccessible
  * explicit per-mode accent, for example), and {@link ThemeContrastError} when a generated text or
- * on-solid pair misses AA. The returned `diagnostics` describe a fully compiled theme only; a build
- * that throws never returns them. Colours are computed and emitted in OKLCH.
+ * on-solid pair misses AA. Colours are computed and emitted in OKLCH.
  */
-export function compileTheme(foundation: ThemeFoundation): {
-	css: string;
-	diagnostics: ThemeDiagnostics;
-} {
+export function buildTheme(foundation: ThemeFoundation): string {
 	const light = buildModeValues('light', foundation.light);
 	const dark = buildModeValues('dark', foundation.dark);
 	const failures = [...light.failures, ...dark.failures];
@@ -55,15 +44,7 @@ export function compileTheme(foundation: ThemeFoundation): {
 		values['interaction.tint.hover'] = tints[mode].hover;
 		values['interaction.tint.pressed'] = tints[mode].pressed;
 	}
-	return {
-		css: assembleStylesheet(foundation, light.values, dark.values),
-		diagnostics: { dark: dark.diagnostics, light: light.diagnostics },
-	};
-}
-
-/** Compiles a theme foundation to CSS. Use {@link compileTheme} for diagnostics. */
-export function buildTheme(foundation: ThemeFoundation): string {
-	return compileTheme(foundation).css;
+	return assembleStylesheet(foundation, light.values, dark.values);
 }
 
 // Re-exported so `./build-theme.js` is the one import path for the compiler's public surface.
@@ -108,12 +89,11 @@ function describeFocusSource(failure: ThemeContrastFailure): string {
 }
 
 /**
- * Thrown by {@link compileTheme} when a role that must guarantee on-solid contrast cannot reach an
+ * Thrown by {@link buildTheme} when a role that must guarantee on-solid contrast cannot reach an
  * accessible solid — for example an explicit per-mode accent whose whole tone band is an on-solid
  * dead zone. Single-value chromatic sources are pre-conditioned into an accessible band by `defineTheme`, so
  * this surfaces for explicit mode sources. Re-raises the scale generator's
- * {@link ScaleGenerationError} with the failing `role`/`mode`, the closest `bestAttempt`, and the
- * partial {@link ThemeGenerationDiagnostics} resolved before the failure.
+ * {@link ScaleGenerationError} with the failing `role`/`mode` and the closest `bestAttempt`.
  */
 class ThemeGenerationError extends Error {
 	/** The role whose family could not be generated. */
@@ -122,15 +102,12 @@ class ThemeGenerationError extends Error {
 	readonly mode: ColorMode;
 	/** The closest the solid-anchor search came to satisfying the on-solid gate. */
 	readonly bestAttempt: ScaleGenerationError['bestAttempt'];
-	/** The partial diagnostics resolved before the failing role threw. */
-	readonly diagnostics: ThemeGenerationDiagnostics;
 
-	constructor(cause: ScaleGenerationError, diagnostics: ThemeGenerationDiagnostics) {
+	constructor(cause: ScaleGenerationError) {
 		super(cause.message);
 		this.role = cause.role;
 		this.mode = cause.mode;
 		this.bestAttempt = cause.bestAttempt;
-		this.diagnostics = diagnostics;
 		this.name = 'ThemeGenerationError';
 	}
 }
@@ -139,18 +116,13 @@ type ColorMode = 'light' | 'dark';
 
 interface ModeValues {
 	colorValues: SemanticColorValues;
-	diagnostics: ThemeModeDiagnostics;
 	failures: Array<ThemeContrastFailure>;
 	values: Record<ModePath, string>;
 }
 
 function buildModeValues(mode: ColorMode, modeFoundation: ThemeModeFoundation): ModeValues {
-	const { colorValues, familyDiagnostics, surfaces } = buildModeColors(mode, modeFoundation);
-	const { checks, failures } = validateContrast(
-		mode,
-		colorValues,
-		modeFoundation.color.focusOrigin,
-	);
+	const colorValues = buildModeColors(mode, modeFoundation);
+	const failures = validateContrast(mode, colorValues, modeFoundation.color.focusOrigin);
 	const values: Record<ModePath, string> = {
 		...colorValues,
 		...INTERACTION_VALUES,
@@ -165,54 +137,30 @@ function buildModeValues(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 		'shadow.raised': modeFoundation.shadow.raised,
 		'shadow.resting': modeFoundation.shadow.resting,
 	};
-	return {
-		colorValues,
-		diagnostics: { contrastChecks: checks, families: familyDiagnostics, mode, surfaces },
-		failures,
-		values,
-	};
-}
-
-interface ModeColors {
-	colorValues: SemanticColorValues;
-	familyDiagnostics: Record<FamilyRole, FamilyDiagnostics>;
-	surfaces: GeneratedSurfaces;
+	return { colorValues, failures, values };
 }
 
 /**
  * Runs the v2 colour pipeline for one mode: take the resolved source colours and base surface,
  * generate the six scale families, resolve the three surfaces, and apply the semantic map.
- * Rethrows a scale-level {@link ScaleGenerationError} as a {@link ThemeGenerationError} carrying
- * the families it had already resolved.
+ * Rethrows a scale-level {@link ScaleGenerationError} as a {@link ThemeGenerationError}.
  */
-function buildModeColors(mode: ColorMode, modeFoundation: ThemeModeFoundation): ModeColors {
+function buildModeColors(
+	mode: ColorMode,
+	modeFoundation: ThemeModeFoundation,
+): SemanticColorValues {
 	const source = modeFoundation.color;
 	// The base surface drives every family's ramp and the generated surfaces alike, so a family's
 	// subtle steps always ramp away from the same base the other surfaces derive from.
 	const base = source.surface.base;
 
 	const families = {} as Record<FamilyRole, ScaleFamily>;
-	const familyDiagnostics = {} as Record<FamilyRole, FamilyDiagnostics>;
-	// Generated in canonical role order, so a build that fails part-way reports the families it had
-	// already resolved. Every role publishes a solid, so any of them can be the one that throws.
+	// Every role publishes a solid, so any of them can be the one that throws.
 	for (const role of SEMANTIC_ROLES) {
 		try {
-			const generated = generateFamilyWithDiagnostics({
-				background: base,
-				mode,
-				role,
-				source: source[role],
-			});
-			families[role] = generated.family;
-			familyDiagnostics[role] = generated.diagnostics;
+			families[role] = generateFamily({ background: base, mode, role, source: source[role] });
 		} catch (error) {
-			if (error instanceof ScaleGenerationError) {
-				throw new ThemeGenerationError(error, {
-					completedFamilies: { ...familyDiagnostics },
-					mode,
-					role,
-				});
-			}
+			if (error instanceof ScaleGenerationError) throw new ThemeGenerationError(error);
 			throw error;
 		}
 	}
@@ -252,7 +200,7 @@ function buildModeColors(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 			mode,
 		});
 	}
-	const colorValues = mapSemanticColors({
+	return mapSemanticColors({
 		controlBorder,
 		families,
 		focus: source.focus,
@@ -261,5 +209,4 @@ function buildModeColors(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 		strongBorders,
 		surfaces,
 	});
-	return { colorValues, familyDiagnostics, surfaces };
 }

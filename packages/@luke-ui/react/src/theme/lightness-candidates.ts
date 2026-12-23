@@ -1,7 +1,7 @@
 /**
  * The shared OKLCH lightness candidate grid every contrast search walks. It owns stepping, direction,
  * clamping, and stopping, and yields lightness numbers. Callers keep their own selection rule,
- * contrast predicate, colour construction, and diagnostics.
+ * contrast predicate and colour construction.
  */
 
 import { clampUnit } from './color.js';
