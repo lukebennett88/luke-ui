@@ -143,7 +143,10 @@ export const themeContractTree = {
 		floating: null,
 		overlay: null,
 	},
-	/** Final background images for the face of solid Buttons, standard Buttons, hovered or pressed low Buttons, the checked or indeterminate Checkbox, and the selected Switch track. */
+	/**
+	 * Final background images for the face of solid Buttons, standard Buttons, hovered or pressed low
+	 * Buttons over a solid fill, the checked or indeterminate Checkbox, and the selected Switch track.
+	 */
 	controlFinish: {
 		recessed: null,
 		resting: null,

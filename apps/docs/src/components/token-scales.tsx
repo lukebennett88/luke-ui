@@ -2,6 +2,8 @@ import { Box } from '@luke-ui/react/box';
 import { Cluster } from '@luke-ui/react/cluster';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
+import { interactionState } from '@luke-ui/react/utils';
+import type { CSSProperties } from 'react';
 import { tokenSections } from '../lib/token-grammar.js';
 import { TokenGroup, TokenList, TokenPanel, TokenRow } from './token-reference-parts.js';
 
@@ -193,31 +195,44 @@ export function SizingTokens() {
 	);
 }
 
-/** The disabled fade, applied to a sample control beside one at rest. */
+/** What each interaction token does to a sample control. */
+const INTERACTION_SAMPLES: Record<string, { label: string; style: CSSProperties }> = {
+	'interaction.disabledOpacity': {
+		label: 'Disabled',
+		style: { opacity: vars.interaction.disabledOpacity },
+	},
+	'interaction.tint.hover': { label: 'Hover', style: interactionState('hover') },
+	'interaction.tint.pressed': { label: 'Pressed', style: interactionState('pressed') },
+};
+
+/** The disabled fade and the interaction tints, each on a sample control beside one at rest. */
 export function InteractionTokens() {
 	return (
 		<TokenPanel sampleInlineSize="10rem">
 			<TokenList>
-				{scales.interaction.tokens.map((token) => (
-					<TokenRow
-						key={token.path}
-						sample={
-							<Cluster flexWrap="nowrap" gap="space.8">
-								<SampleControl label="Rest" />
-								<SampleControl label="Disabled" opacity={`var(${token.variable})`} />
-							</Cluster>
-						}
-						sampleInlineSize="10rem"
-						token={token}
-					/>
-				))}
+				{scales.interaction.tokens.map((token) => {
+					const state = INTERACTION_SAMPLES[token.path];
+					return (
+						<TokenRow
+							key={token.path}
+							sample={
+								<Cluster flexWrap="nowrap" gap="space.8">
+									<SampleControl label="Rest" />
+									{state ? <SampleControl label={state.label} style={state.style} /> : null}
+								</Cluster>
+							}
+							sampleInlineSize="10rem"
+							token={token}
+						/>
+					);
+				})}
 			</TokenList>
 		</TokenPanel>
 	);
 }
 
-/** A non-interactive picture of a small solid control. */
-function SampleControl({ label, opacity }: { label: string; opacity?: string }) {
+/** A non-interactive picture of a small control. */
+function SampleControl({ label, style }: { label: string; style?: CSSProperties }) {
 	return (
 		<Box
 			alignItems="center"
@@ -228,10 +243,7 @@ function SampleControl({ label, opacity }: { label: string; opacity?: string }) 
 			borderWidth="thin"
 			display="flex"
 			paddingInline="space.8"
-			style={{
-				blockSize: vars.controlSize['32'],
-				...(opacity === undefined ? {} : { opacity }),
-			}}
+			style={{ blockSize: vars.controlSize['32'], ...style }}
 		>
 			<Text fontWeight="label" typography="caption">
 				{label}
