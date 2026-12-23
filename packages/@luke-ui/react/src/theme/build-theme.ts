@@ -117,7 +117,7 @@ function buildModeValues(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 }
 
 /**
- * Runs the v2 colour pipeline for one mode: take the resolved source colours and base surface,
+ * Runs the colour pipeline for one mode: take the resolved source colours and base surface,
  * generate the six colour families, resolve the three surfaces, and apply the semantic map.
  */
 function buildModeColors(

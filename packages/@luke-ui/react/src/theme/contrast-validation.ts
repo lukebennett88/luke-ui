@@ -41,12 +41,11 @@ type ColorPath = keyof SemanticColorValues;
  * At 4.5:1: primary, secondary, and placeholder text and each role's rest, hover, and pressed
  * foreground against all three surfaces and every role's subtle rest fill. The on-solid colour is
  * gated against its role's solid fills.
- * At 3:1: the focus ring against all three surfaces and every role's subtle fill. On a role
- * solid the ring paints that role's on-solid colour, which the 4.5:1 on-solid gates already cover.
- * `border.control.{rest,hover,pressed}`
- * against all three surfaces and every role's subtle fill, and every role's `border.<role>.strong`
- * against all three surfaces and that role's subtle fill. Solid fills are solved for on-solid text,
- * independently of their contrast against surfaces.
+ * At 3:1: the focus ring and `border.control.{rest,hover,pressed}` against all three surfaces and
+ * every role's subtle fill, and every role's `border.<role>.strong` against all three surfaces and
+ * that role's subtle fill. On a role solid the ring paints that role's on-solid colour, which the
+ * 4.5:1 on-solid gates already cover. Solid fills are solved for on-solid text, independently of
+ * their contrast against surfaces.
  *
  * A `color.focus` failure records whether the colour was authored or the curated default, so the
  * error can say whether to change the authored value or set `ThemeInput.color.focus`. The
