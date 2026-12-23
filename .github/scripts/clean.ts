@@ -1,8 +1,10 @@
 import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 
 const root = process.cwd();
-const isBuild = process.argv.includes('--build');
+// Throws on any other argument, so `--help` or a typo cannot start a full clean.
+const isBuild = parseArgs({ options: { build: { type: 'boolean' } } }).values.build ?? false;
 
 const directories = [
 	'.',
