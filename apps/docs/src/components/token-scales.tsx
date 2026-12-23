@@ -67,10 +67,10 @@ export function BorderWidthTokens() {
 
 /** What each radius rounds. */
 const RADIUS_NOTES: Record<string, string> = {
-	'radius.control': 'A button, input, or select, and the base of a dialog corner',
+	'radius.control': 'A button, input, or select',
 	'radius.detail': 'A checkbox or a small part',
 	'radius.full': 'A pill or a switch track',
-	'radius.overlay': 'A tray',
+	'radius.overlay': 'A dialog or sheet',
 	'radius.surface': 'A card or a panel',
 };
 

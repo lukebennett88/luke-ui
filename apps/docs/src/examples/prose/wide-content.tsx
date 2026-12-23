@@ -7,7 +7,7 @@ export default () => {
 	return (
 		<Box
 			borderColor="decorative"
-			borderRadius="detail"
+			borderRadius="surface"
 			borderStyle="solid"
 			borderWidth="thin"
 			padding="space.12"

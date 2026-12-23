@@ -44,12 +44,13 @@ be omitted. How each colour treats them differs:
 colours. Do not author them.
 
 `radius` overrides the `detail`, `control`, `surface`, and `overlay` corners, which default to 4, 8,
-12, and 16px. Radius inputs are pixels at a 16px root and emit as `rem`. `shadow` and
-`controlFinish` can be set per mode and per rung. An omitted `shadow` rung uses a subtle default
-shadow, and an omitted `controlFinish` rung is `none`. Solid and standard Buttons paint the finish
-at rest, hover, and pressed. Low Buttons paint it on hover and pressed only over a solid fill, and
-paint just the interaction state layer over a page surface. Typography sizes, line heights, letter
-spacing, and motion are not authored. Read [Fonts](#fonts) for the font input.
+12, and 16px. `surface` covers cards, popovers, and menus. `overlay` covers dialogs and sheets.
+Radius inputs are pixels at a 16px root and emit as `rem`. `shadow` and `controlFinish` can be set
+per mode and per rung. An omitted `shadow` rung uses a subtle default shadow, and an omitted
+`controlFinish` rung is `none`. Solid and standard Buttons paint the finish at rest, hover, and
+pressed. Low Buttons paint it on hover and pressed only over a solid fill, and paint just the
+interaction state layer over a page surface. Typography sizes, line heights, letter spacing, and
+motion are not authored. Read [Fonts](#fonts) for the font input.
 
 <auto-type-table path="packages/@luke-ui/react/src/theme/define-theme.ts" name="ThemeInput" />
 
