@@ -101,6 +101,14 @@ when a default does not suit the theme. Luke UI maps an authored surface colour 
 and keeps its lightness. If a surface fails [contrast validation](#contrast-validation), set it
 explicitly or choose a different value.
 
+Keep light surfaces close to white and dark surfaces close to black. Hover and pressed states need
+room to show while text stays readable. As a guide, keep the OKLCH lightness of `base` at 0.95 or
+above in light mode (a grey of about `#f0f0f0`) and at 0.26 or below in dark mode (about `#242424`).
+When you omit `base`, this applies to `neutral.light` and `neutral.dark`. A `subdued` or `raised`
+surface that you set can go further, to about 0.92 in light mode and 0.33 in dark mode. Role colours
+and the chroma of `base` can move the limits for `base` by about 0.01, so they are not a guarantee.
+Just past these values, `defineTheme` throws `ThemeInteractionTintError`.
+
 ## Compose a theme
 
 Paper and Tactile export their inputs as `theme` from `./input`. Use ordinary TypeScript to build a
@@ -195,8 +203,9 @@ solid hover and pressed colours differ from the state before them, and the share
 does the same over the surfaces and subtle backgrounds. A `shadow` or `controlFinish` never counts
 toward that, so a flat theme still shows every state. Whether a state looks raised or recessed is up
 to your materials. If your surfaces leave no tint that is both visibly different and readable,
-`defineTheme` throws `ThemeInteractionTintError`, naming the mode and the limiting pair. Move the
-surface or subtle background it names.
+`defineTheme` throws `ThemeInteractionTintError`, naming the mode and the limiting pair. To fix it,
+make `base`, and any `subdued` or `raised` surface you set, lighter in light mode or darker in dark
+mode. [Surfaces](#surfaces) gives the approximate limits.
 
 At 3:1, against every surface:
 
