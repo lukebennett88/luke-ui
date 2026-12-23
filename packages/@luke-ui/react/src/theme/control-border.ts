@@ -11,7 +11,6 @@ import {
 	UI_RATIO,
 } from './contrast-policy.js';
 import { lightnessCandidates } from './lightness-candidates.js';
-import { FAMILY_RUNG } from './scale.js';
 import type { ScaleFamily } from './scale.js';
 
 type ColorMode = 'light' | 'dark';
@@ -20,7 +19,7 @@ type ColorMode = 'light' | 'dark';
 interface SolveControlBorderRequest {
 	/** The colour mode being solved for. */
 	mode: ColorMode;
-	/** The generated neutral family for this mode. Its border rung seeds the search. */
+	/** The generated neutral family for this mode. Its `border` colour seeds the search. */
 	neutral: ScaleFamily;
 	/** The three structural surfaces plus the six role subtle fills. */
 	backgrounds: ReadonlyArray<Oklch>;
@@ -36,8 +35,8 @@ export interface ControlBorderStates {
 }
 
 /**
- * The neutral border rung lands at roughly 1.6–2.7:1 against the surfaces, short of the 3:1 non-text
- * minimum. Starting from that rung, the search moves lightness away from the backgrounds (darker in
+ * The neutral family's `border` lands at roughly 1.6–2.7:1 against the surfaces, short of the 3:1 non-text
+ * minimum. Starting from that colour, the search moves lightness away from the backgrounds (darker in
  * light mode, lighter in dark mode) and stops at the first resting value whose emitted rest, hover,
  * and pressed colours all clear 3:1, plus headroom, against every background. Hover and pressed mix
  * the emitted rest toward `foreground` at fixed strengths. When no candidate passes, it returns the
@@ -45,7 +44,7 @@ export interface ControlBorderStates {
  */
 export function solveControlBorder(params: SolveControlBorderRequest): ControlBorderStates {
 	const { neutral, backgrounds, foreground, mode } = params;
-	const seed = neutral[FAMILY_RUNG.border];
+	const seed = neutral.border;
 	const target = UI_RATIO + RATIO_HEADROOM;
 	const emittedBackgrounds = backgrounds.map(emittedColor);
 	const emittedForeground = emittedColor(foreground);

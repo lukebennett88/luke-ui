@@ -8,7 +8,7 @@ import type { ThemeFoundation, ThemeModeFoundation } from './foundation.js';
 import { solveInteractionTints } from './interaction-tints.js';
 import type { InteractionTintPair } from './interaction-tints.js';
 import { solvePlaceholderForeground } from './placeholder-foreground.js';
-import { generateFamily, FAMILY_RUNG, ScaleGenerationError } from './scale.js';
+import { generateFamily, ScaleGenerationError } from './scale.js';
 import type { FamilyRole, ScaleFamily } from './scale.js';
 import { solveStrongBorder } from './semantic-border.js';
 import { mapSemanticColors } from './semantic-map.js';
@@ -21,7 +21,7 @@ import { INTERACTION_VALUES } from './token-values.js';
  * Compiles a theme foundation into a complete static stylesheet.
  *
  * Per mode: takes the already-resolved source colours and base surface, generates the six private
- * scale families (neutral / accent / info / success / warning / danger), resolves the three surfaces,
+ * colour families (neutral / accent / info / success / warning / danger), resolves the three surfaces,
  * applies the one default semantic mapping onto the colour contract, and runs the full WCAG 2.2
  * validation matrix — which stays authoritative for text, boundary, and on-solid pairs.
  *
@@ -142,7 +142,7 @@ function buildModeValues(mode: ColorMode, modeFoundation: ThemeModeFoundation): 
 
 /**
  * Runs the v2 colour pipeline for one mode: take the resolved source colours and base surface,
- * generate the six scale families, resolve the three surfaces, and apply the semantic map.
+ * generate the six colour families, resolve the three surfaces, and apply the semantic map.
  * Rethrows a scale-level {@link ScaleGenerationError} as a {@link ThemeGenerationError}.
  */
 function buildModeColors(
@@ -171,9 +171,9 @@ function buildModeColors(
 			surfaces.base,
 			surfaces.subdued,
 			surfaces.raised,
-			...SEMANTIC_ROLES.map((role) => families[role][FAMILY_RUNG.subtle]),
+			...SEMANTIC_ROLES.map((role) => families[role].subtle),
 		],
-		foreground: families.neutral[FAMILY_RUNG.textPrimary],
+		foreground: families.neutral.textPrimary,
 		mode,
 		neutral: families.neutral,
 	});
@@ -182,7 +182,7 @@ function buildModeColors(
 			surfaces.base,
 			surfaces.subdued,
 			surfaces.raised,
-			...SEMANTIC_ROLES.map((role) => families[role][FAMILY_RUNG.subtle]),
+			...SEMANTIC_ROLES.map((role) => families[role].subtle),
 		],
 		mode,
 		neutral: families.neutral,
@@ -190,12 +190,7 @@ function buildModeColors(
 	const strongBorders = {} as Record<FamilyRole, Oklch>;
 	for (const role of SEMANTIC_ROLES) {
 		strongBorders[role] = solveStrongBorder({
-			backgrounds: [
-				surfaces.base,
-				surfaces.subdued,
-				surfaces.raised,
-				families[role][FAMILY_RUNG.subtle],
-			],
+			backgrounds: [surfaces.base, surfaces.subdued, surfaces.raised, families[role].subtle],
 			family: families[role],
 			mode,
 		});
