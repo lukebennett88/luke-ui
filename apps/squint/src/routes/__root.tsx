@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
+import { ClientOnly, createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import logo from '../assets/squint-logo.png';
 
@@ -17,7 +17,12 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-	return <Outlet />;
+	// The prerendered shell has nothing here, so the browser's first render must not either.
+	return (
+		<ClientOnly>
+			<Outlet />
+		</ClientOnly>
+	);
 }
 
 function RootDocument({ children }: { children: ReactNode }) {
