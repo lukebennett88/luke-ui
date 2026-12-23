@@ -32,7 +32,6 @@ export default defineConfig({
 			'react-aria-components/Menu',
 			'react-aria-components/Modal',
 			'react-aria-components/Popover',
-			'react-aria-components/ToggleButton',
 		],
 	},
 	plugins: [
