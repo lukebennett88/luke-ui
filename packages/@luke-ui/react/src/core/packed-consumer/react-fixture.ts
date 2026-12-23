@@ -682,7 +682,6 @@ type LeakedName = Extract<
 	| 'proseRecipe'
 	| 'textRecipe'
 	| 'mergeProps'
-	| 'ThemeGenerationError'
 >;
 export const leakedNames: [LeakedName] extends [never] ? true : LeakedName = true;
 

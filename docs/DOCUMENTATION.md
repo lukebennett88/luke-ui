@@ -85,7 +85,7 @@ choice. Primitives do, because they use `@luke-ui/react/primitives/*` entrypoint
 component API does not fit. See [COMPONENTS.md](COMPONENTS.md).
 
 Document only public API exports, on every page including the home page. Show the public tokens a
-theme produces, not the private 12-step colour scales behind them.
+theme produces, not the private colour families behind them.
 
 ## Writing style
 

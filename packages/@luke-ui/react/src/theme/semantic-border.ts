@@ -6,14 +6,13 @@ import { contrastRatio, emittedColor, gamutMapOklch } from './color.js';
 import type { Oklch } from './color.js';
 import { RATIO_HEADROOM, UI_RATIO } from './contrast-policy.js';
 import { lightnessCandidates } from './lightness-candidates.js';
-import { FAMILY_RUNG } from './scale.js';
 import type { ScaleFamily } from './scale.js';
 
 type ColorMode = 'light' | 'dark';
 
 /** The inputs to {@link solveStrongBorder}. */
 interface SolveStrongBorderRequest {
-	/** The role's generated family for this mode. Its border rung seeds the search. */
+	/** The role's generated family for this mode. Its `border` colour seeds the search. */
 	family: ScaleFamily;
 	/** The colour mode being solved for. */
 	mode: ColorMode;
@@ -22,14 +21,14 @@ interface SolveStrongBorderRequest {
 }
 
 /**
- * Starting from the role's decorative border rung, moves lightness away from the backgrounds (darker
+ * Starting from the role family's `border`, moves lightness away from the backgrounds (darker
  * in light mode, lighter in dark mode), keeping hue and chroma, and stops at the first value whose
  * emitted (rounded, gamut-mapped) colour clears 3:1, plus headroom, against every background. When
  * none does, it returns the last candidate and validation reports the failure.
  */
 export function solveStrongBorder(params: SolveStrongBorderRequest): Oklch {
 	const { family, backgrounds, mode } = params;
-	const seed = family[FAMILY_RUNG.border];
+	const seed = family.border;
 	const target = UI_RATIO + RATIO_HEADROOM;
 	const emittedBackgrounds = backgrounds.map(emittedColor);
 

@@ -171,7 +171,7 @@ const switchConfig = {
 				},
 			},
 			alignItems: 'center',
-			// Thumb contrast comes from the fills, never the shadow. `compileTheme` hard-gates each pair at
+			// Thumb contrast comes from the fills, never the shadow. `buildTheme` gates each pair at
 			// build time, so every shipped and extended theme clears it: the off-state thumb on the
 			// `border.control.rest` track at 3:1, and each `onSolid` thumb on its solid track at 4.5:1.
 			backgroundColor: vars.color.background.surface.base,

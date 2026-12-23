@@ -94,7 +94,7 @@ export interface ThemeSourceColors {
 	/** Keyboard-focus ring colour, used verbatim after gamut mapping. */
 	focus: Oklch;
 	/**
-	 * Whether `focus` was authored or is the curated mode default. Contrast diagnostics report it.
+	 * Whether `focus` was authored or is the curated mode default. A contrast failure reports it.
 	 * `defineTheme` always sets it. A foundation passed straight to `buildTheme` is treated as
 	 * authored when it is omitted.
 	 */

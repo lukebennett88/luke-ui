@@ -4,13 +4,12 @@ import { chromaticTheme } from './__fixtures__/chromatic.js';
 import { paperTheme } from './__fixtures__/paper.js';
 import { tactileTheme } from './__fixtures__/tactile.js';
 import { loraFont, splitBlocks, testTypography } from './__fixtures__/theme-css.js';
-import { compileTheme } from './build-theme.js';
-import { gamutMapOklch, parseColor } from './color.js';
+import { buildTheme } from './build-theme.js';
+import { contrastRatio, formatOklch, gamutMapOklch, parseColor } from './color.js';
 import { defaultBackdrop, defaultShadow, normalizeTheme } from './define-theme.js';
 import type { ThemeInput } from './define-theme.js';
 import { defaultSourceColors } from './foundation.js';
 import { ThemeInteractionTintError } from './interaction-tints.js';
-import { FAMILY_RUNG } from './scale.js';
 
 const VAR_VALUE_PATTERN_CACHE = new Map<string, RegExp>();
 
@@ -30,6 +29,17 @@ function extractValue(block: string, varName: string): string {
 }
 
 const ACCENT_SOLID = '--luke-color-background-accent-solid-rest';
+
+/** The lowest contrast of a role's on-solid text over its three solid states. */
+function onSolidContrast(block: string, role: string): number {
+	const text = parseColor(extractValue(block, `--luke-color-foreground-${role}-on-solid`));
+	return Math.min(
+		...['rest', 'hover', 'pressed'].map((state) => {
+			const fill = extractValue(block, `--luke-color-background-${role}-solid-${state}`);
+			return contrastRatio(text, parseColor(fill));
+		}),
+	);
+}
 
 describe('defineTheme single-value accent adaptation', () => {
 	const accents = ['#3b82f6', 'oklch(0.7 0.15 320)', 'oklch(0.58 0.28 0)'];
@@ -65,19 +75,22 @@ describe('defineTheme single-value accent adaptation', () => {
 });
 
 describe('defineTheme explicit per-mode accent generation', () => {
-	it('moves a mid-lightness explicit dark accent within the ±0.035 window until its text reads', () => {
+	it('moves an explicit dark accent within the ±0.035 window until its text reads', () => {
 		// An explicit side bypasses the pre-conditioner, so the compiler's own solid-anchor search
 		// is the only thing that makes this source's on-solid text clear 4.5:1.
-		const source = parseColor('oklch(0.58 0.28 0)');
-		const foundation = normalizeTheme({
-			color: { accent: { light: '#3b82f6', dark: 'oklch(0.58 0.28 0)' } },
-			name: 'mid-accent',
-			typography: testTypography,
-		});
-		const { solidAnchor } = compileTheme(foundation).diagnostics.dark.families.accent;
-		expect(solidAnchor.satisfied).toBe(true);
-		expect(Math.abs(solidAnchor.resolvedLightness - source.l)).toBeLessThanOrEqual(0.035 + 1e-9);
-		expect(solidAnchor.distanceToEdge).toBeGreaterThanOrEqual(0);
+		const source = parseColor('oklch(0.59 0.19 27)');
+		const blocks = splitBlocks(
+			defineTheme({
+				color: { accent: { light: '#3b82f6', dark: 'oklch(0.59 0.19 27)' } },
+				name: 'moved-accent',
+				typography: testTypography,
+			}),
+		);
+		const solid = parseColor(extractValue(blocks.mediaDark, ACCENT_SOLID));
+		expect(onSolidContrast(blocks.mediaDark, 'accent')).toBeGreaterThanOrEqual(4.5);
+		expect(Math.abs(solid.l - source.l)).toBeGreaterThan(0.01);
+		// The emitted lightness is rounded to four decimals.
+		expect(Math.abs(solid.l - source.l)).toBeLessThanOrEqual(0.035 + 0.00005);
 	});
 });
 
@@ -91,29 +104,19 @@ describe('defineTheme accent pre-conditioning shares the generator gate', () => 
 	];
 
 	it('hands the generator an accent the solid-anchor search honours verbatim in both modes', () => {
-		const resolved = accents.flatMap((accent) => {
+		for (const accent of accents) {
 			const foundation = normalizeTheme({
 				color: { accent },
 				name: 'accent-gate',
 				typography: testTypography,
 			});
-			const { diagnostics } = compileTheme(foundation);
-			return (['light', 'dark'] as const).map((mode) => {
-				const source = foundation[mode].color.accent;
-				const familyDiagnostics = diagnostics[mode].families.accent;
-				return {
-					accent,
-					mode,
-					reSearched: familyDiagnostics.solidAnchor.adaptedForOnSolid,
-					solidMovedOffPreconditionedTone:
-						Math.abs(familyDiagnostics.family[FAMILY_RUNG.solid].l - source.l) > 1e-9 ||
-						Math.abs(familyDiagnostics.solidAnchor.resolvedLightness - source.l) > 1e-9,
-				};
+			const blocks = splitBlocks(buildTheme(foundation));
+			const emitted = [blocks.baseLight, blocks.mediaDark].map((block) => {
+				return extractValue(block, ACCENT_SOLID);
 			});
-		});
-		expect(
-			resolved.filter((entry) => entry.reSearched || entry.solidMovedOffPreconditionedTone),
-		).toEqual([]);
+			const { light, dark } = foundation;
+			expect(emitted).toEqual([light.color.accent, dark.color.accent].map((c) => formatOklch(c)));
+		}
 	});
 });
 
@@ -210,10 +213,12 @@ describe('defineTheme partial per-mode merges', () => {
 
 describe('chromatic role source fidelity and explicit modes', () => {
 	it('keeps a yellow warning recognisably chromatic on the light canvas', () => {
-		const { diagnostics } = compileTheme(normalizeTheme(chromaticTheme));
+		const { baseLight } = splitBlocks(defineTheme(chromaticTheme));
 		const source = gamutMapOklch(parseColor('#facc15'));
-		const warning = diagnostics.light.families.warning.family[FAMILY_RUNG.solid];
-		const accent = diagnostics.light.families.accent.family[FAMILY_RUNG.solid];
+		const warning = parseColor(
+			extractValue(baseLight, '--luke-color-background-warning-solid-rest'),
+		);
+		const accent = parseColor(extractValue(baseLight, ACCENT_SOLID));
 		expect(warning.c).toBeGreaterThan(source.c * 0.8);
 		expect(warning.c).toBeGreaterThan(accent.c);
 	});
@@ -230,27 +235,30 @@ describe('chromatic role source fidelity and explicit modes', () => {
 					name: 'hue',
 					typography: testTypography,
 				};
-				const foundation = normalizeTheme(input);
-				const { diagnostics } = compileTheme(foundation);
+				const blocks = splitBlocks(defineTheme(input));
 				const source = gamutMapOklch(parseColor(seed));
-				for (const mode of ['light', 'dark'] as const) {
-					const solid = diagnostics[mode].families[role].family[FAMILY_RUNG.solid];
-					expect(solid.h).toBeCloseTo(source.h, 2);
+				for (const block of [blocks.baseLight, blocks.mediaDark]) {
+					const solid = parseColor(
+						extractValue(block, `--luke-color-background-${role}-solid-rest`),
+					);
+					// The emitted hue is rounded to two decimals.
+					expect(solid.h).toBeCloseTo(source.h, 1);
 					expect(solid.c).toBeGreaterThan(source.c * 0.5);
 				}
 			});
 		}
 		it(`generates a mid-lightness explicit dark ${role} instead of rejecting it`, () => {
-			const foundation = normalizeTheme({
-				color: {
-					accent: '#3b82f6',
-					[role]: { light: '#3b82f6', dark: 'oklch(0.58 0.28 0)' },
-				},
-				name: 'mid-role',
-				typography: testTypography,
-			});
-			const { diagnostics } = compileTheme(foundation);
-			expect(diagnostics.dark.families[role].solidAnchor.satisfied).toBe(true);
+			const blocks = splitBlocks(
+				defineTheme({
+					color: {
+						accent: '#3b82f6',
+						[role]: { light: '#3b82f6', dark: 'oklch(0.58 0.28 0)' },
+					},
+					name: 'mid-role',
+					typography: testTypography,
+				}),
+			);
+			expect(onSolidContrast(blocks.mediaDark, role)).toBeGreaterThanOrEqual(4.5);
 		});
 	}
 });
@@ -266,6 +274,26 @@ describe('defineTheme backdrop validation', () => {
 				typography: testTypography,
 			});
 		}).toThrow('color.backdrop: must be a non-empty CSS colour value');
+	});
+});
+
+describe('defineTheme font weights', () => {
+	// The default `label` weight is 500, so a heavier `body` alone closes the gap.
+	it('rejects a label weight less than 100 heavier than the body weight, after defaults', () => {
+		expect(() =>
+			defineTheme({
+				color: { accent: '#3b82f6' },
+				name: 'close-weights',
+				typography: { ...testTypography, fontWeight: { body: 450 } },
+			}),
+		).toThrow(
+			expect.objectContaining({
+				name: 'ThemeValidationError',
+				message: expect.stringContaining(
+					'typography.fontWeight.label: must be at least 100 heavier than typography.fontWeight.body (label is 500, body is 450)',
+				),
+			}),
+		);
 	});
 });
 
@@ -592,17 +620,18 @@ describe('neutral composition and independent surfaces', () => {
 			typography: testTypography,
 		};
 		const foundation = normalizeTheme(input);
-		const { diagnostics } = compileTheme(foundation);
 		expect(foundation.light.color.neutral.h).toBe(70);
-		expect(diagnostics.light.surfaces.subdued).toEqual(
-			gamutMapOklch(parseColor('oklch(0.96 0.01 120)')),
-		);
-		expect(diagnostics.dark.surfaces.raised).toEqual(
-			gamutMapOklch(parseColor('oklch(0.29 0.01 120)')),
-		);
-		expect(diagnostics.light.surfaces.raised.h).toBeCloseTo(250);
-		expect(diagnostics.dark.surfaces.subdued.h).toBeCloseTo(250);
-		expect(diagnostics.light.surfaces.raised.l).toBeCloseTo(0.995);
-		expect(diagnostics.dark.surfaces.subdued.l).toBeCloseTo(0.19);
+		const { baseLight, mediaDark } = splitBlocks(buildTheme(foundation));
+		const surface = (block: string, role: string) => {
+			return extractValue(block, `--luke-color-background-surface-${role}`);
+		};
+		expect(surface(baseLight, 'subdued')).toBe('oklch(0.96 0.01 120)');
+		expect(surface(mediaDark, 'raised')).toBe('oklch(0.29 0.01 120)');
+		const raised = parseColor(surface(baseLight, 'raised'));
+		const subdued = parseColor(surface(mediaDark, 'subdued'));
+		expect(raised.h).toBeCloseTo(250);
+		expect(subdued.h).toBeCloseTo(250);
+		expect(raised.l).toBeCloseTo(0.995);
+		expect(subdued.l).toBeCloseTo(0.19);
 	});
 });

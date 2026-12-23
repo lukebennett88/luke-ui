@@ -1,6 +1,6 @@
 /**
  * The one default semantic colour mapping. `mapSemanticColors` aliases every generated colour
- * contract leaf onto a private scale family's step, a generated surface, or a generated interaction
+ * contract leaf onto a private family colour, a generated surface, or a generated interaction
  * state. Resting role colours are a lookup. Solid hover and pressed colours are the family's
  * lightness-stepped states. Foreground hover and pressed colours mix their rest colour toward
  * `foreground.primary` at fixed strengths. The map never distorts a family or surface to make a leaf
@@ -19,7 +19,6 @@ import { SEMANTIC_ROLES } from './contrast-policy.js';
 import type { ControlBorderStates } from './control-border.js';
 import { pathEntry, pathRecord } from './path-record.js';
 import {
-	FAMILY_RUNG,
 	INTERACTION_HOVER_STRENGTH,
 	INTERACTION_PRESSED_STRENGTH,
 	mixInteractionState,
@@ -73,9 +72,8 @@ interface MapSemanticColorsRequest {
 /**
  * Resolves every colour contract leaf onto the private families and surfaces, per the locked
  * semantic mapping table. `families` and `surfaces` are already mode-resolved. `backdrop` passes
- * through verbatim. `focus` is the resolved keyboard-focus source colour. Neutral
- * {@link FAMILY_RUNG.textPrimary} becomes `foreground.primary` and is the colour hover and pressed
- * states mix toward.
+ * through verbatim. `focus` is the resolved keyboard-focus source colour. The neutral family's
+ * `textPrimary` becomes `foreground.primary` and is the colour hover and pressed states mix toward.
  */
 export function mapSemanticColors(request: MapSemanticColorsRequest): SemanticColorValues {
 	return {
@@ -92,12 +90,12 @@ function mapFunctionalColors(request: MapSemanticColorsRequest): FunctionalColor
 		'color.background.surface.subdued': formatOklch(surfaces.subdued),
 		'color.background.surface.raised': formatOklch(surfaces.raised),
 		'color.background.backdrop': backdrop,
-		'color.background.skeleton': formatOklch(neutral[FAMILY_RUNG.muted]),
-		'color.foreground.primary': formatOklch(neutral[FAMILY_RUNG.textPrimary]),
-		'color.foreground.secondary': formatOklch(neutral[FAMILY_RUNG.foreground]),
-		'color.foreground.disabled': formatOklch(neutral[FAMILY_RUNG.muted]),
+		'color.background.skeleton': formatOklch(neutral.muted),
+		'color.foreground.primary': formatOklch(neutral.textPrimary),
+		'color.foreground.secondary': formatOklch(neutral.foreground),
+		'color.foreground.disabled': formatOklch(neutral.muted),
 		'color.foreground.placeholder': formatOklch(placeholder),
-		'color.border.decorative': formatOklch(neutral[FAMILY_RUNG.decorative]),
+		'color.border.decorative': formatOklch(neutral.decorative),
 		'color.border.control.rest': formatOklch(controlBorder.rest),
 		'color.border.control.hover': formatOklch(controlBorder.hover),
 		'color.border.control.pressed': formatOklch(controlBorder.pressed),
@@ -111,17 +109,17 @@ function mapRoleColorValues(
 ): {
 	[Path in RoleColorPath]: string;
 } {
-	const textPrimary = families.neutral[FAMILY_RUNG.textPrimary];
+	const textPrimary = families.neutral.textPrimary;
 	return pathRecord(
 		SEMANTIC_ROLES.flatMap((role) => {
 			const family = families[role];
-			const subtle = formatOklch(family[FAMILY_RUNG.subtle]);
+			const subtle = formatOklch(family.subtle);
 			const solid = {
-				rest: formatOklch(family[FAMILY_RUNG.solid]),
+				rest: formatOklch(family.solid),
 				hover: formatOklch(family.solidHover),
 				pressed: formatOklch(family.solidPressed),
 			};
-			const foreground = interactionStates(family[FAMILY_RUNG.foreground], textPrimary);
+			const foreground = interactionStates(family.foreground, textPrimary);
 			return [
 				pathEntry(`color.background.${role}.subtle`, subtle),
 				pathEntry(`color.background.${role}.solid.rest`, solid.rest),

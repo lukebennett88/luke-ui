@@ -45,7 +45,7 @@ export function parseColor(input: string): Oklch {
 }
 
 /** Whether a colour has invalid channels, lightness outside 0-1, or negative chroma. */
-export function isInvalidOklch(value: unknown): boolean {
+function isInvalidOklch(value: unknown): boolean {
 	if (typeof value !== 'object' || value === null) return true;
 	const { l, c, h } = value as { c?: unknown; h?: unknown; l?: unknown };
 	return (

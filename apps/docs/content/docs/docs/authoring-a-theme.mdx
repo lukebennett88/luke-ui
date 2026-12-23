@@ -87,8 +87,8 @@ declares `'Inter Variable'`. Until a font loads, text renders in the next font o
 `typography.fontWeight` sets the `body`, `label`, `heading`, and `emphasis` weights, which default
 to 400, 500, 600, and 700. Keep `label` at least 100 heavier than `body`. A low-prominence text Link
 has no underline at rest, and on a solid fill its colour matches the text around it, so the label
-weight is what shows it is a link. `defineTheme` throws when the resolved `label` weight is less
-than 100 above `body`.
+weight is what shows it is a link. `defineTheme` throws `ThemeValidationError` when the resolved
+`label` weight is less than 100 above `body`.
 
 ### Surfaces
 
@@ -211,11 +211,6 @@ At 3:1, against every surface and all six roles' subtle backgrounds:
 - `color.focus`, the focus ring. A failure says whether the colour was authored or is Luke UI's
   default for that mode. To fix a default, set `color.focus`. Luke UI never changes an authored
   focus colour.
-
-At 3:1, for a focus ring inside an accent solid:
-
-- `color.foreground.accent.onSolid` against `color.background.accent.solid.rest` and
-  `color.background.accent.solid.pressed`. The same pairs already clear 4.5:1 as on-solid text.
 
 `color.focus` is not checked against solid fills. Inside a role's solid `Box`, such as
 `Box backgroundColor="warning.solid"`, the ring paints that role's `onSolid` colour, which the

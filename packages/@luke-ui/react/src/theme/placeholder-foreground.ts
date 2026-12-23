@@ -6,7 +6,6 @@ import { contrastRatio, emittedColor, gamutMapOklch } from './color.js';
 import type { Oklch } from './color.js';
 import { RATIO_HEADROOM, TEXT_RATIO } from './contrast-policy.js';
 import { lightnessCandidates } from './lightness-candidates.js';
-import { FAMILY_RUNG } from './scale.js';
 import type { ScaleFamily } from './scale.js';
 
 type ColorMode = 'light' | 'dark';
@@ -24,12 +23,12 @@ interface SolvePlaceholderForegroundRequest {
 	backgrounds: ReadonlyArray<Oklch>;
 	/** The colour mode being solved for. */
 	mode: ColorMode;
-	/** The generated neutral family for this mode. Its foreground rung seeds the search. */
+	/** The generated neutral family for this mode. Its `foreground` colour seeds the search. */
 	neutral: ScaleFamily;
 }
 
 /**
- * Starting from the neutral foreground rung, which is `foreground.secondary`, moves lightness
+ * Starting from the neutral family's `foreground`, which is `foreground.secondary`, moves lightness
  * toward the backgrounds (lighter in light mode, darker in dark mode). It keeps the last candidate
  * whose emitted colour clears {@link TEXT_RATIO}, plus headroom and {@link FINISH_MARGIN}, against
  * every background. The result keeps the neutral family's hue and chroma and has no more contrast
@@ -37,7 +36,7 @@ interface SolvePlaceholderForegroundRequest {
  */
 export function solvePlaceholderForeground(params: SolvePlaceholderForegroundRequest): Oklch {
 	const { backgrounds, mode, neutral } = params;
-	const seed = neutral[FAMILY_RUNG.foreground];
+	const seed = neutral.foreground;
 	const target = TEXT_RATIO + RATIO_HEADROOM + FINISH_MARGIN;
 	const emittedBackgrounds = backgrounds.map(emittedColor);
 
