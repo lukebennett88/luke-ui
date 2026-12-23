@@ -94,9 +94,10 @@ separator. [Contrast validation](/docs/authoring-a-theme#contrast-validation) li
 each border is checked against. Focus is not a border colour, so `borderColor` has no `focus` value.
 Box does not style focus. When a custom element that is not a Box needs a colour, radius, or shadow
 value, use `vars` from `@luke-ui/react/theme`. Read
-[Styling](/docs/custom-components#style-your-own-element) for when to reach for `vars`, and the
-[token reference](/docs/token-reference) for the contract. `borderRadius` takes a token, so to fit a
-child inside a rounded corner, [calculate its radius](/docs/styling#round-a-nested-corner).
+[Style your own element](/docs/custom-components#style-your-own-element) for when to reach for
+`vars`, and the [token reference](/docs/token-reference) for the contract. `borderRadius` takes a
+token, so to fit a child inside a rounded corner,
+[calculate its radius](/docs/styling#round-a-nested-corner).
 
 Set `borderBlockStartWidth`, `borderBlockEndWidth`, `borderInlineStartWidth`, or
 `borderInlineEndWidth` to `none`, `thin`, or `thick` to control a logical edge. These props override
