@@ -78,10 +78,11 @@ export interface GenerateFamilyRequest {
 // search adds (see contrast-policy.ts). Validation re-measures the emitted values at TEXT_RATIO.
 const ON_SOLID_TARGET = TEXT_RATIO + RATIO_HEADROOM;
 
-// The subtle fill and the decorative, border, and muted colours form a ramp: lightness walks
-// away from the background toward the solid by fixed absolute offsets (so the four stay distinct
-// independent of the anchor lightness), while chroma grows from a faint tint to near the solid. `offset` is an absolute OKLCH lightness delta from the background (its sign is set by the
-// mode: darker in light mode, lighter in dark mode); `chromaFraction` scales the source chroma and
+// The subtle fill and the decorative, border, and muted colours form a ramp: lightness walks away
+// from the background toward the solid by fixed absolute offsets (so the four stay distinct
+// independent of the anchor lightness), while chroma grows from a faint tint to near the solid.
+// `offset` is an absolute OKLCH lightness delta from the background (its sign is set by the mode:
+// darker in light mode, lighter in dark mode); `chromaFraction` scales the source chroma and
 // `chromaCap` caps it so the pale near-background colours stay tinted rather than saturated.
 interface RampRungSpec {
 	chromaCap: number;
@@ -126,8 +127,8 @@ const NEUTRAL_SOLID = {
 
 // Text lightness targets: `low` is `foreground` and `high` is `textPrimary`, which is also the mix
 // target for public foreground states. Light `low` sits below 0.5 so `foreground` keeps AA over the
-// visible black tint. Dark `low` sits at 0.79 so the white tint's
-// contrast cap stays above the hover-to-pressed visibility floor.
+// visible black tint. Dark `low` sits at 0.79 so the white tint's contrast cap stays above the
+// hover-to-pressed visibility floor.
 const TEXT_LIGHTNESS = {
 	dark: { high: 0.94, low: 0.79 },
 	light: { high: 0.3, low: 0.45 },

@@ -35,12 +35,12 @@ export interface ControlBorderStates {
 }
 
 /**
- * The neutral family's `border` lands at roughly 1.6–2.7:1 against the surfaces, short of the 3:1 non-text
- * minimum. Starting from that colour, the search moves lightness away from the backgrounds (darker in
- * light mode, lighter in dark mode) and stops at the first resting value whose emitted rest, hover,
- * and pressed colours all clear 3:1, plus headroom, against every background. Hover and pressed mix
- * the emitted rest toward `foreground` at fixed strengths. When no candidate passes, it returns the
- * last one and validation reports the failing pair.
+ * The neutral family's `border` lands at roughly 1.6–2.7:1 against the surfaces, short of the 3:1
+ * non-text minimum. Starting from that colour, the search moves lightness away from the backgrounds
+ * (darker in light mode, lighter in dark mode) and stops at the first resting value whose emitted
+ * rest, hover, and pressed colours all clear 3:1, plus headroom, against every background. Hover
+ * and pressed mix the emitted rest toward `foreground` at fixed strengths. When no candidate
+ * passes, it returns the last one and validation reports the failing pair.
  */
 export function solveControlBorder(params: SolveControlBorderRequest): ControlBorderStates {
 	const { neutral, backgrounds, foreground, mode } = params;
