@@ -79,9 +79,8 @@ export interface GenerateFamilyRequest {
 const ON_SOLID_TARGET = TEXT_RATIO + RATIO_HEADROOM;
 
 // The subtle fill and the decorative, border, and muted colours form a ramp: lightness walks
-// away from the background toward the solid by fixed absolute offsets (so consecutive rungs stay
-// distinct independent of the anchor lightness), while chroma grows from a faint tint to near the
-// solid. `offset` is an absolute OKLCH lightness delta from the background (its sign is set by the
+// away from the background toward the solid by fixed absolute offsets (so the four stay distinct
+// independent of the anchor lightness), while chroma grows from a faint tint to near the solid. `offset` is an absolute OKLCH lightness delta from the background (its sign is set by the
 // mode: darker in light mode, lighter in dark mode); `chromaFraction` scales the source chroma and
 // `chromaCap` caps it so the pale near-background colours stay tinted rather than saturated.
 interface RampRungSpec {
@@ -188,7 +187,7 @@ export function oklabDeltaE(a: Oklch, b: Oklch): number {
 	return Math.hypot(a.l - b.l, aA - bA, aB - bB);
 }
 
-/** Generates one role's scale family for one mode. */
+/** Generates one role's colour family for one mode. */
 export function generateFamily(request: GenerateFamilyRequest): ScaleFamily {
 	const { background, mode, role, source } = request;
 	const hue = source.h;
