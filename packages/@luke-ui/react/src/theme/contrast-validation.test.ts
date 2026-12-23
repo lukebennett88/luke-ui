@@ -139,48 +139,30 @@ describe('buildTheme contrast failures', () => {
 		expect(others.every((failure) => !('source' in failure))).toBe(true);
 	});
 
-	it('accepts pale and deep accents whose solids may fail 3:1 against raised', () => {
-		// A focus ring inside the solid paints on-solid beside the solid fill, so it is gated against
-		// that fill, not the surface. The 4.5:1 on-solid text gates already cover it.
-		for (const [name, accent] of [
-			['pale-accent', resolvedColor('#fde68a')],
-			['deep-accent', resolvedColor('oklch(0.48 0.11 250)')],
+	// A focus ring inside a solid paints on-solid beside that fill, so no surface gates the fill.
+	it('accepts pale and deep accents whose solids fail 3:1 against raised', () => {
+		for (const [name, accent, mode] of [
+			['pale-accent', resolvedColor('#fde68a'), 'light'],
+			['deep-accent', resolvedColor('oklch(0.48 0.11 250)'), 'dark'],
 		] as const) {
-			const { diagnostics } = compileTheme({
-				...tactileFoundation,
-				dark: {
-					...tactileFoundation.dark,
-					color: { ...tactileFoundation.dark.color, accent },
-				},
-				light: {
-					...tactileFoundation.light,
-					color: { ...tactileFoundation.light.color, accent },
-				},
-				name,
-			});
-			for (const mode of ['light', 'dark'] as const) {
-				const outlineChecks = diagnostics[mode].contrastChecks.filter((check) => {
-					return (
-						check.foreground === 'color.foreground.accent.onSolid' &&
-						(check.background === 'color.background.accent.solid.rest' ||
-							check.background === 'color.background.accent.solid.pressed') &&
-						check.required === UI_RATIO
-					);
-				});
-				expect(outlineChecks).toHaveLength(2);
-				for (const check of outlineChecks) {
-					expect(check.hard).toBe(true);
-					expect(check.passes).toBe(true);
-					expect(check.ratio).toBeGreaterThanOrEqual(UI_RATIO);
-				}
-				expect(
-					diagnostics[mode].contrastChecks.some(
-						(check) =>
-							check.background === 'color.background.surface.raised' &&
-							check.foreground.startsWith('color.background.accent.solid.'),
-					),
-				).toBe(false);
-			}
+			const blocks = splitBlocks(
+				buildTheme({
+					...tactileFoundation,
+					dark: {
+						...tactileFoundation.dark,
+						color: { ...tactileFoundation.dark.color, accent },
+					},
+					light: {
+						...tactileFoundation.light,
+						color: { ...tactileFoundation.light.color, accent },
+					},
+					name,
+				}),
+			);
+			const block = mode === 'light' ? blocks.baseLight : blocks.mediaDark;
+			const solid = extractValue(block, '--luke-color-background-accent-solid-rest');
+			const raised = extractValue(block, '--luke-color-background-surface-raised');
+			expect(contrastRatio(parseColor(solid), parseColor(raised))).toBeLessThan(UI_RATIO);
 		}
 	});
 
@@ -310,7 +292,6 @@ describe('contrast validation matrix', () => {
 
 	function expectedChecks() {
 		const hard: Array<{ background: string; foreground: string; required: number }> = [];
-		const advisory: Array<{ background: string; foreground: string; required: number }> = [];
 		const subtleBackgrounds = SEMANTIC_ROLES.map((role) => {
 			return `color.background.${role}.subtle`;
 		});
@@ -359,14 +340,7 @@ describe('contrast validation matrix', () => {
 				});
 			}
 		}
-		for (const state of ['rest', 'pressed']) {
-			hard.push({
-				background: `color.background.accent.solid.${state}`,
-				foreground: 'color.foreground.accent.onSolid',
-				required: UI_RATIO,
-			});
-		}
-		return { advisory, hard };
+		return hard;
 	}
 
 	for (const foundation of [
@@ -384,7 +358,7 @@ describe('contrast validation matrix', () => {
 			typography: testTypography,
 		}),
 	]) {
-		it(`records the complete hard and advisory matrix for ${foundation.name}`, () => {
+		it(`records the complete matrix for ${foundation.name}`, () => {
 			const { css, diagnostics } = compileTheme(foundation);
 			const blocks = splitBlocks(css);
 			const variableNames = new Map<string, string>(flattenThemeContract());
@@ -400,34 +374,10 @@ describe('contrast validation matrix', () => {
 					const background = extractValue(block, variableNames.get(check.background)!);
 					expect(check.ratio).toBe(contrastRatio(parseColor(foreground), parseColor(background)));
 				}
-				const actualHard = checks.flatMap((check) => {
-					if (!check.hard) return [];
-
-					return [
-						{
-							background: check.background,
-							foreground: check.foreground,
-							required: check.required,
-						},
-					];
+				const actual = checks.map(({ background, foreground, required }) => {
+					return { background, foreground, required };
 				});
-				const actualAdvisory = checks.flatMap((check) => {
-					if (check.hard) return [];
-
-					return [
-						{
-							background: check.background,
-							foreground: check.foreground,
-							required: check.required,
-						},
-					];
-				});
-				expect([...actualHard].map(pairKey).toSorted()).toEqual(
-					[...expected.hard].map(pairKey).toSorted(),
-				);
-				expect([...actualAdvisory].map(pairKey).toSorted()).toEqual(
-					[...expected.advisory].map(pairKey).toSorted(),
-				);
+				expect(actual.map(pairKey).toSorted()).toEqual(expected.map(pairKey).toSorted());
 			}
 		});
 	}
@@ -529,7 +479,6 @@ describe('functional semantic borders', () => {
 				);
 				expect(checks).toHaveLength(4);
 				for (const check of checks) {
-					expect(check.hard).toBe(true);
 					expect(check.ratio).toBeGreaterThanOrEqual(UI_RATIO + 0.04);
 				}
 				const block = mode === 'light' ? blocks.baseLight : blocks.mediaDark;
@@ -612,8 +561,7 @@ describe('on-solid contrast gates', () => {
 				colors[`color.foreground.${role}.onSolid`] = colors[`color.background.${role}.solid.rest`];
 			}
 			const { failures } = validateContrast(mode, colors);
-			// Accent on-solid is also gated at 3:1 for a focus ring inside the solid.
-			expect(failures).toHaveLength(SEMANTIC_ROLES.length * solidStates.length + 2);
+			expect(failures).toHaveLength(SEMANTIC_ROLES.length * solidStates.length);
 			for (const role of SEMANTIC_ROLES) {
 				for (const state of solidStates) {
 					expect(failures).toContainEqual({
@@ -624,15 +572,6 @@ describe('on-solid contrast gates', () => {
 						required: TEXT_RATIO,
 					});
 				}
-			}
-			for (const state of ['rest', 'pressed'] as const) {
-				expect(failures).toContainEqual({
-					mode,
-					foreground: 'color.foreground.accent.onSolid',
-					background: `color.background.accent.solid.${state}`,
-					ratio: expect.any(Number),
-					required: UI_RATIO,
-				});
 			}
 		});
 	}
@@ -670,7 +609,6 @@ describe('focus colour contrast gates', () => {
 					FOCUS_BACKGROUNDS.toSorted(),
 				);
 				for (const check of checks) {
-					expect(check.hard).toBe(true);
 					expect(check.required).toBe(UI_RATIO);
 					expect(check.ratio).toBeGreaterThanOrEqual(UI_RATIO);
 				}

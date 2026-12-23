@@ -82,20 +82,13 @@ export interface FamilyDiagnostics {
 
 /**
  * One WCAG pair the semantic validation matrix checked while compiling a theme mode. Records the
- * factual ratio, whether it clears the required minimum, and whether the compiler treats it as a hard
- * gate. Tooling reads that classification instead of inferring it from token paths.
+ * factual ratio and whether it clears the required minimum.
  */
 export interface ContrastCheck {
 	/** Token path of the background colour, for example `color.background.surface.raised`. */
 	background: string;
 	/** Token path of the foreground colour, for example `color.foreground.primary`. */
 	foreground: string;
-	/**
-	 * Whether missing `required` fails the build: `true` for a hard gate that contributes to a thrown
-	 * {@link import('./build-theme.js').ThemeContrastError}, `false` for an advisory check that is
-	 * measured and reported only.
-	 */
-	hard: boolean;
 	/** Whether the achieved ratio clears the required minimum. */
 	passes: boolean;
 	/** The WCAG 2.2 contrast ratio the pair achieves. */
@@ -118,7 +111,7 @@ export interface ThemeModeDiagnostics {
 
 /**
  * Diagnostics for a fully compiled, successful theme: both modes complete. Reserved for a theme that
- * cleared every hard contrast gate — {@link import('./build-theme.js').compileTheme} returns it
+ * cleared every contrast gate — {@link import('./build-theme.js').compileTheme} returns it
  * alongside the emitted CSS.
  */
 export interface ThemeDiagnostics {
