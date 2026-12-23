@@ -24,10 +24,7 @@ export interface ThemeFoundation {
 	 * `luke-ui-theme-${name}`.
 	 */
 	name: string;
-	/**
-	 * Corner radii shared by both modes, ordered `detail` ≤ `control` ≤ `surface` ≤ `overlay`. Emitted
-	 * as `rem`. `radius.full` is fixed at 9999px.
-	 */
+	/** Corner radii shared by both modes. Emitted as `rem`. `radius.full` is fixed at 9999px. */
 	radius?: {
 		/**
 		 * Radius for checkbox boxes, tags, badges, and compact details.

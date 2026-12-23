@@ -87,10 +87,7 @@ interface ThemeInputCommon {
 	 * `luke-ui-theme-${name}`.
 	 */
 	name: string;
-	/**
-	 * Corner radii in pixels, emitted as `rem`. After defaults apply, they must be in order: `detail` ≤
-	 * `control` ≤ `surface` ≤ `overlay`. `radius.full` is fixed at 9999px.
-	 */
+	/** Corner radii in pixels, emitted as `rem`. `radius.full` is fixed at 9999px. */
 	radius?: {
 		/**
 		 * Radius for checkbox boxes, tags, badges, and compact details.

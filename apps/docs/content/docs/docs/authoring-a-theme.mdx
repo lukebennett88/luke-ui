@@ -161,8 +161,6 @@ The rules for colours and materials:
 - `shadow`, `controlFinish`, and `backdrop` values must be non-empty strings without `;`, `{`, or
   `}`. Backdrop values are emitted verbatim and may include alpha.
 - Radii must be finite numbers, 0 or greater.
-- After defaults apply, radii must be in order: `detail` ≤ `control` ≤ `surface` ≤ `overlay`. Equal
-  values are valid. A theme that sets only `surface: 6` fails, because `control` defaults to 8.
 
 The rules for fonts:
 

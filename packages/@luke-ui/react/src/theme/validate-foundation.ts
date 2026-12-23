@@ -4,7 +4,6 @@ import { isInvalidOklch } from './color.js';
 import { defaultFontWeights, SOURCE_COLOR_FIELDS, SURFACE_ROLES } from './foundation.js';
 import type { ThemeFoundation } from './foundation.js';
 import { getThemeClassName } from './theme-class-name.js';
-import { validateRadius } from './validate-radius.js';
 
 /** A low-prominence text link relies on `label` outweighing `body` as its resting cue. */
 const MIN_LABEL_WEIGHT_GAP = 100;
@@ -52,8 +51,14 @@ export function validateFoundation(foundation: ThemeFoundation): void {
 			}
 		}
 	}
-	for (const { path, message } of validateRadius(foundation.radius)) {
-		issues.push(`${path}: ${message}`);
+	if (foundation.radius !== undefined) {
+		for (const role of ['detail', 'control', 'surface', 'overlay'] as const) {
+			const value = foundation.radius[role];
+			if (value === undefined) continue;
+			if (isInvalidRadius(value)) {
+				issues.push(`radius.${role}: must be a number of pixels, 0 or greater`);
+			}
+		}
 	}
 	// Unset roles fall back to the defaults, so this sees inherited and default weights too. A weight
 	// outside 1-1000 is rejected earlier by `validateThemeChain`, so only the gap is checked here.
@@ -78,4 +83,9 @@ const UNSAFE_CSS_VALUE_PATTERN = /[;{}]/;
 /** Whether a CSS value is empty or breaks its declaration or block. */
 export function isUnsafeCssValue(value: unknown): boolean {
 	return typeof value !== 'string' || value.trim() === '' || UNSAFE_CSS_VALUE_PATTERN.test(value);
+}
+
+/** Whether a radius is not a finite, non-negative number of pixels. */
+export function isInvalidRadius(value: unknown): boolean {
+	return typeof value !== 'number' || !Number.isFinite(value) || value < 0;
 }

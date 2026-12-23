@@ -11,7 +11,6 @@ import type { ThemeInput } from './define-theme.js';
 import { defaultSourceColors } from './foundation.js';
 import { ThemeInteractionTintError } from './interaction-tints.js';
 import { FAMILY_RUNG } from './scale.js';
-import { ThemeValidationError } from './validate-input.js';
 
 const VAR_VALUE_PATTERN_CACHE = new Map<string, RegExp>();
 
@@ -254,108 +253,6 @@ describe('chromatic role source fidelity and explicit modes', () => {
 			expect(diagnostics.dark.families[role].solidAnchor.satisfied).toBe(true);
 		});
 	}
-});
-
-describe('theme radius', () => {
-	const input = (radius: unknown): ThemeInput => ({
-		color: { accent: '#3b82f6' },
-		name: 'radius',
-		radius: radius as ThemeInput['radius'],
-		typography: testTypography,
-	});
-
-	function radiusIssues(radius: unknown): Array<string> {
-		try {
-			defineTheme(input(radius));
-		} catch (error) {
-			if (!(error instanceof ThemeValidationError)) throw error;
-			return error.issues.map((issue) => `${issue.path}: ${issue.message}`);
-		}
-		return [];
-	}
-
-	for (const [title, radius, emitted] of [
-		['the defaults', undefined, ['0.25rem', '0.5rem', '0.75rem', '1rem']],
-		['one role beside the defaults', { control: 6 }, ['0.25rem', '0.375rem', '0.75rem', '1rem']],
-		[
-			'equal steps',
-			{ detail: 8, control: 8, surface: 8, overlay: 8 },
-			['0.5rem', '0.5rem', '0.5rem', '0.5rem'],
-		],
-		[
-			'square corners',
-			{ detail: 0, control: 0, surface: 0, overlay: 0 },
-			['0rem', '0rem', '0rem', '0rem'],
-		],
-	] as const) {
-		it(`emits ${title} in rem`, () => {
-			const { themeWide } = splitBlocks(defineTheme(input(radius)));
-			const values = ['detail', 'control', 'surface', 'overlay', 'full'].map((role) => {
-				return extractValue(themeWide, `--luke-radius-${role}`);
-			});
-			expect(values).toEqual([...emitted, '9999px']);
-		});
-	}
-
-	const outOfRange = 'must be a number of pixels, 0 or greater';
-	for (const [title, radius, issues] of [
-		[
-			'a role larger than a default one',
-			{ surface: 6 },
-			['radius: radius.control (8px, the default) must not be larger than radius.surface (6px)'],
-		],
-		[
-			'a surface larger than the default overlay',
-			{ surface: 20 },
-			['radius: radius.surface (20px) must not be larger than radius.overlay (16px, the default)'],
-		],
-		[
-			'every pair that is out of order',
-			{ detail: 12, control: 8, surface: 6, overlay: 4 },
-			[
-				'radius: radius.detail (12px) must not be larger than radius.control (8px)',
-				'radius: radius.control (8px) must not be larger than radius.surface (6px)',
-				'radius: radius.surface (6px) must not be larger than radius.overlay (4px)',
-			],
-		],
-		[
-			'invalid values, without ordering issues',
-			{ detail: -1, control: Number.POSITIVE_INFINITY, surface: Number.NaN, overlay: -4 },
-			[
-				`radius.detail: ${outOfRange}`,
-				`radius.control: ${outOfRange}`,
-				`radius.surface: ${outOfRange}`,
-				`radius.overlay: ${outOfRange}`,
-			],
-		],
-		[
-			'values that are not numbers',
-			{ detail: null, control: '8' },
-			[`radius.detail: ${outOfRange}`, `radius.control: ${outOfRange}`],
-		],
-		['a radius that is not an object', 4, ['radius: must be an object']],
-	] as const) {
-		it(`rejects ${title}`, () => {
-			expect(radiusIssues(radius)).toEqual(issues);
-		});
-	}
-
-	it('applies the same rules to a theme foundation', () => {
-		const foundation = normalizeTheme(input(undefined));
-		const { radius } = input({ surface: 6 });
-		expect(() => compileTheme({ ...foundation, radius })).toThrow(
-			[
-				'Invalid theme foundation:',
-				'radius: radius.control (8px, the default) must not be larger than radius.surface (6px)',
-			].join('\n'),
-		);
-	});
-
-	it('accepts exactly the four radius roles', () => {
-		expectTypeOf<keyof NonNullable<ThemeInput['radius']>>().toEqualTypeOf<
-			'detail' | 'control' | 'surface' | 'overlay'
-		>();
-	});
 });
 
 describe('defineTheme backdrop validation', () => {
