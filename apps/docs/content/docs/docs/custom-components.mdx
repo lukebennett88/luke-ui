@@ -4,15 +4,18 @@ description: Build your own components from Luke UI's components, tokens, primit
 ---
 
 When a Luke UI component's props do not cover what you need, write your own React component using
-Luke UI's public APIs. Where to start depends on what is missing:
+Luke UI's public APIs. Start with the first approach that gives you the behaviour you need:
 
-- You repeat the same arrangement of components.
-  [Compose them into one component](#compose-luke-ui-components).
-- No Luke UI component renders the element you need. [Style your own](#style-your-own-element).
-- A component behaves the way you want, but its props cannot change its layout.
-  [Use its primitive](#use-a-primitive).
-- You render the element yourself, and it should look like a Luke UI button, icon, or text input.
-  [Reuse a recipe](#reuse-a-recipe).
+1. [Compose Luke UI components](#compose-luke-ui-components) when they already behave the way you
+   need.
+2. [Use a primitive](#use-a-primitive) when a component behaves the way you need, but you want to
+   arrange its contents yourself.
+3. [Style your own element](#style-your-own-element) when Luke UI has nothing that behaves the way
+   you need. For a control, start with a React Aria component.
+
+If your own element should look like a Luke UI button, icon, or text input,
+[reuse a recipe](#reuse-a-recipe). For spacing and structure, [add layout](#add-layout) to any of
+these.
 
 ## Compose Luke UI components
 
@@ -20,64 +23,6 @@ Wrap components that you use together in a component of your own. `FormActions` 
 same buttons in the same order. Each `Button` keeps its own behaviour and accessibility.
 
 <SourceCodeBlock src="custom-components/form-actions" />
-
-## Style your own element
-
-Import `vars` from `@luke-ui/react/theme` and use its tokens for colour, radius, shadow, and other
-styles. The tokens read the active theme, so your element changes with the theme and colour mode.
-
-<SourceCodeBlock src="styling/semantic-variables" />
-
-`vars` works in inline styles and in Vanilla Extract's `style()` without an adapter. In CSS Modules
-or plain CSS, use the matching [`--luke-*` variables](/docs/token-reference).
-
-When you set a background from `vars`, set `color` in the same rule. The background does not change
-the colour of the text or focus ring inside it. If you use a `Box` with a `backgroundColor` instead,
-Box sets the text colour for you. Read [Custom surfaces](/docs/color#custom-surfaces) for the
-difference.
-
-### Build an interactive control
-
-For a control that Luke UI does not have, start with a React Aria component and style it with
-`vars`. This filter chip uses React Aria's
-[`ToggleButton`](https://react-spectrum.adobe.com/react-aria/ToggleButton.html).
-
-<ExampleBlock src="custom-components/filter-chip" title="Custom components: Filter chip" />
-
-The component passes its hover, pressed, and selected states to the matching styles:
-
-<SourceCodeBlock src="custom-components/filter-chip" />
-
-The styles are in a `.css.ts` file, so your build needs the
-[Vanilla Extract plugin](https://vanilla-extract.style/documentation/getting-started):
-
-<SourceCodeBlock src="custom-components/filter-chip.css.ts" />
-
-`vars.controlSize` lines the chip up with Luke UI controls of the same size. The
-`color.border.control` colours keep its outline at 3:1 contrast or higher against the theme's
-surfaces, including on hover and when pressed. Read [Borders](/docs/color#borders) for when to use
-the other border colours.
-
-`interactionState()` returns the hover and pressed styles. It paints the theme's tint over the
-element's `backgroundColor`, so keep the resting colour in the rule. Before you use it, check the
-element's background:
-
-- On a surface or a `subtle` fill, use `interactionState()`. The theme checks the tint over these
-  backgrounds only.
-- On a solid fill, use the role's
-  [`solid.hover` and `solid.pressed` backgrounds](/docs/color#background-and-foreground).
-- On an element with a `controlFinish`, the tint replaces the finish, because both set
-  `backgroundImage`.
-
-On a native element, write the states as `:hover:not(:disabled)` and `:active:not(:disabled)`, so a
-disabled control does not respond. Fade a disabled control with `vars.interaction.disabledOpacity`.
-
-Do not add a focus style. The shared stylesheet already draws a
-[focus ring](/docs/styling#set-up-static-styles) for keyboard focus.
-
-`defineTheme` checks a theme's contrast for a
-[fixed list of pairings](/docs/authoring-a-theme#contrast-validation). If you add a gradient or
-another layer, check its contrast yourself.
 
 ## Use a primitive
 
@@ -89,6 +34,10 @@ yourself, or to design its [pending state](/components/primitives/button#pending
 
 Follow the structure in the primitive's guide, and keep its accessible name, keyboard behaviour, and
 focus behaviour. The content around it can be ordinary React elements.
+
+To style a primitive's hover or pressed state, pass a function as its `className` or `style`. The
+function receives the current state. The [filter chip](#build-an-interactive-control) below styles
+its states the same way.
 
 For navigation, use [Link](/components/actions/link) or [IconLink](/components/actions/icon-link)
 instead of a button.
@@ -107,16 +56,6 @@ To put a label beside a switch, place `FieldLabel` and `FieldDescription` inside
 `SwitchRoot` connects them to the switch, so you do not need to pass IDs. See
 [Labels from the layout](/components/primitives/switch#labels-from-the-layout).
 
-### Style hover and pressed states
-
-To change how a primitive looks on hover or press, pass a function as its `className` or `style`.
-The function receives the current state. This button grows on hover and shrinks when pressed:
-
-<ExampleBlock
-	src="composition/animated-button"
-	title="Custom components: Style hover and pressed states"
-/>
-
 ### Change the rendered element
 
 Some components let you change the element they render:
@@ -129,17 +68,125 @@ Some components let you change the element they render:
 return a heading from `renderRoot`, use the
 [tag that Heading resolves](/components/typography/heading#heading-level).
 
+## Style your own element
+
+Import `vars` from `@luke-ui/react/theme` and use its tokens for colour, radius, shadow, and other
+styles. The tokens read the active theme, so your element changes with the theme and colour mode.
+
+`vars` works in inline styles and in Vanilla Extract's `style()` without an adapter. In CSS Modules
+or plain CSS, use the matching [`--luke-*` variables](/docs/token-reference).
+
+### Set a background
+
+If your element can contain Luke UI components, give it a background with `Box`. This panel takes
+its background from `Box` and its shadow from `vars`:
+
+<SourceCodeBlock src="styling/semantic-variables" />
+
+`Box` tells the components inside it which background they are on. A background from your own CSS
+does not, even when it uses a token from `vars`. If you set `color` in the same rule, plain text and
+icons inherit it, but these keep the colours of the nearest Luke UI background:
+
+- `Text` and `Heading` with a `color` prop.
+- A `Button` with `prominence="low"`, which also paints that background's fill.
+- Focus rings.
+
+Use your own background for an element that holds only its own text and icons, such as the controls
+below. Read [Custom surfaces](/docs/color#custom-surfaces) for more on the difference.
+
+### Build an interactive control
+
+For a control that Luke UI does not have, start with a React Aria component and style it with
+`vars`. This filter chip uses React Aria's
+[`ToggleButton`](https://react-spectrum.adobe.com/react-aria/ToggleButton.html).
+
+<ExampleBlock src="custom-components/filter-chip" title="Custom components: Filter chip" />
+
+The component passes its hover, pressed, and selected states to the matching styles. The icon
+changes when the chip is selected, so colour is not the only sign. Both icons are the same size, so
+the chip keeps its width.
+
+<SourceCodeBlock src="custom-components/filter-chip" />
+
+The styles are in a `.css.ts` file, so your build needs the
+[Vanilla Extract plugin](https://vanilla-extract.style/documentation/getting-started):
+
+<SourceCodeBlock src="custom-components/filter-chip.css.ts" />
+
+`vars.controlSize` lines the chip up with Luke UI controls of the same size. The
+`color.border.control` colours keep its outline at 3:1 contrast or higher against the theme's
+surfaces, including on hover and when pressed. Read [Borders](/docs/color#borders) for when to use
+the other border colours.
+
+`interactionState()` returns the hover and pressed styles. It paints the theme's tint over the
+element's `backgroundColor`, so keep the resting colour in the rule. Use it on a surface or a
+`subtle` fill, which are the only backgrounds the theme checks the tint over.
+
+On a native element, write the states as `:hover:not(:disabled)` and `:active:not(:disabled)`, so a
+disabled control does not respond. Fade a disabled control with `vars.interaction.disabledOpacity`.
+
+### Use a solid fill and finish
+
+A solid fill has its own hover and pressed colours, so it does not use `interactionState()`. This
+button pairs each one with a `controlFinish`, the theme's material for a control:
+
+<ExampleBlock src="custom-components/jump-button" title="Custom components: Solid button" />
+
+<SourceCodeBlock src="custom-components/jump-button.css.ts" />
+
+| State   | Background      | Finish                   |
+| ------- | --------------- | ------------------------ |
+| Rest    | `solid.rest`    | `controlFinish.resting`  |
+| Hover   | `solid.hover`   | `controlFinish.raised`   |
+| Pressed | `solid.pressed` | `controlFinish.recessed` |
+
+Use the same role's `onSolid` for the text and icons in every state. A theme can set a finish to
+`none`, as Paper does, so the fill has to show each state on its own.
+
+<SourceCodeBlock src="custom-components/jump-button" />
+
+### Check contrast
+
+Contrast is checked in two stages, and each covers only certain combinations:
+
+- **Token colours.** `defineTheme` checks a
+  [fixed list of pairings](/docs/authoring-a-theme#contrast-validation), including `onSolid` against
+  all three solid colours. It does not see a `controlFinish`.
+- **Painted colours.** Luke UI's tests measure `onSolid` text over each fill and finish in the table
+  above, for every role in Paper and Tactile. For your own theme,
+  [run the same test](https://github.com/lukebennett88/luke-ui/blob/main/docs/TESTING.md#material-contrast).
+
+Check anything else yourself in the browser, in every state and both colour modes. That includes a
+different pairing of fill and finish, a gradient, or another layer.
+
+### Check the focus ring
+
+The shared stylesheet draws a [focus ring](/docs/styling#set-up-static-styles) around whatever has
+keyboard focus. The ring sits outside the element, so the background around your control decides
+whether it is visible:
+
+- On a surface or a `subtle` fill, keep the default ring. The theme checks it at 3:1 there.
+- Inside a `Box` with a solid `backgroundColor`, keep the default ring. `Box` changes it to the
+  fill's `onSolid` colour.
+- On a background from your own CSS, the ring keeps the colour of the nearest Luke UI background and
+  can be close to invisible. Use `Box` for the background if you can. Otherwise, set `outlineColor`
+  in the control's `:focus-visible` rule and check that it reaches 3:1.
+
+Check that no ancestor with `overflow: hidden` clips the ring.
+
 ## Reuse a recipe
 
 A recipe is a function that returns the classes for a component's appearance. It adds no behaviour,
 so use one only when you render the element yourself. For a link that looks like a button, use
 [`Link`](/components/actions/link) with `appearance="button"`.
 
-Luke UI exports three recipes, each with a type for its variants:
+Luke UI exports a recipe only when it is useful on an element you render yourself, so the other
+component recipes are private on purpose. If the one you want is not in this table,
+[use a primitive](#use-a-primitive) or write the styles with `vars`.
 
 | Recipe            | Element                                                        | Variants type             | Import from                            |
 | ----------------- | -------------------------------------------------------------- | ------------------------- | -------------------------------------- |
-| `buttonRecipe`    | `<button>`                                                     | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
+| `buttonRecipe`    | A React Aria button, such as `ToggleButton`                    | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
 | `iconRecipe`      | An [`<svg>` you render](/components/visuals/icon#custom-icons) | `IconRecipeVariants`      | `@luke-ui/react/icon`                  |
 | `textInputRecipe` | `<input>`                                                      | `TextInputRecipeVariants` | `@luke-ui/react/primitives/text-input` |
 
@@ -147,10 +194,13 @@ Pass the same variant names that the component accepts:
 
 <SourceCodeBlock src="styling/text-input-recipe" />
 
+`buttonRecipe` takes its hover, pressed, and disabled styles from the state that React Aria sets on
+the element. On a plain `<button>`, those styles never apply.
+
+<SourceCodeBlock src="styling/button-recipe" />
+
 To add a class of your own, pass it as `className`. The recipe puts it after its own classes and
 returns one string, so do not join them again with `cx` or another helper.
-
-<SourceCodeBlock src="styling/button-recipe.ts" />
 
 To give your own component variants, use
 [Vanilla Extract recipes](https://vanilla-extract.style/documentation/packages/recipes/) with

@@ -24,7 +24,7 @@ export function FilterChip({ children, ...props }: FilterChipProps) {
 		>
 			{({ isSelected }) => (
 				<>
-					{isSelected && <Icon name="check" size="xsmall" />}
+					<Icon name={isSelected ? 'check' : 'add'} size="xsmall" />
 					<span>{children}</span>
 				</>
 			)}
