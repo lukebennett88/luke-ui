@@ -16,9 +16,9 @@ export function FilterChip({ children, ...props }: FilterChipProps) {
 			className={({ isHovered, isPressed, isSelected }) =>
 				cx(
 					styles.chip,
-					isSelected && styles.selected,
 					isHovered && styles.hovered,
 					isPressed && styles.pressed,
+					isSelected && styles.selected,
 				)
 			}
 		>
