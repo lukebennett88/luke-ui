@@ -1,256 +1,150 @@
 ---
 title: Create custom components
-description: Build your own components from Luke UI's components, tokens, primitives, and recipes.
+description: Choose between composing components, using primitives, and styling your own elements.
 ---
 
-When a Luke UI component's props do not cover what you need, write your own React component using
-Luke UI's public APIs. Choose an approach by what you are building:
+When no Luke UI component does what you need, write your own React component from Luke UI's public
+APIs. Use the first approach below that can express your design. Each one after it gives you more
+control and leaves more for you to build and test:
 
-1. **A larger part of your interface**, such as a form or a toolbar, from components that already
-   work the way you need. [Combine components](#combine-components).
-2. **A single control with different contents**, such as a button with its own loading label. The
-   control behaves the way you need, but its component has no prop for what goes inside.
-   [Use a primitive](#use-a-primitive).
-3. **Something that Luke UI does not have**, such as a filter chip.
-   [Style your own element](#style-your-own-element).
+1. [Compose components](#compose-components) when existing components and their props already cover
+   it.
+2. [Use primitives](#use-primitives) when a Luke UI component is right but does not let you arrange
+   its parts the way you need.
+3. [Style your own element](#style-your-own-element) when Luke UI has nothing like it.
+4. [Build an interactive control](#build-an-interactive-control) when that element also needs
+   behaviour, such as selection.
 
-If your own element should look like a Luke UI button, icon, or text input,
-[reuse a recipe](#reuse-a-recipe). For spacing and structure, [add layout](#add-layout) to any of
-these.
+For the last two, check whether you can [reuse a recipe](#reuse-a-recipe) before you write your own
+styles.
 
-## Combine components
+## Compose components
 
-Put several finished components together when they do one job in your interface. You decide which
-components to include and how they are arranged, and each one keeps its own appearance, behaviour,
-and accessibility.
+Write a component when the same arrangement of Luke UI components appears in several places, or when
+you want to fix some of a component's props for your application. Take the parts that change as
+props. The components inside keep their own appearance, behaviour, and accessibility.
 
-This feedback form combines a heading, two fields, and two buttons:
+This empty state arranges an icon, a heading, text, and an action. Choose **Show full code** to see
+the component:
 
-<ExampleBlock
-	src="custom-components/feedback-form"
-	previewWidth="narrow"
-	title="Custom components: Feedback form"
-/>
+<ExampleBlock src="custom-components/empty-state" title="Custom components: Empty state" />
 
-Your component's props are the parts that change each time you use it. `FeedbackForm` takes only a
-function to call with the answers:
+`Heading` takes its level from the [`HeadingLevels`](/components/typography/heading#heading-level)
+around it, so the component works at any depth of a page. `typography` changes only how it looks.
 
-<SourceCodeBlock src="custom-components/feedback-form" />
+For spacing and responsive structure, use [Box and the layout components](/docs/layout).
 
-## Use a primitive
+## Use primitives
 
-Primitives are the parts inside a single Luke UI component. Use one to change what goes inside a
-control while it keeps its behaviour. For example, `Button` shows a spinner while it is pending. The
-[Button primitive](/components/primitives/button#pending) leaves that to you, so this save button
-changes its label instead:
+A component such as `TextInputField` decides where its label, input, and messages go.
+[Primitives](/components/primitives/field) are the parts it is made from, so you can arrange them
+yourself. Use them only when the component's props cannot express the arrangement.
 
-<ExampleBlock src="custom-components/save-button" title="Custom components: Save button" />
-
-`isPending` still stops a second press and keeps focus on the button:
-
-<SourceCodeBlock src="custom-components/save-button" />
-
-Follow the structure in the primitive's guide, and keep its accessible name, keyboard behaviour, and
-focus behaviour. The content around it can be ordinary React elements.
-
-To style a primitive's hover or pressed state, pass a function as its `className` or `style`. The
-function receives the current state. The [filter chip](#build-an-interactive-control) below styles
-its states the same way.
-
-For navigation, use [Link](/components/actions/link) or [IconLink](/components/actions/icon-link)
-instead of a button.
-
-### Arrange the parts of a field
-
-Start with the root for the control you need, such as
-[`TextInputRoot`](/components/primitives/text-input#choosing-a-composition) or
-[`ComboboxRoot`](/components/primitives/combobox#anatomy). The parts inside it connect the label,
-description, and error to the control. For the standard field layout, put
-[`Field`](/components/primitives/field) inside the root.
+`TextInputField` puts its label on a line of its own and takes only text for it. With primitives, a
+link can sit beside the label without becoming part of the input's name:
 
 <ExampleBlock
-	src="composition/amount-field"
+	src="custom-components/password-field"
 	previewWidth="narrow"
-	title="Custom components: Amount field"
+	title="Custom components: Password field"
 />
 
-To put a label beside a switch, place `FieldLabel` and `FieldDescription` inside `SwitchRoot`.
-`SwitchRoot` connects them to the switch, so you do not need to pass IDs. See
-[Labels from the layout](/components/primitives/switch#labels-from-the-layout).
-
-### Change the rendered element
-
-Some components let you change the element they render:
-
-- Pass `elementType` to choose another element that the component supports.
-- Pass `renderRoot` to return the element yourself, when you need control of its DOM attributes.
-
-[Box](/components/layout/box#own-the-rendered-element) and
-[Text](/components/typography/text#element-type) have both props. Pass only one of them. If you
-return a heading from `renderRoot`, use the
-[tag that Heading resolves](/components/typography/heading#heading-level).
+`TextInputRoot` still connects the label and error to the input. Each primitive's guide shows which
+parts it needs and what the root does for you.
 
 ## Style your own element
 
-Import `vars` from `@luke-ui/react/theme` and use its tokens for colour, radius, shadow, and other
-styles. The tokens read the active theme, so your element changes with the theme and colour mode.
+`Box` covers a background, border, radius, shadow, and padding from the theme, so try it first. When
+you need CSS that `Box` has no prop for, write your own and take the values from `vars`, exported
+from `@luke-ui/react/theme`. They follow the active theme and colour mode.
 
-You can use `vars` in an inline style, as the panel in the next section does. Inline styles cannot
-respond to hover or a media query, so [write a stylesheet](#write-styles-with-vanilla-extract) for a
-control.
+This timeline needs pseudo-elements for its markers and lines:
 
-### Set a background
+<ExampleBlock src="custom-components/timeline" title="Custom components: Timeline" />
 
-If your element can contain Luke UI components, give it a background with `Box`. This panel takes
-its background from `Box` and its shadow from `vars`:
+<SourceCodeBlock src="custom-components/timeline.css.ts" />
 
-<ExampleBlock src="custom-components/floating-panel" title="Custom components: Floating panel" />
+The stylesheet uses [Vanilla Extract](https://vanilla-extract.style), which turns styles written in
+TypeScript into a CSS file when you build. `vars` works in its `style()` function, and TypeScript
+reports a token that does not exist. To use it, follow its
+[setup guide](https://vanilla-extract.style/documentation/getting-started) for your bundler. Luke UI
+itself does not need it.
 
-<SourceCodeBlock src="custom-components/floating-panel" />
-
-`Box` tells the components inside it which background they are on. A background from your own CSS
-does not, even when it uses a token from `vars`. If you set `color` in the same rule, plain text and
-icons inherit it, but these keep the colours of the nearest Luke UI background:
-
-- `Text` and `Heading` with a `color` prop.
-- A `Button` with `prominence="low"`, which also paints that background's fill.
-- Focus rings.
-
-Use your own background for an element that holds only its own text and icons, such as the controls
-below. Read [Custom surfaces](/docs/color#custom-surfaces) for more on the difference.
-
-### Write styles with Vanilla Extract
-
-[Vanilla Extract](https://vanilla-extract.style) lets you write styles in TypeScript. Your build
-turns them into an ordinary CSS file, so no styling code runs in the browser. The controls below use
-it because `vars` works in its `style()` function as it is, and TypeScript reports a token that does
-not exist.
-
-Luke UI ships compiled CSS, so you need Vanilla Extract only for styles of your own. Install it with
-the plugin for your bundler. For Vite:
-
-```bash
-pnpm add @vanilla-extract/css
-pnpm add --save-dev @vanilla-extract/vite-plugin
-```
-
-<SourceCodeBlock src="custom-components/vite-config.ts" />
-
-For another bundler, follow
-[Vanilla Extract's setup guide](https://vanilla-extract.style/documentation/getting-started). Then
-write your styles in a file that ends in `.css.ts`, such as `filter-chip.css.ts`. Calling `style()`
-in any other file throws an error. Each `style()` call returns a class name, which your component
-imports from `./filter-chip.css`.
-
-If your application already uses CSS Modules or plain CSS, keep using it. Every token in `vars` has
-a matching [`--luke-*` variable](/docs/token-reference):
+In CSS Modules or plain CSS, use the matching [`--luke-*` variables](/docs/token-reference):
 
 ```css
-.chip {
-	background-color: var(--luke-color-background-surface-base);
-	color: var(--luke-color-foreground-primary);
+.step::before {
+	border-color: var(--luke-color-border-accent-strong);
 }
 ```
 
-### Build an interactive control
+### Set a background
 
-For a control that Luke UI does not have, start with a React Aria component and style it with
-`vars`. This filter chip uses React Aria's
-[`ToggleButton`](https://react-spectrum.adobe.com/react-aria/ToggleButton.html).
+If Luke UI components sit on your background, set it with `backgroundColor` on a `Box`. `Box` tells
+the text, low Buttons, and focus rings inside it which colours to use. A background from your own
+CSS does not, even when it uses a token. Read [Custom surfaces](/docs/color#custom-surfaces) to add
+your own class to that `Box`.
+
+## Build an interactive control
+
+Get the behaviour from a React Aria component and the appearance from `vars`. Luke UI has no filter
+chip, so this one styles React Aria's
+[`ToggleButton`](https://react-spectrum.adobe.com/react-aria/ToggleButton.html):
 
 <ExampleBlock src="custom-components/filter-chip" title="Custom components: Filter chip" />
 
-The component passes its hover, pressed, and selected states to the matching styles. The icon
-changes when the chip is selected, so colour is not the only sign. Both icons are the same size, so
-the chip keeps its width.
+The component chooses a class for each state. The icon changes too, so colour is not the only sign
+that a chip is selected:
 
 <SourceCodeBlock src="custom-components/filter-chip" />
 
-Each state has its own class, and the order of the classes in the stylesheet decides which one wins:
-
 <SourceCodeBlock src="custom-components/filter-chip.css.ts" />
 
-`vars.controlSize` lines the chip up with Luke UI controls of the same size. The
-`color.border.control` colours keep its outline at 3:1 contrast or higher against the theme's
-surfaces, including on hover and when pressed. A selected chip has an accent fill, so its outline
-changes to `color.border.accent.strong`, which meets the same ratio on that fill and on surfaces.
-Read [Borders](/docs/color#borders) for when to use the other border colours.
+The two fills show hover and press in different ways:
 
-`interactionState()` returns the hover and pressed styles. It paints the theme's tint over the
-element's `backgroundColor`, so keep the resting colour in the rule. Use it on a surface or a
-`subtle` fill, which are the only backgrounds the theme checks the tint over.
+- **On a surface or a `subtle` fill**, spread `interactionState()`. It paints the theme's tint over
+  the element's `backgroundColor`.
+- **On a solid fill**, use the role's `solid.hover` and `solid.pressed` colours, and its `onSolid`
+  colour for text and icons. Pair each fill with the `controlFinish` and `shadow` shown above to
+  match Luke UI's own controls. A theme can set a finish to `none`, as Paper does, so the fill has
+  to show the state on its own.
 
-On a native element, write the states as `:hover:not(:disabled)` and `:active:not(:disabled)`, so a
-disabled control does not respond. Fade a disabled control with `vars.interaction.disabledOpacity`.
-
-### Use a solid fill and finish
-
-A solid fill has its own hover and pressed colours, so it does not use `interactionState()`. This
-button pairs each one with a `controlFinish`, the theme's material for a control, and a shadow:
-
-<ExampleBlock src="custom-components/jump-button" title="Custom components: Solid button" />
-
-<SourceCodeBlock src="custom-components/jump-button.css.ts" />
-
-| State   | Background      | Finish                   | Shadow           |
-| ------- | --------------- | ------------------------ | ---------------- |
-| Rest    | `solid.rest`    | `controlFinish.resting`  | `shadow.resting` |
-| Hover   | `solid.hover`   | `controlFinish.raised`   | `shadow.raised`  |
-| Pressed | `solid.pressed` | `controlFinish.recessed` | `shadow.inset`   |
-
-Use the same role's `onSolid` for the text and icons in every state. A theme can set a finish to
-`none`, as Paper does, so the fill has to show each state on its own.
-
-<SourceCodeBlock src="custom-components/jump-button" />
+Do not combine them. `interactionState()` and `controlFinish` both set `backgroundImage`, so one
+replaces the other.
 
 ### Check contrast
 
-Contrast is checked in two stages, and each covers only certain combinations:
+[`defineTheme` checks token colours](/docs/authoring-a-theme#contrast-validation), such as `onSolid`
+on each solid fill and `color.border.control` on surfaces. It does not see what a `controlFinish`
+adds on top. Luke UI tests the pairs of fill and finish in this example for Paper and Tactile. For
+your own theme,
+[run the same test](https://github.com/lukebennett88/luke-ui/blob/main/docs/TESTING.md#material-contrast).
 
-- **Token colours.** `defineTheme` checks a
-  [fixed list of pairings](/docs/authoring-a-theme#contrast-validation), including `onSolid` against
-  all three solid colours. It does not see a `controlFinish`.
-- **Painted colours.** Luke UI's tests measure `onSolid` text over each fill and finish in the table
-  above, for every role in Paper and Tactile. For your own theme,
-  [run the same test](https://github.com/lukebennett88/luke-ui/blob/main/docs/TESTING.md#material-contrast).
+Check any other pair, gradient, or layer in the browser, in every state and both colour modes.
 
-Check anything else yourself in the browser, in every state and both colour modes. That includes a
-different pairing of fill and finish, a gradient, or another layer.
+A solid fill can be close in colour to the surface behind it, so the selected chip keeps a
+`color.border.accent.strong` outline.
 
 ### Check the focus ring
 
-The shared stylesheet draws a [focus ring](/docs/styling#set-up-static-styles) around whatever has
-keyboard focus. The ring sits outside the element, so the background around your control decides
-whether it is visible:
-
-- On a surface or a `subtle` fill, keep the default ring. The theme checks it at 3:1 there.
-- Inside a `Box` with a solid `backgroundColor`, keep the default ring. `Box` changes it to the
-  fill's `onSolid` colour.
-- On a background from your own CSS, the ring keeps the colour of the nearest Luke UI background and
-  can be close to invisible. Use `Box` for the background if you can. Otherwise, set `outlineColor`
-  in the control's `:focus-visible` rule and check that it reaches 3:1.
-
-Check that no ancestor with `overflow: hidden` clips the ring.
+The shared stylesheet draws a [focus ring](/docs/styling#set-up-static-styles) just outside your
+control, so it has to be visible against whatever is behind the control. It is on a surface, a
+`subtle` fill, or a solid `Box`. On a solid background from your own CSS it can be close to
+invisible, so use `Box` for that background. Check that no ancestor with `overflow: hidden` clips
+the ring.
 
 ## Reuse a recipe
 
-A recipe is a function that returns the classes for a component's appearance. It adds no behaviour,
-so use one only when you render the element yourself. For a link that looks like a button, use
-[`Link`](/components/actions/link) with `appearance="button"`.
+A recipe returns the class names for a Luke UI component's appearance. It adds no behaviour. Use one
+when your own element should look like that component:
 
-Luke UI exports a recipe only when it is useful on an element you render yourself, so the other
-component recipes are private on purpose. If the one you want is not in this table,
-[use a primitive](#use-a-primitive) or write the styles with `vars`.
-
-| Recipe            | Element                                                        | Variants type             | Import from                            |
+| Recipe            | Use it on                                                      | Variants type             | Import from                            |
 | ----------------- | -------------------------------------------------------------- | ------------------------- | -------------------------------------- |
-| `buttonRecipe`    | A React Aria button, such as `ToggleButton`                    | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
+| `buttonRecipe`    | A React Aria `Button` or `ToggleButton`                        | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
 | `iconRecipe`      | An [`<svg>` you render](/components/visuals/icon#custom-icons) | `IconRecipeVariants`      | `@luke-ui/react/icon`                  |
-| `textInputRecipe` | `<input>`                                                      | `TextInputRecipeVariants` | `@luke-ui/react/primitives/text-input` |
+| `textInputRecipe` | An `<input>`                                                   | `TextInputRecipeVariants` | `@luke-ui/react/primitives/text-input` |
 
-Each recipe takes the same variant names as its component. Pass a class of your own as `className`.
-The recipe puts it after its own classes and returns one string, so do not join them again with `cx`
-or another helper. This date input styles the browser's own control:
+Luke UI has no date field. This native date input gets the appearance of a Luke UI text input:
 
 <ExampleBlock
 	src="custom-components/date-input"
@@ -258,26 +152,23 @@ or another helper. This date input styles the browser's own control:
 	title="Custom components: Date input"
 />
 
-<SourceCodeBlock src="custom-components/date-input" />
+A recipe can also replace a stylesheet. If the filter chip should look like a Luke UI button, choose
+a variant for each state and delete `filter-chip.css.ts`:
 
-`buttonRecipe` takes its hover, pressed, and disabled styles from the state that React Aria sets on
-the element. On a plain `<button>`, those styles never apply. To show that a toggle is selected,
-choose a different variant:
+```tsx fragment
+<ToggleButton
+	className={({ isSelected }) => buttonRecipe({ prominence: isSelected ? 'high' : 'standard' })}
+>
+	Unread
+</ToggleButton>
+```
 
-<ExampleBlock src="custom-components/follow-toggle" title="Custom components: Follow toggle" />
+`buttonRecipe` reads its hover, pressed, and disabled states from React Aria, so they do not appear
+on a native `<button>`. For a link that looks like a button, use [`Link`](/components/actions/link)
+with `appearance="button"`.
 
-<SourceCodeBlock src="custom-components/follow-toggle" />
-
-To give your own component variants, use
-[Vanilla Extract recipes](https://vanilla-extract.style/documentation/packages/recipes/) with
-`vars`.
-
-## Add layout
-
-Use [Box and the layout components](/docs/layout) inside or around your component for spacing,
-sizing, and responsive structure. If you need a size they do not offer, or one that changes at a
-breakpoint, read
-[Size elements outside the utility values](/docs/styling#size-elements-outside-the-utility-values).
+Pass your own class as `className` in the recipe's options. Luke UI exports a recipe only when it
+works on a single element that you render, so the others are private on purpose.
 
 ## Continue learning
 

@@ -1,7 +1,7 @@
 import { FieldLabel } from '@luke-ui/react/primitives/field';
+import { textInputRecipe } from '@luke-ui/react/primitives/text-input';
 import { Stack } from '@luke-ui/react/stack';
 import { useId } from 'react';
-import { DateInput } from '../../samples/custom-components/date-input';
 
 export default () => {
 	const id = useId();
@@ -9,7 +9,7 @@ export default () => {
 	return (
 		<Stack gap="space.8">
 			<FieldLabel htmlFor={id}>Start date</FieldLabel>
-			<DateInput id={id} name="startDate" />
+			<input className={textInputRecipe()} id={id} name="startDate" type="date" />
 		</Stack>
 	);
 };

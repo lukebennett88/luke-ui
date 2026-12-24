@@ -127,3 +127,16 @@ not help. Silence in this log is not evidence.
   Accessibility, requires axe in component tests, and write-tests requires reading that guide.
 - Problem: Agent-authored component coverage omitted axe despite the required testing guidance.
   Adding the check does not establish that the workflow applies the rule.
+
+## Docs examples rebuild what a component prop already does
+
+- Seen: 2026-12-24 (PR #1215). Review of `be09c77a` found a custom components example setting
+  `vars.shadow.floating` through `style` although `Box` takes `boxShadow="floating"`, and a React
+  Aria button rebuilding `Button` with a different radius. An amount field built from primitives
+  only added a prefix, which `TextInputField` takes as `prefix`.
+- Where: `apps/docs/content/docs/docs/custom-components.mdx` and its examples. `docs/COMPONENTS.md`,
+  Components and primitives, reserves a primitive for a composition that the component API does not
+  cover. The write-docs workflow requires checking the page against the code.
+- Problem: Agent-authored examples taught a lower-level API where a component prop already gives the
+  result. Correcting the page does not establish that the workflow checks examples against the
+  component API.

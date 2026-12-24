@@ -13,14 +13,12 @@ export function FilterChip({ children, ...props }: FilterChipProps) {
 	return (
 		<ToggleButton
 			{...props}
-			className={({ isHovered, isPressed, isSelected }) =>
-				cx(
-					styles.chip,
-					isHovered && styles.hovered,
-					isPressed && styles.pressed,
-					isSelected && styles.selected,
-				)
-			}
+			className={({ isHovered, isPressed, isSelected }) => {
+				const fill = isSelected ? styles.selected : styles.unselected;
+				// A pressed chip is usually hovered too, so check `isPressed` first.
+				if (isPressed) return cx(styles.chip, fill.pressed);
+				return cx(styles.chip, isHovered ? fill.hover : fill.rest);
+			}}
 		>
 			{({ isSelected }) => (
 				<>
