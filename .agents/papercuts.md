@@ -129,7 +129,10 @@ not help. Silence in this log is not evidence.
   verification had been removed. 2026-12-22 (PR #1196). `docs/STYLING.md` said overlapping utilities
   have equal specificity, although logical border widths use higher specificity. 2026-12-22 (#1189).
   A committed draft of `docs/DOCUMENTATION.md` said `check:docs` enforces the alphabetical component
-  order, which nothing checks.
+  order, which nothing checks. 2026-12-24 (PR #1215). Review of `f290dc6c` found the custom
+  components guide listing a plain `<button>` for `buttonRecipe`, whose hover, pressed, and disabled
+  styles only match React Aria's state attributes. It also said never to add a focus style, although
+  the default ring can disappear on a background from an application's own CSS.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
   `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
   `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
