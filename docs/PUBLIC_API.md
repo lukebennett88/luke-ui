@@ -38,9 +38,14 @@ component's consumers need, not on what a sibling component or React Aria expose
 - A primitive is public when an app can compose a variant of a component from it. Every primitive
   entrypoint has a docs page.
 - A recipe is public when an app would style an element it owns without the component, and the
-  recipe works on that element alone. A recipe that needs the component's private anatomy, internal
-  hooks, or undocumented state attributes stays private. The public recipes are `buttonRecipe`,
-  `iconRecipe`, and `textInputRecipe`.
+  recipe works on that element alone. It may match state attributes that React Aria documents and
+  sets, such as `data-hovered`. A recipe that needs the component's private anatomy, internal hooks,
+  or a state attribute that an app would have to set stays private. The public recipes are:
+  - `buttonRecipe`, for a React Aria `Button` or `ToggleButton`. It does not support a native
+    `<button>`, which has none of the state attributes. To show selection on a `ToggleButton`,
+    choose the variants from `isSelected`.
+  - `iconRecipe`, for an `<svg>`.
+  - `textInputRecipe`, for an `<input>`.
 - A utility is public when consumers need it to combine Luke UI output with their own props.
 
 Export a public recipe from the entrypoint of the component or primitive that owns it. Export its

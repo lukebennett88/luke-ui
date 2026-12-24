@@ -51,9 +51,9 @@ Component documentation, interactive examples, and API reference live in this re
 `apps/docs/content/docs`.
 
 Start with the normal component API. Use primitives from `@luke-ui/react/primitives/*` when you need
-a custom composition the component API does not cover. Import a colocated recipe such as
-`buttonRecipe` from the same component entrypoint when you own the element and need that visual
-treatment. There is no `@luke-ui/react/recipes` barrel.
+a custom composition the component API does not cover. When you render the element yourself and need
+a component's appearance, import its recipe from the same entrypoint. For example, `buttonRecipe`
+styles a React Aria `Button` or `ToggleButton`. There is no `@luke-ui/react/recipes` barrel.
 
 ## License
 
