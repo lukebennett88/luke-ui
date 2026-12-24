@@ -1,6 +1,7 @@
 import { Button } from '@luke-ui/react/button';
 import { Icon } from '@luke-ui/react/icon';
-import { FieldError, FieldLabel } from '@luke-ui/react/primitives/field';
+import { Link } from '@luke-ui/react/link';
+import { Field, FieldError, FieldLabel } from '@luke-ui/react/primitives/field';
 import {
 	TextInput,
 	TextInputControl,
@@ -8,7 +9,7 @@ import {
 	TextInputRoot,
 	TextInputSuffix,
 } from '@luke-ui/react/primitives/text-input';
-import { test } from 'vite-plus/test';
+import { expect, test } from 'vite-plus/test';
 import { render, visualAppearances } from '../../test-utils/render.js';
 import { captureVisualAppearance, Stack } from '../../test-utils/visual.js';
 
@@ -50,6 +51,40 @@ function TextInputScene() {
 			</TextInputControl>
 		</Stack>
 	);
+}
+
+const fieldActions = [
+	{ element: <Button>Apply</Button>, name: 'Button', role: 'button' },
+	{ element: <Button appearance="text">Apply</Button>, name: 'text Button', role: 'button' },
+	{
+		element: (
+			<Link appearance="button" href="#">
+				Apply
+			</Link>
+		),
+		name: 'button Link',
+		role: 'link',
+	},
+] as const;
+
+for (const { element, name, role } of fieldActions) {
+	test(`a ${name} renders inside a field root without becoming the field description`, () => {
+		const { locator } = render(
+			<TextInputRoot name="code">
+				<Field description="From your invoice" label="Code">
+					<TextInputControl>
+						<TextInput />
+						<TextInputSuffix>{element}</TextInputSuffix>
+					</TextInputControl>
+				</Field>
+			</TextInputRoot>,
+		);
+
+		expect(locator.getByRole(role, { name: 'Apply' }).element()).toBeTruthy();
+		expect(locator.getByRole('textbox', { name: 'Code' }).element()).toHaveAccessibleDescription(
+			'From your invoice',
+		);
+	});
 }
 
 test('kitchen sink', { tags: ['visual'] }, async () => {
