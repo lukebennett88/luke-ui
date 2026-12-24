@@ -1,12 +1,20 @@
 /** Validates authored theme fields before compilation. */
 
 import { parseColor } from './color.js';
+import { themeContractTree } from './contract.js';
 import type { ThemeInput } from './define-theme.js';
-import { defaultFontWeights, SOURCE_COLOR_FIELDS, SURFACE_ROLES } from './foundation.js';
+import {
+	defaultFontWeights,
+	defaultRadius,
+	SOURCE_COLOR_FIELDS,
+	SURFACE_ROLES,
+} from './foundation.js';
 import { getThemeClassName } from './theme-class-name.js';
 import { fontWeightRoles } from './type-styles.js';
 
 const UNSAFE_CSS_VALUE_PATTERN = /[;{}]/;
+
+const COLOR_MODES = ['light', 'dark'] as const;
 
 /** One problem in a theme input. */
 interface ThemeValidationIssue {
@@ -43,6 +51,12 @@ export function validateThemeInput(input: ThemeInput): Array<ThemeValidationIssu
 	function report(path: string, message: string) {
 		issues.push({ message, path, theme: String(input.name) });
 	}
+	reportUnknownKeys(
+		input,
+		['color', 'controlFinish', 'name', 'radius', 'shadow', 'typography'],
+		'',
+		report,
+	);
 
 	if (typeof input.name !== 'string') {
 		report('name', 'must be a kebab-case string');
@@ -71,7 +85,9 @@ export function validateThemeInput(input: ThemeInput): Array<ThemeValidationIssu
 	const radius: unknown = input.radius;
 	if (radius !== undefined) {
 		if (isRecord(radius)) {
-			for (const role of ['detail', 'control', 'surface', 'overlay'] as const) {
+			const roles = Object.keys(defaultRadius);
+			reportUnknownKeys(radius, roles, 'radius', report);
+			for (const role of roles) {
 				if (radius[role] !== undefined && isInvalidRadius(radius[role])) {
 					report(`radius.${role}`, 'must be a number of pixels, 0 or greater');
 				}
@@ -87,10 +103,12 @@ export function validateThemeInput(input: ThemeInput): Array<ThemeValidationIssu
 		report('typography', 'must be an object');
 		return issues;
 	}
+	reportUnknownKeys(typography, ['fonts', 'fontWeight'], 'typography', report);
 
 	const fonts = typography.fonts;
 	if (fonts !== undefined) {
 		if (isRecord(fonts)) {
+			reportUnknownKeys(fonts, ['body', 'code', 'display'], 'typography.fonts', report);
 			if (fonts.body === null) report('typography.fonts.body', 'cannot be null');
 			else if (fonts.body !== undefined) validateFont(fonts.body, 'typography.fonts.body', report);
 			if (fonts.code !== undefined) validateFontFamily(fonts.code, 'typography.fonts.code', report);
@@ -105,6 +123,7 @@ export function validateThemeInput(input: ThemeInput): Array<ThemeValidationIssu
 	const fontWeight = typography.fontWeight;
 	if (fontWeight !== undefined) {
 		if (isRecord(fontWeight)) {
+			reportUnknownKeys(fontWeight, fontWeightRoles, 'typography.fontWeight', report);
 			for (const role of fontWeightRoles) {
 				const value = fontWeight[role];
 				if (value !== undefined && !isFontWeight(value)) {
@@ -119,19 +138,30 @@ export function validateThemeInput(input: ThemeInput): Array<ThemeValidationIssu
 	return issues;
 }
 
+function reportUnknownKeys(
+	value: object,
+	knownKeys: ReadonlyArray<string>,
+	path: string,
+	report: (path: string, message: string) => void,
+): void {
+	for (const key of Object.keys(value)) {
+		if (!knownKeys.includes(key)) {
+			report(path ? `${path}.${key}` : key, 'is not a theme setting');
+		}
+	}
+}
+
 function validateColors(color: unknown, report: (path: string, message: string) => void): void {
 	if (color === undefined) return;
 	if (!isRecord(color)) {
 		report('color', 'must be an object');
 		return;
 	}
+	reportUnknownKeys(color, [...SOURCE_COLOR_FIELDS, 'backdrop', 'surface'], 'color', report);
 	for (const role of SOURCE_COLOR_FIELDS) {
 		if (role !== 'neutral') validateColorRole(color[role], `color.${role}`, true, report);
 	}
 	validateNeutral(color.neutral, report);
-	if (Object.hasOwn(color, 'neutralStyle')) {
-		report('color.neutralStyle', 'is unsupported; use color.neutral with a style');
-	}
 	validateColorRole(color.backdrop, 'color.backdrop', true, report);
 	const surface = color.surface;
 	if (surface === undefined) return;
@@ -139,9 +169,7 @@ function validateColors(color: unknown, report: (path: string, message: string) 
 		report('color.surface', 'must be an object');
 		return;
 	}
-	if (Object.hasOwn(surface, 'field')) {
-		report('color.surface.field', 'is an unsupported surface; use color.surface.base');
-	}
+	reportUnknownKeys(surface, SURFACE_ROLES, 'color.surface', report);
 	for (const role of SURFACE_ROLES) {
 		validateColorRole(surface[role], `color.surface.${role}`, role === 'base', report);
 	}
@@ -159,12 +187,8 @@ function validateNeutral(value: unknown, report: (path: string, message: string)
 		);
 		return;
 	}
-	for (const key of Object.keys(value)) {
-		if (key !== 'style' && key !== 'light' && key !== 'dark') {
-			report(`color.neutral.${key}`, 'is unsupported');
-		}
-	}
 	if (Object.hasOwn(value, 'style')) {
+		reportUnknownKeys(value, ['style', ...COLOR_MODES], 'color.neutral', report);
 		if (Object.hasOwn(value, 'light') || Object.hasOwn(value, 'dark')) {
 			report('color.neutral', 'choose either a style or light/dark colours, not both');
 		}
@@ -196,10 +220,11 @@ function validateColorRole(
 		);
 		return;
 	}
+	reportUnknownKeys(value, COLOR_MODES, path, report);
 	if (path === 'color.accent' && value.light === undefined && value.dark === undefined) {
 		report(path, 'must provide a colour for at least one of light or dark');
 	}
-	for (const mode of ['light', 'dark'] as const) {
+	for (const mode of COLOR_MODES) {
 		if (value[mode] !== undefined) validateColor(value[mode], `${path}.${mode}`, report);
 	}
 }
@@ -227,7 +252,7 @@ function validateColor(
 
 function validateMaterials(
 	value: unknown,
-	path: string,
+	path: 'controlFinish' | 'shadow',
 	property: string,
 	report: (path: string, message: string) => void,
 ): void {
@@ -236,13 +261,15 @@ function validateMaterials(
 		report(path, 'must be an object');
 		return;
 	}
-	for (const mode of ['light', 'dark'] as const) {
+	reportUnknownKeys(value, COLOR_MODES, path, report);
+	for (const mode of COLOR_MODES) {
 		const ladder = value[mode];
 		if (ladder === undefined) continue;
 		if (!isRecord(ladder)) {
 			report(`${path}.${mode}`, 'must be an object');
 			continue;
 		}
+		reportUnknownKeys(ladder, Object.keys(themeContractTree[path]), `${path}.${mode}`, report);
 		for (const [rung, css] of Object.entries(ladder)) {
 			if (css !== undefined && isUnsafeCssValue(css)) {
 				report(
@@ -330,6 +357,7 @@ function validateFont(
 		report(path, 'must be an object with `family` and `metrics`');
 		return;
 	}
+	reportUnknownKeys(font, ['family', 'metrics'], path, report);
 	const { family, metrics } = font;
 	validateFontFamily(family, `${path}.family`, report);
 

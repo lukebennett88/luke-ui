@@ -157,7 +157,9 @@ as a virtual module. Import `virtual:theme.css` from the application entry.
 `defineTheme` validates the authored fields in its input before compiling. It throws
 `ThemeValidationError` with all input problems together. Each entry in `issues` names the `theme`
 that contains it, its input-relative `path`, and a `message`. For example, an invalid accent side
-has path `color.accent.light`. The input must provide both an accent and a body font.
+has path `color.accent.light`. The input must provide both an accent and a body font. It also
+rejects a setting that `ThemeInput` does not define, such as a misspelt name, except inside font
+`metrics`.
 
 The rules for colours and materials:
 
