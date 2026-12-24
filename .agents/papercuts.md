@@ -108,44 +108,6 @@ not help. Silence in this log is not evidence.
 - Problem: Agent-authored documentation repeated rules despite the required guidance. Correcting the
   pages does not establish that the workflow applies the rule.
 
-## Agent-authored docs describe behaviour the code does not have
-
-- Seen: 2026-12-02 (PR #1087, #799). Review of `3e069e63` found three errors. The
-  `isCloseButtonDisabled` JSDoc stated `@default false` beside a comment explaining why the prop has
-  no default. The Alert dialog guide told developers to set `isPending` "instead" of the required
-  `confirmAction`. The Dialog primitives page said a description with its own `id` is not linked,
-  but a browser probe showed it is linked once focus has moved into the dialog. Seen again:
-  2026-12-10 (#1146). Newly authored guidance in `docs/DOCUMENTATION.md` said an `ExampleBlock`
-  `title` is not drawn, but the block renders it in its header. 2026-12-21 (PR #1149). Review of
-  `0821746e` found the Kbd guide and JSDoc still naming the body font after Kbd moved to the code
-  font, and Blockquote inheriting `Text`'s `@default 'body'` for `typography` after its default
-  became `lead`. 2026-12-22 (PR #1148). Review of `9dbdc155` found a `ComboboxControl` comment still
-  saying its chrome duplicates `TextInputControl`'s after both moved to `fieldChrome`, and a JSDoc
-  block in `test-utils/visual.tsx` left above the wrong function after `isScrollDriven` moved.
-  2026-12-22 (#1180). #1130 removed the material contrast suite and the packed-consumer finish
-  check. It left the theme authoring guide linking to a removed TESTING.md heading, and comments in
-  `button.browser.test.tsx` and the Paper and Tactile fixtures naming the removed checks. 2026-12-22
-  (PR #1195). The `parseBaseline` comment said `review` verifies the current baseline, although that
-  verification had been removed. 2026-12-22 (PR #1196). `docs/STYLING.md` said overlapping utilities
-  have equal specificity, although logical border widths use higher specificity. 2026-12-22 (#1189).
-  A committed draft of `docs/DOCUMENTATION.md` said `check:docs` enforces the alphabetical component
-  order, which nothing checks. 2026-12-24 (PR #1215). Review of `f290dc6c` found the custom
-  components guide listing a plain `<button>` for `buttonRecipe`, whose hover, pressed, and disabled
-  styles only match React Aria's state attributes. It also said never to add a focus style, although
-  the default ring can disappear on a background from an application's own CSS.
-- Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
-  `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
-  `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
-  `apps/docs/content/docs/components/typography/kbd.mdx`,
-  `apps/docs/content/docs/components/overlays/alert-dialog.mdx`,
-  `apps/docs/content/docs/components/primitives/dialog.mdx`, and `docs/DOCUMENTATION.md`, Writing
-  style. `docs/DOCUMENTATION.md`, Review, asks whether the docs match the code, and Comments and
-  JSDoc limits `@default` to destructured defaults. The write-docs workflow requires checking the
-  page against Review.
-- Problem: Agent-authored documentation and JSDoc stated defaults and behaviour that the code
-  contradicts despite the required guidance. Correcting the pages does not establish that the
-  workflow checks docs against the code.
-
 ## Built stylesheet changes between builds of the same source
 
 - Seen: 2026-12-22 (#1183). Builds of `bbdbac99` in two worktrees gave two `dist/stylesheet.css`
