@@ -9,7 +9,6 @@ export const VISUAL_DIFF_DIR = `${VISUAL_ARTIFACTS_DIR}/diff`;
 export const VISUAL_SUMMARY_FILE = `${VISUAL_ARTIFACTS_DIR}/summary.json`;
 
 export const VISUAL_CAPTURE_DIR_ENV = 'VISUAL_CAPTURE_DIR';
-export const VISUAL_CAPTURE_FALLBACK_DIR = '.visual-captures';
 
 const PLAYWRIGHT_IMAGE_PATTERN = /^FROM\s+(\S+)$/m;
 
