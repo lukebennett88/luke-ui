@@ -129,10 +129,7 @@ not help. Silence in this log is not evidence.
   verification had been removed. 2026-12-22 (PR #1196). `docs/STYLING.md` said overlapping utilities
   have equal specificity, although logical border widths use higher specificity. 2026-12-22 (#1189).
   A committed draft of `docs/DOCUMENTATION.md` said `check:docs` enforces the alphabetical component
-  order, which nothing checks. 2026-12-25 (PR #1221). Review of `be3d4136` found the suite table in
-  `docs/TESTING.md` listing one whole-suite command under "Run it alone" for four different suites,
-  and a rule against repeating tests over semantic roles that contradicts the material contrast
-  suite.
+  order, which nothing checks.
 - Where: `packages/@luke-ui/react/src/core/dialog/primitive/header.tsx`,
   `packages/@luke-ui/react/src/core/kbd/kbd.tsx`,
   `packages/@luke-ui/react/src/core/blockquote/blockquote.tsx`,
