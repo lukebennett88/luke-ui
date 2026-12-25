@@ -7,7 +7,7 @@ export default () => {
 	const id = useId();
 
 	return (
-		<Stack gap="space.8">
+		<Stack gap="space.4">
 			<FieldLabel htmlFor={id}>Start date</FieldLabel>
 			<input className={textInputRecipe()} id={id} name="startDate" type="date" />
 		</Stack>

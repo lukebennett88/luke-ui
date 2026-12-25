@@ -1,6 +1,8 @@
 ---
 title: Create custom components
-description: Choose between composing components, using primitives, and styling your own elements.
+description:
+  Choose between composing components, using primitives, reusing recipes, and styling your own
+  elements.
 ---
 
 When no Luke UI component does what you need, write your own React component from Luke UI's public
@@ -11,12 +13,11 @@ control and leaves more for you to build and test:
    it.
 2. [Use primitives](#use-primitives) when a Luke UI component is right but does not let you arrange
    its parts the way you need.
-3. [Style your own element](#style-your-own-element) when Luke UI has nothing like it.
-4. [Build an interactive control](#build-an-interactive-control) when that element also needs
+3. [Reuse a recipe](#reuse-a-recipe) when an element you render should look like a Luke UI button,
+   icon, or text input.
+4. [Style your own element](#style-your-own-element) when Luke UI has nothing like it.
+5. [Build an interactive control](#build-an-interactive-control) when that element also needs
    behaviour, such as selection.
-
-For the last two, check whether you can [reuse a recipe](#reuse-a-recipe) before you write your own
-styles.
 
 ## Compose components
 
@@ -36,9 +37,9 @@ For spacing and responsive structure, use [Box and the layout components](/docs/
 
 ## Use primitives
 
-A component such as `TextInputField` decides where its label, input, and messages go.
-[Primitives](/components/primitives/field) are the parts it is made from, so you can arrange them
-yourself. Use them only when the component's props cannot express the arrangement.
+A component such as [`TextInputField`](/components/forms/text-input-field) decides where its label,
+input, and messages go. [Primitives](/components/primitives/field) are the parts it is made from, so
+you can arrange them yourself.
 
 `TextInputField` puts its label on a line of its own, and nothing in that label can be interactive.
 With primitives, a link can sit beside the label without becoming part of the input's name:
@@ -49,14 +50,59 @@ With primitives, a link can sit beside the label without becoming part of the in
 	title="Custom components: Password field"
 />
 
-`TextInputRoot` still connects the label and error to the input. Each primitive's guide shows which
-parts it needs and what the root does for you.
+[`TextInputRoot`](/components/primitives/text-input) still connects the label and error to the
+input. It reserves `Text` for the field's description and error, so any other `Text` inside it
+throws an error unless you set `slot={null}`. Each primitive's guide shows which parts it needs and
+what the root does for you.
+
+## Reuse a recipe
+
+A recipe returns the class names for a Luke UI component's appearance. It adds no behaviour.
+
+| Recipe            | Use it on                                                      | Variants type             | Import from                            |
+| ----------------- | -------------------------------------------------------------- | ------------------------- | -------------------------------------- |
+| `buttonRecipe`    | A React Aria `Button` or `ToggleButton`                        | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
+| `iconRecipe`      | An [`<svg>` you render](/components/visuals/icon#custom-icons) | `IconRecipeVariants`      | `@luke-ui/react/icon`                  |
+| `textInputRecipe` | An `<input>`                                                   | `TextInputRecipeVariants` | `@luke-ui/react/primitives/text-input` |
+
+Luke UI has no date field. This native date input gets the appearance of a Luke UI text input:
+
+<ExampleBlock
+	src="custom-components/date-input"
+	previewWidth="narrow"
+	title="Custom components: Date input"
+/>
+
+`buttonRecipe` reads its hover, pressed, and disabled states from React Aria, so they do not appear
+on a native `<button>`. It has no selected state. On a `ToggleButton`, use one variant when it is
+selected and another when it is not. Change the icon too, because the two variants look the same in
+forced colours:
+
+```tsx fragment
+<ToggleButton
+	className={({ isSelected }) => buttonRecipe({ prominence: isSelected ? 'high' : 'standard' })}
+>
+	{({ isSelected }) => (
+		<>
+			<Icon name={isSelected ? 'check' : 'add'} />
+			Unread
+		</>
+	)}
+</ToggleButton>
+```
+
+For a link that looks like a button, use [`Link`](/components/actions/link) with
+`appearance="button"`.
+
+Pass your own class as `className` in the recipe's options. Luke UI exports a recipe only when it
+works on a single element that you render, so the others are private on purpose.
 
 ## Style your own element
 
-`Box` covers a background, border, radius, shadow, and padding from the theme, so try it first. When
-you need CSS that `Box` has no prop for, write your own and take the values from `vars`, exported
-from `@luke-ui/react/theme`. They follow the active theme and colour mode.
+[`Box`](/components/layout/box) covers a background, border, radius, shadow, and padding from the
+theme, so try it first. When you need CSS that `Box` has no prop for, write your own and take the
+values from `vars`, exported from `@luke-ui/react/theme`. They follow the active theme and colour
+mode.
 
 This timeline needs pseudo-elements for its markers and lines:
 
@@ -137,55 +183,12 @@ control, so the background behind the control decides whether the ring is visibl
 
 - **On a surface, a `subtle` fill, or a solid `Box`**, keep the default ring. The theme checks its
   contrast there.
-- **On a background that `Box` cannot set**, such as a gradient or an image, the ring keeps the
-  colour for the nearest `Box` or page background, and can be close to invisible. Set `outlineColor`
-  in the control's `:focus-visible` rule, and check that it has a contrast of at least 3:1 with
-  every part of the background it crosses.
+- **On a background that `Box` cannot set**, such as a gradient or an image, the ring
+  [does not adapt](/docs/color#custom-surfaces). Set `outlineColor` in the control's
+  `:focus-visible` rule, and check that it has a contrast of at least 3:1 with every part of the
+  background it crosses.
 
 Check that no ancestor with `overflow: hidden` clips the ring.
-
-## Reuse a recipe
-
-A recipe returns the class names for a Luke UI component's appearance. It adds no behaviour. Use one
-when your own element should look like that component:
-
-| Recipe            | Use it on                                                      | Variants type             | Import from                            |
-| ----------------- | -------------------------------------------------------------- | ------------------------- | -------------------------------------- |
-| `buttonRecipe`    | A React Aria `Button` or `ToggleButton`                        | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
-| `iconRecipe`      | An [`<svg>` you render](/components/visuals/icon#custom-icons) | `IconRecipeVariants`      | `@luke-ui/react/icon`                  |
-| `textInputRecipe` | An `<input>`                                                   | `TextInputRecipeVariants` | `@luke-ui/react/primitives/text-input` |
-
-Luke UI has no date field. This native date input gets the appearance of a Luke UI text input:
-
-<ExampleBlock
-	src="custom-components/date-input"
-	previewWidth="narrow"
-	title="Custom components: Date input"
-/>
-
-A recipe can also replace a stylesheet. If the filter chip should look like a Luke UI button, choose
-a variant for each state and delete `filter-chip.css.ts`. Keep the icon that changes, because the
-two variants look the same in forced colours:
-
-```tsx fragment
-<ToggleButton
-	className={({ isSelected }) => buttonRecipe({ prominence: isSelected ? 'high' : 'standard' })}
->
-	{({ isSelected }) => (
-		<>
-			<Icon name={isSelected ? 'check' : 'add'} />
-			Unread
-		</>
-	)}
-</ToggleButton>
-```
-
-`buttonRecipe` reads its hover, pressed, and disabled states from React Aria, so they do not appear
-on a native `<button>`. For a link that looks like a button, use [`Link`](/components/actions/link)
-with `appearance="button"`.
-
-Pass your own class as `className` in the recipe's options. Luke UI exports a recipe only when it
-works on a single element that you render, so the others are private on purpose.
 
 ## Continue learning
 

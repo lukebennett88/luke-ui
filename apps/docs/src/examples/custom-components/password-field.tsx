@@ -8,7 +8,7 @@ import { Text } from '@luke-ui/react/text';
 export default () => {
 	return (
 		<TextInputRoot autoComplete="current-password" name="password" type="password">
-			<Stack gap="space.8">
+			<Stack gap="space.4">
 				<Box display="flex" gap="space.8" justifyContent="space-between">
 					<FieldLabel>Password</FieldLabel>
 					<Text slot={null} typography="label">
