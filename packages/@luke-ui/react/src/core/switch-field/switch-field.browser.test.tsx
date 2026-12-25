@@ -9,6 +9,11 @@ import { getDescribedText } from '../test-utils/get-described-text.js';
 import { getTextStart, measureFieldError } from '../test-utils/measure-field-error.js';
 import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
 import {
+	resolvedColor,
+	setInteractionState,
+	settledSurfaceColors,
+} from '../test-utils/surface-colors.js';
+import {
 	captureVisual,
 	captureVisualAppearance,
 	emulateForcedColors,
@@ -289,6 +294,27 @@ for (const isSelected of [false, true]) {
 			);
 		});
 	}
+}
+
+// Regression: the hover and pressed fills outranked the forced `Highlight`, so the track turned
+// `Canvas` and hid the `HighlightText` thumb.
+for (const state of ['hover', 'pressed'] as const) {
+	test(`an on switch keeps its Highlight track with ${state} in forced colours`, async () => {
+		await emulateForcedColors('active');
+
+		try {
+			render(<SwitchField defaultSelected label="Notifications" />);
+			const input = switchInput('Notifications');
+			const label = labelFor(input);
+			setInteractionState(label, state);
+
+			expect(settledSurfaceColors(controlFor(input)).background).toBe(
+				resolvedColor('Highlight', label),
+			);
+		} finally {
+			await emulateForcedColors('none');
+		}
+	});
 }
 
 // Pressing stretches the thumb instead of recolouring it. Off stretches forward; on also pulls the

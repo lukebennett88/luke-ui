@@ -6,6 +6,7 @@ import type { RecipeSelection } from '../../styles/recipe-types.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { textLineHeight } from '../../text/recipe.css.js';
+import { choiceForcedColors, chosenForcedSelectors } from '../field/choice-control.css.js';
 import { inlineControlGap, inlineFieldIndent } from '../field/recipe.css.js';
 
 const trackBlockSize = createVar();
@@ -45,6 +46,8 @@ function sizeVars(blockSize: string) {
 	};
 }
 
+const selectedForcedSelectors = chosenForcedSelectors('[data-selected="true"]');
+
 const switchConfig = {
 	slots: {
 		root: {
@@ -53,24 +56,14 @@ const switchConfig = {
 		control: {
 			'@media': {
 				'(forced-colors: active)': {
-					backgroundColor: 'Canvas',
-					backgroundImage: 'none',
-					borderColor: 'CanvasText',
-					forcedColorAdjust: 'auto',
-					// Disabled comes last so a disabled switch reads as disabled whether it is on or off.
+					...choiceForcedColors.indicator,
 					selectors: {
-						'[data-focus-visible="true"] &': {
-							outlineColor: 'Highlight',
-						},
-						'[data-selected="true"] &, [data-invalid="true"][data-selected="true"] &': {
-							backgroundColor: 'Highlight',
-							borderColor: 'Highlight',
-						},
-						'[data-disabled="true"] &': {
-							backgroundColor: 'Canvas',
-							borderColor: 'GrayText',
-							opacity: 1,
-						},
+						'[data-focus-visible="true"] &': choiceForcedColors.focusVisible,
+						// The fill rule outranks every on state that sets an author colour. Otherwise hover, press
+						// and invalid fills turn `Canvas` and hide the `HighlightText` thumb. Disabled comes last
+						// so a disabled switch reads as disabled whether it is on or off.
+						[selectedForcedSelectors]: choiceForcedColors.chosen,
+						[choiceForcedColors.disabledSelector]: choiceForcedColors.disabled,
 					},
 				},
 			},
@@ -160,7 +153,7 @@ const switchConfig = {
 						'[data-selected="true"] &, [data-invalid="true"][data-selected="true"] &': {
 							backgroundColor: 'HighlightText',
 						},
-						'[data-disabled="true"] &': {
+						[choiceForcedColors.disabledSelector]: {
 							backgroundColor: 'GrayText',
 						},
 					},

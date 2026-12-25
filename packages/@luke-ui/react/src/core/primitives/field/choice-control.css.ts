@@ -1,6 +1,7 @@
 // What Checkbox and Radio share: a line-height-sized control slot holding a small bordered
 // indicator that fills with the accent once chosen. Each primitive spreads these into its own
-// recipe, adds its shape and mark, and keeps its own selector list. Private: not exported.
+// recipe, adds its shape and mark, and keeps its own selector list. Switch draws its own track but
+// shares the forced-colours rules. Private: not exported.
 import { createVar, fallbackVar } from '@vanilla-extract/css';
 import { vars } from '../../../theme/contract.css.js';
 import { FONT_METRIC_SCALE } from '../../../theme/font-metric-scale.js';
@@ -131,7 +132,7 @@ export const choiceIndicatorStates = {
 	},
 } as const;
 
-/** Every selector that sets an author colour on the indicator for `states`, with its invalid, hover and press forms. */
+/** Every selector that sets an author colour on the indicator or the Switch track for `states`, with its invalid, hover and press forms. */
 export function chosenForcedSelectors(...states: Array<string>) {
 	return states
 		.flatMap((state) => [state, `[data-invalid="true"]${state}`])
@@ -139,7 +140,7 @@ export function chosenForcedSelectors(...states: Array<string>) {
 		.join(', ');
 }
 
-/** Forced-colours declarations for the indicator. The primitive orders them, disabled last. */
+/** Forced-colours declarations for the indicator and the Switch track. The primitive orders them, disabled last. */
 export const choiceForcedColors = {
 	indicator: {
 		backgroundColor: 'Canvas',
