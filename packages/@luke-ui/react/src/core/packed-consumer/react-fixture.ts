@@ -568,20 +568,6 @@ export const composedGridItems = (
 		</GridItem>
 	</Grid>
 );
-// @ts-expect-error — gridArea moved to GridItem
-export const removedBoxGridArea = <Box gridArea="a">Content</Box>;
-// @ts-expect-error — gridColumn moved to GridItem
-export const removedBoxGridColumn = <Box gridColumn="span 2">Content</Box>;
-// @ts-expect-error — gridColumnStart moved to GridItem
-export const removedBoxGridColumnStart = <Box gridColumnStart="1">Content</Box>;
-// @ts-expect-error — gridColumnEnd moved to GridItem
-export const removedBoxGridColumnEnd = <Box gridColumnEnd="3">Content</Box>;
-// @ts-expect-error — gridRow moved to GridItem
-export const removedBoxGridRow = <Box gridRow="span 2">Content</Box>;
-// @ts-expect-error — gridRowStart moved to GridItem
-export const removedBoxGridRowStart = <Box gridRowStart="1">Content</Box>;
-// @ts-expect-error — gridRowEnd moved to GridItem
-export const removedBoxGridRowEnd = <Box gridRowEnd="3">Content</Box>;
 type PlacementProp =
 	| 'gridArea'
 	| 'gridColumn'

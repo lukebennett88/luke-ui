@@ -5,7 +5,7 @@
 
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { cp, mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import {
 	PLAYWRIGHT_BROWSERS_PATH,
@@ -365,21 +365,16 @@ async function main(command: VisualLocalCommand) {
 	);
 }
 
-const entry = process.argv[1];
-const isCli = entry !== undefined && import.meta.url === pathToFileURL(path.resolve(entry)).href;
+const command = process.argv.slice(2).find((arg) => arg !== '--');
 
-if (isCli) {
-	const command = process.argv.slice(2).find((arg) => arg !== '--');
-
-	switch (command) {
-		case 'capture':
-		case 'compare':
-			await main(command);
-			break;
-		case undefined:
-			fail(USAGE);
-			break;
-		default:
-			fail(`Unknown command: ${command}\n${USAGE}`);
-	}
+switch (command) {
+	case 'capture':
+	case 'compare':
+		await main(command);
+		break;
+	case undefined:
+		fail(USAGE);
+		break;
+	default:
+		fail(`Unknown command: ${command}\n${USAGE}`);
 }

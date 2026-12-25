@@ -66,18 +66,23 @@ typescriptDefaults.setCompilerOptions({
 });
 typescriptDefaults.setEagerModelSync(true);
 
-let isTypesLoaded = false;
+let typesPromise: Promise<void> | undefined;
 
-export async function loadPlaygroundTypes(): Promise<void> {
-	if (isTypesLoaded) return;
-	isTypesLoaded = true;
-	try {
-		const { default: types } = await import('../generated/playground-types.generated.json');
-		for (const [path, contents] of Object.entries(types)) {
-			typescriptDefaults.addExtraLib(contents, path);
-		}
-	} catch {
-		isTypesLoaded = false;
+/**
+ * Adds the playground's type definitions to Monaco. Calls share one load. A failed load is not
+ * cached, so the next call retries it. Never rejects, because the editor works without types.
+ */
+export function loadPlaygroundTypes(): Promise<void> {
+	typesPromise ??= addPlaygroundTypes().catch(() => {
+		typesPromise = undefined;
+	});
+	return typesPromise;
+}
+
+async function addPlaygroundTypes(): Promise<void> {
+	const { default: types } = await import('../generated/playground-types.generated.json');
+	for (const [path, contents] of Object.entries(types)) {
+		typescriptDefaults.addExtraLib(contents, path);
 	}
 }
 

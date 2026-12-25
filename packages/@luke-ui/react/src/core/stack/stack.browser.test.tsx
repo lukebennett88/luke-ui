@@ -9,6 +9,13 @@ afterEach(async () => {
 	await page.viewport(1024, 800);
 });
 
+const sceneStyle = {
+	backgroundColor: vars.color.background.surface.subdued,
+	borderRadius: vars.radius.surface,
+	color: vars.color.foreground.primary,
+	padding: vars.space['16'],
+} as const;
+
 const itemStyle = {
 	backgroundColor: vars.color.background.surface.base,
 	borderRadius: vars.radius.detail,
@@ -21,54 +28,20 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
 		const { locator: scene } = render(
 			<div style={{ display: 'flex', flexDirection: 'column', gap: vars.space['16'] }}>
-				<Stack
-					gap="space.12"
-					style={{
-						backgroundColor: vars.color.background.surface.subdued,
-						borderRadius: vars.radius.surface,
-						color: vars.color.foreground.primary,
-						padding: vars.space['16'],
-					}}
-				>
+				<Stack gap="space.12" style={sceneStyle}>
 					<span style={itemStyle}>Block axis</span>
 					<span style={itemStyle}>Required gap</span>
 				</Stack>
-				<Stack
-					alignItems="center"
-					gap="space.8"
-					style={{
-						backgroundColor: vars.color.background.surface.subdued,
-						borderRadius: vars.radius.surface,
-						color: vars.color.foreground.primary,
-						padding: vars.space['16'],
-					}}
-				>
+				<Stack alignItems="center" gap="space.8" style={sceneStyle}>
 					<span style={itemStyle}>Aligned</span>
 					<span style={itemStyle}>Items</span>
 				</Stack>
-				<Stack
-					elementType="section"
-					gap="0"
-					style={{
-						backgroundColor: vars.color.background.surface.subdued,
-						borderRadius: vars.radius.surface,
-						color: vars.color.foreground.primary,
-						padding: vars.space['16'],
-					}}
-				>
+				<Stack elementType="section" gap="0" style={sceneStyle}>
 					<span style={itemStyle}>Touching</span>
 					<span style={itemStyle}>Items</span>
 				</Stack>
 				<div dir="rtl">
-					<Stack
-						gap="space.8"
-						style={{
-							backgroundColor: vars.color.background.surface.subdued,
-							borderRadius: vars.radius.surface,
-							color: vars.color.foreground.primary,
-							padding: vars.space['16'],
-						}}
-					>
+					<Stack gap="space.8" style={sceneStyle}>
 						<span style={itemStyle}>First</span>
 						<span style={itemStyle}>Second</span>
 					</Stack>

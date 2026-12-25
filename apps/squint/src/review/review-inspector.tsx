@@ -7,6 +7,7 @@ import { IconButton } from '@luke-ui/react/icon-button';
 import { Text } from '@luke-ui/react/text';
 import { useState } from 'react';
 import type { MouseEvent } from 'react';
+import type { PressEvent } from 'react-aria-components';
 import type { Capture } from '../report/schema.js';
 import { CaptureStateMark, FlagIcon, captureStateLabel } from './capture-state.js';
 import type { DiffRegion } from './diff-regions.js';
@@ -84,6 +85,14 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 	const size = isCompact ? 'small' : 'medium';
 	const zoomOut = nextZoomForScale(view.zoom, -1, scale);
 	const zoomIn = nextZoomForScale(view.zoom, 1, scale);
+
+	function changeMode(mode: CaptureView['mode'], pointerType: PressEvent['pointerType']) {
+		const isPointer = pointerType !== 'keyboard' && pointerType !== 'virtual';
+		// Pressing the current mode moves nothing, so no transition would end and clear the flag.
+		setAnimateSegment(isPointer && isRegion !== (mode === 'region'));
+		onViewChange({ mode });
+	}
+
 	let viewedLabel = willAdvance ? 'Viewed & next' : 'Mark viewed';
 	if (state === 'seen') viewedLabel = 'Mark unviewed';
 
@@ -160,12 +169,7 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 								aria-pressed={isRegion}
 								className={styles.segment}
 								isDisabled={!isRegionAvailable}
-								onPress={(event) => {
-									setAnimateSegment(
-										event.pointerType !== 'keyboard' && event.pointerType !== 'virtual',
-									);
-									onViewChange({ mode: 'region' });
-								}}
+								onPress={(event) => changeMode('region', event.pointerType)}
 								prominence="low"
 								size="small"
 							>
@@ -174,12 +178,7 @@ export function ReviewInspector(props: ReviewInspectorProps) {
 							<Button
 								aria-pressed={!isRegion}
 								className={styles.segment}
-								onPress={(event) => {
-									setAnimateSegment(
-										event.pointerType !== 'keyboard' && event.pointerType !== 'virtual',
-									);
-									onViewChange({ mode: 'full' });
-								}}
+								onPress={(event) => changeMode('full', event.pointerType)}
 								prominence="low"
 								size="small"
 							>

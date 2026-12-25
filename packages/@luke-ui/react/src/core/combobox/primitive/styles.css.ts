@@ -16,6 +16,7 @@ import {
 	autofilledInputStyle,
 	filledInputSelectors,
 	filledInputStyle,
+	inputControlLayout,
 	touchInputTypography,
 } from '../../primitives/text-input/styles.css.js';
 import { FIELD_CONTROL_ICON_SIZE, MIN_TARGET_SIZE } from '../../sizing/control-size.js';
@@ -200,16 +201,7 @@ const comboboxConfig = {
 		},
 		control: {
 			...chrome,
-			alignItems: 'center',
-			cursor: 'text',
-			display: 'inline-flex',
-			fontFamily: vars.font.family.body,
-			inlineSize: '100%',
-			isolation: 'isolate',
-			letterSpacing: FONT_METRIC_SCALE[16].letterSpacing,
-			lineHeight: FONT_METRIC_SCALE[16].lineHeight,
-			minInlineSize: 0,
-			overflow: 'visible',
+			...inputControlLayout,
 		},
 		textInput: {
 			appearance: 'none',
