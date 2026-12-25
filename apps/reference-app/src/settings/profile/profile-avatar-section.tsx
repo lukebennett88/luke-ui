@@ -3,7 +3,7 @@ import { Cluster } from '@luke-ui/react/cluster';
 import { Icon } from '@luke-ui/react/icon';
 import { Text } from '@luke-ui/react/text';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { Button as RacButton } from 'react-aria-components/Button';
 import { Menu, MenuItem, MenuTrigger } from 'react-aria-components/Menu';
@@ -31,10 +31,10 @@ export function ProfileAvatarSection({
 	const queryClient = useQueryClient();
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const [avatar, dispatch] = useReducer(avatarUploadReducer, initialAvatarUploadState);
-	const [status, setStatus] = useState<string>();
 	const {
 		error: avatarMutationError,
-		mutateAsync: mutateAvatar,
+		isSuccess: isAvatarSaved,
+		mutate: mutateAvatar,
 		reset: resetAvatarMutation,
 		variables: avatarMutationVariables,
 	} = useMutation({
@@ -44,25 +44,19 @@ export function ProfileAvatarSection({
 	});
 	const isAvatarSaving = useIsMutating({ exact: true, mutationKey: AVATAR_MUTATION_KEY }) > 0;
 	const isAvatarPending = avatar.status === 'reading' || isAvatarSaving;
+	const savedMessage = isAvatarSaved ? 'Profile picture updated.' : null;
 	const avatarError: string | undefined = (() => {
 		if (avatar.status === 'readFailed') return avatar.error;
 		if (avatarMutationError instanceof Error) return avatarMutationError.message;
 		return;
 	})();
 	const saveAvatar = useCallback(
-		async (dataUrl: string | null) => {
+		(dataUrl: string | null) => {
 			if (isAvatarSaving) return;
 			dispatch({ type: 'reset' });
-			setStatus(undefined);
-			resetAvatarMutation();
-			try {
-				await mutateAvatar(dataUrl);
-				setStatus('Profile picture updated.');
-			} catch {
-				// The mutation owns retryable save errors and keeps its variables.
-			}
+			mutateAvatar(dataUrl);
 		},
-		[isAvatarSaving, mutateAvatar, resetAvatarMutation],
+		[isAvatarSaving, mutateAvatar],
 	);
 
 	useEffect(() => {
@@ -79,7 +73,7 @@ export function ProfileAvatarSection({
 					});
 					return;
 				}
-				void saveAvatar(result.data);
+				saveAvatar(result.data);
 			},
 			() => {
 				if (isCancelled) return;
@@ -93,7 +87,6 @@ export function ProfileAvatarSection({
 
 	function readAvatar(file: File) {
 		if (isAvatarPending) return;
-		setStatus(undefined);
 		resetAvatarMutation();
 		if (!SUPPORTED_AVATAR_TYPES.has(file.type)) {
 			dispatch({ error: 'Choose a PNG, JPG or WebP image.', type: 'rejected' });
@@ -151,7 +144,7 @@ export function ProfileAvatarSection({
 										fileInputRef.current?.click();
 										return;
 									}
-									if (key === 'remove') void saveAvatar(null);
+									if (key === 'remove') saveAvatar(null);
 								}}
 							>
 								<MenuItem className={styles.menuItem} id="change" textValue="Change picture">
@@ -179,18 +172,14 @@ export function ProfileAvatarSection({
 						{avatarError}
 					</SettingsStatus>
 					{avatarMutationError && avatarMutationVariables !== undefined ? (
-						<Button
-							onPress={() => void saveAvatar(avatarMutationVariables)}
-							size="small"
-							type="button"
-						>
+						<Button onPress={() => saveAvatar(avatarMutationVariables)} size="small" type="button">
 							Try again
 						</Button>
 					) : null}
 				</Cluster>
 			) : null}
 			<SettingsStatus tone={isAvatarPending ? undefined : 'success'}>
-				{isAvatarPending ? 'Updating profile picture…' : status}
+				{isAvatarPending ? 'Updating profile picture…' : savedMessage}
 			</SettingsStatus>
 		</>
 	);
