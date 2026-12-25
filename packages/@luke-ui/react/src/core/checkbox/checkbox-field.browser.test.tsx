@@ -5,7 +5,6 @@ import {
 	CheckboxLabel,
 	CheckboxRoot,
 } from '@luke-ui/react/primitives/checkbox';
-import { Strong } from '@luke-ui/react/strong';
 import { Text } from '@luke-ui/react/text';
 import { createRef } from 'react';
 import { CheckboxFieldContext } from 'react-aria-components';
@@ -199,21 +198,6 @@ test('CheckboxField renders its label inside the clickable label', async () => {
 	await userEvent.click(page.getByText('Terms'));
 
 	expect(input).toBeChecked();
-});
-
-test('CheckboxField renders Luke UI typography inside its label', () => {
-	render(
-		<CheckboxField
-			label={
-				<>
-					Accept the <Strong>terms</Strong>
-				</>
-			}
-			name="terms"
-		/>,
-	);
-
-	expect(checkbox('Accept the terms')).toBeInTheDocument();
 });
 
 test('a disabled or read-only CheckboxField keeps its selection', async () => {

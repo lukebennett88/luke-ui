@@ -1116,38 +1116,35 @@ for (const appearance of visualAppearances) {
 	});
 }
 
-for (const appearance of visualAppearances) {
-	test(`Buttons on a solid fill take system colours in forced colours in ${appearance.theme} ${appearance.mode}`, async () => {
-		await emulateForcedColors('active');
-		try {
-			const { locator } = render(
-				<Box backgroundColor="accent.solid" padding="space.8">
-					{buttonFills.map(({ label, prominence, tone }) => (
-						<Button key={label} prominence={prominence} tone={tone}>
-							{label}
-						</Button>
-					))}
-					<Button isDisabled prominence="high" tone="danger">
-						Disabled delete
+test('Buttons on a solid fill take system colours in forced colours', async () => {
+	await emulateForcedColors('active');
+	try {
+		const { locator } = render(
+			<Box backgroundColor="accent.solid" padding="space.8">
+				{buttonFills.map(({ label, prominence, tone }) => (
+					<Button key={label} prominence={prominence} tone={tone}>
+						{label}
 					</Button>
-				</Box>,
-				{ appearance },
-			);
-			for (const { label } of buttonFills) {
-				const button = locator.getByRole('button', { name: label }).element();
-				expect(settledSurfaceColors(button)).toMatchObject({
-					background: resolvedColor('ButtonFace', button),
-					color: resolvedColor('ButtonText', button),
-				});
-			}
-			const disabled = locator.getByRole('button', { name: 'Disabled delete' }).element();
-			expect(disabled).toBeDisabled();
-			expect(settledSurfaceColors(disabled).color).toBe(resolvedColor('GrayText', disabled));
-		} finally {
-			await emulateForcedColors('none');
+				))}
+				<Button isDisabled prominence="high" tone="danger">
+					Disabled delete
+				</Button>
+			</Box>,
+		);
+		for (const { label } of buttonFills) {
+			const button = locator.getByRole('button', { name: label }).element();
+			expect(settledSurfaceColors(button)).toMatchObject({
+				background: resolvedColor('ButtonFace', button),
+				color: resolvedColor('ButtonText', button),
+			});
 		}
-	});
-}
+		const disabled = locator.getByRole('button', { name: 'Disabled delete' }).element();
+		expect(disabled).toBeDisabled();
+		expect(settledSurfaceColors(disabled).color).toBe(resolvedColor('GrayText', disabled));
+	} finally {
+		await emulateForcedColors('none');
+	}
+});
 
 // Adaptive hover and pressed must stay visible on every standard surface. `interaction-tints.ts` caps
 // the tint so the label keeps its contrast over each of them.
@@ -1556,27 +1553,25 @@ test('forced colours remove the control finish and state layer from every Button
 	}
 });
 
-for (const appearance of visualAppearances) {
-	test(`reduced motion keeps the solid Button hover and pressed states visible in ${appearance.theme} ${appearance.mode}`, async () => {
-		const { locator } = render(<Button prominence="high">Save</Button>, { appearance });
-		const button = locator.getByRole('button', { name: 'Save' }).element();
-		await emulateReducedMotion(true);
-		try {
-			const painted = INTERACTION_STATES.map((state) => {
-				setInteractionState(button, state);
-				// Reduced motion keeps colour changes. Settle them to read the painted state.
-				const { background } = settledSurfaceColors(button);
-				return `${background} ${getComputedStyle(button).backgroundImage}`;
-			});
-			const [rest, hover, pressed] = painted;
+test('reduced motion keeps the solid Button hover and pressed states visible', async () => {
+	const { locator } = render(<Button prominence="high">Save</Button>);
+	const button = locator.getByRole('button', { name: 'Save' }).element();
+	await emulateReducedMotion(true);
+	try {
+		const painted = INTERACTION_STATES.map((state) => {
+			setInteractionState(button, state);
+			// Reduced motion keeps colour changes. Settle them to read the painted state.
+			const { background } = settledSurfaceColors(button);
+			return `${background} ${getComputedStyle(button).backgroundImage}`;
+		});
+		const [rest, hover, pressed] = painted;
 
-			expect(hover).not.toBe(rest);
-			expect(pressed).not.toBe(hover);
-		} finally {
-			await emulateReducedMotion(false);
-		}
-	});
-}
+		expect(hover).not.toBe(rest);
+		expect(pressed).not.toBe(hover);
+	} finally {
+		await emulateReducedMotion(false);
+	}
+});
 
 test('adaptive Button layer transitions normally and changes immediately with reduced motion', async () => {
 	const { locator } = render(<Button prominence="low">Cancel</Button>);

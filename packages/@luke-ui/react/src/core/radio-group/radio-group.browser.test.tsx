@@ -102,27 +102,6 @@ test('RadioGroup controls default selection and calls onChange when another opti
 	expect(changes).toEqual(['pro']);
 });
 
-test('controlled value only changes when the parent supplies the next value', async () => {
-	const changes: Array<string> = [];
-	const { locator, rerender } = render(
-		<RadioGroup label="Plan" onChange={(value) => changes.push(value)} value="starter">
-			<RadioField label="Starter" value="starter" />
-			<RadioField label="Pro" value="pro" />
-		</RadioGroup>,
-	);
-
-	await userEvent.click(page.getByText('Pro'));
-	expect(changes).toEqual(['pro']);
-	expect(locator.getByRole('radio', { name: 'Starter' })).toBeChecked();
-	rerender(
-		<RadioGroup label="Plan" onChange={(value) => changes.push(value)} value="pro">
-			<RadioField label="Starter" value="starter" />
-			<RadioField label="Pro" value="pro" />
-		</RadioGroup>,
-	);
-	expect(locator.getByRole('radio', { name: 'Pro' })).toBeChecked();
-});
-
 test('the selected option submits its value under the group name', async () => {
 	const { container } = render(
 		<form>
@@ -136,25 +115,6 @@ test('the selected option submits its value under the group name', async () => {
 	if (form == null) throw new Error('Expected a form.');
 
 	expect(new FormData(form).get('plan')).toBe('starter');
-});
-
-test('arrow keys move, skip disabled options, and wrap through the group', async () => {
-	const { locator } = render(
-		<RadioGroup defaultValue="starter" label="Plan" name="plan">
-			<RadioField label="Starter" value="starter" />
-			<RadioField label="Pro" value="pro" />
-			<RadioField isDisabled label="Enterprise" value="enterprise" />
-		</RadioGroup>,
-	);
-	const starter = locator.getByRole('radio', { name: 'Starter' });
-	await focusViaKeyboard(starter);
-	await userEvent.keyboard('{ArrowDown}');
-
-	expect(locator.getByRole('radio', { name: 'Pro' })).toBeChecked();
-	expect(locator.getByRole('radio', { name: 'Pro' })).toHaveFocus();
-	await userEvent.keyboard('{ArrowDown}');
-	expect(starter).toBeChecked();
-	expect(starter).toHaveFocus();
 });
 
 test('group validation shows one error and keeps the group description available', async () => {

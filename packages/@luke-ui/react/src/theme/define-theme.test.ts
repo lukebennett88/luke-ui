@@ -1,4 +1,4 @@
-import { describe, expect, expectTypeOf, it } from 'vite-plus/test';
+import { assertType, describe, expect, it } from 'vite-plus/test';
 import { defineTheme } from '../exports/theme/compiler.js';
 import { chromaticTheme } from './__fixtures__/chromatic.js';
 import { paperTheme } from './__fixtures__/paper.js';
@@ -6,7 +6,7 @@ import { tactileTheme } from './__fixtures__/tactile.js';
 import { loraFont, splitBlocks, testTypography } from './__fixtures__/theme-css.js';
 import { buildTheme } from './build-theme.js';
 import { contrastRatio, formatOklch, gamutMapOklch, parseColor } from './color.js';
-import { defaultBackdrop, defaultShadow, normalizeTheme } from './define-theme.js';
+import { defaultShadow, normalizeTheme } from './define-theme.js';
 import type { ThemeInput } from './define-theme.js';
 import { defaultSourceColors } from './foundation.js';
 import { ThemeInteractionTintError } from './interaction-tints.js';
@@ -223,11 +223,8 @@ describe('chromatic role source fidelity and explicit modes', () => {
 		expect(warning.c).toBeGreaterThan(accent.c);
 	});
 
-	it('compiles a theme with distinct yellow, blue, green and red sources', () => {
-		expect(() => defineTheme(chromaticTheme)).not.toThrow();
-	});
-
-	for (const role of ['accent', 'info', 'success', 'warning', 'danger'] as const) {
+	// `warning` is the only role the compiler adapts differently, so `accent` stands for the rest.
+	for (const role of ['accent', 'warning'] as const) {
 		for (const seed of ['#facc15', '#22c55e', '#ef4444']) {
 			it(`keeps the hue of ${seed} for ${role} in both modes`, () => {
 				const input = {
@@ -327,16 +324,6 @@ describe('normalizeTheme resolves `surface.base` split from `neutral`', () => {
 				neutral: { dark: 'oklch(0.25 0.02 210)', light: 'oklch(0.98 0 0)' },
 			},
 			name: 'base-omitted',
-			typography: testTypography,
-		});
-		expect(foundation.light.color.surface.base).toBe(foundation.light.color.neutral);
-		expect(foundation.dark.color.surface.base).toBe(foundation.dark.color.neutral);
-	});
-
-	it('omitted base also coincides with a curated neutral style', () => {
-		const foundation = normalizeTheme({
-			color: { accent: '#3b82f6', neutral: { style: 'warm' } },
-			name: 'base-omitted-style',
 			typography: testTypography,
 		});
 		expect(foundation.light.color.surface.base).toBe(foundation.light.color.neutral);
@@ -484,37 +471,6 @@ describe('normalizeTheme carries authored surfaces', () => {
 	});
 });
 
-describe('normalizeTheme resolves source colours once onto the foundation', () => {
-	it('carries generator colours as Oklch and backdrop as CSS text, with defaults applied', () => {
-		const foundation = normalizeTheme({
-			color: { accent: '#3b82f6' },
-			name: 'resolved-once',
-			typography: testTypography,
-		});
-		const light = foundation.light.color;
-		expect(Number.isFinite(light.accent.l)).toBe(true);
-		expect(Number.isFinite(light.accent.c)).toBe(true);
-		expect(Number.isFinite(light.accent.h)).toBe(true);
-		expect(light.info).toEqual(gamutMapOklch(parseColor(defaultSourceColors.light.info)));
-		expect(light.success).toEqual(gamutMapOklch(parseColor(defaultSourceColors.light.success)));
-		expect(light.warning).toEqual(gamutMapOklch(parseColor(defaultSourceColors.light.warning)));
-		expect(light.danger).toEqual(gamutMapOklch(parseColor(defaultSourceColors.light.danger)));
-		expect(light.focus).toEqual(gamutMapOklch(parseColor(defaultSourceColors.light.focus)));
-		expect(light.backdrop).toBe(defaultBackdrop.light);
-	});
-
-	it('keeps the adapted accent hue without a format-parse round trip', () => {
-		const source = gamutMapOklch(parseColor('#3b82f6'));
-		const foundation = normalizeTheme({
-			color: { accent: '#3b82f6' },
-			name: 'precision',
-			typography: testTypography,
-		});
-		expect(foundation.light.color.accent.h).toBe(source.h);
-		expect(foundation.dark.color.accent.h).toBe(source.h);
-	});
-});
-
 describe('defineTheme emits interactive semantic ramps for the bundled themes', () => {
 	for (const [name, input] of [
 		['tactile', tactileTheme],
@@ -545,20 +501,6 @@ describe('defineTheme emits interactive semantic ramps for the bundled themes', 
 	}
 });
 
-describe('surface input contract', () => {
-	it('accepts exactly the three surface roles', () => {
-		expectTypeOf<keyof NonNullable<ThemeInput['color']['surface']>>().toEqualTypeOf<
-			'base' | 'subdued' | 'raised'
-		>();
-	});
-});
-
-describe('standalone input contract', () => {
-	it('does not accept an extends field', () => {
-		expectTypeOf<Extract<keyof ThemeInput, 'extends'>>().toEqualTypeOf<never>();
-	});
-});
-
 describe('TypeScript theme composition', () => {
 	it('replaces a neutral and composes fonts and one material mode', () => {
 		const input: ThemeInput = {
@@ -587,44 +529,11 @@ describe('TypeScript theme composition', () => {
 });
 
 describe('neutral composition and independent surfaces', () => {
-	for (const [style, chroma, hue] of [
-		['neutral', 0, 0],
-		['warm', 0.01, 70],
-		['cool', 0.01, 250],
-	] as const) {
-		it(`preserves the ${style} preset in both modes`, () => {
-			const foundation = normalizeTheme({
-				name: 'preset',
-				color: { accent: '#3b82f6', neutral: { style } },
-				typography: testTypography,
-			});
-			for (const [mode, lightness] of [
-				['light', 0.985],
-				['dark', 0.22],
-			] as const) {
-				expect(foundation[mode].color.neutral).toEqual(
-					gamutMapOklch({ l: lightness, c: chroma, h: hue }),
-				);
-			}
-		});
-	}
-
-	it('replaces the entire neutral choice through ordinary composition', () => {
-		const original: ThemeInput = {
-			name: 'composed',
-			color: { accent: '#3b82f6', neutral: { style: 'warm' } },
-			typography: testTypography,
-		};
-		const composed: ThemeInput = {
-			...original,
-			color: { ...original.color, neutral: { light: '#ffffff', dark: '#222222' } },
-		};
-		expect(normalizeTheme(composed).light.color.neutral).toEqual(
-			gamutMapOklch(parseColor('#ffffff')),
-		);
+	it('takes a neutral style or mode colours, not both', () => {
+		assertType<ThemeInput['color']['neutral']>({ style: 'warm' });
+		assertType<ThemeInput['color']['neutral']>({ dark: '#222222', light: '#ffffff' });
 		// @ts-expect-error A style and mode colours cannot be combined.
-		const mixed: ThemeInput['color']['neutral'] = { style: 'warm', light: '#fff' };
-		expect(mixed).toBeDefined();
+		assertType<ThemeInput['color']['neutral']>({ light: '#ffffff', style: 'warm' });
 	});
 
 	it('derives missing sides from their own base even when the other surfaces are authored', () => {

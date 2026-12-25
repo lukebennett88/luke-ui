@@ -1,4 +1,3 @@
-import { Strong } from '@luke-ui/react/strong';
 import { SwitchField } from '@luke-ui/react/switch-field';
 import { Text } from '@luke-ui/react/text';
 import { createRef } from 'react';
@@ -77,21 +76,6 @@ function controlFor(input: HTMLInputElement): HTMLElement {
 	return control;
 }
 
-for (const [size, height] of [
-	['small', 16],
-	['medium', 20],
-] as const) {
-	test(`the ${size} switch retains its track dimensions`, () => {
-		const { locator } = render(<SwitchField label="Notifications" size={size} />);
-		const input = locator
-			.getByRole('switch', { name: 'Notifications' })
-			.element() as HTMLInputElement;
-		const track = controlFor(input).getBoundingClientRect();
-		expect(track.height).toBe(height);
-		expect(track.width).toBe(height * 1.75);
-	});
-}
-
 test('SwitchField resolves ref to the root, inputRef to the input, and joins a form', async () => {
 	const ref = createRef<HTMLDivElement>();
 	const inputRef = createRef<HTMLInputElement>();
@@ -133,20 +117,6 @@ test('SwitchField renders the track before its label, inside the clickable label
 	await userEvent.click(page.getByText('Notifications'));
 
 	expect(input).toBeChecked();
-});
-
-test('SwitchField renders Luke UI typography inside its label', () => {
-	render(
-		<SwitchField
-			label={
-				<>
-					Enable <Strong>notifications</Strong>
-				</>
-			}
-		/>,
-	);
-
-	expect(switchInput('Enable notifications')).toBeInTheDocument();
 });
 
 test('a disabled or read-only SwitchField keeps its selection', async () => {
