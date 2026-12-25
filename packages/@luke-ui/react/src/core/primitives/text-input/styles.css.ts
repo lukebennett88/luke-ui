@@ -96,6 +96,20 @@ export const textInputInputBase = {
 
 const chrome = fieldChrome(composeInputStateSelectors());
 
+/** Layout and typography of a control that wraps a text input. Combobox shares it. */
+export const inputControlLayout = {
+	alignItems: 'center',
+	cursor: 'text',
+	display: 'inline-flex',
+	fontFamily: vars.font.family.body,
+	inlineSize: '100%',
+	isolation: 'isolate',
+	letterSpacing: FONT_METRIC_SCALE[16].letterSpacing,
+	lineHeight: FONT_METRIC_SCALE[16].lineHeight,
+	minInlineSize: 0,
+	overflow: 'visible',
+} as const satisfies StyleRule;
+
 /**
  * Typography for a small text-entry control on a coarse pointer. iOS Safari zooms into a focused
  * input under 16px, so touch devices get the 16px metrics. Block size and padding stay as they are.
@@ -122,16 +136,7 @@ export const textInputPartsRecipe = recipe({
 		},
 		control: {
 			...chrome,
-			alignItems: 'center',
-			cursor: 'text',
-			display: 'inline-flex',
-			fontFamily: vars.font.family.body,
-			inlineSize: '100%',
-			isolation: 'isolate',
-			letterSpacing: FONT_METRIC_SCALE[16].letterSpacing,
-			lineHeight: FONT_METRIC_SCALE[16].lineHeight,
-			minInlineSize: 0,
-			overflow: 'visible',
+			...inputControlLayout,
 		},
 		prefix: {
 			alignItems: 'center',
