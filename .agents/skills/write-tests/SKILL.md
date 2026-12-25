@@ -26,14 +26,14 @@ as visual regression.
      `packages/@luke-ui/react/src/core/alert-dialog/alert-dialog.browser.test.tsx`.
    - Node unit test for pure logic: `packages/@luke-ui/react/src/core/styles/responsive.test.ts`.
 5. Write the smallest meaningful test and watch it fail for the reason it exists: write a bug fix's
-   test before the fix, and break the code briefly to check any other. Before you delete a test,
-   break the code the same way and check that something else fails.
+   test before the fix, and break the code briefly to check any other. Before you delete a test for
+   behaviour that stays, break the code the same way and check that something else fails.
 6. Remove nondeterminism, then verify from the repository root:
    - Run `TURBO_FORCE=true pnpm run test:code` and `pnpm run check`.
    - For a test that `test:code` leaves out, run the command TESTING.md gives for it.
    - Report a run that could not start as not run.
-7. In the pull request, name the contract each new test protects, and what still covers the contract
-   of each deleted one.
+7. In the pull request, name the contract each new test protects. For each deleted test, name what
+   still covers its contract, or say that the behaviour is gone.
 
 ## Reviewing
 

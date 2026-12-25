@@ -2,10 +2,10 @@
 
 ## Scope
 
-The suite is deliberately small. It protects contracts whose failure would break consumers, and most
-changes need no new test. These are all the suites:
+The suite covers each contract whose failure would break consumers, once. Most changes need no new
+test. These are all the suites:
 
-| Suite                             | What it protects                                                                 | Where                                            | Run it alone                                           |
+| Suite                             | What it protects                                                                 | Where                                            | Command                                                |
 | --------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------ |
 | Component behaviour and axe       | Button, the form fields, and the dialogs                                         | `core/<component>/*.browser.test.tsx`            | `pnpm test:browser`                                    |
 | Layout                            | `GridItem` placement, and how responsive Box and Bleed props override each other | The Grid, Box, and Bleed component tests         | `pnpm test:browser`                                    |
@@ -44,8 +44,10 @@ Add a test only when every answer is yes:
    either.
 3. **Does the expected value come from outside the code under test?** A test that compares a result
    with the constant or helper that produced it repeats the code.
-4. **Is it the only check that would fail?** Look at the types, lint, the build, the visual
-   captures, and the existing tests first. Extend a test that already covers the workflow.
+4. **Does it catch a regression that nothing else catches?** Look at the types, lint, the build, the
+   visual captures, and the existing tests first. Two tests can overlap and still each catch
+   something the other misses, such as a default value and a controlled one. When a test already
+   covers the workflow, extend it.
 
 ```ts
 // Repeats the code: it passes whatever the default is, right or wrong.
@@ -62,14 +64,16 @@ Then keep the test count down:
 
 - **One test covers one workflow:** the setup, the actions, and every assertion that proves it. Do
   not write a test for each assertion.
-- **Repeat a test only over inputs that can change the result.** Loop over themes and modes when a
-  theme value decides the outcome, such as a contrast ratio. Forced colours use system colours, so
-  one appearance is enough. Loop over semantic roles only where the code treats them differently.
+- **Repeat a test only over inputs that can change the result,** through a different code path or a
+  different value. Loop over themes, modes, and semantic roles when their colours decide the
+  outcome, as [Material contrast](#material-contrast) does. Forced colours use system colours, so
+  one appearance is enough.
 - **Assert an absence only where the thing can appear,** such as a marker that a required field
   shows and an optional one does not. Do not test that a removed prop, token, or name stays removed.
 - **Delete as you go.** When a change replaces or removes behaviour, delete its tests in the same
   change. When you find an existing test that fails the questions above, report it instead of
-  copying it.
+  copying it. Delete a test for behaviour that stays only when another check catches the same
+  regressions.
 
 ## Test types
 
@@ -191,9 +195,16 @@ To run the suite on another theme, in a checkout of this repository:
 ## Visual regression
 
 Capture each visually meaningful component in its representative fixture across Tactile light,
-Tactile dark, Paper light, and Paper dark. Keep one representative capture per component. Add
-another only for a materially different appearance that the first cannot show. To prove states stay
-distinct without materials, capture `flatAppearances` outside that matrix.
+Tactile dark, Paper light, and Paper dark. Keep one scene per component and put its states in it:
+set hover and pressed with `setInteractionState`, and focus one control with `focusViaKeyboard`. Add
+a scene only for an appearance that cannot share the page with the first, in one appearance unless
+the theme changes what it shows:
+
+- An open list or tray.
+- Forced colours, for a control that shows its state with a fill. Assert the system colours in a
+  behaviour test instead when one or two values prove it.
+
+Captures always run with reduced motion, so a reduced-motion scene shows nothing new.
 
 Comparison is per-pixel with no mismatch allowance. Remove nondeterminism instead of adding one.
 
