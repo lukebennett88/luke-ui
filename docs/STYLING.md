@@ -161,7 +161,7 @@ Pass optional `className` into the recipe, which appends it after its own classe
 
 ```tsx
 <blockquote className={blockquoteRecipe({ className })} />
-<button className={buttonRecipe({ appearance, className, size, tone })} />
+<ToggleButton className={buttonRecipe({ appearance, className, size, tone })} />
 ```
 
 Use `cx()` only to mix a recipe result with another non-consumer class, such as a `style()` class.

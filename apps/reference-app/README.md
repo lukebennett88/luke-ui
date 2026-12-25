@@ -4,7 +4,7 @@ A settings app for [#713](https://github.com/lukebennett88/luke-ui/issues/713) t
 through its public consumer API. The home page at `/` links to Settings, whose layout and controls
 follow Linear Settings.
 
-- Preferences saves theme, text size, pointer cursor, and link underlines as they change.
+- Preferences saves theme, text size, and pointer cursor as they change.
 - Profile edits full name, job title, and username inline, with validation and retry on failure.
   Email uses a dialog. Profile pictures accept PNG, JPEG, or WebP images up to 1 MB.
 - Security & access clears the profile and preferences saved in this browser after confirmation.

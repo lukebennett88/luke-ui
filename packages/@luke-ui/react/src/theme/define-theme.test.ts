@@ -277,6 +277,28 @@ describe('defineTheme backdrop validation', () => {
 	});
 });
 
+describe('defineTheme unknown settings', () => {
+	const base = { color: { accent: '#3b82f6' }, name: 'unknown', typography: testTypography };
+	// Typed loosely, as a plain JavaScript caller is.
+	const cases: Array<[input: object, path: string]> = [
+		[{ ...base, motion: {} }, 'motion'],
+		[{ ...base, color: { accent: '#3b82f6', sucess: '#306317' } }, 'color.sucess'],
+		[{ ...base, radius: { base: 4 } }, 'radius.base'],
+		[{ ...base, shadow: { light: { restin: 'none' } } }, 'shadow.light.restin'],
+	];
+	for (const [input, path] of cases) {
+		it(`rejects ${path}`, () => {
+			expect(() => defineTheme(input as ThemeInput)).toThrow(`${path}: is not a theme setting`);
+		});
+	}
+
+	it('accepts font metrics with fields Luke UI does not read', () => {
+		const metrics = { ...loraFont.metrics, widthVariants: {} };
+		const fonts = { body: { ...loraFont, metrics } };
+		expect(() => defineTheme({ ...base, typography: { fonts } })).not.toThrow();
+	});
+});
+
 describe('defineTheme font weights', () => {
 	// The default `label` weight is 500, so a heavier `body` alone closes the gap.
 	it('rejects a label weight less than 100 heavier than the body weight, after defaults', () => {

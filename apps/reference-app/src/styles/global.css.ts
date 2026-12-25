@@ -49,8 +49,3 @@ globalStyle(
 		cursor: 'pointer',
 	},
 );
-
-globalStyle(':root[data-underline-links="true"] a', {
-	textDecoration: 'underline',
-	textUnderlineOffset: '0.2em',
-});

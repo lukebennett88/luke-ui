@@ -2,7 +2,7 @@ import { buttonRecipe } from '@luke-ui/react/button';
 import { Cluster } from '@luke-ui/react/cluster';
 import type { CustomIconProps } from '@luke-ui/react/icon';
 import { useId } from 'react';
-import type { ComponentProps, ComponentType, PropsWithChildren, ReactNode } from 'react';
+import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import type { Selection } from 'react-aria-components/GridList';
 import { ToggleButton } from 'react-aria-components/ToggleButton';
 import { ToggleButtonGroup } from 'react-aria-components/ToggleButtonGroup';
@@ -134,28 +134,19 @@ function PillToggle({ ariaLabel, children, value }: PillToggleProps) {
 	return (
 		<ToggleButton
 			aria-label={ariaLabel}
-			className={buttonRecipe({
-				prominence: 'low',
-				size: 'small',
-				tone: 'neutral',
-			})}
+			className={({ isSelected }) =>
+				buttonRecipe({
+					prominence: isSelected ? 'standard' : 'low',
+					size: 'small',
+					tone: 'neutral',
+				})
+			}
 			id={value}
-			render={renderToggleButton}
 		>
 			{children}
 		</ToggleButton>
 	);
 }
-
-type RenderToggleButton = ComponentProps<typeof ToggleButton>['render'];
-
-/**
- * Keeps `data-pressed` set while selected, so the selected toggle reuses `buttonRecipe`'s pressed
- * styles. It is only a styling hook; `aria-pressed` comes from RAC's selection props.
- */
-const renderToggleButton: RenderToggleButton = (domProps, state) => {
-	return <button {...domProps} data-pressed={state.isPressed || state.isSelected || undefined} />;
-};
 
 function toSelectionChangeHandler<Value extends string>(
 	options: ReadonlyArray<{ value: Value }>,

@@ -1,5 +1,5 @@
 import { Box } from '@luke-ui/react/box';
-import { Button } from '@luke-ui/react/button';
+import { Button, buttonRecipe } from '@luke-ui/react/button';
 import { Cluster } from '@luke-ui/react/cluster';
 import { ComboboxField, ComboboxItem } from '@luke-ui/react/combobox-field';
 import { Icon } from '@luke-ui/react/icon';
@@ -10,6 +10,8 @@ import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
 import { act, Fragment } from 'react';
 import type { ReactNode } from 'react';
+import { Button as AriaButton } from 'react-aria-components/Button';
+import { ToggleButton } from 'react-aria-components/ToggleButton';
 import { ErrorBoundary } from 'react-error-boundary';
 import { assert, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { page } from 'vite-plus/test/context';
@@ -1653,6 +1655,44 @@ for (const appearance of visualAppearances) {
 			);
 		} finally {
 			await user.keyboard('[/Space]');
+		}
+	});
+}
+
+// Real input, not `setInteractionState`: the contract is that React Aria alone sets every state
+// attribute the recipe matches.
+for (const { Component, name } of [
+	{ Component: AriaButton, name: 'Button' },
+	{ Component: ToggleButton, name: 'ToggleButton' },
+]) {
+	test(`buttonRecipe paints hover, pressed and disabled on a React Aria ${name}`, async () => {
+		const className = buttonRecipe({ prominence: 'high' });
+		const { locator, user } = render(
+			<>
+				<Component className={className}>Follow</Component>
+				<Component className={className} isDisabled>
+					Unavailable
+				</Component>
+			</>,
+		);
+		const target = locator.getByRole('button', { name: 'Follow' });
+		const button = target.element();
+		const disabled = locator.getByRole('button', { name: 'Unavailable' }).element();
+		const { hover, pressed, rest } = vars.color.background.accent.solid;
+		const fill = () => settledSurfaceColors(button).background;
+
+		await parkPointer();
+		expect(fill()).toBe(resolvedColor(rest, button));
+		expect(getComputedStyle(button).opacity).toBe('1');
+		expect(Number(getComputedStyle(disabled).opacity)).toBeLessThan(1);
+
+		await user.hover(target);
+		await expect.poll(fill).toBe(resolvedColor(hover, button));
+		await pressPointer(button);
+		try {
+			await expect.poll(fill).toBe(resolvedColor(pressed, button));
+		} finally {
+			await releasePointer();
 		}
 	});
 }
