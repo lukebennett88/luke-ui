@@ -1,4 +1,4 @@
-import { assertType, describe, expect, it } from 'vite-plus/test';
+import { assertType, describe, expect, expectTypeOf, it } from 'vite-plus/test';
 import { defineTheme } from '../exports/theme/compiler.js';
 import { chromaticTheme } from './__fixtures__/chromatic.js';
 import { paperTheme } from './__fixtures__/paper.js';
@@ -529,6 +529,37 @@ describe('TypeScript theme composition', () => {
 });
 
 describe('neutral composition and independent surfaces', () => {
+	it('keeps the neutral preset grey, warm towards orange, and cool towards blue in both modes', () => {
+		const neutralFor = (style: 'cool' | 'neutral' | 'warm') => {
+			const { dark, light } = normalizeTheme({
+				color: { accent: '#3b82f6', neutral: { style } },
+				name: 'preset',
+				typography: testTypography,
+			});
+			return { dark: dark.color.neutral, light: light.color.neutral };
+		};
+		const cool = neutralFor('cool');
+		const neutral = neutralFor('neutral');
+		const warm = neutralFor('warm');
+
+		for (const mode of ['light', 'dark'] as const) {
+			expect(neutral[mode].c).toBeCloseTo(0, 5);
+			for (const tinted of [cool[mode], warm[mode]]) {
+				expect(tinted.c).toBeGreaterThan(0);
+				expect(tinted.c).toBeLessThan(0.03);
+			}
+			// OKLCH puts orange near 60° and blue near 260°.
+			expect(Math.abs(warm[mode].h - 60)).toBeLessThan(40);
+			expect(Math.abs(cool[mode].h - 260)).toBeLessThan(40);
+		}
+	});
+
+	it('accepts exactly the surface roles that validation accepts', () => {
+		expectTypeOf<keyof NonNullable<ThemeInput['color']['surface']>>().toEqualTypeOf<
+			'base' | 'raised' | 'subdued'
+		>();
+	});
+
 	it('takes a neutral style or mode colours, not both', () => {
 		assertType<ThemeInput['color']['neutral']>({ style: 'warm' });
 		assertType<ThemeInput['color']['neutral']>({ dark: '#222222', light: '#ffffff' });

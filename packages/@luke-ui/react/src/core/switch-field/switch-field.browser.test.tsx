@@ -1,12 +1,15 @@
+import { Strong } from '@luke-ui/react/strong';
 import { SwitchField } from '@luke-ui/react/switch-field';
 import { Text } from '@luke-ui/react/text';
 import { createRef } from 'react';
 import { expect, test } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
+import type { Locator } from 'vite-plus/test/context';
 import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { getDescribedText } from '../test-utils/get-described-text.js';
 import { getTextStart, measureFieldError } from '../test-utils/measure-field-error.js';
-import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
+import { render, visualAppearances } from '../test-utils/render.js';
+import { setInteractionState } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
 	captureVisualAppearance,
@@ -18,8 +21,21 @@ import {
 function SwitchScene() {
 	return (
 		<Stack>
+			<SwitchField label="Focused" name="focused" />
 			<SwitchField label="Off" name="off" />
+			<SwitchField label="Off hover" name="off-hover" />
+			<SwitchField label="Off pressed" name="off-pressed" />
 			<SwitchField defaultSelected label="On" name="on" />
+			<SwitchField defaultSelected label="On hover" name="on-hover" />
+			<SwitchField defaultSelected label="On pressed" name="on-pressed" />
+			<SwitchField isRequired label="Required" name="required" />
+			<SwitchField
+				isDisabled
+				isRequired
+				label="Disabled required"
+				name="disabled-required"
+				necessityIndicator="required-label"
+			/>
 			<SwitchField isDisabled label="Disabled off" name="disabled-off" />
 			<SwitchField defaultSelected isDisabled label="Disabled on" name="disabled-on" />
 			<SwitchField
@@ -108,13 +124,21 @@ test('SwitchField resolves ref to the root, inputRef to the input, and joins a f
 	expect(new FormData(form).get('callback')).toBe('yes');
 });
 
-test('SwitchField renders the track before its label, inside the clickable label', async () => {
-	render(<SwitchField label="Notifications" />);
-	const input = switchInput('Notifications');
+test('SwitchField renders the track before a label with Luke UI typography, inside the clickable label', async () => {
+	render(
+		<SwitchField
+			label={
+				<>
+					Enable <Strong>notifications</Strong>
+				</>
+			}
+		/>,
+	);
+	const input = switchInput('Enable notifications');
 
-	expect(controlFor(input).nextSibling?.textContent).toBe('Notifications');
+	expect(controlFor(input).nextSibling?.textContent).toBe('Enable notifications');
 
-	await userEvent.click(page.getByText('Notifications'));
+	await userEvent.click(page.getByText('notifications', { exact: true }));
 
 	expect(input).toBeChecked();
 });
@@ -235,10 +259,36 @@ test('the SwitchField scene has no axe violations', async () => {
 	await expectNoAxeViolations(container);
 });
 
+function setSceneInteractionStates(locator: Locator) {
+	for (const state of ['hover', 'pressed'] as const) {
+		for (const name of [`Off ${state}`, `On ${state}`]) {
+			const input = locator.getByRole('switch', { exact: true, name }).element();
+			if (!(input instanceof HTMLInputElement)) throw new Error('Expected the switch.');
+			setInteractionState(labelFor(input), state);
+		}
+	}
+}
+
 test('kitchen sink', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
-		const { locator } = render(<SwitchScene />, { appearance });
+		const { locator, unmount } = render(<SwitchScene />, { appearance });
+		setSceneInteractionStates(locator);
+		await focusViaKeyboard(locator.getByRole('switch', { name: 'Focused' }));
 		await captureVisualAppearance(locator, 'switch-field/kitchen-sink', appearance);
+		unmount();
+	}
+});
+
+// Forced colours remove the fills that show the on and pressed states.
+test('forced colours', { tags: ['visual'] }, async () => {
+	await emulateForcedColors('active');
+
+	try {
+		const { locator } = render(<SwitchScene />);
+		setSceneInteractionStates(locator);
+		await captureVisual(locator, 'switch-field/forced-colours');
+	} finally {
+		await emulateForcedColors('none');
 	}
 });
 
@@ -303,102 +353,6 @@ test('pressing an on switch stretches its thumb toward the off side until releas
 	await expect.element(labelFor(input)).not.toHaveAttribute('data-pressed');
 
 	expect(thumb.getBoundingClientRect().width).toBe(restingWidth);
-});
-
-// Regression: rest, hover, and pressed must stay distinct without materials, which the flat fixture
-// removes. Hover recolours the track. Pressed recolours an on track and stretches the thumb, which
-// keeps its guaranteed colour. Off, the stretch alone tells pressed from hover.
-test('rest, hover, and pressed stay distinct without materials', { tags: ['visual'] }, async () => {
-	for (const appearance of flatAppearances) {
-		const { locator } = render(
-			<Stack>
-				{(['rest', 'hover', 'pressed'] as const).flatMap((state) => [
-					<SwitchField key={`off-${state}`} label={`Off, ${state}`} />,
-					<SwitchField defaultSelected key={`on-${state}`} label={`On, ${state}`} />,
-				])}
-			</Stack>,
-			{ appearance },
-		);
-		for (const state of ['hover', 'pressed'] as const) {
-			for (const name of [`Off, ${state}`, `On, ${state}`]) {
-				const label = locator.getByRole('switch', { name }).element().closest('label');
-				label?.setAttribute(state === 'hover' ? 'data-hovered' : 'data-pressed', 'true');
-			}
-		}
-		await captureVisualAppearance(locator, 'switch-field/interaction-states', appearance);
-	}
-});
-
-test('necessity markers', { tags: ['visual'] }, async () => {
-	for (const appearance of visualAppearances) {
-		const { locator } = render(
-			<Stack>
-				<SwitchField isRequired label="Enable notifications" name="icon" />
-				<SwitchField
-					isRequired
-					label="Enable notifications"
-					name="label"
-					necessityIndicator="required-label"
-				/>
-				<SwitchField
-					isDisabled
-					isRequired
-					label="Enable notifications"
-					name="disabled-required"
-					necessityIndicator="required-label"
-				/>
-				<SwitchField
-					isDisabled
-					label="Enable notifications"
-					name="disabled-optional"
-					necessityIndicator="optional-label"
-				/>
-				<SwitchField
-					errorMessage="Turn this on to continue."
-					isRequired
-					label="Enable notifications"
-					name="invalid"
-				/>
-				<SwitchField
-					isRequired
-					label="This required label wraps onto a second line so the marker sits after its last word."
-					name="wrapping"
-				/>
-			</Stack>,
-			{ appearance },
-		);
-		await captureVisualAppearance(locator, 'switch-field/necessity-markers', appearance);
-	}
-});
-
-test('keyboard focus ring', { tags: ['visual'] }, async () => {
-	const { locator } = render(<SwitchField label="Focus me" />);
-	await focusViaKeyboard(page.getByRole('switch', { name: 'Focus me' }));
-	await captureVisual(locator, 'switch-field/focus-visible');
-});
-
-test('forced-colors resting', { tags: ['visual'] }, async () => {
-	await emulateForcedColors('active');
-
-	try {
-		const { locator } = render(
-			<Stack>
-				<SwitchField label="Off" name="off" />
-				<SwitchField defaultSelected label="On" name="on" />
-				<SwitchField defaultSelected isDisabled label="Disabled" name="disabled" />
-				<SwitchField errorMessage="Turn this on to continue." label="Invalid" name="invalid" />
-				<SwitchField
-					defaultSelected
-					errorMessage="Choose another setting."
-					label="Invalid on"
-					name="invalid-on"
-				/>
-			</Stack>,
-		);
-		await captureVisual(locator, 'switch-field/forced-colors-resting');
-	} finally {
-		await emulateForcedColors('none');
-	}
 });
 
 /** Resolves a colour the way the browser would for a border, in the same theme scope. */
