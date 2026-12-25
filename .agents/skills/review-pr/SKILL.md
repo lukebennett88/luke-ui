@@ -35,8 +35,9 @@ Run two passes, in parallel fresh-context subagents when your agent has them.
   change is for.
 - **Standards**: read the code around each change, not only the changed lines. Look for bugs,
   regressions, accessibility problems, public API changes against
-  [PUBLIC_API.md](../../../docs/PUBLIC_API.md), changed behaviour with no test, and breaches of
-  AGENTS.md and the [repository guides](../../../README.md#repository-guides). Review documentation
+  [PUBLIC_API.md](../../../docs/PUBLIC_API.md), and breaches of AGENTS.md and the
+  [repository guides](../../../README.md#repository-guides). Report a missing test only for a
+  contract in [Scope](../../../docs/TESTING.md#scope) that no check covers. Review documentation
   with [write-docs](../write-docs/SKILL.md) and tests with [write-tests](../write-tests/SKILL.md).
 
 These are easy to miss in this repository:
