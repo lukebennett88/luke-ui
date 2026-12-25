@@ -55,12 +55,5 @@ export const chip = style({
 	selectors: {
 		'&:disabled': { opacity: vars.interaction.disabledOpacity },
 	},
-	transitionDuration: vars.motion.feedback.duration,
-	transitionProperty: 'background-color, border-color, box-shadow',
-	transitionTimingFunction: vars.motion.feedback.easing,
 	userSelect: 'none',
-	'@media': {
-		// Forced colours replace the fill but not a gradient, which can hide the text.
-		'(forced-colors: active)': { backgroundImage: 'none' },
-	},
 });

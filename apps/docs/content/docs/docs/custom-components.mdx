@@ -40,8 +40,8 @@ A component such as `TextInputField` decides where its label, input, and message
 [Primitives](/components/primitives/field) are the parts it is made from, so you can arrange them
 yourself. Use them only when the component's props cannot express the arrangement.
 
-`TextInputField` puts its label on a line of its own and takes only text for it. With primitives, a
-link can sit beside the label without becoming part of the input's name:
+`TextInputField` puts its label on a line of its own, and nothing in that label can be interactive.
+With primitives, a link can sit beside the label without becoming part of the input's name:
 
 <ExampleBlock
 	src="custom-components/password-field"
@@ -109,8 +109,13 @@ The two fills show hover and press in different ways:
   match Luke UI's own controls. A theme can set a finish to `none`, as Paper does, so the fill has
   to show the state on its own.
 
-Do not combine them. `interactionState()` and `controlFinish` both set `backgroundImage`, so one
-replaces the other.
+`interactionState()` and `controlFinish` both set `backgroundImage`, so whichever comes last
+replaces the other. To show both on a `subtle` fill, write one `backgroundImage` that lists the
+finish first, then a gradient of the `vars.interaction.tint` colour.
+
+The chip changes colour without a transition. When it is selected, its text changes from
+`foreground.primary` to `onSolid`. A fade would show each text colour over fills that the theme does
+not check it against.
 
 ### Check contrast
 
@@ -128,10 +133,16 @@ A solid fill can be close in colour to the surface behind it, so the selected ch
 ### Check the focus ring
 
 The shared stylesheet draws a [focus ring](/docs/styling#set-up-static-styles) just outside your
-control, so it has to be visible against whatever is behind the control. It is on a surface, a
-`subtle` fill, or a solid `Box`. On a solid background from your own CSS it can be close to
-invisible, so use `Box` for that background. Check that no ancestor with `overflow: hidden` clips
-the ring.
+control, so the background behind the control decides whether the ring is visible:
+
+- **On a surface, a `subtle` fill, or a solid `Box`**, keep the default ring. The theme checks its
+  contrast there.
+- **On a background that `Box` cannot set**, such as a gradient or an image, the ring keeps the
+  colour for the nearest `Box` or page background, and can be close to invisible. Set `outlineColor`
+  in the control's `:focus-visible` rule, and check that it has a contrast of at least 3:1 with
+  every part of the background it crosses.
+
+Check that no ancestor with `overflow: hidden` clips the ring.
 
 ## Reuse a recipe
 
@@ -153,13 +164,19 @@ Luke UI has no date field. This native date input gets the appearance of a Luke 
 />
 
 A recipe can also replace a stylesheet. If the filter chip should look like a Luke UI button, choose
-a variant for each state and delete `filter-chip.css.ts`:
+a variant for each state and delete `filter-chip.css.ts`. Keep the icon that changes, because the
+two variants look the same in forced colours:
 
 ```tsx fragment
 <ToggleButton
 	className={({ isSelected }) => buttonRecipe({ prominence: isSelected ? 'high' : 'standard' })}
 >
-	Unread
+	{({ isSelected }) => (
+		<>
+			<Icon name={isSelected ? 'check' : 'add'} />
+			Unread
+		</>
+	)}
 </ToggleButton>
 ```
 

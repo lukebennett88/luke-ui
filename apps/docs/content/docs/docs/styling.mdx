@@ -8,12 +8,20 @@ shared stylesheet and a theme.
 
 ## Choose a styling approach
 
-1. Use a component's props for its supported appearance, size, state, and behaviour.
-2. Use [layout utilities](/docs/layout) for spacing, sizing, and responsive structure, and Box for
-   visual styles.
-3. [Create a custom component](/docs/custom-components) when Luke UI has no component or prop for
-   what you need.
-4. Author a custom theme to change the product's visual foundation.
+Use the first approach that covers what you need:
+
+1. **Props**, for a component's supported appearance, size, state, and behaviour.
+2. **[Layout utilities](/docs/layout)**, for spacing, sizing, and responsive structure, and `Box`
+   for visual styles.
+3. **[Primitives](/docs/custom-components#use-primitives)**, when a component is right but its props
+   cannot arrange its parts the way you need.
+4. **[Recipes](/docs/custom-components#reuse-a-recipe)**, when an element you render should look
+   like a Luke UI button, icon, or text input.
+5. **[Tokens](/docs/custom-components#style-your-own-element)**, when you write the CSS for an
+   element that Luke UI has nothing like.
+
+To change the look of the whole product instead,
+[author a custom theme](#change-the-visual-foundation-with-a-custom-theme).
 
 <SourceCodeBlock src="styling/component-props" />
 

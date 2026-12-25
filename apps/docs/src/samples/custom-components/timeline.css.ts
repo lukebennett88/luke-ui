@@ -5,12 +5,6 @@ const markerSize = vars.space['12'];
 // Centres the marker on the first line of text.
 const markerOffset = `calc((1lh - ${markerSize}) / 2)`;
 
-export const timeline = style({
-	listStyle: 'none',
-	margin: 0,
-	padding: 0,
-});
-
 export const step = style({
 	paddingInlineStart: vars.space['24'],
 	position: 'relative',
