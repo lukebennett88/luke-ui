@@ -140,3 +140,14 @@ not help. Silence in this log is not evidence.
 - Problem: Agent-authored examples taught a lower-level API where a component prop already gives the
   result. Correcting the page does not establish that the workflow checks examples against the
   component API.
+
+## Agent-authored guide puts a choice after the steps that depend on it
+
+- Seen: 2026-12-26 (PR #1215). Review of `3162a081` found the custom components guide telling the
+  reader to use the first approach that fits, then to check its last section, recipes, before
+  following the two approaches above it. The Styling page listed recipes before tokens.
+- Where: `apps/docs/content/docs/docs/custom-components.mdx`. `docs/DOCUMENTATION.md`, Instructions,
+  says to put a prerequisite before the step that needs it. The write-docs workflow requires
+  consulting that guide.
+- Problem: The agent-authored guide sent the reader forwards and back despite the required guidance.
+  Reordering the page does not establish that the workflow applies the rule.
