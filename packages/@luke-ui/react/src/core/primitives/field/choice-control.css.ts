@@ -132,7 +132,10 @@ export const choiceIndicatorStates = {
 	},
 } as const;
 
-/** Every selector that sets an author colour on the indicator or the Switch track for `states`, with its invalid, hover and press forms. */
+/**
+ * Every selector that sets an author colour on the indicator or the Switch track for `states`, with
+ * its invalid, hover, and pressed forms.
+ */
 export function chosenForcedSelectors(...states: Array<string>) {
 	return states
 		.flatMap((state) => [state, `[data-invalid="true"]${state}`])
@@ -140,7 +143,10 @@ export function chosenForcedSelectors(...states: Array<string>) {
 		.join(', ');
 }
 
-/** Forced-colours declarations for the indicator and the Switch track. The primitive orders them, disabled last. */
+/**
+ * Forced-colours declarations for the indicator and the Switch track. The primitive orders them,
+ * disabled last.
+ */
 export const choiceForcedColors = {
 	indicator: {
 		backgroundColor: 'Canvas',

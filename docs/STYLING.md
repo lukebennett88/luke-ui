@@ -139,8 +139,11 @@ Under `forced-colors: active`, use system colours such as `Canvas`, `CanvasText`
   content's colour, background, and border colour with `!important`, or a nested `Text` keeps its
   theme colour.
 - A checked Checkbox's mark is an SVG stroked with `currentColor`, which has no backplate, so the
-  box needs no opt-out. Its forced rule must match every state selector that sets an author colour,
-  or that colour shows through.
+  box needs no opt-out.
+- A forced rule must match every state selector that sets an author colour. Otherwise the more
+  specific state rule wins, and the browser forces its fill to `Canvas`, or keeps the author colour
+  under `forced-color-adjust: none`. Checkbox, Radio, and Switch build theirs with
+  `chosenForcedSelectors` from `core/primitives/field/choice-control.css.ts`.
 
 ### Icons
 

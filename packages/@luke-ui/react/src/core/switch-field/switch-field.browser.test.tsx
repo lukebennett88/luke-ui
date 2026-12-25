@@ -9,11 +9,6 @@ import { getDescribedText } from '../test-utils/get-described-text.js';
 import { getTextStart, measureFieldError } from '../test-utils/measure-field-error.js';
 import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
 import {
-	resolvedColor,
-	setInteractionState,
-	settledSurfaceColors,
-} from '../test-utils/surface-colors.js';
-import {
 	captureVisual,
 	captureVisualAppearance,
 	emulateForcedColors,
@@ -296,26 +291,38 @@ for (const isSelected of [false, true]) {
 	}
 }
 
-// Regression: the hover and pressed fills outranked the forced `Highlight`, so the track turned
-// `Canvas` and hid the `HighlightText` thumb.
-for (const state of ['hover', 'pressed'] as const) {
-	test(`an on switch keeps its Highlight track with ${state} in forced colours`, async () => {
-		await emulateForcedColors('active');
+// An enabled switch needs the `Highlight` fill behind its `HighlightText` thumb in every state.
+// `Canvas` would hide the thumb. A disabled switch takes `Canvas`, even when it is also invalid.
+test('an on switch keeps its system fill in forced colours', async () => {
+	await emulateForcedColors('active');
 
-		try {
-			render(<SwitchField defaultSelected label="Notifications" />);
-			const input = switchInput('Notifications');
+	try {
+		render(
+			<>
+				<SwitchField defaultSelected label="Hover" />
+				<SwitchField defaultSelected label="Pressed" />
+				<SwitchField defaultSelected errorMessage="Required" isDisabled label="Disabled invalid" />
+			</>,
+		);
+		for (const [name, state, fill] of [
+			['Hover', 'data-hovered', 'Highlight'],
+			['Pressed', 'data-pressed', 'Highlight'],
+			['Disabled invalid', null, 'Canvas'],
+		] as const) {
+			const input = switchInput(name);
 			const label = labelFor(input);
-			setInteractionState(label, state);
+			const track = controlFor(input);
+			track.style.transition = 'none';
+			if (state != null) label.setAttribute(state, 'true');
 
-			expect(settledSurfaceColors(controlFor(input)).background).toBe(
-				resolvedColor('Highlight', label),
+			expect(getComputedStyle(track).backgroundColor, `${name} track`).toBe(
+				resolvedBorderColor(label, fill),
 			);
-		} finally {
-			await emulateForcedColors('none');
 		}
-	});
-}
+	} finally {
+		await emulateForcedColors('none');
+	}
+});
 
 // Pressing stretches the thumb instead of recolouring it. Off stretches forward; on also pulls the
 // travel margin back so the stretch points toward the off side.

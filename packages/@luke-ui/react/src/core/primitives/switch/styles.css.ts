@@ -59,9 +59,9 @@ const switchConfig = {
 					...choiceForcedColors.indicator,
 					selectors: {
 						'[data-focus-visible="true"] &': choiceForcedColors.focusVisible,
-						// The fill rule outranks every on state that sets an author colour. Otherwise hover, press
-						// and invalid fills turn `Canvas` and hide the `HighlightText` thumb. Disabled comes last
-						// so a disabled switch reads as disabled whether it is on or off.
+						// The fill rule matches every on state that sets an author colour. Without it, the browser
+						// turns the hover, pressed, and invalid fills `Canvas`, which hides the `HighlightText`
+						// thumb. Disabled comes last so a disabled switch reads as disabled whether it is on or off.
 						[selectedForcedSelectors]: choiceForcedColors.chosen,
 						[choiceForcedColors.disabledSelector]: choiceForcedColors.disabled,
 					},
