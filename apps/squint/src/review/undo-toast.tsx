@@ -2,8 +2,8 @@ import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
 import { Text } from '@luke-ui/react/text';
-import { useEffect, useEffectEvent } from 'react';
-import type { UndoState } from './review-state.js';
+import { useEffect, useEffectEvent, useState } from 'react';
+import type { UndoOffer } from './review-state.js';
 import * as styles from './review.css.js';
 
 /** How long the offer to undo a mark stays, paused while it is hovered or focused. */
@@ -12,21 +12,24 @@ const UNDO_DURATION = 10_000;
 type UndoToastProps = {
 	/** The offer runs out. */
 	onDismiss: () => void;
-	/** Whether the pointer or focus is on the toast, which holds it in place. */
-	onHeldChange: (isHeld: boolean) => void;
+	offer: UndoOffer;
 	onUndo: () => void;
-	undo: UndoState;
 };
 
 /** The offer to undo the last review action. It leaves on its own unless it is held, or the next mark replaces it. */
-export function UndoToast({ onDismiss, onHeldChange, onUndo, undo }: UndoToastProps) {
+export function UndoToast({ offer, onDismiss, onUndo }: UndoToastProps) {
 	const dismiss = useEffectEvent(onDismiss);
+	// Tracked apart, so the pointer leaving does not release a toast that still has focus. Both
+	// outlast an offer, because the next one replaces it under the same pointer and focus.
+	const [isHovered, setIsHovered] = useState(false);
+	const [hasFocus, setHasFocus] = useState(false);
+	const isHeld = isHovered || hasFocus;
 
 	useEffect(() => {
-		if (undo.isHeld) return;
+		if (isHeld) return;
 		const timer = window.setTimeout(() => dismiss(), UNDO_DURATION);
 		return () => window.clearTimeout(timer);
-	}, [undo]);
+	}, [isHeld, offer]);
 
 	return (
 		<Box
@@ -41,15 +44,15 @@ export function UndoToast({ onDismiss, onHeldChange, onUndo, undo }: UndoToastPr
 			paddingInlineStart="space.12"
 			position="fixed"
 			onBlur={(event) => {
-				if (!event.currentTarget.contains(event.relatedTarget)) onHeldChange(false);
+				if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false);
 			}}
-			onFocus={() => onHeldChange(true)}
-			onPointerEnter={() => onHeldChange(true)}
-			onPointerLeave={() => onHeldChange(false)}
+			onFocus={() => setHasFocus(true)}
+			onPointerEnter={() => setIsHovered(true)}
+			onPointerLeave={() => setIsHovered(false)}
 		>
 			<Lockup gap="space.12" railAlignment="center">
 				<LockupBody renderRoot={(domProps) => <Text {...domProps} lineClamp />}>
-					{undo.offer.label}
+					{offer.label}
 				</LockupBody>
 				<LockupRail>
 					<Button onPress={onUndo} prominence="low" size="small">

@@ -108,9 +108,8 @@ function findComponentHeadingIssues(guide: {
 	const issues: Array<string> = [];
 	const headings = markdownH2s(guide.source);
 	const isPrimitive = guide.group === 'primitives';
-	let seenFeature = false;
-	let seenAccessibility = false;
-	let seenApi = false;
+	// The furthest part of the guide reached so far, in the order the parts must appear.
+	let section: 'opening' | 'features' | 'accessibility' | 'api' = 'opening';
 
 	for (const heading of headings) {
 		const replacement = FORBIDDEN_COMPONENT_HEADINGS[heading];
@@ -123,41 +122,44 @@ function findComponentHeadingIssues(guide: {
 			issues.push(`${guide.relativePath}: "${ANATOMY}" is only allowed on primitive guides`);
 		}
 
-		if (seenApi) {
+		if (section === 'api') {
 			issues.push(`${guide.relativePath}: "${API}" must be the last heading`);
+			continue;
 		}
 
 		if (heading === API) {
-			seenApi = true;
+			section = 'api';
 			continue;
 		}
 
 		if (heading === BEST_PRACTICES) {
-			if (seenFeature || seenAccessibility) {
+			if (section !== 'opening') {
 				issues.push(`${guide.relativePath}: "${BEST_PRACTICES}" must come before feature sections`);
 			}
 			continue;
 		}
 
 		if (heading === ANATOMY) {
-			if (seenAccessibility) {
+			if (section === 'accessibility') {
 				issues.push(`${guide.relativePath}: "${ANATOMY}" must come before "${ACCESSIBILITY}"`);
+			} else {
+				section = 'features';
 			}
-			seenFeature = true;
 			continue;
 		}
 
 		if (heading === ACCESSIBILITY) {
-			seenAccessibility = true;
+			section = 'accessibility';
 			continue;
 		}
 
-		if (seenAccessibility) {
+		if (section === 'accessibility') {
 			issues.push(
 				`${guide.relativePath}: feature section "${heading}" must come before "${ACCESSIBILITY}"`,
 			);
+		} else {
+			section = 'features';
 		}
-		seenFeature = true;
 	}
 
 	if (GROUPS_REQUIRING_ACCESSIBILITY.has(guide.group) && !headings.includes(ACCESSIBILITY)) {
