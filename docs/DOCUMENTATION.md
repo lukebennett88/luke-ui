@@ -183,7 +183,8 @@ Readers look for the code first, so an example carries most of the explanation.
 - Show one approach, not several interchangeable ones.
 - Use the highest-level API that gives the result. Do not rebuild with a primitive, a recipe, or
   `vars` what a component prop already does. See
-  [Components and primitives](COMPONENTS.md#components-and-primitives).
+  [Components and primitives](COMPONENTS.md#components-and-primitives). A primitive's own guide is
+  the exception. It can show the primitive's anatomy even when a component gives the same result.
 - To compare one prop, show all its values and give every other prop the same value. Combine two
   props only to show a combination that changes the result. Do not show combinations for coverage.
   The `## API` table lists every prop and value. A reference page about a scale or catalogue can
@@ -351,10 +352,11 @@ Comments, JSDoc, hosted MDX, READMEs, `docs/`, and `.agents/skills/` keep no sta
 script, export, type, snippet, or cross-reference.
 
 - Update or delete docs and skills that describe code in the same change as the code.
-- When you move, rename, or remove a file, script, command, export, or symbol, search docs for old
-  references.
-- When you change behaviour, search docs, JSDoc, and comments for the component, prop, or token, and
-  correct what the change made false. No check finds these, because the names still resolve.
+- When you move, rename, or remove a file, script, command, export, or symbol, search docs, skills,
+  JSDoc, and comments for old references.
+- When you change behaviour, search the same places for what you changed, such as a component, prop,
+  token, utility, script, or test, and correct what the change made false. No check finds these when
+  the names still resolve.
 - When you rename or remove a heading in `docs/`, search `.agents/skills/` for links to it.
 - Write docs that stay true when Luke UI gains a component, recipe, or theme. Prefer generated or
   source-owned content over hand-maintained lists that mirror code, and in prose name the category
