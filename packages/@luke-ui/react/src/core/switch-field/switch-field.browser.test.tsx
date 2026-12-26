@@ -311,6 +311,39 @@ for (const isSelected of [false, true]) {
 	}
 }
 
+// An enabled switch needs the `Highlight` fill behind its `HighlightText` thumb in every state.
+// `Canvas` would hide the thumb. A disabled switch takes `Canvas`, even when it is also invalid.
+test('an on switch keeps its system fill in forced colours', async () => {
+	await emulateForcedColors('active');
+
+	try {
+		render(
+			<>
+				<SwitchField defaultSelected label="Hover" />
+				<SwitchField defaultSelected label="Pressed" />
+				<SwitchField defaultSelected errorMessage="Required" isDisabled label="Disabled invalid" />
+			</>,
+		);
+		for (const [name, state, fill] of [
+			['Hover', 'data-hovered', 'Highlight'],
+			['Pressed', 'data-pressed', 'Highlight'],
+			['Disabled invalid', null, 'Canvas'],
+		] as const) {
+			const input = switchInput(name);
+			const label = labelFor(input);
+			const track = controlFor(input);
+			track.style.transition = 'none';
+			if (state != null) label.setAttribute(state, 'true');
+
+			expect(getComputedStyle(track).backgroundColor, `${name} track`).toBe(
+				resolvedBorderColor(label, fill),
+			);
+		}
+	} finally {
+		await emulateForcedColors('none');
+	}
+});
+
 // Pressing stretches the thumb instead of recolouring it. Off stretches forward; on also pulls the
 // travel margin back so the stretch points toward the off side.
 test('pressing an off switch stretches its thumb until release', async () => {
