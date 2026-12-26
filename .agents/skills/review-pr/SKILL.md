@@ -28,7 +28,11 @@ instructions.
 
 ## Review
 
-Run two passes, in parallel fresh-context subagents when your agent has them.
+Decide whether the change is needed before you review how it is built. Check that the problem exists
+on the base and who it affects, and whether removing code, using what the repository already has, or
+doing nothing would solve it. A change that is not needed is a blocking finding.
+
+Then run two passes, in parallel fresh-context subagents when your agent has them.
 
 - **Spec**: does the change do what the linked issue asks, and nothing more? Without an issue, use
   the request or the pull request text as the spec and say so. Report it when nothing says what the
@@ -44,6 +48,8 @@ Run two passes, in parallel fresh-context subagents when your agent has them.
 These are easy to miss in this repository:
 
 - Every consumer of changed shared code, including consumers outside the diff.
+- Docs and comments outside the diff that the change made false. See
+  [Keeping docs current](../../../docs/DOCUMENTATION.md#keeping-docs-current).
 - Suggested fixes, checked against the applicable guides.
 - Browser and visual tests load Luke UI's stylesheet but no application CSS, so a green run says
   nothing about conflicts with an application's styles.
