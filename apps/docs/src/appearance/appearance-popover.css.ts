@@ -1,5 +1,4 @@
-import { vars } from '@luke-ui/react/theme';
-import { overlayMotion } from '../lib/overlay-motion.js';
+import { popoverSurface } from '../lib/popover-surface.js';
 import { style } from '../styles/layered-style.js';
 
 export const modeIcons = style({
@@ -42,20 +41,9 @@ export const moonIcon = style({
 });
 
 export const popover = style({
-	...overlayMotion({
-		hidden: { opacity: 0, translate: '0 -4px' },
-		properties: ['opacity', 'translate'],
-		rule: {
-			backgroundColor: vars.color.background.surface.raised,
-			border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-			borderRadius: vars.radius.surface,
-			boxShadow: vars.shadow.floating,
-			inlineSize: '21rem',
-			maxInlineSize: 'calc(100vw - 2rem)',
-			translate: 'none',
-			zIndex: 50,
-		},
-	}),
+	...popoverSurface,
+	inlineSize: '21rem',
+	maxInlineSize: 'calc(100vw - 2rem)',
 });
 
 export const dialog = style({

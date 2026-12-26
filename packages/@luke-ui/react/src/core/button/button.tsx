@@ -103,6 +103,7 @@ export function ButtonView(props: ButtonViewProps): JSX.Element {
 							className={pendingContent({ isPending: showSpinner })}
 							elementType="span"
 							shouldInheritFont
+							slot={null}
 							textDecoration="inherit"
 						>
 							{typeof children === 'function' ? children(renderProps) : children}
@@ -120,7 +121,7 @@ export function ButtonView(props: ButtonViewProps): JSX.Element {
 					{showSpinner && <PendingSpinner />}
 					<span className={cx(pendingContent({ isPending: showSpinner }), buttonLabel())}>
 						{startContent}
-						<Text elementType="span" lineClamp shouldInheritFont>
+						<Text elementType="span" lineClamp shouldInheritFont slot={null}>
 							{typeof children === 'function' ? children(renderProps) : children}
 						</Text>
 						{endContent}

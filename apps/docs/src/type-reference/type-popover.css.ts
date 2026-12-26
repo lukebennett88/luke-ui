@@ -1,6 +1,6 @@
 import { vars } from '@luke-ui/react/theme';
 import { styleVariants } from '@vanilla-extract/css';
-import { overlayMotion } from '../lib/overlay-motion.js';
+import { popoverSurface } from '../lib/popover-surface.js';
 import { scopeColors } from '../lib/shiki-theme.js';
 import { style } from '../styles/layered-style.js';
 import type { TypeTokenKind } from './type-tokens.js';
@@ -50,23 +50,11 @@ export const trigger = style({
 });
 
 export const popover = style({
-	// The popover opens below its trigger, so it settles down from just above.
-	...overlayMotion({
-		hidden: { opacity: 0, translate: '0 -4px' },
-		properties: ['opacity', 'translate'],
-		rule: {
-			backgroundColor: vars.color.background.surface.raised,
-			border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-			borderRadius: vars.radius.surface,
-			boxShadow: vars.shadow.floating,
-			maxInlineSize: 'min(36rem, calc(100vw - 2rem))',
-			maxBlockSize: 'min(24rem, calc(100vh - 4rem))',
-			overflow: 'auto',
-			padding: vars.space['12'],
-			translate: 'none',
-			zIndex: 50,
-		},
-	}),
+	...popoverSurface,
+	maxInlineSize: 'min(36rem, calc(100vw - 2rem))',
+	maxBlockSize: 'min(24rem, calc(100vh - 4rem))',
+	overflow: 'auto',
+	padding: vars.space['12'],
 });
 
 /** The dialog takes focus when it opens. The popover surface already shows where focus went. */

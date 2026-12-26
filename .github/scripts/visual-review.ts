@@ -13,7 +13,6 @@
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { appendFile, lstat, mkdir, open, readFile, realpath, writeFile } from 'node:fs/promises';
 
 type VisualStatus = 'added' | 'changed' | 'removed' | 'unchanged';
@@ -1134,30 +1133,25 @@ function errorMessage(error: unknown): string {
 	return error instanceof Error ? error.message : String(error);
 }
 
-const entry = process.argv[1];
-const isCli = entry !== undefined && import.meta.url === pathToFileURL(path.resolve(entry)).href;
+const [command, ...args] = process.argv.slice(2).filter((arg) => arg !== '--');
 
-if (isCli) {
-	const [command, ...args] = process.argv.slice(2).filter((arg) => arg !== '--');
-
-	try {
-		switch (command) {
-			case 'resolve-pr':
-				await resolvePr();
-				break;
-			case 'prepare':
-				await prepare(args[0], args[1]);
-				break;
-			case 'report':
-				await report();
-				break;
-			case undefined:
-				fail('Usage: visual-review <resolve-pr|prepare|report>');
-				break;
-			default:
-				fail(`Unknown command: ${command}`);
-		}
-	} catch (error) {
-		fail(errorMessage(error));
+try {
+	switch (command) {
+		case 'resolve-pr':
+			await resolvePr();
+			break;
+		case 'prepare':
+			await prepare(args[0], args[1]);
+			break;
+		case 'report':
+			await report();
+			break;
+		case undefined:
+			fail('Usage: visual-review <resolve-pr|prepare|report>');
+			break;
+		default:
+			fail(`Unknown command: ${command}`);
 	}
+} catch (error) {
+	fail(errorMessage(error));
 }

@@ -53,7 +53,7 @@ the docs build in step 6, which CI also runs. Paths starting with `src/` are in
    card on the Components page has no picture, and nothing reports it.
 9. Add a visual capture, and behaviour tests when [Testing](TESTING.md#scope) calls for them.
    Nothing reports a missing capture or test.
-10. Update the guides that name components: the scope list in [Testing](TESTING.md#scope), and the
+10. Update the guides that name components: the suites in [Testing](TESTING.md#scope), and the
     public recipes and `slot` rules in [Public API](PUBLIC_API.md). Nothing checks these lists.
 
 To add an export to an existing entrypoint, such as `GridItem` in `src/exports/grid.ts`, follow the

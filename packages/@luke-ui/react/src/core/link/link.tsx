@@ -72,7 +72,7 @@ export function Link(props: LinkProps): JSX.Element {
 					<span className={buttonContent()}>
 						<span className={buttonLabel()}>
 							{startContent}
-							<Text elementType="span" lineClamp shouldInheritFont>
+							<Text elementType="span" lineClamp shouldInheritFont slot={null}>
 								{typeof children === 'function' ? children(renderProps) : children}
 							</Text>
 							{endContent}

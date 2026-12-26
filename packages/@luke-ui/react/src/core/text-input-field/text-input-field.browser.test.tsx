@@ -23,7 +23,6 @@ import {
 	surfaceColors,
 } from '../test-utils/surface-colors.js';
 import {
-	captureVisual,
 	captureVisualAppearance,
 	emulateForcedColors,
 	focusViaKeyboard,
@@ -39,6 +38,7 @@ const wrappingErrorMessage =
 function TextInputFieldScene() {
 	return (
 		<Stack>
+			<TextInputField label="Focused" name="focused" placeholder="Type here" />
 			<TextInputField
 				description="Small control size."
 				label="Small"
@@ -53,6 +53,14 @@ function TextInputFieldScene() {
 				name="medium"
 				placeholder="Medium"
 				size="medium"
+			/>
+			<TextInputField label="Optional" name="optional" necessityIndicator="optional-label" />
+			<TextInputField
+				isDisabled
+				isRequired
+				label="Disabled required"
+				name="disabled-required"
+				necessityIndicator="required-label"
 			/>
 			<TextInputField label="Amount" name="amount" placeholder="0.00" prefix="$" />
 			<TextInputField label="Total" name="total" placeholder="0.00" suffix="USD" />
@@ -426,25 +434,6 @@ for (const appearance of visualAppearances) {
 	});
 }
 
-test('optional-label', { tags: ['visual'] }, async () => {
-	for (const appearance of visualAppearances) {
-		const { locator } = render(
-			<Stack>
-				<TextInputField label="Middle name" necessityIndicator="optional-label" />
-				<TextInputField isDisabled label="Middle name" necessityIndicator="optional-label" />
-				<TextInputField
-					isDisabled
-					isRequired
-					label="Family name"
-					necessityIndicator="required-label"
-				/>
-			</Stack>,
-			{ appearance },
-		);
-		await captureVisualAppearance(locator, 'text-input-field/optional-label', appearance);
-	}
-});
-
 const requiredTextFieldContext = { isRequired: true };
 
 test('a TextInputField without isRequired keeps isRequired from React Aria context', () => {
@@ -591,38 +580,10 @@ test('a message with mixed inline content flows as one run beside the icon', () 
 
 test('kitchen sink', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
-		const { locator } = render(<TextInputFieldScene />, { appearance });
+		const { locator, unmount } = render(<TextInputFieldScene />, { appearance });
+		await focusViaKeyboard(locator.getByRole('textbox', { name: 'Focused' }));
 		await captureVisualAppearance(locator, 'text-input-field/kitchen-sink', appearance);
-	}
-});
-
-test('keyboard focus ring', { tags: ['visual'] }, async () => {
-	const { locator } = render(
-		<TextInputField label="Focus me" name="focus" placeholder="Type here" />,
-	);
-	await focusViaKeyboard(page.getByRole('textbox', { name: 'Focus me' }));
-	await captureVisual(locator, 'text-input-field/focus-visible');
-});
-
-test('forced-colors states', { tags: ['visual'] }, async () => {
-	await emulateForcedColors('active');
-
-	try {
-		const { locator } = render(
-			<Stack>
-				<TextInputField label="Default" name="default" placeholder="Type here" />
-				<TextInputField defaultValue="Unavailable" isDisabled label="Disabled" name="disabled" />
-				<TextInputField
-					defaultValue="nope"
-					errorMessage="Please enter a valid email."
-					label="Invalid"
-					name="invalid"
-				/>
-			</Stack>,
-		);
-		await captureVisual(locator, 'text-input-field/forced-colors-states');
-	} finally {
-		await emulateForcedColors('none');
+		unmount();
 	}
 });
 

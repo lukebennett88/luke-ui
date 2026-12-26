@@ -246,7 +246,7 @@ const defaultControlFinish: ControlFinish = {
  * Curated modal-backdrop colour applied when `backdrop` is omitted, black at a mode-aware alpha.
  * Dark mode takes more alpha, because a black scrim shows less over a dark page.
  */
-export const defaultBackdrop: Record<ColorMode, string> = {
+const defaultBackdrop: Record<ColorMode, string> = {
 	dark: 'oklch(0 0 0 / 0.6)',
 	light: 'oklch(0 0 0 / 0.4)',
 };

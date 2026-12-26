@@ -31,7 +31,7 @@ import {
 	reviewParamValues,
 } from './review-params.js';
 import type { ReviewParams } from './review-params.js';
-import type { UndoState } from './review-state.js';
+import type { UndoOffer } from './review-state.js';
 import * as styles from './review.css.js';
 import { useSeen } from './seen-store.js';
 import { ReviewShortcuts } from './shortcuts.js';
@@ -57,12 +57,16 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 	const [isShortcutsOpen, setShortcutsOpen] = useState(false);
 	const [isRailOpen, setRailOpen] = useState(true);
 	const focusRailSearch = useRef(false);
-	const [undo, setUndo] = useState<UndoState>();
+	const [undo, setUndo] = useState<UndoOffer>();
 	const [announcement, setAnnouncement] = useState('');
 	const [error, setError] = useState<string>();
 	const [scale, setScale] = useState(1);
 	const overviewScroll = useRef(0);
 	const lastCapture = useRef(captureId);
+
+	// The drawer exists only in the narrow layout. Close it on the way out, so it does not reopen
+	// when the window narrows again.
+	if (drawer && !isDrawer) setDrawer(undefined);
 
 	const allGroups = useMemo(() => groupCaptures(report.captures), [report.captures]);
 	const allCaptures = allGroups.flatMap((group) => group.captures);
@@ -161,10 +165,7 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 		}
 		setError(undefined);
 		const message = `${captureLabel(item)} ${label}`;
-		setUndo({
-			isHeld: false,
-			offer: { href: hrefFor({}), label: message, previous },
-		});
+		setUndo({ href: hrefFor({}), label: message, previous });
 		setAnnouncement(`${message}.`);
 		return true;
 	}
@@ -186,13 +187,13 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 
 	function undoLast() {
 		if (!undo) return;
-		if (!restoreSeen(undo.offer.previous)) {
+		if (!restoreSeen(undo.previous)) {
 			setError('Could not undo the review action in this browser.');
 			return;
 		}
 		setError(undefined);
-		setAnnouncement(`Undid ${undo.offer.label}.`);
-		const href = undo.offer.href;
+		setAnnouncement(`Undid ${undo.label}.`);
+		const href = undo.href;
 		setUndo(undefined);
 		navigate(href, { resetScroll: false });
 	}
@@ -287,7 +288,7 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 		{ keys: { '/': openFilters }, label: 'Search captures' },
 		{ keys: { '?': () => setShortcutsOpen(true) }, label: 'Keyboard shortcuts' },
 	];
-	useReviewShortcuts(shortcuts, !isShortcutsOpen && !(isDrawer && drawer));
+	useReviewShortcuts(shortcuts, !isShortcutsOpen && !drawer);
 
 	function zoom(direction: -1 | 1) {
 		if (capture) changeParams({ zoom: nextZoomForScale(params.zoom, direction, scale) });
@@ -310,7 +311,7 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 			<ReviewFilters
 				// The search shortcut explicitly asks to focus this field.
 				// oxlint-disable-next-line jsx-a11y/no-autofocus
-				autoFocus={isDrawer && drawer === 'search'}
+				autoFocus={drawer === 'search'}
 				hasStatuses={allCaptures.some((item) => item.status !== 'changed')}
 				hideViewed={hideViewed}
 				id={FILTER_INPUT_ID}
@@ -444,7 +445,7 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 			<ModalOverlay
 				className={overlays.drawerOverlay}
 				isDismissable
-				isOpen={isDrawer && drawer !== undefined}
+				isOpen={drawer !== undefined}
 				onOpenChange={(isOpen) => {
 					if (!isOpen) setDrawer(undefined);
 				}}
@@ -472,16 +473,7 @@ export function Review({ baseUrl, report, source }: ReviewProps) {
 				<ReviewShortcuts shortcuts={shortcuts} />
 			</Dialog>
 			{undo ? (
-				<UndoToast
-					onDismiss={() => setUndo(undefined)}
-					onHeldChange={(isHeld) =>
-						setUndo((current) =>
-							current?.isHeld === isHeld || !current ? current : { ...current, isHeld },
-						)
-					}
-					onUndo={undoLast}
-					undo={undo}
-				/>
+				<UndoToast offer={undo} onDismiss={() => setUndo(undefined)} onUndo={undoLast} />
 			) : null}
 			{error ? (
 				<Box

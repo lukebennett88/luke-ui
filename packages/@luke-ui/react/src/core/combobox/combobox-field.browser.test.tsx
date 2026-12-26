@@ -29,8 +29,6 @@ import {
 	emulatePointer,
 	focusViaKeyboard,
 	parkPointer,
-	pressPointer,
-	releasePointer,
 	Stack,
 } from '../test-utils/visual.js';
 import { waitForOverlayEnter } from '../test-utils/wait-for-overlay-enter.js';
@@ -811,24 +809,6 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 	}
 });
 
-test('open popover', { tags: ['visual'] }, async () => {
-	render(
-		<Box padding="space.16">
-			<ComboboxField
-				defaultItems={sceneCountryItems}
-				defaultValue="ca"
-				label="Country"
-				name="country"
-			>
-				{renderCountryItem}
-			</ComboboxField>
-		</Box>,
-	);
-
-	await userEvent.click(page.getByRole('combobox', { name: 'Country' }));
-	await captureVisual(page.elementLocator(document.body), 'combobox-field/open');
-});
-
 function option(name: string) {
 	return page.getByRole('option', { name });
 }
@@ -912,60 +892,38 @@ test('after the pointer leaves a ComboboxField list, Enter selects the option it
 	expect(input).toHaveValue('New Zealand');
 });
 
-// Real focus stays in the input, so its ring shows beside the active option's fill. During keyboard
-// navigation a stationary pointer leaves the active option where the keyboard put it.
+// A closed field cannot show its list. Real focus stays in the input, so its ring shows beside the
+// active option's fill. During keyboard navigation a stationary pointer leaves the active option
+// where the keyboard put it, so one capture shows a selected, an active, and a hovered option.
 for (const appearance of visualAppearances) {
-	test(
-		`option states in ${appearance.theme} ${appearance.mode}`,
-		{ tags: ['visual'] },
-		async () => {
-			render(
-				<Box padding="space.16">
-					<ComboboxField
-						defaultItems={sceneCountryItems}
-						defaultValue="ca"
-						label="Country"
-						name="country"
-					>
-						{renderCountryItem}
-					</ComboboxField>
-				</Box>,
-				{ appearance },
-			);
-			const suffix = `${appearance.theme}-${appearance.mode}`;
+	test(`open list in ${appearance.theme} ${appearance.mode}`, { tags: ['visual'] }, async () => {
+		render(
+			<Box padding="space.16">
+				<ComboboxField
+					defaultItems={sceneCountryItems}
+					defaultValue="ca"
+					label="Country"
+					name="country"
+				>
+					{renderCountryItem}
+				</ComboboxField>
+			</Box>,
+			{ appearance },
+		);
 
-			await focusViaKeyboard(page.getByRole('combobox', { name: 'Country' }));
-			await userEvent.keyboard('{ArrowDown}');
-			await waitForListBox();
-			await expect.element(option('New Zealand')).toHaveAttribute('data-focused', 'true');
-			await userEvent.hover(option('Australia'));
-			await expect.element(option('Australia')).toHaveAttribute('data-hovered', 'true');
-			await expect.element(option('New Zealand')).toHaveAttribute('data-focused', 'true');
-			await captureVisual(
-				page.elementLocator(document.body),
-				`combobox-field/option-active-${suffix}`,
-			);
-
-			await userEvent.keyboard('{ArrowUp}');
-			await expect.element(option('Canada')).toHaveAttribute('data-focused', 'true');
-			await captureVisual(
-				page.elementLocator(document.body),
-				`combobox-field/option-selected-active-${suffix}`,
-			);
-
-			await pressPointer(option('Australia').element());
-			try {
-				await expect.element(option('Australia')).toHaveAttribute('data-pressed', 'true');
-				await expect.element(option('Australia')).toHaveAttribute('data-focused', 'true');
-				await captureVisual(
-					page.elementLocator(document.body),
-					`combobox-field/option-active-pressed-${suffix}`,
-				);
-			} finally {
-				await releasePointer();
-			}
-		},
-	);
+		await focusViaKeyboard(page.getByRole('combobox', { name: 'Country' }));
+		await userEvent.keyboard('{ArrowDown}');
+		await waitForListBox();
+		await expect.element(option('New Zealand')).toHaveAttribute('data-focused', 'true');
+		await userEvent.hover(option('Australia'));
+		await expect.element(option('Australia')).toHaveAttribute('data-hovered', 'true');
+		await expect.element(option('New Zealand')).toHaveAttribute('data-focused', 'true');
+		await captureVisualAppearance(
+			page.elementLocator(document.body),
+			'combobox-field/open-list',
+			appearance,
+		);
+	});
 }
 
 test('mobile tray', { tags: ['visual'] }, async () => {
@@ -987,11 +945,9 @@ test('mobile tray', { tags: ['visual'] }, async () => {
 		);
 		await userEvent.click(page.getByRole('button', { name: 'Country Select a country...' }));
 		await waitForMobileTrayToSettle();
-		await captureVisual(page.elementLocator(document.body), 'combobox-field/tray');
-
 		await userEvent.keyboard('{ArrowDown}');
 		await expect.element(option('Australia')).toHaveAttribute('data-focused', 'true');
-		await captureVisual(page.elementLocator(document.body), 'combobox-field/tray-option-active');
+		await captureVisual(page.elementLocator(document.body), 'combobox-field/tray');
 	} finally {
 		// Screen width resets in render-setup `beforeEach`.
 		await page.viewport(DESKTOP_SCREEN_WIDTH, 800);

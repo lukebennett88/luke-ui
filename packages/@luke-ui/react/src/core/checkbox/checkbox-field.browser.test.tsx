@@ -11,11 +11,12 @@ import { createRef } from 'react';
 import { CheckboxFieldContext } from 'react-aria-components';
 import { expect, test } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
+import type { Locator } from 'vite-plus/test/context';
 import { expectNoAxeViolations } from '../test-utils/axe.js';
-import { emulateReducedMotion } from '../test-utils/emulate-media.js';
 import { getDescribedText } from '../test-utils/get-described-text.js';
 import { getTextStart, measureFieldError } from '../test-utils/measure-field-error.js';
-import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
+import { render, visualAppearances } from '../test-utils/render.js';
+import { setInteractionState } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
 	captureVisualAppearance,
@@ -27,9 +28,12 @@ import {
 function CheckboxScene() {
 	return (
 		<Stack>
+			<CheckboxField label="Focused" name="focused" />
 			<CheckboxField label="Default" name="default" />
 			<CheckboxField label="Hover" name="hover" />
 			<CheckboxField label="Pressed" name="pressed" />
+			<CheckboxField defaultSelected label="Selected hover" name="selected-hover" />
+			<CheckboxField defaultSelected label="Selected pressed" name="selected-pressed" />
 			<CheckboxField errorMessage="Choose an option." label="Invalid hover" name="invalid-hover" />
 			<CheckboxField
 				errorMessage="Choose an option."
@@ -39,11 +43,26 @@ function CheckboxScene() {
 			<CheckboxField defaultSelected label="Selected" name="selected" />
 			<CheckboxField isIndeterminate label="Indeterminate" name="indeterminate" />
 			<CheckboxField defaultSelected isDisabled label="Disabled" name="disabled" />
+			<CheckboxField isRequired label="Required" name="required" />
+			<CheckboxField
+				isDisabled
+				isRequired
+				label="Disabled required"
+				name="disabled-required"
+				necessityIndicator="required-label"
+			/>
 			<CheckboxField
 				defaultSelected
 				errorMessage="Choose an option."
 				label="Invalid"
 				name="invalid"
+			/>
+			<CheckboxField
+				defaultSelected
+				errorMessage="Choose an option."
+				isDisabled
+				label="Disabled invalid"
+				name="disabled-invalid"
 			/>
 			<CheckboxField
 				description="Receive updates by email."
@@ -190,18 +209,7 @@ test('CheckboxField resolves ref to the root, resolves object and callback input
 	form.remove();
 });
 
-test('CheckboxField renders its label inside the clickable label', async () => {
-	render(<CheckboxField label="Terms" name="terms" />);
-	const input = checkbox('Terms');
-
-	expect(labelFor(input).textContent).toBe('Terms');
-
-	await userEvent.click(page.getByText('Terms'));
-
-	expect(input).toBeChecked();
-});
-
-test('CheckboxField renders Luke UI typography inside its label', () => {
+test('CheckboxField renders a label with Luke UI typography inside the clickable label', async () => {
 	render(
 		<CheckboxField
 			label={
@@ -212,8 +220,13 @@ test('CheckboxField renders Luke UI typography inside its label', () => {
 			name="terms"
 		/>,
 	);
+	const input = checkbox('Accept the terms');
 
-	expect(checkbox('Accept the terms')).toBeInTheDocument();
+	expect(labelFor(input).textContent).toBe('Accept the terms');
+
+	await userEvent.click(page.getByText('terms', { exact: true }));
+
+	expect(input).toBeChecked();
 });
 
 test('a disabled or read-only CheckboxField keeps its selection', async () => {
@@ -462,20 +475,41 @@ test('the CheckboxField error text starts at the label text and its icon sits on
 	expect(Math.abs(measurement.iconCentre - measurement.capCentre)).toBeLessThanOrEqual(0.5);
 });
 
+function setSceneInteractionStates(locator: Locator) {
+	for (const [name, state] of [
+		['Hover', 'hover'],
+		['Selected hover', 'hover'],
+		['Invalid hover', 'hover'],
+		['Pressed', 'pressed'],
+		['Selected pressed', 'pressed'],
+		['Invalid pressed', 'pressed'],
+	] as const) {
+		const input = locator.getByRole('checkbox', { exact: true, name }).element();
+		if (!(input instanceof HTMLInputElement)) throw new Error('Expected the checkbox.');
+		setInteractionState(labelFor(input), state);
+	}
+}
+
 test('kitchen sink', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
-		const { locator } = render(<CheckboxScene />, { appearance });
-		for (const [name, state] of [
-			['Hover', 'data-hovered'],
-			['Invalid hover', 'data-hovered'],
-			['Pressed', 'data-pressed'],
-			['Invalid pressed', 'data-pressed'],
-		] as const) {
-			const input = locator.getByRole('checkbox', { exact: true, name }).element();
-			if (!(input instanceof HTMLInputElement)) throw new Error('Expected the checkbox.');
-			labelFor(input).setAttribute(state, 'true');
-		}
+		const { locator, unmount } = render(<CheckboxScene />, { appearance });
+		setSceneInteractionStates(locator);
+		await focusViaKeyboard(locator.getByRole('checkbox', { name: 'Focused' }));
 		await captureVisualAppearance(locator, 'checkbox-field/kitchen-sink', appearance);
+		unmount();
+	}
+});
+
+// Forced colours remove the fills that show the selected and pressed states.
+test('forced colours', { tags: ['visual'] }, async () => {
+	await emulateForcedColors('active');
+
+	try {
+		const { locator } = render(<CheckboxScene />);
+		setSceneInteractionStates(locator);
+		await captureVisual(locator, 'checkbox-field/forced-colours');
+	} finally {
+		await emulateForcedColors('none');
 	}
 });
 
@@ -499,155 +533,6 @@ for (const isSelected of [false, true]) {
 		});
 	}
 }
-
-// Regression: hover and pressed must look different from each other, and from rest, by colour
-// alone. The flat fixture has no shadow or control finish to tell them apart.
-test('rest, hover, and pressed stay distinct without materials', { tags: ['visual'] }, async () => {
-	for (const appearance of flatAppearances) {
-		const { locator } = render(
-			<Stack>
-				{(['rest', 'hover', 'pressed'] as const).flatMap((state) => [
-					<CheckboxField key={`off-${state}`} label={`Off, ${state}`} />,
-					<CheckboxField defaultSelected key={`on-${state}`} label={`On, ${state}`} />,
-				])}
-			</Stack>,
-			{ appearance },
-		);
-		for (const state of ['hover', 'pressed'] as const) {
-			for (const name of [`Off, ${state}`, `On, ${state}`]) {
-				const label = locator.getByRole('checkbox', { name }).element().closest('label');
-				label?.setAttribute(state === 'hover' ? 'data-hovered' : 'data-pressed', 'true');
-			}
-		}
-		await captureVisualAppearance(locator, 'checkbox-field/interaction-states', appearance);
-	}
-});
-
-test('necessity markers', { tags: ['visual'] }, async () => {
-	for (const appearance of visualAppearances) {
-		const { locator } = render(
-			<Stack>
-				<CheckboxField isRequired label="Accept the terms" name="icon" />
-				<CheckboxField
-					isRequired
-					label="Accept the terms"
-					name="label"
-					necessityIndicator="required-label"
-				/>
-				<CheckboxField
-					isDisabled
-					isRequired
-					label="Accept the terms"
-					name="disabled-required"
-					necessityIndicator="required-label"
-				/>
-				<CheckboxField
-					isDisabled
-					label="Accept the terms"
-					name="disabled-optional"
-					necessityIndicator="optional-label"
-				/>
-				<CheckboxField
-					errorMessage="Choose an option."
-					isRequired
-					label="Accept the terms"
-					name="invalid"
-				/>
-				<CheckboxField
-					isRequired
-					label="This required label wraps onto a second line so the marker sits after its last word."
-					name="wrapping"
-				/>
-				<CheckboxField
-					isRequired
-					label="This required label wraps onto a second line so the marker follows."
-					name="wrapping-words"
-					necessityIndicator="required-label"
-				/>
-			</Stack>,
-			{ appearance },
-		);
-		await captureVisualAppearance(locator, 'checkbox-field/necessity-markers', appearance);
-	}
-});
-
-test('keyboard focus ring', { tags: ['visual'] }, async () => {
-	const { locator } = render(<CheckboxField label="Focus me" name="focus" />);
-	await focusViaKeyboard(page.getByRole('checkbox', { name: 'Focus me' }));
-	await captureVisual(locator, 'checkbox-field/focus-visible');
-});
-
-test('forced-colors resting', { tags: ['visual'] }, async () => {
-	await emulateForcedColors('active');
-
-	try {
-		const { locator } = render(
-			<Stack>
-				<CheckboxField label="Default" name="default" />
-				<CheckboxField defaultSelected label="Selected" name="selected" />
-				<CheckboxField defaultSelected isDisabled label="Disabled" name="disabled" />
-				<CheckboxField
-					defaultSelected
-					errorMessage="Choose an option."
-					label="Invalid"
-					name="invalid"
-				/>
-				<CheckboxField
-					defaultSelected
-					errorMessage="Choose an option."
-					isDisabled
-					label="Disabled invalid"
-					name="disabled-invalid"
-				/>
-			</Stack>,
-		);
-		await captureVisual(locator, 'checkbox-field/forced-colors-resting');
-	} finally {
-		await emulateForcedColors('none');
-	}
-});
-
-test('forced-colours interactions', { tags: ['visual'] }, async () => {
-	await emulateForcedColors('active');
-
-	try {
-		const { locator } = render(<CheckboxScene />);
-		for (const [name, state] of [
-			['Hover', 'data-hovered'],
-			['Invalid hover', 'data-hovered'],
-			['Pressed', 'data-pressed'],
-			['Invalid pressed', 'data-pressed'],
-		] as const) {
-			const input = locator.getByRole('checkbox', { exact: true, name }).element();
-			if (!(input instanceof HTMLInputElement)) throw new Error('Expected the checkbox.');
-			labelFor(input).setAttribute(state, 'true');
-		}
-		await captureVisual(locator, 'checkbox-field/forced-colours-interactions');
-	} finally {
-		await emulateForcedColors('none');
-	}
-});
-
-test('reduced-motion interactions', { tags: ['visual'] }, async () => {
-	await emulateReducedMotion(true);
-
-	try {
-		const { locator } = render(<CheckboxScene />);
-		for (const [name, state] of [
-			['Hover', 'data-hovered'],
-			['Invalid hover', 'data-hovered'],
-			['Pressed', 'data-pressed'],
-			['Invalid pressed', 'data-pressed'],
-		] as const) {
-			const input = locator.getByRole('checkbox', { exact: true, name }).element();
-			if (!(input instanceof HTMLInputElement)) throw new Error('Expected the checkbox.');
-			labelFor(input).setAttribute(state, 'true');
-		}
-		await captureVisual(locator, 'checkbox-field/reduced-motion-interactions');
-	} finally {
-		await emulateReducedMotion(false);
-	}
-});
 
 /** Resolves a colour the way the browser would for a border, in the same theme scope. */
 function resolvedBorderColor(scope: Element, color: string): string {

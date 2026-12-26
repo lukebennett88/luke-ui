@@ -9,6 +9,13 @@ afterEach(async () => {
 	await page.viewport(1024, 800);
 });
 
+const sceneStyle = {
+	backgroundColor: vars.color.background.surface.subdued,
+	borderRadius: vars.radius.surface,
+	color: vars.color.foreground.primary,
+	padding: vars.space['16'],
+} as const;
+
 const itemStyle = {
 	backgroundColor: vars.color.background.surface.base,
 	borderRadius: vars.radius.detail,
@@ -21,16 +28,7 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
 		const { locator: scene } = render(
 			<div style={{ display: 'flex', flexDirection: 'column', gap: vars.space['16'] }}>
-				<Cluster
-					gap="space.8"
-					style={{
-						backgroundColor: vars.color.background.surface.subdued,
-						borderRadius: vars.radius.surface,
-						color: vars.color.foreground.primary,
-						inlineSize: '14rem',
-						padding: vars.space['16'],
-					}}
-				>
+				<Cluster gap="space.8" style={{ ...sceneStyle, inlineSize: '14rem' }}>
 					<span style={itemStyle}>Wrapping</span>
 					<span style={itemStyle}>Inline</span>
 					<span style={itemStyle}>Items</span>
@@ -41,12 +39,7 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 					alignItems="stretch"
 					gap="space.8"
 					justifyContent="space-between"
-					style={{
-						backgroundColor: vars.color.background.surface.subdued,
-						borderRadius: vars.radius.surface,
-						color: vars.color.foreground.primary,
-						padding: vars.space['16'],
-					}}
+					style={sceneStyle}
 				>
 					<span style={itemStyle}>Start</span>
 					<span style={itemStyle}>End</span>
@@ -55,14 +48,7 @@ test('kitchen sink', { tags: ['visual'] }, async () => {
 					<Cluster
 						elementType="ul"
 						gap="space.8"
-						style={{
-							backgroundColor: vars.color.background.surface.subdued,
-							borderRadius: vars.radius.surface,
-							color: vars.color.foreground.primary,
-							listStyle: 'none',
-							margin: 0,
-							padding: vars.space['16'],
-						}}
+						style={{ ...sceneStyle, listStyle: 'none', margin: 0 }}
 					>
 						<li style={itemStyle}>One</li>
 						<li style={itemStyle}>Two</li>

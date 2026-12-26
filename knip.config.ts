@@ -25,9 +25,6 @@ export default {
 		'apps/docs': {
 			entry: [
 				'scripts/**/*.ts',
-				// Compiled to an inline-able IIFE by the `pack` config in vite.config.ts.
-				'src/playground/editor-skeleton-script.ts',
-				'src/lib/theme-prefs-script.ts',
 				'src/routes/**/*.ts',
 				'src/routes/**/*.tsx',
 				'src/examples/**/*',
@@ -45,12 +42,7 @@ export default {
 			project: ['src/**/*.{ts,tsx}', 'vite.plugins.ts'],
 		},
 		'packages/@luke-ui/react': {
-			entry: [
-				'src/exports/**/*.ts',
-				'src/core/stylesheet.css.ts',
-				'src/core/styles/index.css.ts',
-				'scripts/**/*.ts',
-			],
+			entry: ['src/exports/**/*.ts', 'src/core/styles/index.css.ts', 'scripts/**/*.ts'],
 			project: ['src/**/*.{ts,tsx}'],
 		},
 		'packages/@luke-ui/theme-build': {
@@ -58,7 +50,6 @@ export default {
 			ignoreDependencies: ['publint'],
 		},
 		'packages/@luke-ui/theme-paper': {
-			entry: ['src/index.ts', 'src/input.ts'],
 			// The build copies their font files by module specifier from `vite.config.ts`.
 			ignoreDependencies: [
 				'@fontsource-variable/geist',
@@ -68,7 +59,6 @@ export default {
 			project: ['src/**/*.ts'],
 		},
 		'packages/@luke-ui/theme-tactile': {
-			entry: ['src/index.ts', 'src/input.ts'],
 			// The build copies their font files by module specifier from `vite.config.ts`.
 			ignoreDependencies: [
 				'@fontsource-variable/bricolage-grotesque',

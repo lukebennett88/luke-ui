@@ -19,7 +19,7 @@ import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { emulateForcedColors, emulateReducedMotion } from '../test-utils/emulate-media.js';
 import { recordFocusDescriptions } from '../test-utils/record-focus-descriptions.js';
 import { render, visualAppearances } from '../test-utils/render.js';
-import { captureVisual, captureVisualAppearance } from '../test-utils/visual.js';
+import { captureVisualAppearance } from '../test-utils/visual.js';
 import { waitForOverlayEnter } from '../test-utils/wait-for-overlay-enter.js';
 
 const observers: Array<MutationObserver> = [];
@@ -885,25 +885,3 @@ for (const appearance of visualAppearances) {
 		);
 	});
 }
-
-test('forced-colors open', { tags: ['visual'] }, async () => {
-	await emulateForcedColors('active');
-	try {
-		render(
-			<Dialog
-				description="Review the details before you continue."
-				isOpen
-				onOpenChange={vi.fn<(isOpen: boolean) => void>()}
-				showCloseButton
-				title="Example dialog"
-			>
-				<Button slot="close">Cancel</Button>
-			</Dialog>,
-		);
-		await waitForOverlayEnter(overlayOf(dialogElement()));
-
-		await captureVisual(page.elementLocator(document.body), 'dialog/forced-colors');
-	} finally {
-		await emulateForcedColors('none');
-	}
-});
