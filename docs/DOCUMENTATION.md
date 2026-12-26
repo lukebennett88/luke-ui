@@ -128,6 +128,10 @@ from the others. An example appears on exactly one page, which `check:docs` enfo
 and invent no names, quantities, causes, or guarantees to make a claim sound specific. Flag an
 unsupported claim or a contradiction instead of silently resolving it.
 
+**Claims about behaviour.** Before you say what code does, find the default, type, selector, or test
+that shows it, or try it in a browser. Check a claim you take from another page or an issue the same
+way.
+
 ## Comments and JSDoc
 
 JSDoc on a public type is published documentation. A guide's `## API` section renders it, so the
@@ -255,9 +259,10 @@ internal guide, ask these questions with a maintainer as the reader. Read the wh
 - Does prose repeat what a heading, prop name, or example already says?
 - Has comprehensiveness made the page worse?
 - Is context missing because the author already knew the system?
+- Is every claim about behaviour true of the current code?
 
-The last question pulls against the others, and an author is least likely to catch it. Cut words and
-phrases, not ideas and context. Adding the missing step often makes a page feel shorter.
+The question about context pulls against the others, and an author is least likely to catch it. Cut
+words and phrases, not ideas and context. Adding the missing step often makes a page feel shorter.
 
 ## Where documentation lives
 
@@ -345,6 +350,8 @@ script, export, type, snippet, or cross-reference.
 - Update or delete docs and skills that describe code in the same change as the code.
 - When you move, rename, or remove a file, script, command, export, or symbol, search docs for old
   references.
+- When you change behaviour, search docs, JSDoc, and comments for the component, prop, or token, and
+  correct what the change made false. No check finds these, because the names still resolve.
 - When you rename or remove a heading in `docs/`, search `.agents/skills/` for links to it.
 - Write docs that stay true when Luke UI gains a component, recipe, or theme. Prefer generated or
   source-owned content over hand-maintained lists that mirror code, and in prose name the category

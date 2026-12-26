@@ -44,6 +44,8 @@ Run two passes, in parallel fresh-context subagents when your agent has them.
 These are easy to miss in this repository:
 
 - Every consumer of changed shared code, including consumers outside the diff.
+- Docs and comments outside the diff that the change made false. See
+  [Keeping docs current](../../../docs/DOCUMENTATION.md#keeping-docs-current).
 - Suggested fixes, checked against the applicable guides.
 - Browser and visual tests load Luke UI's stylesheet but no application CSS, so a green run says
   nothing about conflicts with an application's styles.
