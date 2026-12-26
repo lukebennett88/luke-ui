@@ -195,23 +195,10 @@ export const avatarButton = style({
 	paddingBlock: 0,
 	paddingInline: 0,
 	position: 'relative',
-	transform: 'none',
 	selectors: {
-		'&:hover': {
-			boxShadow: 'none',
-			transform: 'none',
-		},
-		'&[data-hovered]': {
-			boxShadow: 'none',
-			transform: 'none',
-		},
 		'&[data-focus-visible]': {
 			outline: `2px solid ${vars.color.focus}`,
 			outlineOffset: '2px',
-		},
-		'&[data-pressed]': {
-			boxShadow: 'none',
-			transform: 'none',
 		},
 	},
 });
@@ -301,8 +288,6 @@ export const emailEditButton = style({
 	selectors: {
 		'&:hover': {
 			borderColor: `color-mix(in oklab, ${vars.color.border.decorative} 70%, ${vars.color.foreground.primary})`,
-			boxShadow: 'none',
-			transform: 'none',
 		},
 		'&[data-disabled]': {
 			opacity: vars.interaction.disabledOpacity,
@@ -313,8 +298,6 @@ export const emailEditButton = style({
 		},
 		'&[data-hovered]': {
 			borderColor: `color-mix(in oklab, ${vars.color.border.decorative} 70%, ${vars.color.foreground.primary})`,
-			boxShadow: 'none',
-			transform: 'none',
 		},
 	},
 });
