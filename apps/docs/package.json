@@ -29,7 +29,7 @@
 		"generate:routes": "tsr generate",
 		"generate:scripts": "vp pack",
 		"preview": "vp preview",
-		"start": "serve .output/public",
+		"start": "serve dist/client",
 		"test": "vp test run"
 	},
 	"dependencies": {

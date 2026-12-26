@@ -306,6 +306,9 @@ are unclear.
 3. Primary example.
 4. `## Best practices`, when the component needs explicit guidance.
 5. Feature sections, ordered by importance to a consumer. Primitive guides may include `## Anatomy`.
+   A guide whose entry point exports a public recipe documents it under `## Recipe`, because
+   [Create custom components](../apps/docs/content/docs/docs/custom-components.mdx) sends readers to
+   that heading.
 6. `## Accessibility`. Required for guides in `actions/`, `forms/`, and `feedback/`. Optional
    elsewhere.
 7. `## API`, the last section on every guide that declares `source:`.
@@ -343,7 +346,11 @@ script, export, type, snippet, or cross-reference.
 - When you move, rename, or remove a file, script, command, export, or symbol, search docs for old
   references.
 - When you rename or remove a heading in `docs/`, search `.agents/skills/` for links to it.
-- Prefer generated or source-owned content over hand-maintained lists that mirror code.
+- Write docs that stay true when Luke UI gains a component, recipe, or theme. Prefer generated or
+  source-owned content over hand-maintained lists that mirror code, and in prose name the category
+  instead of its current members. Write "should look like a Luke UI component", not "should look
+  like a Luke UI button, icon, or text input". Give the reason to use an approach, not "Luke UI has
+  no date field". Naming one member as an example is fine.
 - Reference stable paths, commands, and headings. Do not pin docs to line numbers, generated class
   names, or exact command output.
 - Do not add content that only explains one editing session.

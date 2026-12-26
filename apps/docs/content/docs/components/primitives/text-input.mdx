@@ -94,6 +94,12 @@ An input inside a `TextInputRoot` gets its message from `FieldError`, which carr
 and says what is wrong. A standalone invalid input relies on its structural border, so the
 surrounding interface should explain the problem. See [Validation](/docs/validation).
 
+## Recipe
+
+`textInputRecipe` gives a native `<input>` the appearance of a `TextInput` outside a control. Its
+options have the type `TextInputRecipeVariants`. You connect the label, description, and error
+yourself.
+
 ## API
 
 ### TextInputRootProps

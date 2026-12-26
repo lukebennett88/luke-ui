@@ -92,10 +92,9 @@ are theme tokens for your own styles. Each role has a `strong` border, such as
 `borderColor="warning.strong"`, for a boundary that carries meaning. `borderColor="decorative"` is a
 separator. [Contrast validation](/docs/authoring-a-theme#contrast-validation) lists the backgrounds
 each border is checked against. Focus is not a border colour, so `borderColor` has no `focus` value.
-Box does not style focus. When a custom element that is not a Box needs a colour, radius, or shadow
-value, use `vars` from `@luke-ui/react/theme`. Read
-[Styling](/docs/styling#use-semantic-variables-for-custom-ui) for when to reach for `vars`, and the
-[token reference](/docs/token-reference) for the contract. `borderRadius` takes a token, so to fit a
+Box does not style focus. To use a colour, radius, or shadow token on an element that is not a Box,
+read [Style your own element](/docs/custom-components#style-your-own-element). The
+[token reference](/docs/token-reference) lists the tokens. `borderRadius` takes a token, so to fit a
 child inside a rounded corner, [calculate its radius](/docs/styling#round-a-nested-corner).
 
 Set `borderBlockStartWidth`, `borderBlockEndWidth`, `borderInlineStartWidth`, or

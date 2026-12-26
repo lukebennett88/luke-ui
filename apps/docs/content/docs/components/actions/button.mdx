@@ -109,6 +109,31 @@ respond to presses.
 
 <ExampleBlock src="button/disabled" layout="centered" title="Button: Disabled" />
 
+## Recipe
+
+`buttonRecipe` gives a React Aria `Button` or `ToggleButton` the appearance of a Luke UI Button. Its
+options have the type `ButtonRecipeVariants`. It reads the hover, pressed, and disabled states from
+React Aria, so they do not appear on a native `<button>`.
+
+It has no selected state. On a `ToggleButton`, use one variant when it is selected and another when
+it is not. Change the icon too, because the two variants look the same in forced colours:
+
+```tsx fragment
+<ToggleButton
+	className={({ isSelected }) => buttonRecipe({ prominence: isSelected ? 'high' : 'standard' })}
+>
+	{({ isSelected }) => (
+		<>
+			<Icon name={isSelected ? 'check' : 'add'} />
+			Unread
+		</>
+	)}
+</ToggleButton>
+```
+
+For a link that looks like a button, use [`Link`](/components/actions/link) with
+`appearance="button"`.
+
 ## Accessibility
 
 The visible label provides the accessible name, so most buttons do not need `aria-label`. Write a

@@ -9,12 +9,16 @@ export const frame = style({
 	overflow: 'hidden',
 });
 
-/** The 8px end padding keeps the action's focus ring clear of the frame's rounded corner. */
+/**
+ * The 8px end padding keeps the action's focus ring clear of the frame's rounded corner. The minimum
+ * size fits a small Button and the block padding, so a header with no action is as tall as the rest.
+ */
 export const header = style({
 	alignItems: 'center',
 	backgroundColor: vars.color.background.surface.base,
 	columnGap: vars.space['8'],
 	display: 'flex',
+	minBlockSize: `calc(${vars.controlSize['32']} + 2 * ${vars.space['8']})`,
 	paddingBlock: vars.space['8'],
 	paddingInlineEnd: vars.space['8'],
 	paddingInlineStart: vars.space['16'],
