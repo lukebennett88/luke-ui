@@ -2,31 +2,78 @@
 
 ## Scope
 
-The suite is deliberately small. It protects the `@luke-ui/react` contracts whose failure would
-break consumers:
+The suite covers each contract whose failure would break consumers, once. Most changes need no new
+test. These are all the suites:
 
-- Component tests for Button, the form fields, and the dialogs. The form fields are Checkbox field,
-  Combobox field, Radio group, Select field, Switch field, and Text input field. The dialogs are
-  Dialog, its primitives, and Alert dialog, which own focus, dismissal, and pending behaviour.
-- Visual captures for every visually meaningful component. See
-  [Visual regression](#visual-regression).
-- Unit tests for theme generation and contrast validation, and for responsive values.
-- `GridItem` placement in `core/grid/grid.browser.test.tsx`: container sizes, named areas, spans,
-  grid lines, and `renderRoot` composition with Box and Stack.
-- The responsive cascade of `Box` and `Bleed` props in their component tests: a wider breakpoint
-  overrides a narrower one, an empty value counts as omitted, and a longhand beats its shorthand.
-- Rendered contrast of `onSolid` text over solid fills and their control finish. See
-  [Material contrast](#material-contrast).
-- The cascade layer order in `core/styles/layer-order.browser.test.ts`.
-- Each theme package's input test, and the packed-consumer harness for React and the theme packages.
+| Suite                             | What it protects                                                                 | Where                                            | Command                                                |
+| --------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------ |
+| Component behaviour and axe       | Button, the form fields, and the dialogs                                         | `core/<component>/*.browser.test.tsx`            | `pnpm test:browser`                                    |
+| Layout                            | `GridItem` placement, and how responsive Box and Bleed props override each other | The Grid, Box, and Bleed component tests         | `pnpm test:browser`                                    |
+| Cascade layers                    | The layer order in the built stylesheet                                          | `core/styles/layer-order.browser.test.ts`        | `pnpm test:browser`                                    |
+| [Contrast](#material-contrast)    | Rendered `onSolid` text over solid fills and their control finish                | `core/styles/material-contrast.browser.test.tsx` | `pnpm test:browser`                                    |
+| [Visual](#visual-regression)      | The appearance of every visually meaningful component                            | `visual`-tagged component tests                  | `pnpm test:visual`                                     |
+| Theme compiler and pure logic     | Theme generation, contrast validation, responsive values, and prop types         | `src/**/*.test.ts` in `@luke-ui/react`           | `pnpm test:unit`                                       |
+| [Theme packages](#theme-packages) | Each published theme input still compiles                                        | `src/input.test.ts` in each theme package        | `pnpm exec turbo run test --filter='@luke-ui/theme-*'` |
+| [Packages](#package-consumption)  | The packed packages install, type-check, render, and bundle                      | `core/packed-consumer/`                          | `pnpm test:consumer`                                   |
+| [Docs search](#docs)              | Result ranking, and the searchable text extracted from MDX                       | `apps/docs/src/components/search-*.test.ts`      | `pnpm --filter docs test`                              |
 
-Visual coverage is separate from behavioural coverage. A component can have a capture-only test file
-with no behaviour or axe tests.
+The form fields are Checkbox field, Combobox field, Radio group, Select field, Switch field, and
+Text input field. The dialogs are Dialog, its primitives, and Alert dialog, which own focus,
+dismissal, and pending behaviour. Any other component can have visual captures and no behaviour
+tests.
 
-Search unit tests cover result ranking and how the docs extract searchable text from MDX. Type
-checks, lint, Knip, and the build cover the rest of the docs site, the reference app, Squint, the
-playground, and workflow scripts. Add a test only when a contract on this list, or a new one of the
-same weight, needs it. Do not add tests for coverage.
+`pnpm test:code` runs everything except the visual comparison. Type checks, lint, Knip, and the
+build cover the rest of the docs site, the reference app, Squint, the playground, and workflow
+scripts.
+
+To see which tests exist in `@luke-ui/react`, list their titles. This reads the source, so it needs
+no build. Pass a path to narrow the list:
+
+```sh
+pnpm --filter @luke-ui/react exec vp test list src/core/button
+```
+
+## Before you add a test
+
+Add a test only when every answer is yes:
+
+1. **Does it protect a contract in [Scope](#scope), or a new one of the same weight?** Coverage is
+   not a reason.
+2. **Would it fail because Luke UI's code is wrong?** Test what Luke UI changes or composes. React
+   Aria Components owns its interaction and ARIA semantics. React and the browser need no tests here
+   either.
+3. **Does the expected value come from outside the code under test?** A test that compares a result
+   with the constant or helper that produced it repeats the code.
+4. **Does it catch a regression that nothing else catches?** Look at the types, lint, the build, the
+   visual captures, and the existing tests first. Two tests can overlap and still each catch
+   something the other misses, such as a default value and a controlled one. When a test already
+   covers the workflow, extend it.
+
+```ts
+// Repeats the code: it passes whatever the default is, right or wrong.
+expect(foundation.light.color.backdrop).toBe(defaultBackdrop.light);
+
+// Independent: WCAG sets 4.5, not the compiler.
+expect(contrastRatio(text, fill)).toBeGreaterThanOrEqual(4.5);
+```
+
+For a bug fix, add a regression test when a plausible change could bring the bug back and nothing
+else would fail.
+
+Then keep the test count down:
+
+- **One test covers one workflow:** the setup, the actions, and every assertion that proves it. Do
+  not write a test for each assertion.
+- **Repeat a test only over inputs that can change the result,** through a different code path or a
+  different value. Loop over themes, modes, and semantic roles when their colours decide the
+  outcome, as [Material contrast](#material-contrast) does. Forced colours use system colours, so
+  one appearance is enough.
+- **Assert an absence only where the thing can appear,** such as a marker that a required field
+  shows and an optional one does not. Do not test that a removed prop, token, or name stays removed.
+- **Delete as you go.** When a change replaces or removes behaviour, delete its tests in the same
+  change. When you find an existing test that fails the questions above, report it instead of
+  copying it. Delete a test for behaviour that stays only when another check catches the same
+  regressions.
 
 ## Test types
 
@@ -44,19 +91,15 @@ Choose the smallest test that proves the contract:
 The [packed-consumer harness](#package-consumption) and the [theme input tests](#theme-packages) are
 the only other test types. Do not add another.
 
-For a bug fix, add a regression test when the intention needs protection.
-
 ## Component tests
 
 - **Queries:** Locate an interactive control by its role and accessible name, such as
   `getByRole('combobox', { name: 'Country' })`, not with `querySelector`. Use a DOM selector only
   for structure that has no role, such as a wrapper, a decorative node, or a pseudo-element.
 - **No test-only production code:** Give every production prop, export, context default, and code
-  path a production caller. Do not add one to make a test easier, such as a cache-reset export.
-  Exercise the real loading and rendering path, and supply fixtures through the seams the product
-  uses.
-- **Scope:** Test what Luke UI changes or composes. React Aria Components owns its interaction and
-  ARIA semantics.
+  path a production caller. Do not add one to make a test easier, such as a cache-reset export. If
+  production would not keep the code with every test deleted, it does not belong there. Exercise the
+  real loading and rendering path, and supply fixtures through the seams the product uses.
 
 Import components from public package exports and test utilities relatively. Mount with `render()`.
 Assert observable public behaviour with `userEvent` and local setup, not private functions,
@@ -121,10 +164,10 @@ unusually large deadline with the slow step it covers.
 
 ## Accessibility
 
-Run axe with `expectNoAxeViolations` in component tests. Axe is a floor, so add behavioural
-assertions for contracts it cannot express. For text over a gradient or a translucent layer, such as
-the control finish, axe can return `incomplete`. Measure the pixels behind it with
-`lowestRenderedTextContrast`.
+Run axe with `expectNoAxeViolations` once in each behavioural component test file, on a scene that
+shows the component's main states. Axe is a floor, so add behavioural assertions for contracts it
+cannot express. For text over a gradient or a translucent layer, such as the control finish, axe can
+return `incomplete`. Measure the pixels behind it with `lowestRenderedTextContrast`.
 
 ## Material contrast
 
@@ -152,9 +195,16 @@ To run the suite on another theme, in a checkout of this repository:
 ## Visual regression
 
 Capture each visually meaningful component in its representative fixture across Tactile light,
-Tactile dark, Paper light, and Paper dark. Keep one representative capture per component. Add
-another only for a materially different appearance that the first cannot show. To prove states stay
-distinct without materials, capture `flatAppearances` outside that matrix.
+Tactile dark, Paper light, and Paper dark. Keep one scene per component and put its states in it:
+set hover and pressed with `setInteractionState`, and focus one control with `focusViaKeyboard`. Add
+a scene only for an appearance that cannot share the page with the first, in one appearance unless
+the theme changes what it shows:
+
+- An open list or tray.
+- Forced colours, for a control that shows its state with a fill. Assert the system colours in a
+  behaviour test instead when one or two values prove it.
+
+Captures always run with reduced motion, so a reduced-motion scene shows nothing new.
 
 Comparison is per-pixel with no mismatch allowance. Remove nondeterminism instead of adding one.
 
@@ -197,7 +247,8 @@ stylesheet and its fonts. Keep it to those checks.
 
 Each theme package's `src/input.test.ts` compiles its published input with `defineTheme`, so a
 contract or gate change that rejects Paper or Tactile fails there, not only against the React
-fixture copies.
+fixture copies. Compiler behaviour, such as rejecting a custom surface, belongs in the React unit
+tests.
 
 ## Docs
 

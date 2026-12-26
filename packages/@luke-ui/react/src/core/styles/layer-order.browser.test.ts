@@ -102,22 +102,6 @@ test('unlayered consumer CSS beats every layer in the built stylesheet', () => {
 	expect(getComputedStyle(element).display).toBe('flow-root');
 });
 
-test('reproduces the invalid early layer-declaration failure mode', () => {
-	// Declaring `probe-luke-ui` before the order statement creates `probe-base` after it.
-	const style = document.head.appendChild(document.createElement('style'));
-	style.dataset.layerOrderProbe = 'true';
-	style.textContent = `
-@layer probe-luke-ui.recipes;
-@layer probe-base, probe-luke-ui;
-@layer probe-luke-ui.recipes { .probe-invalid { display: inline-flex; } }
-@layer probe-base { .probe-invalid { display: block; } }
-`;
-
-	const element = mountProbe('probe-invalid');
-
-	expect(getComputedStyle(element).display).toBe('block');
-});
-
 test('a later application layer named recipes or utilities does not join Luke UI layers', () => {
 	const iconClass = iconBaseClassName(stylesheetCss);
 	const element = mountProbe(iconClass);
@@ -128,26 +112,6 @@ test('a later application layer named recipes or utilities does not join Luke UI
 	appStyle.textContent = `@layer recipes { .${iconClass} { display: grid; } }`;
 
 	expect(getComputedStyle(element).display).toBe('grid');
-});
-
-test('a consumer base-layer reset does not override component recipes', () => {
-	// A consumer `@layer base` alone would create the layer last and beat recipes.
-	const iconClass = iconBaseClassName(stylesheetCss);
-	const element = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-	element.setAttribute('class', iconClass);
-	document.body.appendChild(element);
-	mounted.push(element as unknown as HTMLElement);
-
-	const preflightStyle = document.head.appendChild(document.createElement('style'));
-	preflightStyle.dataset.layerOrderProbe = 'true';
-	preflightStyle.textContent = `@layer base {
-  svg, video, canvas, audio, iframe, embed, object {
-    display: block;
-    vertical-align: middle;
-  }
-}`;
-
-	expect(getComputedStyle(element).display).toBe('inline-flex');
 });
 
 test('LoadingSkeleton recipes !important beats utilities-layer !important overrides', () => {

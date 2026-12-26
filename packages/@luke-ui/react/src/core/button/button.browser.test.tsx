@@ -1,15 +1,10 @@
 import { Box } from '@luke-ui/react/box';
 import { Button, buttonRecipe } from '@luke-ui/react/button';
-import { Cluster } from '@luke-ui/react/cluster';
-import { ComboboxField, ComboboxItem } from '@luke-ui/react/combobox-field';
 import { Icon } from '@luke-ui/react/icon';
-import { IconButton } from '@luke-ui/react/icon-button';
 import { Link } from '@luke-ui/react/link';
-import { SelectField, SelectItem } from '@luke-ui/react/select-field';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
 import { act, Fragment } from 'react';
-import type { ReactNode } from 'react';
 import { Button as AriaButton } from 'react-aria-components/Button';
 import { ToggleButton } from 'react-aria-components/ToggleButton';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -27,7 +22,7 @@ import { watchSpinner } from '../test-utils/action-spinner.js';
 import { renderedPixels } from '../test-utils/autofill.js';
 import { expectAxeContrastPasses, expectNoAxeViolations } from '../test-utils/axe.js';
 import { emulateReducedMotion } from '../test-utils/emulate-media.js';
-import { flatAppearances, render, visualAppearances } from '../test-utils/render.js';
+import { render, visualAppearances } from '../test-utils/render.js';
 import { lowestRenderedTextContrast } from '../test-utils/rendered-contrast.js';
 import { renderedFill } from '../test-utils/rendered-fill.js';
 import {
@@ -38,7 +33,6 @@ import {
 } from '../test-utils/surface-colors.js';
 import type { PairedBackground } from '../test-utils/surface-colors.js';
 import {
-	captureVisual,
 	captureVisualAppearance,
 	emulateForcedColors,
 	focusViaKeyboard,
@@ -46,16 +40,27 @@ import {
 	parkPointer,
 	pressPointer,
 	releasePointer,
-	Stack,
 } from '../test-utils/visual.js';
 
 /** Intended spinner timing, kept in the test so a change to the production values fails. */
 const SPINNER_DELAY_MS = 300;
 const SPINNER_MIN_DURATION_MS = 500;
 
+/** The states the visual scene shows for a Button and a text Button at each prominence. */
+const sceneStates = (['hover', 'pressed'] as const).flatMap((state) =>
+	(['low', 'standard', 'high'] as const).map((prominence) => ({
+		name: `${state} ${prominence}`,
+		prominence,
+		state,
+	})),
+);
+
 function ButtonScene() {
 	return (
 		<Grid columns={3}>
+			<Button>Focused</Button>
+			<Button isDisabled>Disabled</Button>
+			<Button isPending>Standard pending</Button>
 			<Button prominence="low">Neutral low button</Button>
 			<Button>Neutral standard button</Button>
 			<Button prominence="high">Neutral high button</Button>
@@ -79,13 +84,22 @@ function ButtonScene() {
 			<Button appearance="text" tone="danger">
 				Danger standard text Button
 			</Button>
-			<Button isDisabled>Disabled</Button>
-			<Button isPending>Standard pending</Button>
 			<Button isPending prominence="high">
 				High pending
 			</Button>
 			<Button startContent={<Icon name="add" />}>With icon</Button>
 			<Button endContent={<Icon name="arrowRight" />}>With end content</Button>
+			<Button size="small">Small</Button>
+			{sceneStates.map(({ name, prominence }) => (
+				<Button key={name} prominence={prominence}>
+					{name}
+				</Button>
+			))}
+			{sceneStates.map(({ name, prominence }) => (
+				<Button appearance="text" key={name} prominence={prominence}>
+					{`${name} text`}
+				</Button>
+			))}
 		</Grid>
 	);
 }
@@ -565,250 +579,16 @@ test('does not swallow Action errors', async () => {
 
 test('kitchen sink', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
-		const { locator } = render(<ButtonScene />, { appearance });
-		await captureVisualAppearance(locator, 'button/kitchen-sink', appearance);
-	}
-});
-
-const groupedOptions = [{ id: 'one', label: 'Option one' }];
-const toolbarIcons = [
-	'add',
-	'close',
-	'search',
-	'delete',
-	'chevronDown',
-	'add',
-	'search',
-	'close',
-] as const;
-
-/**
- * Standard Buttons beside each other and beside fields. `ButtonScene` spaces its Buttons apart, so it
- * cannot show how their edges and fills read together, or against a surface that matches their fill.
- */
-function GroupedButtonScene() {
-	return (
-		<div style={{ width: '42rem' }}>
-			{(['surface.base', 'surface.raised', 'neutral.subtle'] as const).map((surface) => (
-				<Box key={surface} backgroundColor={surface}>
-					<Stack width="100%">
-						<GroupedExample label={`${surface}: small icon toolbar, 4px gap`}>
-							<Cluster gap="space.4">
-								{toolbarIcons.map((icon, index) => (
-									<IconButton
-										aria-label={`${icon} ${index + 1}`}
-										icon={icon}
-										key={`${icon}-${index}`}
-										size="small"
-									/>
-								))}
-							</Cluster>
-						</GroupedExample>
-						<GroupedExample label="Five standard Buttons, 8px gap">
-							<Cluster gap="space.8">
-								<Button>Duplicate</Button>
-								<Button>Export</Button>
-								<Button>Share</Button>
-								<Button>Archive</Button>
-								<Button>Print</Button>
-							</Cluster>
-						</GroupedExample>
-						<GroupedExample label="Mixed action row">
-							<Cluster gap="space.8">
-								<Button>Cancel</Button>
-								<Button>Save draft</Button>
-								<Button tone="danger">Delete</Button>
-								<Button prominence="high">Publish</Button>
-							</Cluster>
-						</GroupedExample>
-						<GroupedExample label="No gap (worst case)">
-							<div style={{ display: 'flex' }}>
-								<Button size="small">Day</Button>
-								<Button size="small">Week</Button>
-								<Button size="small">Month</Button>
-							</div>
-						</GroupedExample>
-						<GroupedExample label="Filter bar">
-							<div
-								style={{
-									alignItems: 'end',
-									display: 'grid',
-									gap: vars.space[8],
-									gridTemplateColumns: '1fr 1fr auto auto',
-								}}
-							>
-								<SelectField items={groupedOptions} label="Status">
-									{(item) => <SelectItem>{item.label}</SelectItem>}
-								</SelectField>
-								<ComboboxField defaultItems={groupedOptions} label="Country">
-									{(item) => <ComboboxItem>{item.label}</ComboboxItem>}
-								</ComboboxField>
-								<Button>Reset</Button>
-								<IconButton aria-label="Search records" icon="search" />
-							</div>
-						</GroupedExample>
-						<div>
-							{[1, 2, 3].map((row) => (
-								<div
-									key={row}
-									style={{
-										alignItems: 'center',
-										borderTop: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-										display: 'flex',
-										justifyContent: 'space-between',
-										paddingBlock: '6px',
-									}}
-								>
-									<Text>Table row {row}</Text>
-									<Cluster gap="space.4">
-										<Button size="small">Edit</Button>
-										<Button size="small">Copy</Button>
-										<IconButton
-											aria-label={`Delete row ${row}`}
-											icon="delete"
-											size="small"
-											tone="danger"
-										/>
-									</Cluster>
-								</div>
-							))}
-						</div>
-					</Stack>
-				</Box>
-			))}
-		</div>
-	);
-}
-
-function GroupedExample({ children, label }: { children: ReactNode; label: string }) {
-	return (
-		<div>
-			<div style={{ fontSize: '12px', marginBottom: '6px' }}>{label}</div>
-			{children}
-		</div>
-	);
-}
-
-test('grouped standard Buttons', { tags: ['visual'] }, async () => {
-	for (const appearance of visualAppearances) {
-		const { locator } = render(<GroupedButtonScene />, { appearance });
-		await captureVisualAppearance(locator, 'button/grouped', appearance);
-	}
-});
-
-/** Fixed track size. Each Button fills its track, so a label's length can't move a neighbour. */
-const INTERACTION_CELL_SIZE = '16rem';
-/** Wider than Tactile's `shadow.raised` spread (about 16px), so a state never paints a neighbour. */
-const INTERACTION_CELL_GAP = '1.5rem';
-
-const interactionProminences = ['low', 'standard', 'high'] as const;
-const interactionStates = ['rest', 'hover', 'pressed'] as const;
-const interactionTones = ['neutral', 'danger'] as const;
-
-function interactionCellName(prominence: string, tone: string, state: string, suffix: string) {
-	return `${prominence.charAt(0).toUpperCase()}${prominence.slice(1)} ${tone} ${state}${suffix}`;
-}
-
-function InteractionStateCells({
-	prominences,
-	suffix,
-}: {
-	prominences: ReadonlyArray<(typeof interactionProminences)[number]>;
-	suffix: string;
-}) {
-	return (
-		<div
-			style={{
-				display: 'grid',
-				gap: INTERACTION_CELL_GAP,
-				gridTemplateColumns: `repeat(${interactionStates.length}, ${INTERACTION_CELL_SIZE})`,
-			}}
-		>
-			{prominences.flatMap((prominence) =>
-				interactionTones.flatMap((tone) =>
-					interactionStates.map((state) => (
-						<Button
-							inlineSize="full"
-							key={`${prominence}-${tone}-${state}`}
-							prominence={prominence}
-							tone={tone}
-						>
-							{interactionCellName(prominence, tone, state, suffix)}
-						</Button>
-					)),
-				),
-			)}
-		</div>
-	);
-}
-
-const onSolidSuffix = ' on solid';
-
-for (const appearance of [...visualAppearances, ...flatAppearances]) {
-	test(
-		`interaction states in ${appearance.theme} ${appearance.mode}`,
-		{ tags: ['visual'] },
-		async () => {
-			const { locator } = render(
-				<div
-					style={{
-						display: 'grid',
-						gap: INTERACTION_CELL_GAP,
-						padding: INTERACTION_CELL_GAP,
-						width: 'max-content',
-					}}
-				>
-					<Box backgroundColor="surface.base" padding="space.24">
-						<InteractionStateCells prominences={interactionProminences} suffix="" />
-					</Box>
-					<Box backgroundColor="accent.solid" padding="space.24">
-						<InteractionStateCells prominences={['low']} suffix={onSolidSuffix} />
-					</Box>
-				</div>,
-				{ appearance },
-			);
-			const cells = [
-				...interactionProminences.map((prominence) => ({ prominence, suffix: '' })),
-				{ prominence: 'low', suffix: onSolidSuffix },
-			];
-			for (const { prominence, suffix } of cells) {
-				for (const tone of interactionTones) {
-					for (const state of interactionStates) {
-						const name = interactionCellName(prominence, tone, state, suffix);
-						setInteractionState(
-							locator.getByRole('button', { name, exact: true }).element(),
-							state,
-						);
-					}
-				}
+		const { locator, unmount } = render(<ButtonScene />, { appearance });
+		for (const { name, state } of sceneStates) {
+			for (const buttonName of [name, `${name} text`]) {
+				const button = locator.getByRole('button', { exact: true, name: buttonName });
+				setInteractionState(button.element(), state);
 			}
-			await captureVisualAppearance(locator, 'button/interaction-states', appearance);
-		},
-	);
-}
-
-test('focus-visible state', { tags: ['visual'] }, async () => {
-	const { locator } = render(<Button>Action</Button>);
-	const button = page.getByRole('button', { name: 'Action' });
-
-	await focusViaKeyboard(button);
-	await captureVisual(locator, 'button/focus-visible');
-});
-
-test('forced-colors resting', { tags: ['visual'] }, async () => {
-	await emulateForcedColors('active');
-
-	try {
-		const { locator } = render(
-			<Grid columns={3}>
-				<Button>Action</Button>
-				<Button isDisabled>Disabled</Button>
-				<Button isPending>Pending</Button>
-			</Grid>,
-		);
-		await captureVisual(locator, 'button/forced-colors-resting');
-	} finally {
-		await emulateForcedColors('none');
+		}
+		await focusViaKeyboard(locator.getByRole('button', { name: 'Focused' }));
+		await captureVisualAppearance(locator, 'button/kitchen-sink', appearance);
+		unmount();
 	}
 });
 
@@ -1049,31 +829,6 @@ for (const { prominence, rest, active } of [
 	});
 }
 
-for (const state of ['hover', 'pressed'] as const) {
-	test(`text Button ${state}`, { tags: ['visual'] }, async () => {
-		for (const appearance of visualAppearances) {
-			const { locator, unmount } = render(
-				<Stack align="flex-start">
-					{(['low', 'standard', 'high'] as const).map((prominence) => (
-						<Button appearance="text" key={prominence} prominence={prominence}>
-							{`Text ${prominence}`}
-						</Button>
-					))}
-				</Stack>,
-				{ appearance },
-			);
-			for (const button of locator.getByRole('button').elements()) {
-				setInteractionState(button, state);
-			}
-			try {
-				await captureVisualAppearance(locator, `button/text-${state}`, appearance);
-			} finally {
-				unmount();
-			}
-		}
-	});
-}
-
 for (const appearance of visualAppearances) {
 	test(`text Button and text Link colours differ at low and standard prominence in ${appearance.theme} ${appearance.mode}`, () => {
 		const prominences = ['low', 'standard'] as const;
@@ -1116,38 +871,35 @@ for (const appearance of visualAppearances) {
 	});
 }
 
-for (const appearance of visualAppearances) {
-	test(`Buttons on a solid fill take system colours in forced colours in ${appearance.theme} ${appearance.mode}`, async () => {
-		await emulateForcedColors('active');
-		try {
-			const { locator } = render(
-				<Box backgroundColor="accent.solid" padding="space.8">
-					{buttonFills.map(({ label, prominence, tone }) => (
-						<Button key={label} prominence={prominence} tone={tone}>
-							{label}
-						</Button>
-					))}
-					<Button isDisabled prominence="high" tone="danger">
-						Disabled delete
+test('Buttons on a solid fill take system colours in forced colours', async () => {
+	await emulateForcedColors('active');
+	try {
+		const { locator } = render(
+			<Box backgroundColor="accent.solid" padding="space.8">
+				{buttonFills.map(({ label, prominence, tone }) => (
+					<Button key={label} prominence={prominence} tone={tone}>
+						{label}
 					</Button>
-				</Box>,
-				{ appearance },
-			);
-			for (const { label } of buttonFills) {
-				const button = locator.getByRole('button', { name: label }).element();
-				expect(settledSurfaceColors(button)).toMatchObject({
-					background: resolvedColor('ButtonFace', button),
-					color: resolvedColor('ButtonText', button),
-				});
-			}
-			const disabled = locator.getByRole('button', { name: 'Disabled delete' }).element();
-			expect(disabled).toBeDisabled();
-			expect(settledSurfaceColors(disabled).color).toBe(resolvedColor('GrayText', disabled));
-		} finally {
-			await emulateForcedColors('none');
+				))}
+				<Button isDisabled prominence="high" tone="danger">
+					Disabled delete
+				</Button>
+			</Box>,
+		);
+		for (const { label } of buttonFills) {
+			const button = locator.getByRole('button', { name: label }).element();
+			expect(settledSurfaceColors(button)).toMatchObject({
+				background: resolvedColor('ButtonFace', button),
+				color: resolvedColor('ButtonText', button),
+			});
 		}
-	});
-}
+		const disabled = locator.getByRole('button', { name: 'Disabled delete' }).element();
+		expect(disabled).toBeDisabled();
+		expect(settledSurfaceColors(disabled).color).toBe(resolvedColor('GrayText', disabled));
+	} finally {
+		await emulateForcedColors('none');
+	}
+});
 
 // Adaptive hover and pressed must stay visible on every standard surface. `interaction-tints.ts` caps
 // the tint so the label keeps its contrast over each of them.
@@ -1556,27 +1308,25 @@ test('forced colours remove the control finish and state layer from every Button
 	}
 });
 
-for (const appearance of visualAppearances) {
-	test(`reduced motion keeps the solid Button hover and pressed states visible in ${appearance.theme} ${appearance.mode}`, async () => {
-		const { locator } = render(<Button prominence="high">Save</Button>, { appearance });
-		const button = locator.getByRole('button', { name: 'Save' }).element();
-		await emulateReducedMotion(true);
-		try {
-			const painted = INTERACTION_STATES.map((state) => {
-				setInteractionState(button, state);
-				// Reduced motion keeps colour changes. Settle them to read the painted state.
-				const { background } = settledSurfaceColors(button);
-				return `${background} ${getComputedStyle(button).backgroundImage}`;
-			});
-			const [rest, hover, pressed] = painted;
+test('reduced motion keeps the solid Button hover and pressed states visible', async () => {
+	const { locator } = render(<Button prominence="high">Save</Button>);
+	const button = locator.getByRole('button', { name: 'Save' }).element();
+	await emulateReducedMotion(true);
+	try {
+		const painted = INTERACTION_STATES.map((state) => {
+			setInteractionState(button, state);
+			// Reduced motion keeps colour changes. Settle them to read the painted state.
+			const { background } = settledSurfaceColors(button);
+			return `${background} ${getComputedStyle(button).backgroundImage}`;
+		});
+		const [rest, hover, pressed] = painted;
 
-			expect(hover).not.toBe(rest);
-			expect(pressed).not.toBe(hover);
-		} finally {
-			await emulateReducedMotion(false);
-		}
-	});
-}
+		expect(hover).not.toBe(rest);
+		expect(pressed).not.toBe(hover);
+	} finally {
+		await emulateReducedMotion(false);
+	}
+});
 
 test('adaptive Button layer transitions normally and changes immediately with reduced motion', async () => {
 	const { locator } = render(<Button prominence="low">Cancel</Button>);
@@ -1728,31 +1478,4 @@ test('a held Button selects none of its label, but a button-shaped Link keeps it
 	expect(
 		getComputedStyle(page.getByRole('link', { name: 'Read the docs' }).element()).userSelect,
 	).not.toBe('none');
-});
-
-test('kitchen sink on overlay', { tags: ['visual'] }, async () => {
-	for (const appearance of visualAppearances) {
-		const { locator } = render(
-			<Box backgroundColor="surface.raised" padding="space.16">
-				<Grid columns={3}>
-					<Button prominence="low">Cancel</Button>
-					<Button>Standard</Button>
-					<Button prominence="high">Save</Button>
-					<Button prominence="low" tone="danger">
-						Delete
-					</Button>
-					<Button tone="danger">Danger standard</Button>
-					<Button prominence="high" tone="danger">
-						Danger high
-					</Button>
-				</Grid>
-			</Box>,
-			{ appearance },
-		);
-		const cancel = locator.getByRole('button', { name: 'Cancel' }).element();
-		const standard = locator.getByRole('button', { name: 'Standard' }).element();
-		setInteractionState(cancel, 'hover');
-		setInteractionState(standard, 'pressed');
-		await captureVisualAppearance(locator, 'button/overlay-adaptive-states', appearance);
-	}
 });

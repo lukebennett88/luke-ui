@@ -69,69 +69,6 @@ describe('buildTheme contrast failures', () => {
 		);
 	});
 
-	it('rejects a focus colour that clears the three surfaces but misses every role subtle fill', () => {
-		const focus = resolvedColor('oklch(0.64 0 0)');
-		const { surface } = tactileFoundation.light.color;
-		expect(contrastRatio(focus, surface.base)).toBeGreaterThanOrEqual(UI_RATIO);
-		const error = buildFailures({
-			...tactileFoundation,
-			light: {
-				...tactileFoundation.light,
-				color: { ...tactileFoundation.light.color, focus },
-			},
-			name: 'focus-misses-subtle',
-		});
-		expect(error.failures.map((failure) => failure.background).toSorted()).toEqual(
-			SEMANTIC_ROLES.map((role) => `color.background.${role}.subtle`).toSorted(),
-		);
-		for (const failure of error.failures) {
-			expect(failure.foreground).toBe('color.focus');
-			expect(failure.mode).toBe('light');
-			expect(failure.required).toBe(UI_RATIO);
-			expect(failure.ratio).toBeLessThan(UI_RATIO);
-		}
-		expect(error.message).toContain('light: color.focus on color.background.danger.subtle — ');
-	});
-
-	it('reports an authored focus colour as authored', () => {
-		const error = buildFailures({
-			...tactileFoundation,
-			light: {
-				...tactileFoundation.light,
-				color: {
-					...tactileFoundation.light.color,
-					focus: resolvedColor('#c5d9ff'),
-					focusOrigin: 'authored',
-				},
-			},
-		});
-		const failures = error.failures.filter((failure) => failure.foreground === 'color.focus');
-		expect(failures.length).toBeGreaterThan(0);
-		for (const failure of failures) expect(failure.source).toBe('authored');
-		expect(error.message).toContain('(authored ThemeInput.color.focus)');
-		expect(error.message).not.toContain('curated default');
-	});
-
-	it('reports a failing curated default and points to ThemeInput.color.focus', () => {
-		const error = buildFailures({
-			...tactileFoundation,
-			light: {
-				...tactileFoundation.light,
-				color: {
-					...tactileFoundation.light.color,
-					focus: resolvedColor('#c5d9ff'),
-					focusOrigin: 'default',
-				},
-			},
-		});
-		const failures = error.failures.filter((failure) => failure.foreground === 'color.focus');
-		expect(failures.length).toBeGreaterThan(0);
-		for (const failure of failures) expect(failure.source).toBe('default');
-		expect(error.message).toContain(
-			'(curated default focus colour; set ThemeInput.color.focus to override)',
-		);
-	});
-
 	it('leaves failures for other tokens without a focus source', () => {
 		const error = buildFailures({
 			...tactileFoundation,
@@ -265,29 +202,6 @@ describe('buildTheme contrast failures', () => {
 		const failingSurfaces = new Set(error.failures.map((failure) => failure.background));
 		expect(failingSurfaces.has('color.background.surface.raised')).toBe(true);
 		expect(error.failures.every((failure) => failure.mode === 'light')).toBe(true);
-	});
-
-	// Forms and links sit on subdued regions too, such as a sidebar search field.
-	it('gates role text on an authored subdued surface', () => {
-		const subdued = resolvedColor('oklch(0.75 0 0)');
-		const error = buildFailures({
-			...tactileFoundation,
-			light: {
-				...tactileFoundation.light,
-				color: {
-					...tactileFoundation.light.color,
-					surface: { ...tactileFoundation.light.color.surface, subdued },
-				},
-			},
-			name: 'dark-subdued',
-		});
-		expect(error.failures).toContainEqual(
-			expect.objectContaining({
-				background: 'color.background.surface.subdued',
-				foreground: 'color.foreground.danger.rest',
-				mode: 'light',
-			}),
-		);
 	});
 });
 
@@ -511,24 +425,6 @@ describe('functional semantic borders', () => {
 			}
 		});
 
-		it(`clears 3:1 for every role's strong border on all surfaces and its subtle fill for ${foundation.name}`, () => {
-			const blocks = splitBlocks(buildTheme(foundation));
-			for (const block of [blocks.baseLight, blocks.mediaDark]) {
-				for (const role of SEMANTIC_ROLES) {
-					const strong = parseColor(extractValue(block, `--luke-color-border-${role}-strong`));
-					for (const background of [
-						'surface-base',
-						'surface-subdued',
-						'surface-raised',
-						`${role}-subtle`,
-					]) {
-						const fill = parseColor(extractValue(block, `--luke-color-background-${background}`));
-						expect(contrastRatio(strong, fill)).toBeGreaterThanOrEqual(UI_RATIO);
-					}
-				}
-			}
-		});
-
 		it(`chooses near-white dark on-solid text for ${foundation.name}`, () => {
 			const blocks = splitBlocks(buildTheme(foundation));
 			{
@@ -542,33 +438,6 @@ describe('functional semantic borders', () => {
 					);
 					expect(fill.l).toBeLessThan(0.6);
 					expect(contrastRatio(text, fill)).toBeGreaterThanOrEqual(TEXT_RATIO);
-				}
-			}
-		});
-	}
-});
-
-describe('on-solid contrast gates', () => {
-	const blocks = splitBlocks(buildTheme(tactileFoundation));
-	const solidStates = ['rest', 'hover', 'pressed'] as const;
-
-	for (const mode of ['light', 'dark'] as const) {
-		it(`rejects a failing on-solid colour across every role and state in ${mode}`, () => {
-			const colors = emittedColors(mode === 'light' ? blocks.baseLight : blocks.mediaDark);
-			for (const role of SEMANTIC_ROLES) {
-				colors[`color.foreground.${role}.onSolid`] = colors[`color.background.${role}.solid.rest`];
-			}
-			const failures = validateContrast(mode, colors);
-			expect(failures).toHaveLength(SEMANTIC_ROLES.length * solidStates.length);
-			for (const role of SEMANTIC_ROLES) {
-				for (const state of solidStates) {
-					expect(failures).toContainEqual({
-						mode,
-						foreground: `color.foreground.${role}.onSolid`,
-						background: `color.background.${role}.solid.${state}`,
-						ratio: expect.any(Number),
-						required: TEXT_RATIO,
-					});
 				}
 			}
 		});

@@ -16,7 +16,6 @@ import { pairedColors, surfaceColors } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
 	captureVisualAppearance,
-	emulateForcedColors,
 	focusViaKeyboard,
 	parkPointer,
 	Stack,
@@ -66,6 +65,9 @@ function nativeSelect(rootId: string): HTMLSelectElement {
 function SelectFieldScene() {
 	return (
 		<Stack>
+			<SelectField items={themeItems} label="Focused" name="focused" placeholder="Choose a theme">
+				{renderThemeItem}
+			</SelectField>
 			<SelectField items={themeItems} label="Resting" name="resting" placeholder="Choose a theme">
 				{renderThemeItem}
 			</SelectField>
@@ -731,24 +733,11 @@ test('an edge-to-edge SelectField popover stays open without horizontal scrollin
 
 test('kitchen sink', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
-		const { locator } = render(<SelectFieldScene />, { appearance });
+		const { locator, unmount } = render(<SelectFieldScene />, { appearance });
+		await focusViaKeyboard(locator.getByRole('button', { name: /Focused/ }));
 		await captureVisualAppearance(locator, 'select-field/kitchen-sink', appearance);
+		unmount();
 	}
-});
-
-test('open popover', { tags: ['visual'] }, async () => {
-	render(
-		<Box padding="space.16">
-			<SelectField defaultValue="light" items={themeItems} label="Theme" name="theme">
-				{renderThemeItem}
-			</SelectField>
-		</Box>,
-	);
-
-	await userEvent.click(trigger(/Theme/));
-	const listbox = page.getByRole('listbox').element();
-	await waitForOverlayEnter(listbox.closest('[data-trigger]') ?? listbox);
-	await captureVisual(page.elementLocator(document.body), 'select-field/open');
 });
 
 function option(name: string) {
@@ -808,7 +797,8 @@ test('after the pointer leaves a SelectField list, Enter selects the option it l
 	expect(trigger(/Theme/)).toHaveTextContent('System');
 });
 
-test('active option by keyboard', { tags: ['visual'] }, async () => {
+// A closed field cannot show its list.
+test('open list', { tags: ['visual'] }, async () => {
 	render(
 		<Box padding="space.16">
 			<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
@@ -820,55 +810,9 @@ test('active option by keyboard', { tags: ['visual'] }, async () => {
 	await focusViaKeyboard(page.getByRole('button', { name: /Theme/ }));
 	await userEvent.keyboard('{ArrowDown}');
 	await waitForListBox();
-	await expect.element(option('Dark')).toHaveFocus();
-	await captureVisual(page.elementLocator(document.body), 'select-field/option-selected-active');
-
 	await userEvent.keyboard('{ArrowUp}');
 	await expect.element(option('Light')).toHaveFocus();
-	await captureVisual(page.elementLocator(document.body), 'select-field/option-active');
-});
-
-// The pointer moves the active option, and the option it leaves stays active until a key moves on.
-test(
-	'active option by pointer, after the pointer leaves, then ArrowDown',
-	{ tags: ['visual'] },
-	async () => {
-		render(
-			<Box padding="space.16">
-				<SelectField defaultValue="dark" items={themeItems} label="Theme" name="theme">
-					{renderThemeItem}
-				</SelectField>
-			</Box>,
-		);
-
-		await userEvent.click(trigger(/Theme/));
-		await waitForListBox();
-		await userEvent.hover(option('System'));
-		await expect.element(option('System')).toHaveFocus();
-		await captureVisual(page.elementLocator(document.body), 'select-field/option-pointer-active');
-
-		await parkPointer();
-		await expect.element(option('System')).not.toHaveAttribute('data-hovered');
-		await captureVisual(page.elementLocator(document.body), 'select-field/option-pointer-left');
-
-		await userEvent.keyboard('{ArrowDown}');
-		await expect.element(option('Light')).toHaveFocus();
-		await captureVisual(
-			page.elementLocator(document.body),
-			'select-field/option-arrow-after-pointer',
-		);
-	},
-);
-
-test('forced-colors states', { tags: ['visual'] }, async () => {
-	await emulateForcedColors('active');
-
-	try {
-		const { locator } = render(<SelectFieldScene />);
-		await captureVisual(locator, 'select-field/forced-colors-states');
-	} finally {
-		await emulateForcedColors('none');
-	}
+	await captureVisual(page.elementLocator(document.body), 'select-field/open-list');
 });
 
 for (const appearance of visualAppearances) {

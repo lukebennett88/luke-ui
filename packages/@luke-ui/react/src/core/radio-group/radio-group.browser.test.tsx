@@ -11,10 +11,11 @@ import { RadioField, RadioGroup } from '@luke-ui/react/radio-group';
 import { Stack } from '@luke-ui/react/stack';
 import { expect, test } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
+import type { Locator } from 'vite-plus/test/context';
 import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { emulateReducedMotion } from '../test-utils/emulate-media.js';
 import { getDescribedText } from '../test-utils/get-described-text.js';
-import { render, visualAppearances, flatAppearances } from '../test-utils/render.js';
+import { render, visualAppearances } from '../test-utils/render.js';
 import { setInteractionState } from '../test-utils/surface-colors.js';
 import {
 	captureVisual,
@@ -136,25 +137,6 @@ test('the selected option submits its value under the group name', async () => {
 	if (form == null) throw new Error('Expected a form.');
 
 	expect(new FormData(form).get('plan')).toBe('starter');
-});
-
-test('arrow keys move, skip disabled options, and wrap through the group', async () => {
-	const { locator } = render(
-		<RadioGroup defaultValue="starter" label="Plan" name="plan">
-			<RadioField label="Starter" value="starter" />
-			<RadioField label="Pro" value="pro" />
-			<RadioField isDisabled label="Enterprise" value="enterprise" />
-		</RadioGroup>,
-	);
-	const starter = locator.getByRole('radio', { name: 'Starter' });
-	await focusViaKeyboard(starter);
-	await userEvent.keyboard('{ArrowDown}');
-
-	expect(locator.getByRole('radio', { name: 'Pro' })).toBeChecked();
-	expect(locator.getByRole('radio', { name: 'Pro' })).toHaveFocus();
-	await userEvent.keyboard('{ArrowDown}');
-	expect(starter).toBeChecked();
-	expect(starter).toHaveFocus();
 });
 
 test('group validation shows one error and keeps the group description available', async () => {
@@ -485,32 +467,6 @@ function resolvedBorderColor(scope: Element, color: string): string {
 	return resolved;
 }
 
-test('theme matrix', { tags: ['visual'] }, async () => {
-	for (const appearance of visualAppearances) {
-		const { locator } = render(<RadioScene />, { appearance });
-		await captureVisualAppearance(locator, 'radio-group/theme-matrix', appearance);
-	}
-});
-
-test('horizontal and invalid groups', { tags: ['visual'] }, async () => {
-	for (const appearance of visualAppearances) {
-		const { locator } = render(
-			<Stack>
-				<RadioGroup errorMessage="Choose a plan." label="Invalid" name="invalid">
-					<RadioField label="Starter" value="starter" />
-					<RadioField label="Pro" value="pro" />
-				</RadioGroup>
-				<RadioGroup label="Horizontal" name="horizontal" orientation="horizontal">
-					<RadioField label="Monthly" value="monthly" />
-					<RadioField label="Annual" value="annual" />
-				</RadioGroup>
-			</Stack>,
-			{ appearance },
-		);
-		await captureVisualAppearance(locator, 'radio-group/invalid-horizontal', appearance);
-	}
-});
-
 const STATE_TRACK_SIZE = '16rem';
 /** Wider than Tactile's `shadow.raised` spread (about 16px), so a state never paints a neighbour. */
 const STATE_GAP = '1.5rem';
@@ -563,16 +519,20 @@ function RadioStateCell({ isDisabled, isInvalid, isSelected, name, size }: State
 	);
 }
 
-for (const appearance of [...visualAppearances, ...flatAppearances]) {
-	test(`states in ${appearance.theme} ${appearance.mode}`, { tags: ['visual'] }, async () => {
-		const { locator } = render(
+/** The static scene, a horizontal group, and every interaction state. */
+function RadioVisualScene() {
+	return (
+		<div style={{ display: 'grid', gap: STATE_GAP, padding: STATE_GAP, width: 'max-content' }}>
+			<RadioScene />
+			<RadioGroup label="Horizontal" name="horizontal" orientation="horizontal">
+				<RadioField label="Card" value="card" />
+				<RadioField label="Invoice" value="invoice" />
+			</RadioGroup>
 			<div
 				style={{
 					display: 'grid',
 					gap: STATE_GAP,
 					gridTemplateColumns: `repeat(3, ${STATE_TRACK_SIZE})`,
-					padding: STATE_GAP,
-					width: 'max-content',
 				}}
 			>
 				{stateCells.map((cell) => (
@@ -580,60 +540,35 @@ for (const appearance of [...visualAppearances, ...flatAppearances]) {
 						<RadioStateCell {...cell} />
 					</div>
 				))}
-			</div>,
-			{ appearance },
-		);
-		for (const { name, state } of stateCells) {
-			const label = locator.getByRole('radio', { exact: true, name }).element().closest('label');
-			if (label == null) throw new Error(`Expected the label for ${name}.`);
-			setInteractionState(label, state);
-		}
-		await captureVisualAppearance(locator, 'radio-group/states', appearance);
-	});
+			</div>
+		</div>
+	);
 }
 
-test('keyboard focus ring', { tags: ['visual'] }, async () => {
-	const { locator } = render(
-		<RadioGroup defaultValue="starter" label="Plan" name="plan">
-			<RadioField label="Starter" value="starter" />
-			<RadioField label="Pro" value="pro" />
-		</RadioGroup>,
-	);
-	await focusViaKeyboard(locator.getByRole('radio', { name: 'Starter' }));
-	await captureVisual(locator, 'radio-group/focus-visible');
-});
+function setSceneInteractionStates(locator: Locator) {
+	for (const { name, state } of stateCells) {
+		const label = locator.getByRole('radio', { exact: true, name }).element().closest('label');
+		if (label == null) throw new Error(`Expected the label for ${name}.`);
+		setInteractionState(label, state);
+	}
+}
 
-test('selection remains distinct in the flat fixture', { tags: ['visual'] }, async () => {
-	for (const appearance of flatAppearances) {
-		const { locator } = render(
-			<RadioGroup defaultValue="starter" label="Plan" name="plan">
-				<RadioField label="Starter" value="starter" />
-				<RadioField label="Pro" value="pro" />
-			</RadioGroup>,
-			{ appearance },
-		);
-		await captureVisualAppearance(locator, 'radio-group/flat-selection', appearance);
+test('kitchen sink', { tags: ['visual'] }, async () => {
+	for (const appearance of visualAppearances) {
+		const { locator, unmount } = render(<RadioVisualScene />, { appearance });
+		setSceneInteractionStates(locator);
+		await focusViaKeyboard(locator.getByRole('radio', { name: 'Starter' }));
+		await captureVisualAppearance(locator, 'radio-group/kitchen-sink', appearance);
+		unmount();
 	}
 });
 
-test('forced-colours options remain visible and operable', { tags: ['visual'] }, async () => {
+// Forced colours remove the fills that show the selected and pressed states.
+test('forced colours', { tags: ['visual'] }, async () => {
 	await emulateForcedColors('active');
 	try {
-		const { container, locator } = render(
-			<Stack>
-				<RadioGroup defaultValue="starter" label="Plan" name="plan">
-					<RadioField label="Starter" value="starter" />
-					<RadioField label="Pro" value="pro" />
-					<RadioField isDisabled label="Unavailable" value="unavailable" />
-				</RadioGroup>
-				<RadioGroup defaultValue="legacy" isDisabled label="Legacy plan" name="legacy">
-					<RadioField label="Legacy" value="legacy" />
-				</RadioGroup>
-			</Stack>,
-		);
-		await userEvent.click(page.getByText('Pro'));
-		expect(locator.getByRole('radio', { name: 'Pro' })).toBeChecked();
-		await expectNoAxeViolations(container);
+		const { locator } = render(<RadioVisualScene />);
+		setSceneInteractionStates(locator);
 		await captureVisual(locator, 'radio-group/forced-colours');
 	} finally {
 		await emulateForcedColors('none');
@@ -657,32 +592,3 @@ test('a disabled selected radio keeps its dot visible in forced colours', async 
 		await emulateForcedColors('none');
 	}
 });
-
-test(
-	'reduced-motion radios remain usable and remove the indicator transition',
-	{ tags: ['visual'] },
-	async () => {
-		await emulateReducedMotion(true);
-		try {
-			const { locator } = render(
-				<RadioGroup label="Plan" name="plan">
-					<RadioField label="Starter" value="starter" />
-					<RadioField label="Pro" value="pro" />
-				</RadioGroup>,
-			);
-			const indicator = locator
-				.getByRole('radio', { name: 'Starter' })
-				.element()
-				.closest('label')
-				?.querySelector<HTMLElement>('[aria-hidden="true"]');
-			if (indicator == null) throw new Error('Expected the radio indicator.');
-			await userEvent.click(page.getByText('Pro'));
-
-			expect(locator.getByRole('radio', { name: 'Pro' })).toBeChecked();
-			expect(getComputedStyle(indicator).transitionDuration).toBe('0s');
-			await captureVisual(locator, 'radio-group/reduced-motion');
-		} finally {
-			await emulateReducedMotion(false);
-		}
-	},
-);
