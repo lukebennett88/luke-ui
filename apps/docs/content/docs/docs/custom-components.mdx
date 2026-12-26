@@ -13,9 +13,9 @@ control and leaves more for you to build and test:
    it.
 2. [Use primitives](#use-primitives) when a Luke UI component is right but does not let you arrange
    its parts the way you need.
-3. [Reuse a recipe](#reuse-a-recipe) when an element you render should look like a Luke UI button,
-   icon, or text input.
-4. [Style your own element](#style-your-own-element) when Luke UI has nothing like it.
+3. [Reuse a recipe](#reuse-a-recipe) when an element you render should look like a Luke UI
+   component.
+4. [Style your own element](#style-your-own-element) when no component or recipe fits.
 5. [Build an interactive control](#build-an-interactive-control) when that element also needs
    behaviour, such as selection.
 
@@ -59,13 +59,11 @@ what the root does for you.
 
 A recipe returns the class names for a Luke UI component's appearance. It adds no behaviour.
 
-| Recipe            | Use it on                                                      | Variants type             | Import from                            |
-| ----------------- | -------------------------------------------------------------- | ------------------------- | -------------------------------------- |
-| `buttonRecipe`    | A React Aria `Button` or `ToggleButton`                        | `ButtonRecipeVariants`    | `@luke-ui/react/button`                |
-| `iconRecipe`      | An [`<svg>` you render](/components/visuals/icon#custom-icons) | `IconRecipeVariants`      | `@luke-ui/react/icon`                  |
-| `textInputRecipe` | An `<input>`                                                   | `TextInputRecipeVariants` | `@luke-ui/react/primitives/text-input` |
+Look for a **Recipe** section in the component's guide. It says which element the recipe works on
+and which states it styles. Luke UI exports a recipe only when it works on a single element that you
+render, so some components have none.
 
-Luke UI has no date field. This native date input gets the appearance of a Luke UI text input:
+This native date input gets the appearance of a Luke UI text input:
 
 <ExampleBlock
 	src="custom-components/date-input"
@@ -73,29 +71,8 @@ Luke UI has no date field. This native date input gets the appearance of a Luke 
 	title="Custom components: Date input"
 />
 
-`buttonRecipe` reads its hover, pressed, and disabled states from React Aria, so they do not appear
-on a native `<button>`. It has no selected state. On a `ToggleButton`, use one variant when it is
-selected and another when it is not. Change the icon too, because the two variants look the same in
-forced colours:
-
-```tsx fragment
-<ToggleButton
-	className={({ isSelected }) => buttonRecipe({ prominence: isSelected ? 'high' : 'standard' })}
->
-	{({ isSelected }) => (
-		<>
-			<Icon name={isSelected ? 'check' : 'add'} />
-			Unread
-		</>
-	)}
-</ToggleButton>
-```
-
-For a link that looks like a button, use [`Link`](/components/actions/link) with
-`appearance="button"`.
-
-Pass your own class as `className` in the recipe's options. Luke UI exports a recipe only when it
-works on a single element that you render, so the others are private on purpose.
+Pass the recipe's variants and your own `className` as its options. The label here comes from a
+primitive, and the [text input recipe](/components/primitives/text-input#recipe) styles the input.
 
 ## Style your own element
 
@@ -104,9 +81,16 @@ theme, so try it first. When you need CSS that `Box` has no prop for, write your
 values from `vars`, exported from `@luke-ui/react/theme`. They follow the active theme and colour
 mode.
 
-This timeline needs pseudo-elements for its markers and lines:
+This timeline draws its own markers and lines. React Aria's
+[`ProgressList`](https://react-aria.adobe.com/ProgressList) works out which steps are completed,
+current, or still to come, and tells assistive technology:
 
 <ExampleBlock src="custom-components/timeline" title="Custom components: Timeline" />
+
+If someone can move between the steps, use React Aria's
+[`Wizard`](https://react-aria.adobe.com/Wizard) instead.
+
+Each state has its own marker shape, so colour is not the only sign of progress:
 
 <SourceCodeBlock src="custom-components/timeline.css.ts" />
 
@@ -119,7 +103,7 @@ itself does not need it.
 In CSS Modules or plain CSS, use the matching [`--luke-*` variables](/docs/token-reference):
 
 ```css
-.step::before {
+.marker {
 	border-color: var(--luke-color-border-accent-strong);
 }
 ```
@@ -133,9 +117,8 @@ your own class to that `Box`.
 
 ## Build an interactive control
 
-Get the behaviour from a React Aria component and the appearance from `vars`. Luke UI has no filter
-chip, so this one styles React Aria's
-[`ToggleButton`](https://react-spectrum.adobe.com/react-aria/ToggleButton.html):
+Get the behaviour from a React Aria component and the appearance from `vars`. This filter chip
+styles React Aria's [`ToggleButton`](https://react-spectrum.adobe.com/react-aria/ToggleButton.html):
 
 <ExampleBlock src="custom-components/filter-chip" title="Custom components: Filter chip" />
 
@@ -152,8 +135,8 @@ The two fills show hover and press in different ways:
   the element's `backgroundColor`.
 - **On a solid fill**, use the role's `solid.hover` and `solid.pressed` colours, and its `onSolid`
   colour for text and icons. Pair each fill with the `controlFinish` and `shadow` shown above to
-  match Luke UI's own controls. A theme can set a finish to `none`, as Paper does, so the fill has
-  to show the state on its own.
+  match Luke UI's own controls. A theme can set a finish to `none`, so the fill has to show the
+  state on its own.
 
 `interactionState()` and `controlFinish` both set `backgroundImage`, so whichever comes last
 replaces the other. To show both on a `subtle` fill, write one `backgroundImage` that lists the
@@ -167,8 +150,8 @@ not check it against.
 
 [`defineTheme` checks token colours](/docs/authoring-a-theme#contrast-validation), such as `onSolid`
 on each solid fill and `color.border.control` on surfaces. It does not see what a `controlFinish`
-adds on top. Luke UI tests the pairs of fill and finish in this example for Paper and Tactile. For
-your own theme,
+adds on top. Luke UI tests the pairs of fill and finish in this example for its own themes. For your
+own theme,
 [run the same test](https://github.com/lukebennett88/luke-ui/blob/main/docs/TESTING.md#material-contrast).
 
 Check any other pair, gradient, or layer in the browser, in every state and both colour modes.

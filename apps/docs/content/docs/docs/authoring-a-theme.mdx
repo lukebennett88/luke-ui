@@ -3,9 +3,9 @@ title: Authoring a theme
 description: Compile a curated theme input into a static Luke UI theme stylesheet.
 ---
 
-Author a custom theme when Tactile and Paper do not suit the product. `defineTheme` turns a small,
-curated `ThemeInput` into static CSS for one theme with light and dark modes. Run it at build time,
-in Node 24 or later.
+Author a custom theme when Luke UI's own themes do not suit the product. `defineTheme` turns a
+small, curated `ThemeInput` into static CSS for one theme with light and dark modes. Run it at build
+time, in Node 24 or later.
 
 Import the authoring APIs from `@luke-ui/react/theme/compiler`, and only in build scripts. The
 application imports the compiled stylesheet and `@luke-ui/react/theme`. Recompile custom themes when
@@ -112,7 +112,7 @@ a guarantee. Past the limits, `defineTheme` throws `ThemeInteractionTintError`.
 
 ## Compose a theme
 
-Paper and Tactile export their inputs as `theme` from `./input`. Use ordinary TypeScript to build a
+Each Luke UI theme exports its input as `theme` from `./input`. Use ordinary TypeScript to build a
 standalone input from one of them:
 
 <SourceCodeBlock src="theming/compose-bundled-theme.ts" />
@@ -238,7 +238,7 @@ control paints its finish over its fill and under its text (a hovered or pressed
 solid fill does too), so a highlight on a dark fill, or a shade on a light one, lowers the text's
 contrast. Keep each finish faint enough that the text still reaches 4.5:1 over it.
 
-Luke UI tests rendered text contrast across finishes for Paper and Tactile. Use the
+Luke UI tests rendered text contrast across finishes for its own themes. Use the
 [material contrast test guide](https://github.com/lukebennett88/luke-ui/blob/main/docs/TESTING.md#material-contrast)
 to run the same checks on your theme. Check any additional layering, text or states in your
 application separately.

@@ -19,7 +19,9 @@ skill disagrees.
    [Authoring checklist](../../../docs/DOCUMENTATION.md#authoring-checklist), or a comparable guide,
    README, or public declaration.
 4. Read the guide sections the change touches. Check the whole page against
-   [Review](../../../docs/DOCUMENTATION.md#review), including whether the docs match the code.
+   [Review](../../../docs/DOCUMENTATION.md#review), including whether the docs match the code and
+   would [stay true](../../../docs/DOCUMENTATION.md#keeping-docs-current) if Luke UI gained another
+   component, recipe, or theme.
 5. Run `pnpm run check` from the repository root.
 
 ## Reviewing
