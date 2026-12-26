@@ -34,7 +34,9 @@ existing history, and destructive Git operations stay outside this authority.
    the agent that wrote it.
 5. Before your first edit, confirm that the working directory and the Git root are the worktree.
    Agents have edited the main checkout while reporting a worktree path.
-6. State a short plan in chat, then start without waiting.
+6. Confirm that the problem exists on the base. When removing code or using what the repository
+   already has would solve it better than the change the issue asks for, ask before you build.
+7. State a short plan in chat, then start without waiting.
 
 Deliver the whole issue in one pull request unless it is too large to review or holds parts that can
 ship separately. Then say which part this pull request covers, and open no new issues for the rest.

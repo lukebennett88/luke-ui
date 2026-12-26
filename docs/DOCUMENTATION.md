@@ -181,6 +181,9 @@ Readers look for the code first, so an example carries most of the explanation.
   specimen. For a reference grid of two props, such as tone by prominence, use `ComparisonTable`
   with one `ComparisonRow` per tone and one child per column.
 - Show one approach, not several interchangeable ones.
+- Use the highest-level API that gives the result. Do not rebuild with a primitive, a recipe, or
+  `vars` what a component prop already does. See
+  [Components and primitives](COMPONENTS.md#components-and-primitives).
 - To compare one prop, show all its values and give every other prop the same value. Combine two
   props only to show a combination that changes the result. Do not show combinations for coverage.
   The `## API` table lists every prop and value. A reference page about a scale or catalogue can
