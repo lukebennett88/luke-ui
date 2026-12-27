@@ -17,6 +17,7 @@ test. These are all the suites:
 | [Theme packages](#theme-packages) | Each published theme input still compiles                                        | `src/input.test.ts` in each theme package        | `pnpm exec turbo run test --filter='@luke-ui/theme-*'` |
 | [Packages](#package-consumption)  | The packed packages install, type-check, render, and bundle                      | `core/packed-consumer/`                          | `pnpm test:consumer`                                   |
 | [Docs search](#docs)              | Result ranking, and the searchable text extracted from MDX                       | `apps/docs/src/components/search-*.test.ts`      | `pnpm --filter docs test`                              |
+| [Docs Copy Markdown](#docs)       | The write starts during the press, and a failed fetch keeps the clipboard        | `apps/docs/src/lib/copy-markdown.test.ts`        | `pnpm --filter docs test`                              |
 
 The form fields are Checkbox field, Combobox field, Radio group, Select field, Switch field, and
 Text input field. The dialogs are Dialog, its primitives, and Alert dialog, which own focus,
@@ -253,5 +254,9 @@ tests.
 
 ## Docs
 
-Docs examples must type-check and build. Run the Node unit tests for search in
-`apps/docs/src/components/search-*.test.ts` with `pnpm --filter docs test`.
+Docs examples must type-check and build. Run the Node unit tests for search and Copy Markdown with
+`pnpm --filter docs test`.
+
+The Copy Markdown test replaces the clipboard with a stand-in that rejects a write started after the
+press. It does not run a browser, so check a change to `copyMarkdown` by hand in Safari with a
+response delayed by at least six seconds.

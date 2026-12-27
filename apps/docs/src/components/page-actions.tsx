@@ -7,6 +7,7 @@ import { vars } from '@luke-ui/react/theme';
 import type { ReactNode } from 'react';
 import { MenuTrigger, Menu, MenuItem } from 'react-aria-components/Menu';
 import { Popover } from 'react-aria-components/Popover';
+import { copyMarkdown } from '../lib/copy-markdown.js';
 import { useCopyButton } from '../lib/use-clipboard-feedback.js';
 import { CodeBlockIcon } from './docs-icons.js';
 import { GithubMark } from './github-mark.js';
@@ -83,12 +84,7 @@ function PageActionLink({ href, icon, label }: { href: string; icon: ReactNode; 
 }
 
 function PageMenu({ githubUrl, markdownUrl }: { githubUrl: string; markdownUrl: string }) {
-	const [status, onCopy] = useCopyButton(async () => {
-		const res = await fetch(markdownUrl);
-		if (!res.ok) throw new Error(`Failed to fetch ${markdownUrl}: ${res.status}`);
-		const text = await res.text();
-		await navigator.clipboard.writeText(text);
-	});
+	const [status, onCopy] = useCopyButton(() => copyMarkdown(markdownUrl));
 
 	const feedback = { idle: '', copied: 'Copied', error: 'Could not copy Markdown' }[status];
 
