@@ -46,7 +46,7 @@ export default {
 			entry: [
 				'reference-cli.mjs',
 				'tasks/*/grade.ts',
-				'tasks/*/known-{bad,good}/app.tsx',
+				'tasks/*/known-{bad,bypass,good}/app.tsx',
 				'fixture/src/main.tsx',
 			],
 			// The fixture's Vite config uses the plugin its own manifest installs.

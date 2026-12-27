@@ -19,9 +19,9 @@ export interface RunRecord {
 }
 
 export function formatReport(records: Array<RunRecord>): string {
-	const conditions = unique(records.map((record) => record.condition));
 	const sections = unique(records.map((record) => record.task)).map((task) => {
 		const runs = records.filter((record) => record.task === task);
+		const conditions = unique(runs.map((run) => run.condition));
 		return [
 			`## ${task}`,
 			row(['Check', ...conditions]),
@@ -44,6 +44,7 @@ export function formatReport(records: Array<RunRecord>): string {
 		'Each cell is the number of graded runs that passed the check. Three runs are a directional signal, not a statistical result.',
 		...sections,
 		formatRuns(records),
+		...formatUngraded(records),
 	].join('\n\n');
 }
 
@@ -61,7 +62,7 @@ function formatRuns(records: Array<RunRecord>): string {
 		row(['---', '---', '---', '---', '---', '---']),
 		...records.map((record) => {
 			const problems = [
-				record.error === undefined ? [] : [`Not graded: ${firstLine(record.error)}`],
+				record.error === undefined ? [] : ['Not graded'],
 				record.protectedChanges.map((file) => `Changed ${file}`),
 			].flat();
 			return row([
@@ -74,6 +75,14 @@ function formatRuns(records: Array<RunRecord>): string {
 			]);
 		}),
 	].join('\n');
+}
+
+/** Kept apart from the checks, because these runs say nothing about the agent's work. */
+function formatUngraded(records: Array<RunRecord>): Array<string> {
+	const errors = records.flatMap(({ condition, error, task, trial }) => {
+		return error === undefined ? [] : [`- ${task} ${condition} ${trial}: ${firstLine(error)}`];
+	});
+	return errors.length === 0 ? [] : [['## Infrastructure errors', ...errors].join('\n')];
 }
 
 function describeSkill(guidance: GuidanceUse | undefined): string {
@@ -91,7 +100,7 @@ function describeOtherGuidance(guidance: GuidanceUse | undefined): string {
 }
 
 function firstLine(text: string): string {
-	return (text.split('\n')[0] ?? '').replaceAll('|', '\\|');
+	return text.split('\n')[0] ?? '';
 }
 
 function row(cells: Array<string>): string {

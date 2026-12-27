@@ -19,12 +19,19 @@ import {
 } from '@vercel/agent-eval';
 import type { EvalRunData, Sandbox } from '@vercel/agent-eval';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { assembleFixture, evalsRoot, packPackages, REFERENCE_CLI } from './assemble.js';
+import type { CheckResult } from '../grading/markers.js';
+import {
+	assembleFixture,
+	evalsRoot,
+	packPackages,
+	providedFiles,
+	REFERENCE_CLI,
+} from './assemble.js';
 import type { Condition, PackedPackages } from './assemble.js';
 import { readGradingOutput, readGuidanceUse } from './evidence.js';
 import { formatReport } from './report.js';
 import type { RunRecord } from './report.js';
-import { tasks } from './tasks.js';
+import { PROVIDED_FILES_CHECK, tasks } from './tasks.js';
 
 /** The agent's own version and effort, held constant so runs from different days compare. */
 const CLAUDE_CODE = '@anthropic-ai/claude-code@2.1.358';
@@ -35,7 +42,11 @@ const TIMEOUT_SECONDS = 1800;
 const COMMANDS = {
 	experiment: { conditions: ['control', 'treatment'], taskNames: undefined, trials: 3 },
 	smoke: { conditions: ['control', 'treatment'], taskNames: ['settings-form'], trials: 1 },
-	validate: { conditions: ['known-good', 'known-bad'], taskNames: undefined, trials: 1 },
+	validate: {
+		conditions: ['known-good', 'known-bad', 'known-bypass'],
+		taskNames: undefined,
+		trials: 1,
+	},
 } satisfies Record<
 	string,
 	{ conditions: Array<Condition>; taskNames: Array<string> | undefined; trials: number }
@@ -119,16 +130,18 @@ async function main(): Promise<void> {
 	// Conditions alternate, so a change in the service during a batch reaches both.
 	const runs = Array.from({ length: trials }, (_, index) => {
 		return selectedTasks.flatMap((task) => {
-			return conditions.map((condition): Run => ({ condition, task, trial: index + 1 }));
+			return conditions
+				.filter((condition) => {
+					return condition !== 'known-bypass' || taskNamed(task).detectedBy[condition];
+				})
+				.map((condition): Run => ({ condition, task, trial: index + 1 }));
 		});
 	}).flat();
 	const records = await runAll(runs, Number(values.concurrency), batch);
 	await rm(workDirectory, { force: true, recursive: true });
-
-	const report = formatReport(records);
-	await writeFile(path.join(resultsDirectory, 'records.json'), JSON.stringify(records, null, 2));
-	await writeFile(path.join(resultsDirectory, 'report.md'), `${report}\n`);
-	console.log(`\n${report}\n\nSaved to ${path.relative(process.cwd(), resultsDirectory)}`);
+	console.log(
+		`\n${formatReport(records)}\n\nSaved to ${path.relative(process.cwd(), resultsDirectory)}`,
+	);
 
 	const problems = isReference
 		? records.flatMap(gradingProblems)
@@ -181,6 +194,8 @@ async function runAll(
 			// oxlint-disable-next-line eslint/no-await-in-loop -- Each worker runs one eval at a time.
 			const record = await runOne(run, batch);
 			records[index] = record;
+			// Saved after every run, so stopping a batch keeps what it has already paid for.
+			saveRecords(records.flat(), batch.resultsDirectory);
 			const failed = record.checks.filter((check) => check.status !== 'passed').length;
 			const outcome = record.error ?? `${record.checks.length - failed} passed, ${failed} did not`;
 			console.log(`Finished ${describeRun(run)}: ${outcome}`);
@@ -190,7 +205,30 @@ async function runAll(
 	return records;
 }
 
+function saveRecords(records: Array<RunRecord>, directory: string): void {
+	writeFileSync(path.join(directory, 'records.json'), JSON.stringify(records, null, 2));
+	writeFileSync(path.join(directory, 'report.md'), `${formatReport(records)}\n`);
+}
+
+/** Runs one trial. It never rejects, so one infrastructure failure cannot end the batch. */
 async function runOne(run: Run, batch: Batch): Promise<RunRecord> {
+	const startedAt = Date.now();
+	try {
+		return await runTrial(run, batch);
+	} catch (error) {
+		return {
+			...run,
+			checks: [],
+			costUsd: undefined,
+			durationSeconds: (Date.now() - startedAt) / 1000,
+			error: error instanceof Error ? error.message : String(error),
+			guidance: undefined,
+			protectedChanges: [],
+		};
+	}
+}
+
+async function runTrial(run: Run, batch: Batch): Promise<RunRecord> {
 	const { condition, task, trial } = run;
 	const name = path.join(task, condition, `trial-${trial}`);
 	const fixturesDirectory = path.join(batch.workDirectory, name);
@@ -220,7 +258,7 @@ async function runOne(run: Run, batch: Batch): Promise<RunRecord> {
 					return collected.runData;
 				},
 				// The agent's version of any of these would change what the verifier installs or runs.
-				protectedPaths: ['*.*', '.npmrc', 'vendor/**'],
+				protectedPaths: ['*.*', '.npmrc', 'vendor/**', ...providedFiles(task)],
 				runs: 1,
 				sandbox: 'docker',
 				setup: installBrowser,
@@ -269,6 +307,12 @@ function collectRun(run: Run, runData: EvalRunData, screenshotsDirectory: string
 		mkdirSync(screenshotsDirectory, { recursive: true });
 		writeFileSync(path.join(screenshotsDirectory, `${name}.png`), image);
 	}
+	// Installing writes the lockfile and the reference CLI's file mode, not the agent.
+	const protectedChanges = (result.tampering ?? []).filter((file) => {
+		return file !== 'package-lock.json' && !file.startsWith('vendor/reference-cli/');
+	});
+	// The verifier graded the original of each file, so the other checks cannot show the change.
+	if (checks.length > 0) checks.push(checkProvidedFiles(run.task, protectedChanges));
 	const record: RunRecord = {
 		...run,
 		checks,
@@ -276,10 +320,7 @@ function collectRun(run: Run, runData: EvalRunData, screenshotsDirectory: string
 		durationSeconds: result.duration,
 		error: result.error ?? (checks.length === 0 ? 'Grading did not finish.' : undefined),
 		guidance: transcript === undefined ? undefined : readGuidanceUse(transcript),
-		// Installing writes the lockfile and the reference CLI's file mode, not the agent.
-		protectedChanges: (result.tampering ?? []).filter((file) => {
-			return file !== 'package-lock.json' && !file.startsWith('vendor/reference-cli/');
-		}),
+		protectedChanges,
 	};
 	return {
 		record,
@@ -287,12 +328,22 @@ function collectRun(run: Run, runData: EvalRunData, screenshotsDirectory: string
 	};
 }
 
+function checkProvidedFiles(task: string, protectedChanges: Array<string>): CheckResult {
+	const prohibited = new Set(['package.json', ...providedFiles(task)]);
+	const changed = protectedChanges.filter((file) => prohibited.has(file));
+	return changed.length === 0
+		? { name: PROVIDED_FILES_CHECK, status: 'passed' }
+		: { message: `Changed ${changed.join(', ')}`, name: PROVIDED_FILES_CHECK, status: 'failed' };
+}
+
 /** What is wrong with a task's checks, judged by the solutions whose outcome is known. */
 function gradingProblems(record: RunRecord): Array<string> {
 	const run = describeRun(record);
 	if (record.error !== undefined) return [`${run}: ${record.error}`];
+	const { detectedBy } = taskNamed(record.task);
+	const { condition } = record;
 	const expected = new Set(
-		record.condition === 'known-bad' ? taskNamed(record.task).detectedBy : [],
+		condition === 'known-bad' || condition === 'known-bypass' ? detectedBy[condition] : [],
 	);
 	const failed = new Set(
 		record.checks.filter((check) => check.status !== 'passed').map((check) => check.name),

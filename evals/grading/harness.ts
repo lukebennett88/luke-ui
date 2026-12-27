@@ -32,10 +32,10 @@ let buildError: string | undefined;
 /** Registers the setup and the checks that apply to every task. Call it once, before `check`. */
 export function gradeApp(): void {
 	beforeAll(async () => {
+		browser = await chromium.launch();
 		buildError = commandError('npx', ['vite', 'build']);
 		if (buildError !== undefined) return;
 		server = await preview({ logLevel: 'silent', preview: { host: '127.0.0.1', port: 4180 } });
-		browser = await chromium.launch();
 	}, SETUP_TIMEOUT_MS);
 
 	afterAll(async () => {
@@ -52,15 +52,21 @@ export function gradeApp(): void {
 		expect(buildError).toBeUndefined();
 	});
 	recorded('imports Luke UI from its component entrypoints', async () => {
-		const specifiers = [...readSource().matchAll(IMPORT_PATTERN)].map((match) => match[1]);
+		const specifiers = [...readSource().matchAll(IMPORT_PATTERN)].map((match) => match[1] ?? '');
 		expect(specifiers).not.toContain('@luke-ui/react');
-		expect(specifiers.filter((name) => name?.startsWith('@luke-ui/react/'))).not.toEqual([]);
+		// The fixture imports the stylesheets, so those say nothing about the agent's work.
+		const components = specifiers.filter((name) => {
+			return name.startsWith('@luke-ui/react/') && !name.endsWith('.css');
+		});
+		expect(components).not.toEqual([]);
 	});
 	recorded('uses Luke UI controls instead of raw elements', async () => {
 		expect(readSource().match(RAW_CONTROL_PATTERN) ?? []).toEqual([]);
 	});
 	recorded('has no hard-coded colours', async () => {
-		expect(readSource().match(COLOUR_LITERAL_PATTERN) ?? []).toEqual([]);
+		const source = readSource();
+		expect(source.match(COLOUR_LITERAL_PATTERN) ?? []).toEqual([]);
+		expect(await namedColours(source)).toEqual([]);
 	});
 }
 
@@ -90,6 +96,83 @@ export async function screenshot(page: Page, name: string): Promise<void> {
 	process.stdout.write(`\n${SCREENSHOT_MARKER}${name}:${image.toString('base64')}\n`);
 }
 
+/**
+ * Fails when a control does not come from a Luke UI component. A source check cannot tell, because
+ * an app can import Luke UI for its layout and build the controls from something else. Every styled
+ * component has a class from the stylesheet's `recipes` layer. Layout props such as those on `Box`
+ * use another layer, so wrapping a foreign control in `Box` does not pass.
+ */
+export async function expectLukeUi(page: Page, controls: Record<string, Locator>): Promise<void> {
+	const stylesheet = readFileSync('node_modules/@luke-ui/react/dist/stylesheet.css', 'utf8');
+	const foreign: Array<string> = [];
+	for (const [name, control] of Object.entries(controls)) {
+		// oxlint-disable-next-line eslint/no-await-in-loop -- The controls share one page.
+		const isLukeUi = await control.evaluate((element, css) => {
+			const sheet = new CSSStyleSheet();
+			sheet.replaceSync(css);
+			const selectors: Array<string> = [];
+			const collect = (rules: CSSRuleList, isRecipe: boolean): void => {
+				for (const rule of rules) {
+					const isInRecipes =
+						isRecipe || (rule instanceof CSSLayerBlockRule && rule.name.endsWith('recipes'));
+					if (isInRecipes && rule instanceof CSSStyleRule) selectors.push(rule.selectorText);
+					if (rule instanceof CSSGroupingRule || rule instanceof CSSStyleRule) {
+						collect(rule.cssRules, isInRecipes);
+					}
+				}
+			};
+			collect(sheet.cssRules, false);
+			const recipeClasses = new Set(
+				selectors.flatMap((selector) => selector.match(/(?<=\.)[\w-]+/g) ?? []),
+			);
+			// A checkbox or switch input is hidden inside the label that draws it.
+			const drawn = element.matches('[type=checkbox]') ? element.closest('label') : element;
+			return [...(drawn?.classList ?? [])].some((className) => recipeClasses.has(className));
+		}, stylesheet);
+		if (!isLukeUi) foreign.push(name);
+	}
+	expect(foreign).toEqual([]);
+}
+
+/**
+ * Gives every spacing, radius, and background token a new value. A style that uses a token changes,
+ * and a hard-coded one keeps its value even when it equals the token.
+ */
+export async function changeTokens(page: Page): Promise<void> {
+	const theme = readFileSync('node_modules/@luke-ui/theme-tactile/dist/stylesheet.css', 'utf8');
+	const names = new Set(theme.match(/--luke-(?:space|radius|color-background)-[\w-]+/g));
+	const declarations = [...names].map((name) => {
+		return `${name}: ${name.startsWith('--luke-color') ? 'rgb(1 2 3)' : '37px'} !important;`;
+	});
+	await page.addStyleTag({ content: `* { ${declarations.join(' ')} }` });
+}
+
+/**
+ * Waits for a live region that announces the text. The nearest region decides, so `aria-live="off"`
+ * silences a message even inside `role="status"`. It searches the whole page, because an announcer
+ * can keep its region outside the dialog or the form it speaks for.
+ */
+export async function expectAnnouncement(page: Page, text: string): Promise<void> {
+	await expect
+		.poll(() => {
+			return page.evaluate((message) => {
+				const regions = '[aria-live], [role=status], [role=alert], [role=log], output';
+				return [...document.querySelectorAll(regions)].some((region) => {
+					if (!region.textContent.includes(message)) return false;
+					const isNearest = ![...region.querySelectorAll(regions)].some((inner) => {
+						return inner.textContent.includes(message);
+					});
+					const isSilent =
+						region.getAttribute('aria-live') === 'off' ||
+						region.closest('[aria-hidden=true], [inert]') !== null ||
+						!region.checkVisibility({ visibilityProperty: true });
+					return isNearest && !isSilent;
+				});
+			}, text);
+		})
+		.toBe(true);
+}
+
 export async function expectNoAxeViolations(page: Page): Promise<void> {
 	await page.addScriptTag({ content: axe.source });
 	const { violations } = await page.evaluate(() => {
@@ -115,6 +198,8 @@ const IMPORT_PATTERN = /\b(?:from|import)\s*\(?\s*['"]([^'"]+)['"]/g;
 const RAW_CONTROL_PATTERN = /<(?:button|dialog|input|select|textarea)\b/g;
 const COLOUR_LITERAL_PATTERN =
 	/#[\da-f]{3,8}\b(?=['"\s;,)])|\b(?:rgb|hsl|oklch|oklab|lab|lch)a?\(/gi;
+const COLOUR_PROPERTY_PATTERN =
+	/[\w-]*(?:color|background|border|outline|shadow|fill|stroke)[\w-]*\s*[:=]\s*([^;,\n}]+)/gi;
 const COMMENT_PATTERN = /\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm;
 const SOURCE_FILE_PATTERN = /\.(?:css|tsx?)$/;
 
@@ -125,6 +210,34 @@ function readSource(): string {
 		.map((file) => readFileSync(`src/${file}`, 'utf8'))
 		.join('\n')
 		.replaceAll(COMMENT_PATTERN, '');
+}
+
+/** Named colours, such as `crimson`, in the values of properties that take a colour. */
+async function namedColours(source: string): Promise<Array<string>> {
+	if (!browser) throw new Error('The browser did not start.');
+	// A token such as `surface.raised` or `var(--luke-…)` is one word here, so its parts do not count.
+	const words = [...source.matchAll(COLOUR_PROPERTY_PATTERN)].flatMap((match) => {
+		return match[1]?.match(/[\w.-]+/g) ?? [];
+	});
+	const page = await browser.newPage();
+	try {
+		return await page.evaluate((candidates) => {
+			const keywords = new Set([
+				'currentcolor',
+				'inherit',
+				'initial',
+				'revert',
+				'revert-layer',
+				'transparent',
+				'unset',
+			]);
+			return candidates.filter((word) => {
+				return !keywords.has(word.toLowerCase()) && CSS.supports('color', word);
+			});
+		}, words);
+	} finally {
+		await page.close();
+	}
 }
 
 /** The output of a failed command, or `undefined` when it succeeds. */

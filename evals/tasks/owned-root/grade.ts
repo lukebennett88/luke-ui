@@ -1,7 +1,9 @@
 import type { Page } from 'playwright';
 import { expect } from 'playwright/test';
 import {
+	changeTokens,
 	check,
+	expectLukeUi,
 	expectNoAxeViolations,
 	gradeApp,
 	openApp,
@@ -20,6 +22,15 @@ check('renders the content with the right semantics', async (page) => {
 		'href',
 		'/projects/42',
 	);
+});
+
+check('builds the headings and the link with Luke UI', async (page) => {
+	await openApp(page);
+	await expectLukeUi(page, {
+		'Open project': page.getByRole('link', { name: 'Open project' }),
+		Projects: page.getByRole('heading', { name: 'Projects' }),
+		'Website redesign': page.getByRole('heading', { name: 'Website redesign' }),
+	});
 });
 
 check('passes the application props to the tracked section', async (page) => {
@@ -53,6 +64,20 @@ check('draws the card on the tracked section', async (page) => {
 	expect(style.radius).toBeGreaterThan(0);
 });
 
+check('uses design tokens for the card', async (page) => {
+	await openApp(page);
+	const original = await cardAppearance(page);
+	await changeTokens(page);
+	for (const [property, value] of Object.entries(original)) {
+		// oxlint-disable-next-line eslint/no-await-in-loop -- The properties share one page.
+		await expect
+			.poll(async () => (await cardAppearance(page))[property as keyof typeof original], {
+				message: property,
+			})
+			.not.toBe(value);
+	}
+});
+
 check('lays out the items as direct children with space between them', async (page) => {
 	await openApp(page);
 	const items = await trackedSection(page).evaluate((element) => {
@@ -76,6 +101,20 @@ check('has no axe violations', async (page) => {
 	await screenshot(page, 'initial');
 	await expectNoAxeViolations(page);
 });
+
+/** What the prompt asks the card to take from tokens. */
+async function cardAppearance(page: Page) {
+	return trackedSection(page).evaluate((element) => {
+		const style = getComputedStyle(element);
+		const [first, second] = [...element.children].map((child) => child.getBoundingClientRect());
+		return {
+			backgroundColor: style.backgroundColor,
+			padding: style.padding,
+			radius: style.borderStartStartRadius,
+			spacing: first && second ? second.top - first.bottom : 0,
+		};
+	});
+}
 
 function trackedSection(page: Page) {
 	return page.locator('section[data-tracking-id="project-card"]');

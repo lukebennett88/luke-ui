@@ -6,6 +6,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -16,9 +17,9 @@ export const evalsRoot = fileURLToPath(new URL('..', import.meta.url));
 /**
  * What the agent works with. `control` and `treatment` hold the same packages, including the skill
  * inside `@luke-ui/react`. Only `treatment` also registers that skill where Claude Code finds it.
- * The other two replace the agent with a solution from the task's directory.
+ * The others replace the agent with a solution from the task's directory.
  */
-export type Condition = 'control' | 'known-bad' | 'known-good' | 'treatment';
+export type Condition = 'control' | 'known-bad' | 'known-bypass' | 'known-good' | 'treatment';
 
 export interface PackedPackages {
 	directory: string;
@@ -49,6 +50,14 @@ export async function packPackages(directory: string): Promise<PackedPackages> {
 		}),
 	);
 	return { directory, hashes: Object.fromEntries(entries) };
+}
+
+/** The application code a task provides, which its prompt tells the agent not to change. */
+export function providedFiles(task: string): Array<string> {
+	const directory = path.join(evalsRoot, 'tasks', task, 'files');
+	return readdirSync(directory, { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => path.relative(directory, path.join(entry.parentPath, entry.name)));
 }
 
 export async function assembleFixture(options: {

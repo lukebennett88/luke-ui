@@ -19,7 +19,7 @@ pnpm evals experiment --model <full-model-id>
 
 | Command      | What it runs                                                   | Runs |
 | ------------ | -------------------------------------------------------------- | ---- |
-| `validate`   | Each task's `known-good` and `known-bad` solution. No model.   | 6    |
+| `validate`   | Every solution whose outcome is known. No model.               | 8    |
 | `smoke`      | The settings form once in each condition, to test the pipeline | 2    |
 | `experiment` | Every task three times in each condition                       | 18   |
 
@@ -31,7 +31,8 @@ Pass `--task <name>` to choose a task, and repeat it for more. Pass `--concurren
 change how many runs share the machine. The default is 3.
 
 Run `validate` after you change a task, its grading, or the packages. It fails unless `known-good`
-passes every check and `known-bad` fails exactly the checks its task names in `src/tasks.ts`.
+passes every check and each other solution fails exactly the checks its task names in
+`src/tasks.ts`.
 
 ## Conditions
 
@@ -51,14 +52,22 @@ report counts the URLs and searches each agent used, and `records.json` lists th
 ## Tasks
 
 Each directory in `tasks` holds the agent's `PROMPT.md`, application code in `files`, the hidden
-`grade.ts`, and the two solutions. `src/tasks.ts` records the skill rule each task targets, the
-mistake it expects, and the checks that detect it. Decide those before you run an agent.
+`grade.ts`, and its solutions. `src/tasks.ts` records the skill rule each task targets, the mistake
+it expects, and the checks that detect it. Decide those before you run an agent.
+
+- `known-good` passes every check.
+- `known-bad` makes the mistake the task targets.
+- `known-bypass` looks right, but skips the design system or breaks a rule in the prompt. Add one
+  when a check could pass without the outcome it names.
 
 `delete-dialog` targets no skill rule. It measures how usable the API is without guidance, so expect
 no difference between the conditions.
 
 Grade what someone using the page can observe, and accept every valid implementation. A prompt
 states the outcome without naming a component or prop.
+
+Agents must not change the files in a task's `files` or the dependencies. The verifier grades the
+original of each, and the run fails "leaves the provided code and dependencies unchanged".
 
 ## Results
 
@@ -72,8 +81,12 @@ Each command writes a directory to `evals/results`, which Git ignores. It holds:
 - A directory for each run, with the agent's changes, transcript, grading output, and screenshots.
   Review the screenshots by hand.
 
-A run that ends before grading finishes is an infrastructure problem, not a failed implementation.
-The report lists it as "Not graded", and the command exits with an error.
+The command saves `records.json` and `report.md` after every run, so stopping it keeps the finished
+runs.
+
+A run that ends before grading finishes has no check results. The report lists it under
+"Infrastructure errors", the other runs continue, and the command exits with an error. A timeout
+also appears there, so read its transcript before you blame the infrastructure.
 
 ## Isolation
 

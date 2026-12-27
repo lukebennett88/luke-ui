@@ -14,9 +14,11 @@
 			"tasks/settings-form/files/src",
 			"tasks/settings-form/known-good",
 			"tasks/settings-form/known-bad",
+			"tasks/settings-form/known-bypass",
 			"tasks/owned-root/files/src",
 			"tasks/owned-root/known-good",
 			"tasks/owned-root/known-bad",
+			"tasks/owned-root/known-bypass",
 			"tasks/delete-dialog/files/src",
 			"tasks/delete-dialog/known-good",
 			"tasks/delete-dialog/known-bad"

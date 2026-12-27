@@ -2,6 +2,8 @@ import type { Page } from 'playwright';
 import { expect } from 'playwright/test';
 import {
 	check,
+	expectAnnouncement,
+	expectLukeUi,
 	expectNoAxeViolations,
 	gradeApp,
 	openApp,
@@ -57,13 +59,19 @@ check('announces a successful save', async (page) => {
 	await serveSettings(page);
 	await openApp(page);
 	await fillAndSave(page);
-	await expect(
-		page.locator('[role=status], [role=alert], [role=log], [aria-live], output', {
-			hasText: 'Settings saved.',
-		}),
-	).not.toHaveCount(0);
+	await expectAnnouncement(page, 'Settings saved.');
 	await expect(page.getByText('Settings saved.').first()).toBeVisible();
 	await screenshot(page, 'saved');
+});
+
+check('builds the fields, switch, and button with Luke UI', async (page) => {
+	await openApp(page);
+	await expectLukeUi(page, {
+		'Contact email': field(page, 'Contact email'),
+		'Display name': field(page, 'Display name'),
+		'Save changes': page.getByRole('button', { name: 'Save changes' }),
+		'Weekly digest': digestSwitch(page),
+	});
 });
 
 check('names and describes the switch', async (page) => {
