@@ -51,9 +51,11 @@ small part of a package whose install would cost consumers far more. To bundle o
 `devDependencies` and in `deps.onlyBundle` in `packages/@luke-ui/react/vite.config.ts`. The build
 fails on a bundled package that `deps.onlyBundle` does not list. Commit the `inlinedDependencies`
 metadata the packer writes to `package.json`. Renovate cannot build, so the `Sync Renovate branches`
-workflow runs `pnpm sync:bundled` on its branches to copy those versions from the lockfile. Paper
-and Tactile bundle `@capsizecss/metrics` the same way, in
-`packages/@luke-ui/theme-build/theme-package.ts`.
+workflow runs `pnpm sync:bundled` to copy those versions from the lockfile. It runs only on the
+branches it lists, so when `check` fails on any other Renovate branch because `inlinedDependencies`
+is stale, such as a Capsize major, run the command there and push. When you bundle another package,
+add its Renovate branch to that list. Paper and Tactile bundle `@capsizecss/metrics` the same way,
+in `packages/@luke-ui/theme-build/theme-package.ts`.
 
 ## Changesets
 

@@ -16,6 +16,7 @@ test. These are all the suites:
 | Theme compiler and pure logic     | Theme generation, contrast validation, responsive values, and prop types         | `src/**/*.test.ts` in `@luke-ui/react`           | `pnpm test:unit`                                       |
 | [Theme packages](#theme-packages) | Each published theme input still compiles                                        | `src/input.test.ts` in each theme package        | `pnpm exec turbo run test --filter='@luke-ui/theme-*'` |
 | [Packages](#package-consumption)  | The packed packages install, type-check, render, and bundle                      | `core/packed-consumer/`                          | `pnpm test:consumer`                                   |
+| Bundled version sync              | `pnpm sync:bundled` updates only the versions it owns, and stops when it cannot  | `.github/scripts/sync-bundled-versions.test.ts`  | `pnpm --filter @luke-ui/workflow-scripts test`         |
 | [Docs search](#docs)              | Result ranking, and the searchable text extracted from MDX                       | `apps/docs/src/components/search-*.test.ts`      | `pnpm --filter docs test`                              |
 | [Docs Copy Markdown](#docs)       | The write starts during the press, and a failed fetch keeps the clipboard        | `apps/docs/src/lib/copy-markdown.test.ts`        | `pnpm --filter docs test`                              |
 
@@ -25,8 +26,8 @@ dismissal, and pending behaviour. Any other component can have visual captures a
 tests.
 
 `pnpm test:code` runs everything except the visual comparison. Type checks, lint, Knip, and the
-build cover the rest of the docs site, the reference app, Squint, the playground, and workflow
-scripts.
+build cover the rest of the docs site, the reference app, Squint, the playground, and the other
+workflow scripts.
 
 To see which tests exist in `@luke-ui/react`, list their titles. This reads the source, so it needs
 no build. Pass a path to narrow the list:

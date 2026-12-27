@@ -98,3 +98,6 @@ jobs:
 
       - name: Run theme package tests
         run: pnpm exec turbo run test --filter=@luke-ui/theme-paper --filter=@luke-ui/theme-tactile
+
+      - name: Run workflow script tests
+        run: pnpm --filter @luke-ui/workflow-scripts test

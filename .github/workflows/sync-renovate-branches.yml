@@ -10,10 +10,14 @@ name: Sync Renovate branches
 # would leave the pull request without checks. The commit is authored as github-actions[bot], which
 # `gitIgnoredAuthors` in `.github/renovate.json5` lists so Renovate keeps managing the branch.
 
+# Each run executes the tooling its branch pins, in the job that later holds the App token. List only
+# the branches that move a synced version, and leave out those that update pnpm or GitHub Actions.
 on:
   push:
     branches:
-      - 'renovate/**'
+      - renovate/vite-plus-toolchain
+      - renovate/capsize
+      - renovate/lock-file-maintenance
 
 concurrency:
   group: sync-renovate-branches-${{ github.ref }}
