@@ -20,18 +20,20 @@ globalStyleInLayer('reset', ':where(*), :where(*)::before, :where(*)::after', {
 // add a nearer container.
 // `text-size-adjust: 100%` stops Mobile Safari from inflating text on phone-width pages. Use
 // `100%`, not `none`, so user zoom still works. The `-webkit-` form is what Safari reads.
+// The root paints the base surface because its containment stops a `<body>` background from reaching
+// the canvas, so on `<body>` the surface would end where the content does.
 globalStyleInLayer('reset', ':where(:root)', {
+	...surfaceStyle('surface.base'),
 	WebkitTextSizeAdjust: '100%',
 	containerType: 'inline-size',
 	textSizeAdjust: '100%',
 });
 
-// `<body>` carries the inherited baseline, so portals rendered into it need nothing extra. `<html>`
-// stays unpainted so the body background propagates to the canvas. The line height is unitless so
-// it scales with any font size that inherits it; `Text` sets its own type styles.
+// `<body>` carries the inherited type baseline, so portals rendered into it need nothing extra. The
+// line height is unitless so it scales with any font size that inherits it; `Text` sets its own type
+// styles.
 globalStyleInLayer('reset', ':where(body)', {
 	accentColor: vars.color.background.accent.solid.rest,
-	...surfaceStyle('surface.base'),
 	...vars.font.body,
 	lineHeight: 1.5,
 	margin: 0,

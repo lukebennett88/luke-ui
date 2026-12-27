@@ -85,9 +85,10 @@ its own typeface or semantic colours.
 
 The shared stylesheet sets document-wide defaults.
 
-- **Document.** `<body>` gets the theme's base surface, text colour, accent colour, and body font, a
-  unitless `1.5` line height, and no margin. Its background fills the page, including short pages
-  and overscroll.
+- **Document.** `<html>` gets the theme's base surface and text colour. The surface fills the page,
+  including short pages and overscroll. To change the page background, set it on `<html>`, not
+  `<body>`. `<body>` gets the theme's accent colour and body font, a unitless `1.5` line height, and
+  no margin.
 - **Box sizing.** Every element and pseudo-element uses `border-box`.
 - **Form controls.** Buttons, inputs, selects, and text areas inherit the surrounding font and have
   no margin. They keep their native appearance otherwise.
