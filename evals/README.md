@@ -86,7 +86,7 @@ runs.
 
 A run that ends before grading finishes has no check results. The report lists it under
 "Infrastructure errors", the other runs continue, and the command exits with an error. A timeout
-also appears there, so read its transcript before you blame the infrastructure.
+also appears there, without a transcript, although a slow agent can cause it.
 
 ## Isolation
 
