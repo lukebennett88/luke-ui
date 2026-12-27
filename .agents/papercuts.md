@@ -108,17 +108,6 @@ not help. Silence in this log is not evidence.
 - Problem: Agent-authored documentation repeated rules despite the required guidance. Correcting the
   pages does not establish that the workflow applies the rule.
 
-## Built stylesheet changes between builds of the same source
-
-- Seen: 2026-12-22 (#1183). Builds of `bbdbac99` in two worktrees gave two `dist/stylesheet.css`
-  files with the same rules in a different module order. The task branch gave both files in one
-  worktree. Rule order within each layer matched, so rendering did not change. Compressed size
-  differed by 102 bytes.
-- Where: `packages/@luke-ui/react` `vp pack`. `@vanilla-extract/rollup-plugin` sorts CSS modules by
-  the import chain of each module's last importer, and the importer order can vary between builds.
-- Problem: A byte or size comparison of two builds can report a change that the source did not make,
-  which cost this task an investigation.
-
 ## Composed layout changes omit axe coverage
 
 - Seen: 2026-12-22 (PR #1196). The responsive layout migration added Grid and GridItem browser

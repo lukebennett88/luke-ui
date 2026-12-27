@@ -352,7 +352,11 @@ for (const consumer of consumers) {
 			expect(run(command, ['text', 'button', 'text'], dir)).toBe(small);
 			expect(small.startsWith(cascadeLayerOrder)).toBe(true);
 			expect(small).not.toContain('data-icon="chevronDown"');
-			expect(tryRun(command, ['unknown-component'], dir)).toContain('unknown-component');
+			const rejected = tryRun(command, ['buton', 'text', 'txt'], dir);
+			expect(rejected).toMatch(
+				/^Unknown @luke-ui\/react entrypoints: buton, txt\nAvailable: .*\bbutton\b/,
+			);
+			expect(rejected).not.toContain('    at ');
 			const require = createRequire(path.join(dir, 'package.json'));
 			const full = readFileSync(require.resolve('@luke-ui/react/stylesheet.css'), 'utf8');
 			const names = Object.keys(react.manifest.exports)
