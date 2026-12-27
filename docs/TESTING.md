@@ -5,17 +5,17 @@
 The suite covers each contract whose failure would break consumers, once. Most changes need no new
 test. These are all the suites:
 
-| Suite                             | What it protects                                                                                          | Where                                            | Command                                                |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------ |
-| Component behaviour and axe       | Button, the form fields, and the dialogs                                                                  | `core/<component>/*.browser.test.tsx`            | `pnpm test:browser`                                    |
-| Layout                            | `GridItem` placement, and how responsive Box and Bleed props override each other                          | The Grid, Box, and Bleed component tests         | `pnpm test:browser`                                    |
-| Cascade layers                    | The layer order in the built stylesheet                                                                   | `core/styles/layer-order.browser.test.ts`        | `pnpm test:browser`                                    |
-| [Contrast](#material-contrast)    | Rendered `onSolid` text over solid fills and their control finish                                         | `core/styles/material-contrast.browser.test.tsx` | `pnpm test:browser`                                    |
-| [Visual](#visual-regression)      | The appearance of every visually meaningful component                                                     | `visual`-tagged component tests                  | `pnpm test:visual`                                     |
-| Theme compiler and pure logic     | Theme generation, contrast validation, responsive values, and prop types                                  | `src/**/*.test.ts` in `@luke-ui/react`           | `pnpm test:unit`                                       |
-| [Theme packages](#theme-packages) | Each published theme input still compiles                                                                 | `src/input.test.ts` in each theme package        | `pnpm exec turbo run test --filter='@luke-ui/theme-*'` |
-| [Packages](#package-consumption)  | The packed packages install, type-check, render, and bundle, and component stylesheets match the full one | `core/packed-consumer/`                          | `pnpm test:consumer`                                   |
-| [Docs search](#docs)              | Result ranking, and the searchable text extracted from MDX                                                | `apps/docs/src/components/search-*.test.ts`      | `pnpm --filter docs test`                              |
+| Suite                             | What it protects                                                                 | Where                                            | Command                                                |
+| --------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------ |
+| Component behaviour and axe       | Button, the form fields, and the dialogs                                         | `core/<component>/*.browser.test.tsx`            | `pnpm test:browser`                                    |
+| Layout                            | `GridItem` placement, and how responsive Box and Bleed props override each other | The Grid, Box, and Bleed component tests         | `pnpm test:browser`                                    |
+| Cascade layers                    | The layer order in the built stylesheet                                          | `core/styles/layer-order.browser.test.ts`        | `pnpm test:browser`                                    |
+| [Contrast](#material-contrast)    | Rendered `onSolid` text over solid fills and their control finish                | `core/styles/material-contrast.browser.test.tsx` | `pnpm test:browser`                                    |
+| [Visual](#visual-regression)      | The appearance of every visually meaningful component                            | `visual`-tagged component tests                  | `pnpm test:visual`                                     |
+| Theme compiler and pure logic     | Theme generation, contrast validation, responsive values, and prop types         | `src/**/*.test.ts` in `@luke-ui/react`           | `pnpm test:unit`                                       |
+| [Theme packages](#theme-packages) | Each published theme input still compiles                                        | `src/input.test.ts` in each theme package        | `pnpm exec turbo run test --filter='@luke-ui/theme-*'` |
+| [Packages](#package-consumption)  | The packed packages install, type-check, render, and bundle                      | `core/packed-consumer/`                          | `pnpm test:consumer`                                   |
+| [Docs search](#docs)              | Result ranking, and the searchable text extracted from MDX                       | `apps/docs/src/components/search-*.test.ts`      | `pnpm --filter docs test`                              |
 
 The form fields are Checkbox field, Combobox field, Radio group, Select field, Switch field, and
 Text input field. The dialogs are Dialog, its primitives, and Alert dialog, which own focus,
@@ -227,8 +227,8 @@ packages in consumers outside the repository, so workspace links cannot satisfy 
 network access. Run it with `pnpm test:consumer`.
 
 Keep it to the package boundary: tarball contents, dependencies, peers, assets, server rendering,
-client builds, hydration, types, published samples, and what small imports bundle. Component
-behaviour belongs in component tests.
+client builds, hydration, types, published samples, the styles from `luke-ui-css`, and what small
+imports bundle. Component behaviour belongs in component tests.
 
 `theme-packages.test.ts` is a smoke test for each packed theme package. It checks the tarball,
 export resolution with valid peers, the stylesheet's theme class, and that a Vite build keeps the

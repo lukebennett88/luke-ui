@@ -324,7 +324,7 @@ for (const consumer of consumers) {
 		);
 
 		test(
-			'component stylesheets style the app exactly as the full stylesheet does',
+			'luke-ui-css preserves computed styles in normal and forced colours',
 			{ timeout: 60_000 },
 			async () => {
 				run('node', ['render.mjs'], dir);
@@ -346,14 +346,27 @@ for (const consumer of consumers) {
 			},
 		);
 
+		test('luke-ui-css includes shared styles once in cascade order and omits unrelated rules', () => {
+			const command = 'node_modules/.bin/luke-ui-css';
+			const small = run(command, ['button', 'text'], dir);
+			expect(run(command, ['text', 'button', 'text'], dir)).toBe(small);
+			expect(small.startsWith(cascadeLayerOrder)).toBe(true);
+			expect(small).not.toContain('data-icon="chevronDown"');
+			expect(tryRun(command, ['unknown-component'], dir)).toContain('unknown-component');
+			const require = createRequire(path.join(dir, 'package.json'));
+			const full = readFileSync(require.resolve('@luke-ui/react/stylesheet.css'), 'utf8');
+			const names = Object.keys(react.manifest.exports)
+				.filter((key) => react.manifest.exports[key]?.endsWith('.js'))
+				.map((key) => key.slice(2));
+			expect(run(command, names, dir)).toBe(full);
+		});
+
 		test('resolves the stylesheet through package exports', () => {
 			const require = createRequire(path.join(dir, 'package.json'));
 			const assetExports = Object.keys(react.manifest.exports).filter((subpath) =>
 				ASSET_EXPORT_PATTERN.test(subpath),
 			);
-			expect(assetExports).toEqual(
-				expect.arrayContaining(['./stylesheet.css', './styles/global.css']),
-			);
+			expect(assetExports).toEqual(['./stylesheet.css']);
 
 			const assets = assetExports.map((subpath) => {
 				const resolved = realpathSync(require.resolve(`@luke-ui/react/${subpath.slice(2)}`));
@@ -445,7 +458,11 @@ async function computedStyles(
 	url: string,
 	forcedColors: 'active' | 'none',
 ): Promise<Array<Record<string, string>>> {
-	const page = await browser.newPage({ forcedColors, javaScriptEnabled: false });
+	const page = await browser.newPage({
+		forcedColors,
+		javaScriptEnabled: false,
+		reducedMotion: 'reduce',
+	});
 	await page.goto(url);
 	return page.evaluate(() => {
 		for (const animation of document.getAnimations()) {

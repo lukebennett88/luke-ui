@@ -9,7 +9,6 @@ import {
 	findGuideSourceIssues,
 	findRepeatedMetadataIssues,
 } from '../src/lib/component-guide-inventory.js';
-import { findComponentStylesheetIssues } from '../src/lib/component-stylesheets.js';
 import { findDocsLinkIssues } from '../src/lib/docs-links.js';
 import { findMdxFiles } from '../src/lib/docs-mdx-files.js';
 import { readDocsPages } from '../src/lib/docs-pages.js';
@@ -67,7 +66,6 @@ async function findDocsIssues(): Promise<Array<string>> {
 		...findRepeatedMetadataIssues(inventory),
 		...findGuideSourceIssues(inventory, reactPackageDir),
 		...findExportCoverageIssues(pages, repoRoot),
-		...findComponentStylesheetIssues(contentDir, reactPackageDir),
 		...(await findDocsLinkIssues(pages, repoRoot)),
 		...pages.flatMap(findInlineExampleIssues),
 		...findSharedExampleIssues(),

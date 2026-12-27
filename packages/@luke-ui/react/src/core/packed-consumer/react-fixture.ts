@@ -94,6 +94,7 @@ import { CheckboxField } from '@luke-ui/react/checkbox-field';
 import { CheckboxGroup } from '@luke-ui/react/checkbox-group';
 import { Form } from '@luke-ui/react/form';
 import { createIcon, Icon, iconSizeVars } from '@luke-ui/react/icon';
+import { LoadingSkeleton } from '@luke-ui/react/loading-skeleton';
 import { RadioField, RadioGroup } from '@luke-ui/react/radio-group';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
 import { SwitchField } from '@luke-ui/react/switch-field';
@@ -112,6 +113,7 @@ export function App({ onHydrated }) {
 		Box,
 		{ display: 'flex', gap: 'space.8' },
 		h(Blockquote, null, 'Hello world'),
+		h(LoadingSkeleton, null, h(Text, null, 'Loading')),
 		h(Icon, { name: 'chevronDown', title: 'Expand' }),
 		// A public size scope and a custom icon must size and render across published entrypoints.
 		h(
@@ -177,31 +179,7 @@ hydrateRoot(
 );
 `;
 
-/** The stylesheets the Styling guide lists for the components in `APP`, in its order. */
-const COMPONENT_STYLESHEETS = [
-	'global',
-	'text',
-	'button',
-	'field',
-	'checkbox',
-	'radio',
-	'icon',
-	'text-input',
-	'combobox',
-	'select',
-	'blockquote',
-	'loading-spinner',
-	'lockup',
-	'switch',
-	'box',
-];
-
-/** Loads the component stylesheets instead of the full one, for the server-rendered markup. */
-const ENTRY_COMPONENT_STYLES = [
-	...COMPONENT_STYLESHEETS.map((name) => `import '@luke-ui/react/styles/${name}.css';`),
-	"import '@luke-ui/theme-tactile/stylesheet.css';",
-	'',
-].join('\n');
+const ENTRY_COMPONENT_STYLES = ENTRY_CLIENT.replace('@luke-ui/react/stylesheet.css', './app.css');
 
 const ENTRY_SERVER = `
 import { createElement as h } from 'react';
@@ -235,8 +213,15 @@ const CLIENT_HTML = `<!doctype html>
 
 /** Builds every page at the consumer root, then the server entry, with Vite's JS API. */
 const BUILD_APP = `
-import { readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { readdirSync, writeFileSync } from 'node:fs';
 import { build } from 'vite';
+
+const css = execFileSync('node_modules/.bin/luke-ui-css', [
+	'blockquote', 'box', 'button', 'checkbox-field', 'checkbox-group', 'form', 'icon',
+	'loading-skeleton', 'radio-group', 'select-field', 'switch-field', 'text', 'text-input-field',
+]);
+writeFileSync('src/app.css', css);
 
 const pages = readdirSync('.').filter((name) => name.endsWith('.html'));
 await build({

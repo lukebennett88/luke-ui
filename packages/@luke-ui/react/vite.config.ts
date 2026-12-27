@@ -1,7 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import { makeIdFiltersToMatchWithQuery } from '@rolldown/pluginutils';
-import { vanillaExtractPlugin } from '@vanilla-extract/rollup-plugin';
+import { compile, processVanillaFile } from '@vanilla-extract/integration';
 import react from '@vitejs/plugin-react';
+import { Bundle, MagicString } from 'magic-string';
 import { transformSync } from 'oxc-transform-react';
 import type { Severity } from 'oxc-transform-react';
 import { defineConfig } from 'vite-plus';
@@ -18,7 +19,6 @@ const responsiveEngineSource = fileURLToPath(
 const workspaceRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const stylesheetEntry = fileURLToPath(new URL('./src/core/stylesheet.css.ts', import.meta.url));
 const stylesheetExport = './stylesheet.css';
-const componentStylesheetPattern = /^styles\/[\w-]+\.css$/;
 
 /**
  * Drops the `@layer name;` statement Vanilla Extract writes per layer and module. Each one creates
@@ -26,7 +26,7 @@ const componentStylesheetPattern = /^styles\/[\w-]+\.css$/;
  * reorder the layers.
  */
 function stripRedundantEmptyLayerStatements(css: string): string {
-	return css.replace(/^@layer [^,{]+;\n/gm, '');
+	return css.replace(/^@layer [^,{]+;(?:\n|$)/gm, '');
 }
 
 /** Any JS or TS module the React Compiler can read, including `.mjs`/`.cts` variants. */
@@ -56,31 +56,25 @@ export default defineConfig({
 		deps: {
 			// Vanilla Extract is build-time only. Keep any stray reference external rather than bundling
 			// it, so the packed-consumer harness reports it as an undeclared import.
-			neverBundle: [...Object.keys(packageJson.peerDependencies), VANILLA_EXTRACT_CSS_PATTERN],
+			neverBundle: [
+				'node:fs',
+				...Object.keys(packageJson.peerDependencies),
+				VANILLA_EXTRACT_CSS_PATTERN,
+			],
 			onlyBundle: [],
 		},
 		dts: true,
 		entry: {
 			'*': ['src/exports/*.ts'],
 			'primitives/*': ['src/exports/primitives/*.ts'],
+			'luke-ui-css': 'src/luke-ui-css.ts',
 			stylesheet: 'src/core/stylesheet.css.ts',
 			'theme/*': ['src/exports/theme/*.ts'],
 		},
 		exports: {
-			customExports: (exports, { chunks }) => {
-				const stylesheets = Object.values(chunks)
-					.flat()
-					.map((chunk) => chunk.fileName)
-					.filter((file) => componentStylesheetPattern.test(file))
-					.toSorted();
-				return {
-					...exports,
-					[stylesheetExport]: './dist/stylesheet.css',
-					...Object.fromEntries(stylesheets.map((file) => [`./${file}`, `./dist/${file}`])),
-				};
-			},
-			// Built for extraction; not consumer subpaths.
-			exclude: ['stylesheet'],
+			bin: { 'luke-ui-css': './src/luke-ui-css.ts' },
+			customExports: (exports) => ({ ...exports, [stylesheetExport]: './dist/stylesheet.css' }),
+			exclude: ['stylesheet', 'luke-ui-css'],
 		},
 		format: ['esm'],
 		outputOptions: {
@@ -88,10 +82,7 @@ export default defineConfig({
 		},
 		platform: 'neutral',
 		plugins: [
-			orderedVanillaExtractPlugin(),
-			stylesheetReachPlugin(),
-			componentStylesheetsPlugin(),
-			authoritativeLayerOrderPlugin(),
+			stylesheetsPlugin(),
 			reactCompilerPlugin(),
 			// @ts-expect-error Vite plugin compatibility
 			react({ fastRefresh: true }),
@@ -101,140 +92,92 @@ export default defineConfig({
 	},
 });
 
-/**
- * Vanilla Extract, with the stylesheet order taken from `stylesheet.css.ts` alone. The plugin
- * otherwise starts from whichever style module loads first, so the order changes with build timing.
- */
-function orderedVanillaExtractPlugin(): ReturnType<typeof vanillaExtractPlugin> {
-	const plugin = vanillaExtractPlugin({
-		cwd: workspaceRoot,
-		extract: { name: 'stylesheet.css', sourcemap: true },
-		identifiers: 'short',
-	});
-	const { buildEnd } = plugin;
-	if (typeof buildEnd !== 'function') {
-		throw new Error('Expected the Vanilla Extract plugin to extract CSS in a buildEnd function.');
-	}
+type Styles = Map<string, string>;
+
+/** Collect CSS during extraction so the stylesheet entry alone determines source order. */
+function stylesheetsPlugin(): Plugin {
 	return {
-		...plugin,
-		buildEnd(error) {
-			const context = new Proxy(this, {
-				get(target, key) {
-					if (key === 'getModuleIds') return () => [stylesheetEntry].values();
-					const value: unknown = Reflect.get(target, key, target);
-					return typeof value === 'function' ? value.bind(target) : value;
+		name: 'luke-ui-stylesheets',
+		async transform(_code, id) {
+			if (!vanillaExtractStyles.test(id)) return;
+			const options = { cwd: workspaceRoot, filePath: id, identOption: 'short' } as const;
+			const { source, watchFiles } = await compile(options);
+			for (const file of watchFiles) this.addWatchFile(file);
+			const styles: Styles = new Map();
+			const code = await processVanillaFile({
+				...options,
+				source,
+				serializeVirtualCssPath({ fileName, source: css }) {
+					styles.set(fileName, css);
+					return '';
 				},
 			});
-			return buildEnd.call(context, error);
+			return { code, map: { mappings: '' }, meta: { styles } };
 		},
-	};
-}
-
-/**
- * Fails the build when `stylesheet.css.ts` does not import a style module's CSS, directly or through
- * another style module. The stylesheet would otherwise ship without it.
- */
-function stylesheetReachPlugin(): Plugin {
-	return {
-		buildEnd() {
-			// Vanilla Extract compiles a style module to one import for each file whose CSS it evaluates,
-			// including files it reaches indirectly.
-			const extractedCss = (id: string) =>
-				(this.getModuleInfo(id)?.importedIds ?? []).filter(
-					(importedId) => this.getModuleInfo(importedId)?.meta.css,
-				);
-			const reached = new Set(extractedCss(stylesheetEntry));
-			const unreached = new Set(
-				[...this.getModuleIds()].flatMap(extractedCss).filter((id) => !reached.has(id)),
-			);
-			if (unreached.size === 0) return;
-
-			const files = [...unreached].map((id) => `  ${id.replace('.vanilla.css', '')}`);
-			this.error(
-				`Style modules missing from the stylesheet order:\n${files.join('\n')}\n` +
-					'Import each one in src/core/styles/modules.css.ts, after the modules it overrides.',
-			);
-		},
-		name: 'stylesheet-reach',
-	};
-}
-
-/** Internal style folders, and the family whose stylesheet carries their CSS. */
-const stylesheetFamilies: Readonly<Record<string, string>> = {
-	overlays: 'combobox',
-	'pending-spinner': 'button',
-};
-const styleModulePath = /\/core\/(?:primitives\/)?([\w-]+)\/(?:.+\/)?([\w-]+)\.css\.ts/;
-
-/** The component stylesheet a style module ships in, such as `button` for `styles/button.css`. */
-function stylesheetName(id: string): string {
-	const [, folder, file] = styleModulePath.exec(id) ?? [];
-	if (folder === undefined) throw new Error(`Cannot name a component stylesheet for ${id}`);
-	if (folder === 'styles') return file === 'utilities' ? 'box' : 'global';
-	return stylesheetFamilies[folder] ?? folder;
-}
-
-/**
- * Emits `styles/<family>.css` for consumers that load only the components they use. Each file is one
- * unbroken slice of `stylesheet.css`, so any set of them loaded in that order cascades exactly as
- * the full stylesheet does. Fails the build when the slices would not add up to it.
- */
-function componentStylesheetsPlugin(): Plugin {
-	return {
 		generateBundle(_options, bundle) {
-			const stylesheet = bundle['stylesheet.css'];
-			if (stylesheet?.type !== 'asset') return;
-			const fullCss = stylesheet.source.toString();
-
-			const modules = (this.getModuleInfo(stylesheetEntry)?.importedIds ?? []).flatMap((id) => {
-				const css: unknown = this.getModuleInfo(id)?.meta.css;
-				return typeof css === 'string' ? [{ css, name: stylesheetName(id) }] : [];
-			});
-			if (modules.map(({ css }) => css).join('\n') !== fullCss) {
-				this.error('The component stylesheets do not add up to stylesheet.css.');
-			}
-
-			const cssByName = new Map<string, Array<string>>();
-			let previousName: string | undefined;
-			for (const { css, name } of modules) {
-				const family = cssByName.get(name);
-				if (family !== undefined && name !== previousName) {
+			const stylesOf = (id: string) => this.getModuleInfo(id)?.meta.styles as Styles | undefined;
+			const styles = stylesOf(stylesheetEntry);
+			if (!styles?.size) this.error('No CSS extracted from stylesheet.css.ts.');
+			for (const id of this.getModuleIds()) {
+				for (const file of stylesOf(id)?.keys() ?? []) {
+					if (styles.has(file)) continue;
 					this.error(
-						`The style modules of styles/${name}.css are not together. ` +
-							'List them next to each other in src/core/styles/modules.css.ts.',
+						`Import ${file} in src/core/styles/modules.css.ts after the modules it overrides.`,
 					);
 				}
-				if (family === undefined) cssByName.set(name, [css]);
-				else family.push(css);
-				previousName = name;
 			}
 
-			for (const [name, css] of cssByName) {
-				this.emitFile({
-					fileName: `styles/${name}.css`,
-					source: withLayerOrder(css.join('\n')),
-					type: 'asset',
-				});
+			// Index ranges in the shipped CSS so the command never needs a second copy of it.
+			const css = new Bundle({ intro: cascadeLayerOrder + '\n' });
+			const offsets = [0];
+			const indices = new Map<string, number>();
+			for (const [filename, source] of styles) {
+				const content = stripRedundantEmptyLayerStatements(source);
+				if (!content) continue;
+
+				indices.set(filename, offsets.length);
+				offsets.push(css.length());
+				css.addSource({ filename, content: new MagicString(content) });
 			}
+			const entries: Record<string, Array<number>> = {};
+			for (const chunk of Object.values(bundle)) {
+				if (
+					chunk.type !== 'chunk' ||
+					!chunk.isEntry ||
+					!chunk.fileName.endsWith('.js') ||
+					!chunk.facadeModuleId?.includes('/src/exports/')
+				) {
+					continue;
+				}
+				const required = new Set<number>();
+				const modules = new Set([chunk.facadeModuleId]);
+				for (const id of modules) {
+					const info = this.getModuleInfo(id);
+					if (!info) continue;
+					for (const importedId of info.importedIds) modules.add(importedId);
+					for (const importedId of info.dynamicallyImportedIds) modules.add(importedId);
+					for (const file of stylesOf(id)?.keys() ?? []) {
+						const index = indices.get(file);
+						if (index !== undefined) required.add(index);
+					}
+				}
+				entries[chunk.name] = [...required].toSorted((a, b) => a - b);
+			}
+			this.emitFile({ type: 'asset', fileName: 'stylesheet.css', source: css.toString() });
+			this.emitFile({
+				type: 'asset',
+				fileName: 'stylesheet.css.map',
+				source: css.generateMap({ file: 'stylesheet.css', includeContent: true }).toString(),
+			});
+			// The layer order and styles imported only by the stylesheet apply to every selection.
+			const referenced = new Set(Object.values(entries).flat());
+			const common = [...offsets.keys()].filter((index) => !referenced.has(index));
+			this.emitFile({
+				type: 'asset',
+				fileName: 'stylesheet.json',
+				source: JSON.stringify({ common, entries, offsets }),
+			});
 		},
-		name: 'component-stylesheets',
-	};
-}
-
-/** Starts a stylesheet with the layer order, so the order holds whichever one loads first. */
-function withLayerOrder(css: string): string {
-	return `${cascadeLayerOrder}\n${stripRedundantEmptyLayerStatements(css)}`;
-}
-
-function authoritativeLayerOrderPlugin(): Plugin {
-	return {
-		generateBundle(_options, bundle) {
-			const stylesheet = bundle['stylesheet.css'];
-			if (stylesheet?.type !== 'asset') return;
-
-			stylesheet.source = withLayerOrder(stylesheet.source.toString());
-		},
-		name: 'authoritative-layer-order',
 	};
 }
 
