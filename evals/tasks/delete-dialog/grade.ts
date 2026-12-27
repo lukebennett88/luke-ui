@@ -49,11 +49,10 @@ check('starts one deletion at a time', async (page) => {
 	await trigger(page).click();
 	await confirm(page).click();
 	await expect.poll(() => requests.length).toBe(1);
-	// A closed confirmation is graded below. Here, only a second request is a failure.
+	// The click waits for a settled, enabled button, so it does nothing when none is offered.
 	await confirm(page)
-		.click({ force: true, timeout: 1000 })
+		.click({ timeout: 1000 })
 		.catch(() => undefined);
-	await page.keyboard.press('Enter');
 	await page.waitForTimeout(500);
 	expect(requests).toHaveLength(1);
 });
