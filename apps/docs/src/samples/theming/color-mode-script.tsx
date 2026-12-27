@@ -13,7 +13,7 @@ try {
 } catch {}
 `;
 
-export default function RootLayout({ children }: PropsWithChildren) {
+export function RootLayout({ children }: PropsWithChildren) {
 	return (
 		// The script changes `<html>` before React hydrates it.
 		<html className={themeClassName} lang="en" suppressHydrationWarning>

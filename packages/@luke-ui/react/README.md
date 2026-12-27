@@ -24,12 +24,11 @@ import '@luke-ui/react/stylesheet.css';
 import '@luke-ui/theme-tactile/fonts.css';
 import '@luke-ui/theme-tactile/stylesheet.css';
 import { themeClassName } from '@luke-ui/theme-tactile';
-import type { PropsWithChildren } from 'react';
 
-export default function RootLayout({ children }: PropsWithChildren) {
+export function RootLayout() {
 	return (
 		<html className={themeClassName} lang="en">
-			<body>{children}</body>
+			<body>{/* your app */}</body>
 		</html>
 	);
 }

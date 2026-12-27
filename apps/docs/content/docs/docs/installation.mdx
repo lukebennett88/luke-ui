@@ -48,17 +48,13 @@ it out if you load them another way.
 ### Frameworks that render the document
 
 When React renders `<html>` and `<body>`, as in Next.js, React Router, or TanStack Start, set the
-identity class in the root layout. The server then sends it in the first HTML. In Next.js, the root
-layout is `app/layout.tsx`:
+identity class in the root layout. The server then sends it in the first HTML.
 
 <SourceCodeBlock src="overview/root-layout" />
 
 ## Use components
 
-Import each component from its package path. In the Next.js App Router, start every file that
-imports a Luke UI component with
-[`'use client'`](https://nextjs.org/docs/app/api-reference/directives/use-client), because most
-components do not render in Server Components. The root layout above needs no directive.
+Import each component from its package path.
 
 <SourceCodeBlock src="overview/welcome" />
 
