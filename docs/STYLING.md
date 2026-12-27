@@ -20,8 +20,8 @@ Paths are relative to `packages/@luke-ui/react/src/`.
 equal-specificity rules win, so list overridden modules first — for example `text/recipe.css` before
 `code/recipe.css` and `kbd/recipe.css`. Inherited custom properties ignore source order. The build
 fails when the stylesheet does not import a style module's CSS, directly or through another style
-module. Without that import the CSS would still ship, but its position would depend on the order of
-the component entrypoints.
+module. The build takes the order from these imports alone, so the output does not change with the
+order that modules load in.
 
 ### Component stylesheets
 

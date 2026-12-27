@@ -88,11 +88,7 @@ export default defineConfig({
 		},
 		platform: 'neutral',
 		plugins: [
-			vanillaExtractPlugin({
-				cwd: workspaceRoot,
-				extract: { name: 'stylesheet.css', sourcemap: true },
-				identifiers: 'short',
-			}),
+			orderedVanillaExtractPlugin(),
 			stylesheetReachPlugin(),
 			componentStylesheetsPlugin(),
 			authoritativeLayerOrderPlugin(),
@@ -106,9 +102,37 @@ export default defineConfig({
 });
 
 /**
+ * Vanilla Extract, with the stylesheet order taken from `stylesheet.css.ts` alone. The plugin
+ * otherwise starts from whichever style module loads first, so the order changes with build timing.
+ */
+function orderedVanillaExtractPlugin(): ReturnType<typeof vanillaExtractPlugin> {
+	const plugin = vanillaExtractPlugin({
+		cwd: workspaceRoot,
+		extract: { name: 'stylesheet.css', sourcemap: true },
+		identifiers: 'short',
+	});
+	const { buildEnd } = plugin;
+	if (typeof buildEnd !== 'function') {
+		throw new Error('Expected the Vanilla Extract plugin to extract CSS in a buildEnd function.');
+	}
+	return {
+		...plugin,
+		buildEnd(error) {
+			const context = new Proxy(this, {
+				get(target, key) {
+					if (key === 'getModuleIds') return () => [stylesheetEntry].values();
+					const value: unknown = Reflect.get(target, key, target);
+					return typeof value === 'function' ? value.bind(target) : value;
+				},
+			});
+			return buildEnd.call(context, error);
+		},
+	};
+}
+
+/**
  * Fails the build when `stylesheet.css.ts` does not import a style module's CSS, directly or through
- * another style module. Vanilla Extract also ships the CSS of a module that only a component imports,
- * but its position then depends on the order of the component entrypoints, not on `modules.css.ts`.
+ * another style module. The stylesheet would otherwise ship without it.
  */
 function stylesheetReachPlugin(): Plugin {
 	return {
@@ -162,12 +186,10 @@ function componentStylesheetsPlugin(): Plugin {
 			if (stylesheet?.type !== 'asset') return;
 			const fullCss = stylesheet.source.toString();
 
-			const modules = [...this.getModuleIds()]
-				.flatMap((id) => {
-					const css: unknown = this.getModuleInfo(id)?.meta.css;
-					return typeof css === 'string' ? [{ css, name: stylesheetName(id) }] : [];
-				})
-				.toSorted((a, b) => fullCss.indexOf(a.css) - fullCss.indexOf(b.css));
+			const modules = (this.getModuleInfo(stylesheetEntry)?.importedIds ?? []).flatMap((id) => {
+				const css: unknown = this.getModuleInfo(id)?.meta.css;
+				return typeof css === 'string' ? [{ css, name: stylesheetName(id) }] : [];
+			});
 			if (modules.map(({ css }) => css).join('\n') !== fullCss) {
 				this.error('The component stylesheets do not add up to stylesheet.css.');
 			}
