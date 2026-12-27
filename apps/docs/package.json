@@ -11,15 +11,15 @@
 		"#docs": "./src/examples/docs.tsx"
 	},
 	"scripts": {
-		"build": "vp build && node scripts/write-not-found-page.ts && tsx scripts/check-metadata-output.ts",
-		"check:docs": "tsx scripts/check-docs.ts",
+		"build": "vp build && node scripts/write-not-found-page.ts && vpx scripts/check-metadata-output.ts",
+		"check:docs": "vpx scripts/check-docs.ts",
 		"check:lint:types": "vp lint . --type-aware --tsconfig tsconfig.json",
 		"check:types": "tsc --noEmit && tsc --noEmit -p tsconfig.playground.json",
 		"clean:build": "rm -rf .source .tanstack .output dist src/routeTree.gen.ts",
 		"dev": "vp dev",
-		"dev:components-index": "tsx watch --include \"content/docs/components\" scripts/generate-components-index.ts",
-		"dev:playground:scope": "tsx watch --include \"../../packages/@luke-ui/react/package.json\" scripts/generate-playground-scope.ts",
-		"dev:playground:types": "tsx watch --include \"src/examples/docs.tsx\" --include \"package.json\" --include \"../../packages/@luke-ui/react/dist\" --include \"../../packages/@luke-ui/react/package.json\" scripts/generate-playground-types.ts",
+		"dev:components-index": "vpx --watch --include \"content/docs/components\" scripts/generate-components-index.ts",
+		"dev:playground:scope": "vpx --watch --include \"../../packages/@luke-ui/react/package.json\" scripts/generate-playground-scope.ts",
+		"dev:playground:types": "vpx --watch --include \"src/examples/docs.tsx\" --include \"package.json\" --include \"../../packages/@luke-ui/react/dist\" --include \"../../packages/@luke-ui/react/package.json\" scripts/generate-playground-types.ts",
 		"dev:scripts": "vp pack --watch",
 		"fix:lint:types": "vp lint . --type-aware --tsconfig tsconfig.json --fix",
 		"fix:lint:types:unsafe": "vp lint . --type-aware --tsconfig tsconfig.json --fix --fix-suggestions --fix-dangerously",
@@ -81,7 +81,6 @@
 		"schema-dts": "catalog:",
 		"serve": "catalog:",
 		"ts-morph": "catalog:",
-		"tsx": "catalog:",
 		"typescript": "catalog:",
 		"unist-util-visit": "catalog:",
 		"vite-plus": "catalog:"
