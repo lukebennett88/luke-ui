@@ -8,16 +8,15 @@ import { globalStyle, style } from '../styles/layered-style.js';
 // ranks above Luke UI's layers, so they also win over any Box prop.
 
 /**
- * Named container, so the narrow layout follows the table's own column instead of the viewport.
- * It sits below `:root`, so it is named: the shell's unnamed queries keep resolving against the
- * root (see `navigation/docs-container-queries.ts`).
+ * The narrow layout follows the table's own column instead of the page. The name ties `NARROW` to
+ * this frame, whatever other containers sit between. It does not exempt the frame from unnamed
+ * queries: those, and responsive Box props, measure the frame when used inside it.
  */
 const TABLE_CONTAINER = 'reference-table';
 /** Below this inline size the columns stack, as React Aria's API tables do below `sm`. */
 export const NARROW = `${TABLE_CONTAINER} (inline-size < 30rem)`;
 
-// DS gap: Box has no containerType or containerName prop, and its responsive props resolve against
-// the root container, not a component's own width.
+// DS gap: Box has no containerType or containerName prop.
 export const frame = style({
 	containerName: TABLE_CONTAINER,
 	containerType: 'inline-size',
