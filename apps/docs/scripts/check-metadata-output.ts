@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { license } from '../../../packages/@luke-ui/react/package.json' with { type: 'json' };
+import reactPackage from '../../../packages/@luke-ui/react/package.json' with { type: 'json' };
 import { notFoundMarkdown } from '../src/lib/agent-negotiation.js';
 import { GITHUB_REPO_URL } from '../src/lib/github.js';
 import { HOME_INTRO } from '../src/lib/home-content.js';
@@ -89,7 +89,7 @@ assert.deepEqual(JSON.parse(structuredData[0]![1]!), {
 	description: HOME_INTRO,
 	url: root,
 	codeRepository: GITHUB_REPO_URL,
-	license: `https://spdx.org/licenses/${license}.html`,
+	license: `https://spdx.org/licenses/${reactPackage.license}.html`,
 	programmingLanguage: 'TypeScript',
 });
 assert.ok(read('robots.txt').includes(`Sitemap: ${root}sitemap.xml`));
