@@ -142,9 +142,12 @@ The script writes `src/theme.css`. Node runs TypeScript files by stripping their
 [Node's TypeScript documentation](https://nodejs.org/docs/latest-v24.x/api/typescript.html) for the
 limits.
 
-If your project type-checks the script, set
+If your project type-checks the script, TypeScript needs an option in `tsconfig.json` to accept the
+`.ts` import. With `noEmit`, set
 [`allowImportingTsExtensions`](https://www.typescriptlang.org/tsconfig/#allowImportingTsExtensions)
-to `true` in `tsconfig.json` so that TypeScript accepts the `.ts` import.
+to `true`. If TypeScript emits JavaScript, set
+[`rewriteRelativeImportExtensions`](https://www.typescriptlang.org/tsconfig/#rewriteRelativeImportExtensions)
+to `true` instead.
 
 Import `theme.css` in place of a theme package's `stylesheet.css`, and set the theme's identity
 class on `<html>`, as [Installation](/docs/installation#set-up-the-theme) shows for Tactile. The
