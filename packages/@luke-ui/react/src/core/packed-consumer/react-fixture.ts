@@ -48,11 +48,13 @@ export function reactFixture({ installSpecs, manifest }: PackedPackage): Consume
 		'app.tsx': TYPED_APP,
 		'build-app.mjs': BUILD_APP,
 		[`entries/${DEFINE_THEME_ENTRY}.js`]: `export { defineTheme } from '@luke-ui/react/theme/compiler';\n`,
+		'component-styles.html': CLIENT_HTML.replace('entry-client.js', 'entry-component-styles.js'),
 		'index.html': CLIENT_HTML,
 		'measure-bundle.mjs': MEASURE_BUNDLE,
 		'render.mjs': RENDER,
 		'src/app.js': APP,
 		'src/entry-client.js': ENTRY_CLIENT,
+		'src/entry-component-styles.js': ENTRY_COMPONENT_STYLES,
 		'src/entry-server.js': ENTRY_SERVER,
 	};
 	for (const boundary of bundleBoundaries) {
@@ -175,6 +177,32 @@ hydrateRoot(
 );
 `;
 
+/** The stylesheets the Styling guide lists for the components in `APP`, in its order. */
+const COMPONENT_STYLESHEETS = [
+	'global',
+	'text',
+	'button',
+	'field',
+	'checkbox',
+	'radio',
+	'icon',
+	'text-input',
+	'combobox',
+	'select',
+	'blockquote',
+	'loading-spinner',
+	'lockup',
+	'switch',
+	'box',
+];
+
+/** Loads the component stylesheets instead of the full one, for the server-rendered markup. */
+const ENTRY_COMPONENT_STYLES = [
+	...COMPONENT_STYLESHEETS.map((name) => `import '@luke-ui/react/styles/${name}.css';`),
+	"import '@luke-ui/theme-tactile/stylesheet.css';",
+	'',
+].join('\n');
+
 const ENTRY_SERVER = `
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -223,15 +251,23 @@ await build({
 });
 `;
 
-/** Renders the app in Node into a copy of the built page, `dist/ssr.html`, and prints the markup. */
+/**
+ * Renders the app in Node into a copy of each built page, `dist/ssr.html` and
+ * `dist/ssr-component-styles.html`, and prints the markup.
+ */
 const RENDER = `
 import { readFileSync, writeFileSync } from 'node:fs';
 import { render } from './dist-server/entry-server.js';
 
 const markup = render();
-const template = readFileSync('dist/index.html', 'utf8');
-if (!template.includes('${SSR_OUTLET}')) throw new Error('The built page has no SSR outlet.');
-writeFileSync('dist/ssr.html', template.replace('${SSR_OUTLET}', markup));
+for (const [page, output] of [
+	['index.html', 'ssr.html'],
+	['component-styles.html', 'ssr-component-styles.html'],
+]) {
+	const template = readFileSync(\`dist/\${page}\`, 'utf8');
+	if (!template.includes('${SSR_OUTLET}')) throw new Error('The built page has no SSR outlet.');
+	writeFileSync(\`dist/\${output}\`, template.replace('${SSR_OUTLET}', markup));
+}
 process.stdout.write(markup);
 `;
 

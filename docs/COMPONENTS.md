@@ -35,7 +35,8 @@ the docs build in step 6, which CI also runs. Paths starting with `src/` are in
    [JSDoc](DOCUMENTATION.md#comments-and-jsdoc). Nothing reports missing JSDoc.
 2. Import each style module in `src/core/styles/modules.css.ts`,
    [after the modules it overrides](STYLING.md#structure). The build fails and names a module you
-   leave out, unless another listed style module imports it. Nothing checks the position.
+   leave out, unless another listed style module imports it, or a family whose modules are not
+   together. Nothing else checks the position.
 3. Name every public export in `src/exports/<name>.ts`, or `src/exports/primitives/<name>.ts`. Knip
    reports source files that no entrypoint reaches.
 4. Build the package and commit the new `package.json#exports` entry. CI fails without it. See
@@ -53,7 +54,10 @@ the docs build in step 6, which CI also runs. Paths starting with `src/` are in
    card on the Components page has no picture, and nothing reports it.
 9. Add a visual capture, and behaviour tests when [Testing](TESTING.md#scope) calls for them.
    Nothing reports a missing capture or test.
-10. Update the guides that name components: the suites in [Testing](TESTING.md#scope), and the
+10. Add the entrypoint and any new stylesheet to the lists in
+    [Styling](../apps/docs/content/docs/docs/styling.mdx#load-only-the-styles-you-use). `check:docs`
+    names each missing or outdated entry.
+11. Update the guides that name components: the suites in [Testing](TESTING.md#scope), and the
     public recipes and `slot` rules in [Public API](PUBLIC_API.md). Nothing checks these lists.
 
 To add an export to an existing entrypoint, such as `GridItem` in `src/exports/grid.ts`, follow the
@@ -77,8 +81,9 @@ control. Existing families may still use `src/core/primitives/`.
 ### Generated exports
 
 The React package's `package.json#exports` map is the public subpath contract. `vp pack` writes it
-from the files in `src/exports/`, so do not edit it by hand. After adding or removing a file there,
-build the package and commit the change to `package.json`:
+from the files in `src/exports/` and the [component stylesheets](STYLING.md#component-stylesheets),
+so do not edit it by hand. After adding or removing either, build the package and commit the change
+to `package.json`:
 
 ```sh
 pnpm exec turbo run build --filter=@luke-ui/react

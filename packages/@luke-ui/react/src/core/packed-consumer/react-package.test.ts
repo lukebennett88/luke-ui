@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { transform } from 'lightningcss';
 import { chromium } from 'playwright';
+import type { Browser } from 'playwright';
 import { describe, expect, inject, test } from 'vite-plus/test';
 import { cascadeLayerOrder } from '../styles/layer-names.js';
 import {
@@ -322,19 +323,44 @@ for (const consumer of consumers) {
 			},
 		);
 
+		test(
+			'component stylesheets style the app exactly as the full stylesheet does',
+			{ timeout: 60_000 },
+			async () => {
+				run('node', ['render.mjs'], dir);
+				const server = await serveBuild(dir);
+				const browser = await chromium.launch();
+				try {
+					const [full, fullForced, component, componentForced] = await Promise.all([
+						computedStyles(browser, `${server.url}ssr.html`, 'none'),
+						computedStyles(browser, `${server.url}ssr.html`, 'active'),
+						computedStyles(browser, `${server.url}ssr-component-styles.html`, 'none'),
+						computedStyles(browser, `${server.url}ssr-component-styles.html`, 'active'),
+					]);
+					expect(component).toEqual(full);
+					expect(componentForced).toEqual(fullForced);
+				} finally {
+					await browser.close();
+					await server.close();
+				}
+			},
+		);
+
 		test('resolves the stylesheet through package exports', () => {
 			const require = createRequire(path.join(dir, 'package.json'));
 			const assetExports = Object.keys(react.manifest.exports).filter((subpath) =>
 				ASSET_EXPORT_PATTERN.test(subpath),
 			);
-			expect(assetExports).toEqual(['./stylesheet.css']);
+			expect(assetExports).toEqual(
+				expect.arrayContaining(['./stylesheet.css', './styles/global.css']),
+			);
 
 			const assets = assetExports.map((subpath) => {
 				const resolved = realpathSync(require.resolve(`@luke-ui/react/${subpath.slice(2)}`));
 				return {
 					installed: resolved.startsWith(realpathSync(dir)),
 					subpath,
-					valid: isValidAsset(subpath, readFileSync(resolved, 'utf8')),
+					valid: readFileSync(resolved, 'utf8').startsWith(cascadeLayerOrder),
 				};
 			});
 			expect(assets.filter((asset) => !asset.installed || !asset.valid)).toEqual([]);
@@ -410,9 +436,30 @@ for (const consumer of consumers) {
 	});
 }
 
-/** Whether an asset export holds what its path promises. */
-function isValidAsset(subpath: string, source: string): boolean {
-	return subpath === './stylesheet.css' && source.startsWith(cascadeLayerOrder);
+/**
+ * Every standard computed property of each element in the rendered app, once transitions settle.
+ * Custom properties are left out, because a component stylesheet registers its own private ones.
+ */
+async function computedStyles(
+	browser: Browser,
+	url: string,
+	forcedColors: 'active' | 'none',
+): Promise<Array<Record<string, string>>> {
+	const page = await browser.newPage({ forcedColors, javaScriptEnabled: false });
+	await page.goto(url);
+	return page.evaluate(() => {
+		for (const animation of document.getAnimations()) {
+			if (animation instanceof CSSTransition) animation.finish();
+		}
+		return [...document.querySelectorAll('html, body, #root *')].map((element) => {
+			const style = getComputedStyle(element);
+			return Object.fromEntries(
+				[...style]
+					.filter((property) => !property.startsWith('--'))
+					.map((property) => [property, style.getPropertyValue(property)]),
+			);
+		});
+	});
 }
 
 /** Each JS entrypoint paired with the source file its component would live in. */

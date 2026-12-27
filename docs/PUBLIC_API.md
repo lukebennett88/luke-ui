@@ -25,8 +25,12 @@ Runtime code must never import the compiler.
 [#715](https://github.com/lukebennett88/luke-ui/issues/715) records the split and the separate
 `@luke-ui/theme-paper` and `@luke-ui/theme-tactile` packages.
 
-There is no `@luke-ui/react/styles` subpath. Layout utilities stay package-internal behind `Box` and
-the other layout components.
+`@luke-ui/react/stylesheet.css` holds every component's styles. `@luke-ui/react/styles/<family>.css`
+holds one family's, and its name and place in the documented import order are public. See
+[Component stylesheets](STYLING.md#component-stylesheets).
+
+There is no `@luke-ui/react/styles` JavaScript subpath. Layout utilities stay package-internal
+behind `Box` and the other layout components.
 
 ## What earns an export
 

@@ -2,8 +2,9 @@
 
 `@luke-ui/react` styles with Vanilla Extract. Public component APIs, utility props, cascade layers,
 and token custom properties are the stable contracts. Vanilla Extract types are not published.
-Consumers import `@luke-ui/react/stylesheet.css` and one theme stylesheet, and set the theme's
-identity class on `<html>`. Nothing injects styles at runtime.
+Consumers import `@luke-ui/react/stylesheet.css`, or the
+[component stylesheets](#component-stylesheets) they need, and one theme stylesheet, and set the
+theme's identity class on `<html>`. Nothing injects styles at runtime.
 
 ## Structure
 
@@ -21,6 +22,23 @@ equal-specificity rules win, so list overridden modules first — for example `t
 fails when the stylesheet does not import a style module's CSS, directly or through another style
 module. Without that import the CSS would still ship, but its position would depend on the order of
 the component entrypoints.
+
+### Component stylesheets
+
+The build also writes one stylesheet per component family to `dist/styles/`, for applications that
+load only the components they use. `button.css` holds the CSS of `button/`, `primitives/button/`,
+and `pending-spinner/`. `global.css` holds the global styles, and `box.css` the utilities. The
+`componentStylesheetsPlugin` in the package's `vite.config.ts` maps each folder to its file.
+
+Each file is one unbroken slice of `stylesheet.css`, so any set of them, loaded in the same order,
+cascades exactly as the full stylesheet does. The build fails when a family's modules are not
+together in `modules.css.ts`, or when the slices do not add up to `stylesheet.css`.
+
+Component JavaScript never imports CSS, so a server can load the package without bundling it, and
+the application owns the order. Do not give each module its own cascade layer to make the order
+automatic. Layers outrank specificity, and `!important` reverses them, so loading skeleton masks
+would lose to earlier modules. Decision record:
+[#1050](https://github.com/lukebennett88/luke-ui/issues/1050).
 
 ## Themes
 
@@ -81,7 +99,8 @@ indicator per control. Remove an `outline: none` only when nothing else would dr
 
 ## Cascade layers
 
-The public stylesheet starts with one order statement, built from `core/styles/layer-names.ts`:
+The public stylesheet, and each component stylesheet, starts with one order statement, built from
+`core/styles/layer-names.ts`:
 
 ```css
 @layer base, luke-ui;
@@ -245,8 +264,9 @@ than `:has()`, which cannot tell a disabled control from one that contains a dis
 ## Styling utilities
 
 `core/styles/utilities.css.ts` defines the package-internal utilities that `Box` and the layout
-components apply. There is no `@luke-ui/react/styles` subpath or public `createSprinkles` export.
-Values can land on inline `style`, which is acceptable for the highest-priority escape hatch.
+components apply. There is no `@luke-ui/react/styles` JavaScript subpath or public `createSprinkles`
+export. Values can land on inline `style`, which is acceptable for the highest-priority escape
+hatch.
 
 `Box` is the public layout and appearance escape hatch. It has no typography or text colour props,
 so use `Text` or `Heading`. Its `backgroundColor` sets the paired text colour. See

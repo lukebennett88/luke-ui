@@ -99,6 +99,102 @@ The shared stylesheet sets document-wide defaults.
 Native elements keep their browser presentation beyond this baseline. Luke UI components draw their
 own appearance and adapt their motion to reduced-motion preferences.
 
+### Load only the styles you use
+
+`stylesheet.css` holds the styles of every component, about 19 kB compressed. It is the right choice
+for most applications. When a page must load less CSS, replace it with the component stylesheets you
+need. For example, `Button` and `Text` need about 4 kB:
+
+```css
+@import '@luke-ui/react/styles/global.css';
+@import '@luke-ui/react/styles/text.css';
+@import '@luke-ui/react/styles/button.css';
+@import '@luke-ui/react/styles/loading-spinner.css';
+```
+
+- Import `global.css` first. Every component needs it.
+- Import every stylesheet that [the table](#stylesheets-for-each-component) lists for the components
+  you use. Nothing reports a missing one, and the component renders partly unstyled.
+- Keep the imports in the order below, in one file that loads on every page. A later stylesheet can
+  override an earlier one, so a different order, or a stylesheet that loads with one route, can
+  change how a component looks.
+- Do not import `stylesheet.css` as well. It already contains the component stylesheets.
+
+This is the full list, in order. Copy it and delete what you do not use:
+
+```css
+@import '@luke-ui/react/styles/global.css';
+@import '@luke-ui/react/styles/text.css';
+@import '@luke-ui/react/styles/button.css';
+@import '@luke-ui/react/styles/field.css';
+@import '@luke-ui/react/styles/checkbox.css';
+@import '@luke-ui/react/styles/radio.css';
+@import '@luke-ui/react/styles/icon.css';
+@import '@luke-ui/react/styles/text-input.css';
+@import '@luke-ui/react/styles/combobox.css';
+@import '@luke-ui/react/styles/select.css';
+@import '@luke-ui/react/styles/aspect-ratio.css';
+@import '@luke-ui/react/styles/blockquote.css';
+@import '@luke-ui/react/styles/container.css';
+@import '@luke-ui/react/styles/code.css';
+@import '@luke-ui/react/styles/icon-button.css';
+@import '@luke-ui/react/styles/kbd.css';
+@import '@luke-ui/react/styles/link.css';
+@import '@luke-ui/react/styles/loading-skeleton.css';
+@import '@luke-ui/react/styles/loading-spinner.css';
+@import '@luke-ui/react/styles/prose.css';
+@import '@luke-ui/react/styles/lockup.css';
+@import '@luke-ui/react/styles/grid.css';
+@import '@luke-ui/react/styles/scroll-fade.css';
+@import '@luke-ui/react/styles/bleed.css';
+@import '@luke-ui/react/styles/switch.css';
+@import '@luke-ui/react/styles/dialog.css';
+@import '@luke-ui/react/styles/box.css';
+```
+
+#### Stylesheets for each component
+
+Each entrypoint needs `global.css` and the stylesheets in its row. An entrypoint that is not in the
+table needs only `global.css`.
+
+| Entrypoint                                                     | Stylesheets                                                                                          |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `text`, `heading`, `em`, `strong`, `numeral`, `quote`, `emoji` | `text`                                                                                               |
+| `code`                                                         | `text`, `code`                                                                                       |
+| `kbd`                                                          | `text`, `kbd`                                                                                        |
+| `blockquote`                                                   | `text`, `blockquote`                                                                                 |
+| `prose`                                                        | `prose`                                                                                              |
+| `link`                                                         | `text`, `button`, `link`                                                                             |
+| `primitives/button`                                            | `text`, `button`                                                                                     |
+| `button`                                                       | `text`, `button`, `loading-spinner`                                                                  |
+| `icon`                                                         | `icon`                                                                                               |
+| `icon-button`                                                  | `text`, `button`, `icon`, `icon-button`, `loading-spinner`                                           |
+| `icon-link`                                                    | `text`, `button`, `icon`, `icon-button`, `link`                                                      |
+| `loading-spinner`                                              | `loading-spinner`                                                                                    |
+| `loading-skeleton`                                             | `loading-skeleton`, `box`                                                                            |
+| `box`, `stack`, `cluster`                                      | `box`                                                                                                |
+| `aspect-ratio`                                                 | `aspect-ratio`, `box`                                                                                |
+| `bleed`                                                        | `bleed`, `box`                                                                                       |
+| `container`                                                    | `container`, `box`                                                                                   |
+| `grid`                                                         | `grid`, `box`                                                                                        |
+| `lockup`                                                       | `lockup`, `box`                                                                                      |
+| `scroll-fade`                                                  | `scroll-fade`, `box`                                                                                 |
+| `alert-dialog`, `primitives/dialog`                            | `text`, `button`, `icon`, `icon-button`, `loading-spinner`, `lockup`, `dialog`, `box`                |
+| `dialog`                                                       | `text`, `button`, `icon`, `icon-button`, `loading-spinner`, `lockup`, `scroll-fade`, `dialog`, `box` |
+| `primitives/field`, `checkbox-group`                           | `field`, `lockup`                                                                                    |
+| `primitives/checkbox`                                          | `field`, `checkbox`                                                                                  |
+| `checkbox-field`                                               | `field`, `checkbox`, `lockup`                                                                        |
+| `primitives/radio`                                             | `field`, `radio`                                                                                     |
+| `radio-group`                                                  | `field`, `radio`, `lockup`                                                                           |
+| `primitives/switch`                                            | `field`, `switch`                                                                                    |
+| `switch-field`                                                 | `field`, `lockup`, `switch`                                                                          |
+| `primitives/text-input`                                        | `field`, `text-input`                                                                                |
+| `text-input-field`                                             | `field`, `text-input`, `lockup`                                                                      |
+| `primitives/combobox`                                          | `field`, `combobox`                                                                                  |
+| `combobox-field`                                               | `field`, `icon`, `combobox`, `loading-spinner`, `lockup`                                             |
+| `primitives/select`                                            | `text`, `button`, `field`, `icon`, `combobox`, `select`                                              |
+| `select-field`                                                 | `text`, `button`, `field`, `icon`, `combobox`, `select`, `lockup`                                    |
+
 ## Use application CSS alongside Luke UI
 
 Luke UI's stylesheet puts every rule in cascade layers. It declares a `base` layer for the

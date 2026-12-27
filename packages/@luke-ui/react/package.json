@@ -16,6 +16,7 @@
 	"type": "module",
 	"sideEffects": [
 		"**/*.css.ts",
+		"./dist/styles/*.css",
 		"./dist/stylesheet.css"
 	],
 	"exports": {
@@ -70,7 +71,34 @@
 		"./utils": "./dist/utils.js",
 		"./visually-hidden": "./dist/visually-hidden.js",
 		"./package.json": "./package.json",
-		"./stylesheet.css": "./dist/stylesheet.css"
+		"./stylesheet.css": "./dist/stylesheet.css",
+		"./styles/aspect-ratio.css": "./dist/styles/aspect-ratio.css",
+		"./styles/bleed.css": "./dist/styles/bleed.css",
+		"./styles/blockquote.css": "./dist/styles/blockquote.css",
+		"./styles/box.css": "./dist/styles/box.css",
+		"./styles/button.css": "./dist/styles/button.css",
+		"./styles/checkbox.css": "./dist/styles/checkbox.css",
+		"./styles/code.css": "./dist/styles/code.css",
+		"./styles/combobox.css": "./dist/styles/combobox.css",
+		"./styles/container.css": "./dist/styles/container.css",
+		"./styles/dialog.css": "./dist/styles/dialog.css",
+		"./styles/field.css": "./dist/styles/field.css",
+		"./styles/global.css": "./dist/styles/global.css",
+		"./styles/grid.css": "./dist/styles/grid.css",
+		"./styles/icon-button.css": "./dist/styles/icon-button.css",
+		"./styles/icon.css": "./dist/styles/icon.css",
+		"./styles/kbd.css": "./dist/styles/kbd.css",
+		"./styles/link.css": "./dist/styles/link.css",
+		"./styles/loading-skeleton.css": "./dist/styles/loading-skeleton.css",
+		"./styles/loading-spinner.css": "./dist/styles/loading-spinner.css",
+		"./styles/lockup.css": "./dist/styles/lockup.css",
+		"./styles/prose.css": "./dist/styles/prose.css",
+		"./styles/radio.css": "./dist/styles/radio.css",
+		"./styles/scroll-fade.css": "./dist/styles/scroll-fade.css",
+		"./styles/select.css": "./dist/styles/select.css",
+		"./styles/switch.css": "./dist/styles/switch.css",
+		"./styles/text-input.css": "./dist/styles/text-input.css",
+		"./styles/text.css": "./dist/styles/text.css"
 	},
 	"publishConfig": {
 		"access": "public"

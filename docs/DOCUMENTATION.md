@@ -21,6 +21,8 @@ or weakening it. When a skill and a guide disagree, the guide wins.
 - **Structure.** Heading order, navigation, and the position of props tables.
 - **Exports.** Every public export of `@luke-ui/react` is on a hosted page, and every props table
   names a real export. See [API reference](#api-reference).
+- **Component stylesheets.** The import order and the table on the Styling guide match the built
+  package.
 - **Links.** Every internal link and anchor in hosted MDX resolves, and so does every link from
   hosted MDX to a file or heading on this repository's `main` branch. It does not check other
   external links.

@@ -17,7 +17,8 @@ const responsiveEngineSource = fileURLToPath(
 );
 const workspaceRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const stylesheetEntry = fileURLToPath(new URL('./src/core/stylesheet.css.ts', import.meta.url));
-const assetExports = ['./stylesheet.css'];
+const stylesheetExport = './stylesheet.css';
+const componentStylesheetPattern = /^styles\/[\w-]+\.css$/;
 
 /**
  * Drops the `@layer name;` statement Vanilla Extract writes per layer and module. Each one creates
@@ -49,7 +50,7 @@ export default defineConfig({
 		},
 		attw: {
 			// Exclude static asset exports. CSS files do not need type definitions.
-			excludeEntrypoints: assetExports,
+			excludeEntrypoints: [/\.css$/],
 			profile: 'esm-only',
 		},
 		deps: {
@@ -66,9 +67,18 @@ export default defineConfig({
 			'theme/*': ['src/exports/theme/*.ts'],
 		},
 		exports: {
-			customExports: Object.fromEntries(
-				assetExports.map((path) => [path, `./dist/${path.slice(2)}`]),
-			),
+			customExports: (exports, { chunks }) => {
+				const stylesheets = Object.values(chunks)
+					.flat()
+					.map((chunk) => chunk.fileName)
+					.filter((file) => componentStylesheetPattern.test(file))
+					.toSorted();
+				return {
+					...exports,
+					[stylesheetExport]: './dist/stylesheet.css',
+					...Object.fromEntries(stylesheets.map((file) => [`./${file}`, `./dist/${file}`])),
+				};
+			},
 			// Built for extraction; not consumer subpaths.
 			exclude: ['stylesheet'],
 		},
@@ -84,6 +94,7 @@ export default defineConfig({
 				identifiers: 'short',
 			}),
 			stylesheetReachPlugin(),
+			componentStylesheetsPlugin(),
 			authoritativeLayerOrderPlugin(),
 			reactCompilerPlugin(),
 			// @ts-expect-error Vite plugin compatibility
@@ -124,14 +135,82 @@ function stylesheetReachPlugin(): Plugin {
 	};
 }
 
+/** Internal style folders, and the family whose stylesheet carries their CSS. */
+const stylesheetFamilies: Readonly<Record<string, string>> = {
+	overlays: 'combobox',
+	'pending-spinner': 'button',
+};
+const styleModulePath = /\/core\/(?:primitives\/)?([\w-]+)\/(?:.+\/)?([\w-]+)\.css\.ts/;
+
+/** The component stylesheet a style module ships in, such as `button` for `styles/button.css`. */
+function stylesheetName(id: string): string {
+	const [, folder, file] = styleModulePath.exec(id) ?? [];
+	if (folder === undefined) throw new Error(`Cannot name a component stylesheet for ${id}`);
+	if (folder === 'styles') return file === 'utilities' ? 'box' : 'global';
+	return stylesheetFamilies[folder] ?? folder;
+}
+
+/**
+ * Emits `styles/<family>.css` for consumers that load only the components they use. Each file is one
+ * unbroken slice of `stylesheet.css`, so any set of them loaded in that order cascades exactly as
+ * the full stylesheet does. Fails the build when the slices would not add up to it.
+ */
+function componentStylesheetsPlugin(): Plugin {
+	return {
+		generateBundle(_options, bundle) {
+			const stylesheet = bundle['stylesheet.css'];
+			if (stylesheet?.type !== 'asset') return;
+			const fullCss = stylesheet.source.toString();
+
+			const modules = [...this.getModuleIds()]
+				.flatMap((id) => {
+					const css: unknown = this.getModuleInfo(id)?.meta.css;
+					return typeof css === 'string' ? [{ css, name: stylesheetName(id) }] : [];
+				})
+				.toSorted((a, b) => fullCss.indexOf(a.css) - fullCss.indexOf(b.css));
+			if (modules.map(({ css }) => css).join('\n') !== fullCss) {
+				this.error('The component stylesheets do not add up to stylesheet.css.');
+			}
+
+			const cssByName = new Map<string, Array<string>>();
+			let previousName: string | undefined;
+			for (const { css, name } of modules) {
+				const family = cssByName.get(name);
+				if (family !== undefined && name !== previousName) {
+					this.error(
+						`The style modules of styles/${name}.css are not together. ` +
+							'List them next to each other in src/core/styles/modules.css.ts.',
+					);
+				}
+				if (family === undefined) cssByName.set(name, [css]);
+				else family.push(css);
+				previousName = name;
+			}
+
+			for (const [name, css] of cssByName) {
+				this.emitFile({
+					fileName: `styles/${name}.css`,
+					source: withLayerOrder(css.join('\n')),
+					type: 'asset',
+				});
+			}
+		},
+		name: 'component-stylesheets',
+	};
+}
+
+/** Starts a stylesheet with the layer order, so the order holds whichever one loads first. */
+function withLayerOrder(css: string): string {
+	return `${cascadeLayerOrder}\n${stripRedundantEmptyLayerStatements(css)}`;
+}
+
 function authoritativeLayerOrderPlugin(): Plugin {
 	return {
 		generateBundle(_options, bundle) {
 			const stylesheet = bundle['stylesheet.css'];
 			if (stylesheet?.type !== 'asset') return;
 
-			const vanillaCss = stripRedundantEmptyLayerStatements(stylesheet.source.toString());
-			stylesheet.source = `${cascadeLayerOrder}\n${vanillaCss}`;
+			stylesheet.source = withLayerOrder(stylesheet.source.toString());
 		},
 		name: 'authoritative-layer-order',
 	};

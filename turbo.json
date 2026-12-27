@@ -108,7 +108,8 @@
 			"dependsOn": ["generate"]
 		},
 		"check:docs": {
-			"cache": false
+			"cache": false,
+			"dependsOn": ["^build"]
 		},
 		"check:lint:types": {
 			"dependsOn": ["generate", "^build"]
