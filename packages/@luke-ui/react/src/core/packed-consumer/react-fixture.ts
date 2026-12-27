@@ -48,13 +48,11 @@ export function reactFixture({ installSpecs, manifest }: PackedPackage): Consume
 		'app.tsx': TYPED_APP,
 		'build-app.mjs': BUILD_APP,
 		[`entries/${DEFINE_THEME_ENTRY}.js`]: `export { defineTheme } from '@luke-ui/react/theme/compiler';\n`,
-		'component-styles.html': CLIENT_HTML.replace('entry-client.js', 'entry-component-styles.js'),
 		'index.html': CLIENT_HTML,
 		'measure-bundle.mjs': MEASURE_BUNDLE,
 		'render.mjs': RENDER,
 		'src/app.js': APP,
 		'src/entry-client.js': ENTRY_CLIENT,
-		'src/entry-component-styles.js': ENTRY_COMPONENT_STYLES,
 		'src/entry-server.js': ENTRY_SERVER,
 	};
 	for (const boundary of bundleBoundaries) {
@@ -94,7 +92,6 @@ import { CheckboxField } from '@luke-ui/react/checkbox-field';
 import { CheckboxGroup } from '@luke-ui/react/checkbox-group';
 import { Form } from '@luke-ui/react/form';
 import { createIcon, Icon, iconSizeVars } from '@luke-ui/react/icon';
-import { LoadingSkeleton } from '@luke-ui/react/loading-skeleton';
 import { RadioField, RadioGroup } from '@luke-ui/react/radio-group';
 import { SelectField, SelectItem } from '@luke-ui/react/select-field';
 import { SwitchField } from '@luke-ui/react/switch-field';
@@ -113,7 +110,6 @@ export function App({ onHydrated }) {
 		Box,
 		{ display: 'flex', gap: 'space.8' },
 		h(Blockquote, null, 'Hello world'),
-		h(LoadingSkeleton, null, h(Text, null, 'Loading')),
 		h(Icon, { name: 'chevronDown', title: 'Expand' }),
 		// A public size scope and a custom icon must size and render across published entrypoints.
 		h(
@@ -179,8 +175,6 @@ hydrateRoot(
 );
 `;
 
-const ENTRY_COMPONENT_STYLES = ENTRY_CLIENT.replace('@luke-ui/react/stylesheet.css', './app.css');
-
 const ENTRY_SERVER = `
 import { createElement as h } from 'react';
 import { renderToString } from 'react-dom/server';
@@ -213,15 +207,8 @@ const CLIENT_HTML = `<!doctype html>
 
 /** Builds every page at the consumer root, then the server entry, with Vite's JS API. */
 const BUILD_APP = `
-import { execFileSync } from 'node:child_process';
-import { readdirSync, writeFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { build } from 'vite';
-
-const css = execFileSync('node_modules/.bin/luke-ui-css', [
-	'blockquote', 'box', 'button', 'checkbox-field', 'checkbox-group', 'form', 'icon',
-	'loading-skeleton', 'radio-group', 'select-field', 'switch-field', 'text', 'text-input-field',
-]);
-writeFileSync('src/app.css', css);
 
 const pages = readdirSync('.').filter((name) => name.endsWith('.html'));
 await build({
@@ -236,23 +223,15 @@ await build({
 });
 `;
 
-/**
- * Renders the app in Node into a copy of each built page, `dist/ssr.html` and
- * `dist/ssr-component-styles.html`, and prints the markup.
- */
+/** Renders the app in Node into a copy of the built page, `dist/ssr.html`, and prints the markup. */
 const RENDER = `
 import { readFileSync, writeFileSync } from 'node:fs';
 import { render } from './dist-server/entry-server.js';
 
 const markup = render();
-for (const [page, output] of [
-	['index.html', 'ssr.html'],
-	['component-styles.html', 'ssr-component-styles.html'],
-]) {
-	const template = readFileSync(\`dist/\${page}\`, 'utf8');
-	if (!template.includes('${SSR_OUTLET}')) throw new Error('The built page has no SSR outlet.');
-	writeFileSync(\`dist/\${output}\`, template.replace('${SSR_OUTLET}', markup));
-}
+const template = readFileSync('dist/index.html', 'utf8');
+if (!template.includes('${SSR_OUTLET}')) throw new Error('The built page has no SSR outlet.');
+writeFileSync('dist/ssr.html', template.replace('${SSR_OUTLET}', markup));
 process.stdout.write(markup);
 `;
 

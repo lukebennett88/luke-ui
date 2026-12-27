@@ -25,10 +25,6 @@ Runtime code must never import the compiler.
 [#715](https://github.com/lukebennett88/luke-ui/issues/715) records the split and the separate
 `@luke-ui/theme-paper` and `@luke-ui/theme-tactile` packages.
 
-`@luke-ui/react/stylesheet.css` holds every component's styles. The `luke-ui-css` command takes
-public entrypoint names and writes a [custom stylesheet](STYLING.md#custom-stylesheet) to standard
-output. The index it reads is private.
-
 There is no `@luke-ui/react/styles` subpath. Layout utilities stay package-internal behind `Box` and
 the other layout components.
 

@@ -38,10 +38,6 @@ The shared stylesheet declares `@layer base, luke-ui;` and puts all its rules in
 `base` layer is reserved for application defaults and ranks below Luke UI. With Tailwind CSS,
 declare `@layer theme, base, luke-ui, components, utilities;` before any import.
 
-For a smaller stylesheet, run `luke-ui-css` with the entrypoints you use before each build. For
-example, `pnpm exec luke-ui-css button text > src/luke-ui.css` writes the styles for Button and
-Text. Import that file in place of `@luke-ui/react/stylesheet.css`.
-
 Without `data-color-mode` on `<html>`, the theme follows the system colour mode.
 
 ## Custom themes

@@ -227,8 +227,8 @@ packages in consumers outside the repository, so workspace links cannot satisfy 
 network access. Run it with `pnpm test:consumer`.
 
 Keep it to the package boundary: tarball contents, dependencies, peers, assets, server rendering,
-client builds, hydration, types, published samples, the styles from `luke-ui-css`, and what small
-imports bundle. Component behaviour belongs in component tests.
+client builds, hydration, types, published samples, and what small imports bundle. Component
+behaviour belongs in component tests.
 
 `theme-packages.test.ts` is a smoke test for each packed theme package. It checks the tarball,
 export resolution with valid peers, the stylesheet's theme class, and that a Vite build keeps the

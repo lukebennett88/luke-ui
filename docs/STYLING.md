@@ -2,9 +2,8 @@
 
 `@luke-ui/react` styles with Vanilla Extract. Public component APIs, utility props, cascade layers,
 and token custom properties are the stable contracts. Vanilla Extract types are not published.
-Consumers import `@luke-ui/react/stylesheet.css`, or a [custom stylesheet](#custom-stylesheet) from
-`luke-ui-css`, and one theme stylesheet, and set the theme's identity class on `<html>`. Nothing
-injects styles at runtime.
+Consumers import `@luke-ui/react/stylesheet.css` and one theme stylesheet, and set the theme's
+identity class on `<html>`. Nothing injects styles at runtime.
 
 ## Structure
 
@@ -20,19 +19,8 @@ Paths are relative to `packages/@luke-ui/react/src/`.
 equal-specificity rules win, so list overridden modules first — for example `text/recipe.css` before
 `code/recipe.css` and `kbd/recipe.css`. Inherited custom properties ignore source order. The build
 fails when the stylesheet does not import a style module's CSS, directly or through another style
-module. The build takes the order from these imports alone, so the output does not change with the
-order that modules load in.
-
-### Custom stylesheet
-
-`stylesheetsPlugin` in the React package's `vite.config.ts` collects CSS from Vanilla Extract and
-records which modules each public entrypoint imports, including indirect imports. The private
-`dist/stylesheet.json` indexes those modules by their offsets in `stylesheet.css`. Styles that only
-the stylesheet imports, such as the global reset, apply to every selection.
-
-`luke-ui-css` copies the selected ranges in source order. This keeps shared rules in their original
-position and preserves specificity and `!important` precedence. Component JavaScript never imports
-CSS, so a server can load the package without bundling it.
+module. Only the imports from `core/stylesheet.css.ts` determine the order of the shipped CSS, so
+the order in which the build processes component entrypoints has no effect.
 
 ## Themes
 
@@ -93,8 +81,7 @@ indicator per control. Remove an `outline: none` only when nothing else would dr
 
 ## Cascade layers
 
-The full and custom stylesheets both start with one order statement, built from
-`core/styles/layer-names.ts`:
+The public stylesheet starts with one order statement, built from `core/styles/layer-names.ts`:
 
 ```css
 @layer base, luke-ui;

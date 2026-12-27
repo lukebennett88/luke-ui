@@ -18,7 +18,7 @@ const responsiveEngineSource = fileURLToPath(
 );
 const workspaceRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const stylesheetEntry = fileURLToPath(new URL('./src/core/stylesheet.css.ts', import.meta.url));
-const stylesheetExport = './stylesheet.css';
+const assetExports = ['./stylesheet.css'];
 
 /**
  * Drops the `@layer name;` statement Vanilla Extract writes per layer and module. Each one creates
@@ -50,31 +50,28 @@ export default defineConfig({
 		},
 		attw: {
 			// Exclude static asset exports. CSS files do not need type definitions.
-			excludeEntrypoints: [/\.css$/],
+			excludeEntrypoints: assetExports,
 			profile: 'esm-only',
 		},
 		deps: {
 			// Vanilla Extract is build-time only. Keep any stray reference external rather than bundling
 			// it, so the packed-consumer harness reports it as an undeclared import.
-			neverBundle: [
-				'node:fs',
-				...Object.keys(packageJson.peerDependencies),
-				VANILLA_EXTRACT_CSS_PATTERN,
-			],
+			neverBundle: [...Object.keys(packageJson.peerDependencies), VANILLA_EXTRACT_CSS_PATTERN],
 			onlyBundle: [],
 		},
 		dts: true,
 		entry: {
 			'*': ['src/exports/*.ts'],
 			'primitives/*': ['src/exports/primitives/*.ts'],
-			'luke-ui-css': 'src/luke-ui-css.ts',
 			stylesheet: 'src/core/stylesheet.css.ts',
 			'theme/*': ['src/exports/theme/*.ts'],
 		},
 		exports: {
-			bin: { 'luke-ui-css': './src/luke-ui-css.ts' },
-			customExports: (exports) => ({ ...exports, [stylesheetExport]: './dist/stylesheet.css' }),
-			exclude: ['stylesheet', 'luke-ui-css'],
+			customExports: Object.fromEntries(
+				assetExports.map((path) => [path, `./dist/${path.slice(2)}`]),
+			),
+			// Built for extraction; not consumer subpaths.
+			exclude: ['stylesheet'],
 		},
 		format: ['esm'],
 		outputOptions: {
@@ -82,7 +79,7 @@ export default defineConfig({
 		},
 		platform: 'neutral',
 		plugins: [
-			stylesheetsPlugin(),
+			stylesheetPlugin(),
 			reactCompilerPlugin(),
 			// @ts-expect-error Vite plugin compatibility
 			react({ fastRefresh: true }),
@@ -95,9 +92,9 @@ export default defineConfig({
 type Styles = Map<string, string>;
 
 /** Collect CSS during extraction so the stylesheet entry alone determines source order. */
-function stylesheetsPlugin(): Plugin {
+function stylesheetPlugin(): Plugin {
 	return {
-		name: 'luke-ui-stylesheets',
+		name: 'luke-ui-stylesheet',
 		async transform(_code, id) {
 			if (!vanillaExtractStyles.test(id)) return;
 			const options = { cwd: workspaceRoot, filePath: id, identOption: 'short' } as const;
@@ -108,74 +105,41 @@ function stylesheetsPlugin(): Plugin {
 				...options,
 				source,
 				serializeVirtualCssPath({ fileName, source: css }) {
+					// Keep CSS on the module for extraction. No CSS imports reach the runtime.
 					styles.set(fileName, css);
 					return '';
 				},
 			});
 			return { code, map: { mappings: '' }, meta: { styles } };
 		},
-		generateBundle(_options, bundle) {
+		buildEnd(error) {
+			if (error) return;
 			const stylesOf = (id: string) => this.getModuleInfo(id)?.meta.styles as Styles | undefined;
 			const styles = stylesOf(stylesheetEntry);
 			if (!styles?.size) this.error('No CSS extracted from stylesheet.css.ts.');
+			const missing = new Set<string>();
 			for (const id of this.getModuleIds()) {
 				for (const file of stylesOf(id)?.keys() ?? []) {
-					if (styles.has(file)) continue;
-					this.error(
-						`Import ${file} in src/core/styles/modules.css.ts after the modules it overrides.`,
-					);
+					if (!styles.has(file)) missing.add(file.replace('.vanilla.css', ''));
 				}
 			}
+			if (missing.size > 0) {
+				this.error(
+					`Style modules missing from the stylesheet order:\n  ${[...missing].toSorted().join('\n  ')}\n` +
+						'Import each one in src/core/styles/modules.css.ts, after the modules it overrides.',
+				);
+			}
 
-			// Index ranges in the shipped CSS so the command never needs a second copy of it.
 			const css = new Bundle({ intro: cascadeLayerOrder + '\n' });
-			const offsets = [0];
-			const indices = new Map<string, number>();
 			for (const [filename, source] of styles) {
 				const content = stripRedundantEmptyLayerStatements(source);
-				if (!content) continue;
-
-				indices.set(filename, offsets.length);
-				offsets.push(css.length());
-				css.addSource({ filename, content: new MagicString(content) });
-			}
-			const entries: Record<string, Array<number>> = {};
-			for (const chunk of Object.values(bundle)) {
-				if (
-					chunk.type !== 'chunk' ||
-					!chunk.isEntry ||
-					!chunk.fileName.endsWith('.js') ||
-					!chunk.facadeModuleId?.includes('/src/exports/')
-				) {
-					continue;
-				}
-				const required = new Set<number>();
-				const modules = new Set([chunk.facadeModuleId]);
-				for (const id of modules) {
-					const info = this.getModuleInfo(id);
-					if (!info) continue;
-					for (const importedId of info.importedIds) modules.add(importedId);
-					for (const importedId of info.dynamicallyImportedIds) modules.add(importedId);
-					for (const file of stylesOf(id)?.keys() ?? []) {
-						const index = indices.get(file);
-						if (index !== undefined) required.add(index);
-					}
-				}
-				entries[chunk.name] = [...required].toSorted((a, b) => a - b);
+				if (content) css.addSource({ filename, content: new MagicString(content) });
 			}
 			this.emitFile({ type: 'asset', fileName: 'stylesheet.css', source: css.toString() });
 			this.emitFile({
 				type: 'asset',
 				fileName: 'stylesheet.css.map',
 				source: css.generateMap({ file: 'stylesheet.css', includeContent: true }).toString(),
-			});
-			// The layer order and styles imported only by the stylesheet apply to every selection.
-			const referenced = new Set(Object.values(entries).flat());
-			const common = [...offsets.keys()].filter((index) => !referenced.has(index));
-			this.emitFile({
-				type: 'asset',
-				fileName: 'stylesheet.json',
-				source: JSON.stringify({ common, entries, offsets }),
 			});
 		},
 	};

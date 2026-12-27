@@ -99,28 +99,6 @@ The shared stylesheet sets document-wide defaults.
 Native elements keep their browser presentation beyond this baseline. Luke UI components draw their
 own appearance and adapt their motion to reduced-motion preferences.
 
-### Load only the styles you use
-
-Use `stylesheet.css` for most applications. If your application uses a few components, run
-`luke-ui-css` from `@luke-ui/react` to write a smaller stylesheet. For example, for `Button` and
-`Text`, run this command from your application directory.
-
-```sh
-pnpm exec luke-ui-css button text > src/luke-ui.css
-```
-
-Import `./luke-ui.css` in place of `@luke-ui/react/stylesheet.css` from a file in `src/`. Keep your
-theme and font imports.
-
-Pass the part after `@luke-ui/react/` for every component entrypoint you use, including those on
-other routes. For example, pass `primitives/button` for `@luke-ui/react/primitives/button`. The
-command includes global styles and shared dependencies once, in the same order as the full
-stylesheet. Argument order makes no difference.
-
-Run the command before development and production builds so the CSS matches the installed package.
-Update the list when your imports change. The command rejects unknown names but cannot detect a
-missing entrypoint, which can leave a component partly unstyled.
-
 ## Use application CSS alongside Luke UI
 
 Luke UI's stylesheet puts every rule in cascade layers. It declares a `base` layer for the
