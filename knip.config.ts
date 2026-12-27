@@ -41,6 +41,17 @@ export default {
 			entry: ['src/routes/**/*.tsx'],
 			project: ['src/**/*.{ts,tsx}', 'vite.plugins.ts'],
 		},
+		evals: {
+			// The tasks and the fixture run in a sandbox, which `src/assemble.ts` fills by path.
+			entry: [
+				'reference-cli.mjs',
+				'tasks/*/grade.ts',
+				'tasks/*/known-{bad,bypass,good}/app.tsx',
+				'fixture/src/main.tsx',
+			],
+			// The fixture's Vite config uses the plugin its own manifest installs.
+			project: ['**/*.{ts,tsx,mjs}', '!fixture/vite.config.ts'],
+		},
 		'packages/@luke-ui/react': {
 			entry: ['src/exports/**/*.ts', 'src/core/styles/index.css.ts', 'scripts/**/*.ts'],
 			project: ['src/**/*.{ts,tsx}'],

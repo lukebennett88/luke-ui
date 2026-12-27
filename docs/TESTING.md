@@ -26,6 +26,9 @@ tests.
 build cover the rest of the docs site, the reference app, Squint, the playground, and workflow
 scripts.
 
+[Consumer evals](../evals/README.md) measure how well a coding agent builds with the packed
+packages. They are experiments that you run by hand, not a test suite.
+
 To see which tests exist in `@luke-ui/react`, list their titles. This reads the source, so it needs
 no build. Pass a path to narrow the list:
 

@@ -83,7 +83,7 @@ export default defineConfig({
 		overrides: [
 			{
 				// CLI scripts use console output to report progress and diagnostics.
-				files: ['**/scripts/**/*.ts'],
+				files: ['**/scripts/**/*.ts', 'evals/src/**/*.ts'],
 				rules: {
 					'no-console': 'off',
 				},
@@ -180,6 +180,15 @@ export default defineConfig({
 							],
 						},
 					],
+				},
+			},
+			{
+				// These run in a consumer sandbox, which installs Vite and Vitest rather than Vite+.
+				files: ['evals/fixture/**', 'evals/grading/**', 'evals/tasks/**'],
+				rules: {
+					'vite-plus/prefer-vite-plus-imports': 'off',
+					// `recorded` in the harness registers each check, and its callers assert.
+					'vitest/expect-expect': 'off',
 				},
 			},
 			...docsLintOverrides,
