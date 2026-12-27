@@ -1,6 +1,6 @@
 // Sets the catalog's `vite`, `vitest`, and `@vitest/*` entries to the versions that the catalog's
 // `vite-plus` release pins, then regenerates the lockfile. Renovate updates only `vite-plus`, and
-// the `Sync vite-plus pins` workflow runs this on Renovate's branch. Run it by hand with
+// the `Sync Renovate branches` workflow runs this on Renovate's branch. Run it by hand with
 // `pnpm sync:vite-plus` after changing the `vite-plus` catalog entry.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';

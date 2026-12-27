@@ -35,6 +35,7 @@
 		"lint:changed": "vp staged --no-stash --diff=\"$(git merge-base origin/main HEAD)\"",
 		"prepare": "vp config --no-agent",
 		"release": "turbo run build --filter=docs^... && changeset publish",
+		"sync:bundled": "node .github/scripts/sync-bundled-versions.ts",
 		"sync:vite-plus": "node .github/scripts/sync-vite-plus-pins.ts",
 		"test": "pnpm run test:code && pnpm run test:visual",
 		"test:browser": "turbo run test:browser:run --filter=@luke-ui/react",

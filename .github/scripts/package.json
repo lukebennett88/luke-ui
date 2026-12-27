@@ -8,6 +8,7 @@
 		"check:types": "tsc --noEmit -p tsconfig.json",
 		"fix:lint:types": "vp lint . --type-aware --tsconfig tsconfig.json --fix",
 		"fix:lint:types:unsafe": "vp lint . --type-aware --tsconfig tsconfig.json --fix --fix-suggestions --fix-dangerously",
+		"test": "vp test run",
 		"visual-ci": "vpx visual-ci.ts",
 		"visual-local": "vpx visual-local.ts",
 		"visual-review": "vpx visual-review.ts"

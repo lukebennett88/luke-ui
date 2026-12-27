@@ -10,7 +10,7 @@ Two dependencies have coupled versions:
 - `vite-plus` pins `vite` (as an alias for `@voidzero-dev/vite-plus-core`), `vitest`, and
   `@vitest/*` at exact versions, and `overrides` forces one copy of `vite` and `vitest` across the
   workspace. The catalog entries for those packages must equal vite-plus's pins. Renovate updates
-  only `vite-plus`, and the `Sync vite-plus pins` workflow then runs `pnpm sync:vite-plus` on
+  only `vite-plus`, and the `Sync Renovate branches` workflow then runs `pnpm sync:vite-plus` on
   Renovate's branch to copy the pins into the catalog and regenerate the lockfile. Run the same
   command after changing `vite-plus` by hand. The workflow pushes with a GitHub App that can write
   repository contents, configured as the `TOOLCHAIN_SYNC_APP_CLIENT_ID` variable and the
@@ -50,8 +50,12 @@ Declare a dependency rather than bundling it, unless there is a concrete reason,
 small part of a package whose install would cost consumers far more. To bundle one, list it in
 `devDependencies` and in `deps.onlyBundle` in `packages/@luke-ui/react/vite.config.ts`. The build
 fails on a bundled package that `deps.onlyBundle` does not list. Commit the `inlinedDependencies`
-metadata the packer writes to `package.json`. Paper and Tactile bundle `@capsizecss/metrics` the
-same way, in `packages/@luke-ui/theme-build/theme-package.ts`.
+metadata the packer writes to `package.json`. Renovate cannot build, so the `Sync Renovate branches`
+workflow runs `pnpm sync:bundled` to copy those versions from the lockfile. It runs only on the
+branches it lists, so when `check` fails on any other Renovate branch because `inlinedDependencies`
+is stale, such as a Capsize major, run the command there and push. When you bundle another package,
+add its Renovate branch to that list. Paper and Tactile bundle `@capsizecss/metrics` the same way,
+in `packages/@luke-ui/theme-build/theme-package.ts`.
 
 ## Changesets
 
@@ -67,7 +71,7 @@ Renovate rebases any of its branches that fall behind `main` (`rebaseWhen: 'behi
 including outside the weekly `schedule`, because `updateNotScheduled` defaults to true. Every merge
 to `main` moves the [visual baseline](VISUAL_TESTING.md#baseline), and a rebase gives the branch a
 new head SHA, so CI and the visual comparison rerun against the current `main`. Renovate leaves a
-branch alone once anyone else has committed to it, other than the `Sync vite-plus pins` workflow.
+branch alone once anyone else has committed to it, other than the `Sync Renovate branches` workflow.
 Rebase that branch by hand, or tick the rebase box in its pull request.
 
 Only the `type definitions` group automerges. Merge every other Renovate pull request by hand.
