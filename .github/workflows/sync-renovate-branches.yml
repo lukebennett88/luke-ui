@@ -1,8 +1,10 @@
-name: Sync vite-plus pins
+name: Sync Renovate branches
 
-# Renovate moves only `vite-plus`. vite-plus pins `vite`, `vitest`, and `@vitest/*` at exact
-# versions, and the catalog has to match them. Renovate's hosted app cannot run a command after an
-# update, so this workflow runs `pnpm sync:vite-plus` on Renovate's branch and pushes the result.
+# Some versions have to follow the dependency Renovate moves, and its hosted app cannot run a command
+# after an update. This workflow runs the commands on Renovate's branch and pushes the result:
+#
+# - `pnpm sync:vite-plus` copies the versions vite-plus pins into the catalog.
+# - `pnpm sync:bundled` copies the versions of bundled packages into `inlinedDependencies`.
 #
 # The push uses a GitHub App token, because a push made with GITHUB_TOKEN starts no workflows and
 # would leave the pull request without checks. The commit is authored as github-actions[bot], which
@@ -11,10 +13,10 @@ name: Sync vite-plus pins
 on:
   push:
     branches:
-      - renovate/vite-plus-toolchain
+      - 'renovate/**'
 
 concurrency:
-  group: sync-vite-plus-pins
+  group: sync-renovate-branches-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -24,6 +26,9 @@ jobs:
   sync:
     name: sync
     runs-on: ubuntu-latest
+    env:
+      # `pnpm run` installs missing dependencies by default, which would run their code in this job.
+      PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: 'false'
     steps:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,13 +40,18 @@ jobs:
         with:
           install: false
 
-      # Runs no dependency code: the script fetches one manifest from npm and regenerates the
-      # lockfile with `--lockfile-only --ignore-scripts`. The App token is created after this step.
+      # Neither sync runs dependency code. This one fetches one manifest from npm and regenerates the
+      # lockfile with `--lockfile-only --ignore-scripts`. The next one only reads the lockfile. The
+      # App token is created after both.
       - name: Copy vite-plus's pins into the catalog
+        if: github.ref_name == 'renovate/vite-plus-toolchain'
         run: pnpm run sync:vite-plus
 
-      # The sync may change only the catalog and the lockfile. Anything else, including an untracked
-      # file, stops the run before the App token exists.
+      - name: Copy bundled versions into the package manifests
+        run: pnpm run sync:bundled
+
+      # The syncs may change only the catalog, the lockfile, and package manifests.
+      # Anything else, including an untracked file, stops the run before the App token exists.
       - name: Detect changes
         id: diff
         run: |
@@ -50,9 +60,9 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          unexpected="$(git status --porcelain --untracked-files=all -- . ':!pnpm-workspace.yaml' ':!pnpm-lock.yaml')"
+          unexpected="$(git status --porcelain --untracked-files=all -- . ':!pnpm-workspace.yaml' ':!pnpm-lock.yaml' ':(exclude,glob)packages/@luke-ui/*/package.json')"
           if [ -n "$unexpected" ]; then
-            echo "::error::The sync changed files other than pnpm-workspace.yaml and pnpm-lock.yaml:"
+            echo "::error::The sync changed files it should not:"
             echo "$unexpected"
             exit 1
           fi
@@ -61,7 +71,7 @@ jobs:
       - name: Require the sync App
         if: steps.diff.outputs.changed == 'true' && vars.TOOLCHAIN_SYNC_APP_CLIENT_ID == ''
         run: |
-          echo "::error::Set TOOLCHAIN_SYNC_APP_CLIENT_ID and TOOLCHAIN_SYNC_APP_PRIVATE_KEY, or run pnpm sync:vite-plus on this branch and push."
+          echo "::error::Set TOOLCHAIN_SYNC_APP_CLIENT_ID and TOOLCHAIN_SYNC_APP_PRIVATE_KEY, or run pnpm sync:vite-plus and pnpm sync:bundled on this branch and push."
           exit 1
 
       # The token can write repository contents and nothing else.
@@ -85,9 +95,9 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          git add -- pnpm-workspace.yaml pnpm-lock.yaml
+          git add -- pnpm-workspace.yaml pnpm-lock.yaml ':(glob)packages/@luke-ui/*/package.json'
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit --message 'Sync vite, vitest, and @vitest/* with vite-plus'
+            commit --message 'Sync versions that follow the updated dependency'
           git push --force-with-lease="refs/heads/${BRANCH}:${GITHUB_SHA}" \
             "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"
