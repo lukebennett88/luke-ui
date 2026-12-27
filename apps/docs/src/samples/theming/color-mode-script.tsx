@@ -1,3 +1,6 @@
+import '@luke-ui/react/stylesheet.css';
+import '@luke-ui/theme-tactile/fonts.css';
+import '@luke-ui/theme-tactile/stylesheet.css';
 import { themeClassName } from '@luke-ui/theme-tactile';
 import type { PropsWithChildren } from 'react';
 

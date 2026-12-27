@@ -72,7 +72,8 @@ export async function lowestRenderedTextContrastAt(
 	return lowest;
 }
 
-async function decodePng(base64: string): Promise<ImageData> {
+/** Decodes a base64 PNG screenshot to its pixels, without colour conversion. */
+export async function decodePng(base64: string): Promise<ImageData> {
 	const blob = await (await fetch(`data:image/png;base64,${base64}`)).blob();
 	const bitmap = await createImageBitmap(blob, { colorSpaceConversion: 'none' });
 	const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
