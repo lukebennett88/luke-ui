@@ -1,3 +1,6 @@
+import '@luke-ui/react/stylesheet.css';
+import '@luke-ui/theme-tactile/fonts.css';
+import '@luke-ui/theme-tactile/stylesheet.css';
 import { themeClassName } from '@luke-ui/theme-tactile';
 import type { PropsWithChildren } from 'react';
 
@@ -10,7 +13,7 @@ try {
 } catch {}
 `;
 
-export function RootLayout({ children }: PropsWithChildren) {
+export default function RootLayout({ children }: PropsWithChildren) {
 	return (
 		// The script changes `<html>` before React hydrates it.
 		<html className={themeClassName} lang="en" suppressHydrationWarning>

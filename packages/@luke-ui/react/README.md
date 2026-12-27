@@ -16,19 +16,20 @@ Luke UI expects the application to provide a compatible shared `react-aria-compo
 ## Setup
 
 Import the component stylesheet and the theme's stylesheet, plus its `fonts.css` to load the font it
-uses. Set the theme's identity class on `<html>`. The shared stylesheet paints `<body>` with the
-theme's surface, text colour, and body font, and keeps native HTML presentation otherwise.
+uses. Set the theme's identity class on `<html>`. The shared stylesheet gives the page the theme's
+surface, text colour, and body font, and keeps native HTML presentation otherwise.
 
 ```tsx
 import '@luke-ui/react/stylesheet.css';
 import '@luke-ui/theme-tactile/fonts.css';
 import '@luke-ui/theme-tactile/stylesheet.css';
 import { themeClassName } from '@luke-ui/theme-tactile';
+import type { PropsWithChildren } from 'react';
 
-export function RootLayout() {
+export default function RootLayout({ children }: PropsWithChildren) {
 	return (
 		<html className={themeClassName} lang="en">
-			<body>{/* your app */}</body>
+			<body>{children}</body>
 		</html>
 	);
 }

@@ -108,7 +108,9 @@ When you omit `base`, this applies to `neutral.light` and `neutral.dark`. A sing
 or `neutral` has no such limit, because `defineTheme` adapts it to each mode. A `subdued` or
 `raised` surface that you set can go further, to about 0.92 in light mode and 0.33 in dark mode.
 Role colours and the chroma of `base` can move the limits for `base` by about 0.01, so they are not
-a guarantee. Past the limits, `defineTheme` throws `ThemeInteractionTintError`.
+a guarantee. Just past the limits, `defineTheme` throws `ThemeInteractionTintError`. Further past
+them, such as at `#808080`, text also misses its contrast minimum, so it throws
+`ThemeContrastError`. The fix is the same.
 
 ## Compose a theme
 
@@ -140,7 +142,12 @@ The script writes `src/theme.css`. Node runs TypeScript files by stripping their
 [Node's TypeScript documentation](https://nodejs.org/docs/latest-v24.x/api/typescript.html) for the
 limits.
 
-Import `./theme.css` in place of a theme package's `stylesheet.css`, and set the theme's identity
+If your project type-checks the script, set
+[`allowImportingTsExtensions`](https://www.typescriptlang.org/tsconfig/#allowImportingTsExtensions)
+to `true` in `tsconfig.json` so that TypeScript accepts the `.ts` import. A new Vite app already
+sets it, and a new Next.js app does not.
+
+Import `theme.css` in place of a theme package's `stylesheet.css`, and set the theme's identity
 class on `<html>`, as [Installation](/docs/installation#set-up-the-theme) shows for Tactile. The
 class is `luke-ui-theme-` followed by the theme's `name`, and `getThemeClassName` from
 `@luke-ui/react/theme` returns it.
