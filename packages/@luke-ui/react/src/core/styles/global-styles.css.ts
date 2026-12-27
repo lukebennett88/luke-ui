@@ -15,8 +15,9 @@ globalStyleInLayer('reset', ':where(*), :where(*)::before, :where(*)::after', {
 	boxSizing: 'border-box',
 });
 
-// Unnamed `@container` size queries measure the root. Containment stays on the root alone, so
-// those queries resolve against the same width everywhere in the document.
+// Unnamed `@container` size queries measure the nearest ancestor size container. This makes the root
+// the fallback. No other global rule sets containment, so only a component or the application can
+// add a nearer container.
 // `text-size-adjust: 100%` stops Mobile Safari from inflating text on phone-width pages. Use
 // `100%`, not `none`, so user zoom still works. The `-webkit-` form is what Safari reads.
 globalStyleInLayer('reset', ':where(:root)', {
