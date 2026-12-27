@@ -1,5 +1,6 @@
 import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
+import type { ButtonProps } from '@luke-ui/react/button';
 import { Stack } from '@luke-ui/react/stack';
 import { Editor } from '@monaco-editor/react';
 import type { OnMount } from '@monaco-editor/react';
@@ -13,6 +14,7 @@ import {
 } from './monaco-format.js';
 import { ensurePlaygroundMonaco, loadPlaygroundTypes, monacoThemes } from './monaco-setup';
 import { PlaygroundPaneToolbar } from './pane-toolbar.js';
+import { TemplateMenu } from './template-menu.js';
 
 type PlaygroundEditorProps = {
 	defaultValue: string;
@@ -51,11 +53,34 @@ export default function PlaygroundEditor({
 		}
 	};
 
+	// Loads as one undoable edit, so a template never discards the code it replaces.
+	const handleLoadTemplate = (source: string) => {
+		const editor = editorRef.current;
+		const model = editor?.getModel();
+		if (!editor || !model) return;
+		editor.pushUndoStop();
+		editor.executeEdits('template', [{ range: model.getFullModelRange(), text: source }]);
+		editor.pushUndoStop();
+		editor.setPosition({ column: 1, lineNumber: 1 });
+		editor.setScrollPosition({ scrollLeft: 0, scrollTop: 0 });
+	};
+
+	const handleUndo: ButtonProps['onPress'] = ({ target }) => {
+		editorRef.current?.trigger('toolbar', 'undo', null);
+		// Monaco's undo focuses the editor, where a second Enter would type into the code.
+		if (target instanceof HTMLElement) target.focus();
+	};
+
 	return (
 		<Stack blockSize="100%" minBlockSize="0">
-			<PlaygroundPaneToolbar>
+			<PlaygroundPaneToolbar gap="space.8">
+				<TemplateMenu onLoad={handleLoadTemplate} />
 				<Button isPending={isFormatting} onPress={() => void handleFormat()} size="small">
 					Format
+				</Button>
+				{/* Touch keyboards have no undo shortcut. */}
+				<Button onPress={handleUndo} size="small">
+					Undo
 				</Button>
 			</PlaygroundPaneToolbar>
 			<Box flexBasis="auto" flexGrow="1" flexShrink="1" minBlockSize="0">

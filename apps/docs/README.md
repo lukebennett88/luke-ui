@@ -46,6 +46,9 @@ MDX compilation, the page tree, search data, and prop extraction. Its one UI imp
 
 - `<ExampleBlock>` offers "Open in playground" only when every import is in
   `docs-playground-specifiers.ts`.
+- `templates/` holds the code behind the editor's Templates menu, including what a first visit
+  shows. To add one, add its file there and an entry in `template-menu.tsx`. Type checking accepts
+  an import that the preview cannot run, so load the template in the playground.
 - The page creates one session on mount and calls `resync()` for a preview that announced ready
   before the listener attached.
 - The page posts `luke-ui-docs:appearance` on a theme change and from `onPreviewReady`, so the

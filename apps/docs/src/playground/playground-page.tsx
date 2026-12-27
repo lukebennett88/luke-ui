@@ -14,12 +14,12 @@ import { EditorSkeleton, EditorSkeletonShapeScript, LoadingPill } from './editor
 import { decodeCodeHash, encodeDocsPlaygroundHash } from './hash.js';
 import { postPlaygroundAppearance } from './playground-appearance-message.js';
 import type { PlaygroundAppearance } from './playground-appearance-message.js';
-import rawDefaultCode from './playground-default-code.tsx?raw';
 import * as styles from './playground.css.js';
 import { PreviewToolbar } from './preview-toolbar';
 import { createPlaygroundPageSession } from './protocol.js';
 import type { PlaygroundPagePorts, PlaygroundPageSession, PlaygroundResult } from './protocol.js';
 import { RESIZE_TARGET_MINIMUM_SIZE } from './resize-target';
+import rawDefaultCode from './templates/sign-in-form.tsx?raw';
 import { useIsDesktop } from './use-is-desktop';
 import type { ViewportWidth } from './viewport-toggle';
 
