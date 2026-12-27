@@ -25,6 +25,7 @@ apps/docs/src/routeTree.gen.ts
 apps/squint/src/routeTree.gen.ts
 dist
 dist-ssr
+evals/results
 node_modules
 packages/@luke-ui/react/.generated
 packages/@luke-ui/react/docs

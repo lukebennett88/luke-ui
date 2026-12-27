@@ -38,6 +38,8 @@ configuration and does not merge workspace overrides itself.
 - `@luke-ui/react` never depends on docs or the published themes.
 - Apps consume public entrypoints. `apps/squint` redeclares the report contract instead of importing
   a workflow script.
+- `evals` installs the packed packages in a sandbox and reads no other workspace's source. Its
+  [README](../evals/README.md) owns how it works.
 - App-specific ownership lives in each app's README.
 
 ## React library

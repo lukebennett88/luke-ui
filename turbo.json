@@ -181,6 +181,11 @@
 				"generate:scripts"
 			]
 		},
+		"evals": {
+			"cache": false,
+			"dependsOn": ["^build"],
+			"passThroughEnv": ["ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN", "DOCKER_*"]
+		},
 		"fix:lint:types": {
 			"cache": false,
 			"dependsOn": ["generate", "^build"]

@@ -1,12 +1,17 @@
 allowBuilds:
   '@parcel/watcher': true
+  # Optional native speedups for the consumer evals' Docker client, which works without them.
+  cpu-features: false
   esbuild: true
+  protobufjs: false
   sharp: true
+  ssh2: false
   workerd: true
 
 packages:
   - .github/scripts
   - apps/*
+  - evals
   - packages/@luke-ui/*
 
 catalogMode: strict
@@ -72,9 +77,11 @@ catalog:
   '@vitest/browser-playwright': 5.1.2
   '@vitest/coverage-v8': 5.1.2
   '@vitest/ui': 5.1.2
+  '@vercel/agent-eval': ^3.0.0
   axe-core: ^4.14.1
   csstype: ^3.2.4
   dom-accessibility-api: ^0.7.1
+  esbuild: ^0.28.2
   eslint-plugin-react-hooks: ^7.1.1
   fumadocs-core: ^17.0.1
   fumadocs-mdx: ^16.1.4
