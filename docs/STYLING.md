@@ -370,8 +370,9 @@ cascade upward.
 Write size queries as `@container`. The reset makes `:where(:root)` an inline-size container, so an
 unnamed query measures the nearest ancestor size container, normally the root, never the viewport.
 Keep `@media` for environmental conditions such as `prefers-reduced-motion`, `forced-colors`, and
-`hover`. A container query with no container silently never matches. Name any container below the
-root, or unnamed queries inside it measure it.
+`hover`. A container query with no container silently never matches. Adding a size container changes
+what unnamed queries and responsive props inside it measure, and a `container-name` does not prevent
+that. To measure a specific container, name it and query it by name.
 
 Build a responsive one-off's `@container` query from `breakpoints` so it switches with the utility
 props:

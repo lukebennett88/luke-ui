@@ -94,7 +94,7 @@ The shared stylesheet sets document-wide defaults.
 - **Focus.** Keyboard focus shows a 2px ring in the theme's focus colour, offset by 2px. In forced
   colours mode it uses the system highlight colour.
 - **Container queries.** The root element is an inline-size container, so an unnamed `@container`
-  query measures the page width.
+  query measures the page width unless a closer ancestor is a size container.
 
 Native elements keep their browser presentation beyond this baseline. Luke UI components draw their
 own appearance and adapt their motion to reduced-motion preferences.

@@ -5,9 +5,11 @@ import { useSyncExternalStore } from 'react';
  * Size conditions for docs-owned styles, written as `@container` queries.
  *
  * Named containers: `site-header` and `docs-shell` (an ancestor of the header, so the header can
- * ask whether the sidebar shows). Unnamed queries resolve against the nearest container:
- * `docs-shell` in the docs and `:root` elsewhere, which Luke UI's stylesheet declares. Both are as
- * wide as the viewport minus any classic scrollbar, so they agree.
+ * ask whether the sidebar shows). Unnamed queries resolve against the nearest size container,
+ * named or not. For page layout that is `docs-shell` in the docs and `:root` elsewhere, which Luke
+ * UI's stylesheet declares. Both are as wide as the viewport minus any classic scrollbar, so they
+ * agree. Inside an inner container, such as a reference table or an example preview, unnamed
+ * queries and responsive Box props measure that container instead.
  *
  * A query measures the content box, so containers keep their padding on an inner element. A query
  * with no matching container never matches, so a lost container silently collapses its styles.
@@ -48,8 +50,8 @@ export const docsTabletMinInlineSize = atLeast(breakpoints.bp768);
 
 /**
  * Viewport media query at the same tablet threshold as `docsTabletMinInlineSize`. Use this only
- * when a rule sits inside a named `@container` and cannot measure the root — unnamed queries would
- * resolve against the inner container instead.
+ * for an element inside an inner size container, where an unnamed query would measure that container
+ * instead of the page.
  */
 export const docsTabletMinWidthMedia = `(min-width: ${breakpoints.bp768}px)`;
 

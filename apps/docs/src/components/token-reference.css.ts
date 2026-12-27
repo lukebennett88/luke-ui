@@ -86,8 +86,8 @@ const TYPE_CONTAINER = 'token-type';
 /** Below this inline size each token name sits above its value and copy control. */
 const TYPE_NARROW = `${TYPE_CONTAINER} (inline-size < 40rem)`;
 
-// DS gap: Box has no containerType or containerName prop, and its responsive props resolve against
-// the root container, not the table's own width.
+// DS gap: Box has no containerType or containerName prop. Unnamed queries and responsive Box props
+// inside this frame measure the frame, not the page, even though it is named.
 export const typeFrame = style({
 	containerName: TYPE_CONTAINER,
 	containerType: 'inline-size',

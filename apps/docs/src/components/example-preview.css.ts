@@ -9,7 +9,7 @@ const OUTSIDE_STRIP_WIDTH = vars.space['12'];
 const PREVIEW_CARD_CONTAINER = 'example-preview-card';
 const previewCardResizable = `${PREVIEW_CARD_CONTAINER} (inline-size >= ${MIN_RESIZABLE_CARD_WIDTH}px)`;
 
-/** The named container keeps shell queries measuring the root. */
+/** The name lets a query measure the whole card from inside the canvas, a nearer size container. */
 export const previewGroup = style({
 	...specimenStage,
 	containerName: PREVIEW_CARD_CONTAINER,
