@@ -112,7 +112,8 @@ export function Playground() {
 				<Panel
 					className={styles.editorPanel}
 					defaultSize="50%"
-					minSize={160}
+					// Side by side, the editor stays wide enough for its toolbar.
+					minSize={isDesktop ? '18rem' : 160}
 					style={{ overflow: 'hidden' }}
 				>
 					<Box blockSize="100%" minBlockSize="0">
