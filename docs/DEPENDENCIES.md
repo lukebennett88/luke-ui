@@ -5,7 +5,7 @@
 Put versions in the `catalog:` block of `pnpm-workspace.yaml` and write `catalog:` in package
 manifests, so Renovate moves a shared dependency once.
 
-Two dependencies have coupled versions:
+Three dependencies have coupled versions:
 
 - `vite-plus` pins `vite` (as an alias for `@voidzero-dev/vite-plus-core`), `vitest`, and
   `@vitest/*` at exact versions, and `overrides` forces one copy of `vite` and `vitest` across the
@@ -18,6 +18,9 @@ Two dependencies have coupled versions:
 - `playwright` is pinned to the exact version in the
   [visual test image](VISUAL_TESTING.md#baseline). Renovate groups the npm package and Docker image
   updates in one pull request.
+- `@shikijs/types` has one copy across the workspace, forced by `overrides`. `fumadocs-core` adds
+  fields to its types, and the docs app sees them only when Shiki and every Fumadocs package share
+  that copy. Renovate moves its catalog entry with `shiki`.
 
 ## The release quarantine
 
