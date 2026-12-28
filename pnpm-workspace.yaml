@@ -24,6 +24,8 @@ peerDependencyRules:
 minimumReleaseAge: 4320 # 3 days, in minutes
 
 overrides:
+  # Fumadocs adds fields to the Shiki types, which reach other packages only through one shared copy.
+  '@shikijs/types@*': 'catalog:'
   '@types/node@*': 'catalog:'
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
@@ -51,6 +53,7 @@ catalog:
   '@monaco-editor/react': ^4.7.0
   '@react-aria/utils': ^3.34.1
   '@shikijs/monaco': ^4.8.2
+  '@shikijs/types': ^4.8.2
   '@tanstack/react-query': ^5.108.9
   '@rolldown/pluginutils': ^1.1.2
   '@tanstack/react-form': ^1.33.6
@@ -76,11 +79,11 @@ catalog:
   csstype: ^3.2.4
   dom-accessibility-api: ^0.7.1
   eslint-plugin-react-hooks: ^7.1.1
-  fumadocs-core: ^17.0.1
-  fumadocs-mdx: ^16.1.4
+  fumadocs-core: ^17.0.6
+  fumadocs-mdx: ^16.1.6
   fumadocs-twoslash: ^4.0.8
-  fumadocs-typescript: ^6.0.0
-  fumadocs-ui: ^17.0.1
+  fumadocs-typescript: ^6.0.2
+  fumadocs-ui: ^17.0.6
   knip: ^6.58.0
   lz-string: ^1.5.0
   magic-string: ^1.5.3
