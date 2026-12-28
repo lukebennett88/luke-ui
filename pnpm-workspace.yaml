@@ -116,8 +116,8 @@ catalog:
   typescript: ^7.1.2
   unbarrelify: ^1.2.0
   unist-util-visit: ^5.2.0
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4000
-  vite-plus: 1.11.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
   vitest: 5.1.2
   zbsearch: ^4.0.6
   zod: ^4.6.7
