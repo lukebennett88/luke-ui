@@ -8,13 +8,13 @@
 		"check:types": "tsc --noEmit -p tsconfig.json",
 		"fix:lint:types": "vp lint . --type-aware --tsconfig tsconfig.json --fix",
 		"fix:lint:types:unsafe": "vp lint . --type-aware --tsconfig tsconfig.json --fix --fix-suggestions --fix-dangerously",
-		"visual-ci": "tsx visual-ci.ts",
-		"visual-local": "tsx visual-local.ts",
-		"visual-review": "tsx visual-review.ts"
+		"test": "vp test run",
+		"visual-ci": "vpx visual-ci.ts",
+		"visual-local": "vpx visual-local.ts",
+		"visual-review": "vpx visual-review.ts"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",
-		"tsx": "catalog:",
 		"typescript": "catalog:",
 		"vite-plus": "catalog:"
 	}

@@ -6,8 +6,8 @@
 		':semanticCommitsDisabled',
 	],
 	labels: ['dependencies'],
-	// The `Sync vite-plus pins` workflow commits as github-actions[bot]. Without this, Renovate treats
-	// that commit as a manual edit and stops rebasing the branch.
+	// The `Sync Renovate branches` workflow commits as github-actions[bot]. Without this, Renovate
+	// treats that commit as a manual edit and stops rebasing the branch.
 	gitIgnoredAuthors: ['41898282+github-actions[bot]@users.noreply.github.com'],
 
 	// pnpm refuses to resolve any release younger than `minimumReleaseAge: 4320` (3 days) in
@@ -56,9 +56,9 @@
 		{
 			// vite-plus pins `vite` (as @voidzero-dev/vite-plus-core), `vitest`, and @vitest/* at exact
 			// versions, and the catalog has to match them. Renovate looks each package up on its own and
-			// offers releases vite-plus has not adopted, so it moves only vite-plus. The `Sync vite-plus
-			// pins` workflow then copies vite-plus's pins into the catalog on this branch. Keep majors on
-			// the same branch, because that workflow only watches this one.
+			// offers releases vite-plus has not adopted, so it moves only vite-plus. The `Sync Renovate
+			// branches` workflow then copies vite-plus's pins into the catalog on this branch. Keep majors
+			// on the same branch, because that workflow syncs the pins only here.
 			matchPackageNames: ['vite-plus'],
 			groupName: 'vite-plus toolchain',
 			separateMajorMinor: false,
@@ -123,7 +123,7 @@
 			// Workflows pin actions at the major tag, so the only update Renovate can offer is a major tag
 			// move. Read the changelog before merging one. The visual review workflows hold deploy
 			// secrets, so they pin cloudflare/wrangler-action to a commit SHA with a version comment. The
-			// `Sync vite-plus pins` workflow pushes with an App token, so it pins every action that way.
+			// `Sync Renovate branches` workflow pushes with an App token, so it pins every action that way.
 			matchManagers: ['github-actions'],
 			groupName: 'github actions',
 			automerge: false,

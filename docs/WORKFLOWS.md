@@ -39,8 +39,11 @@ pnpm exec turbo run test:browser:run --filter=@luke-ui/react -- src/core/button
 - Review the diff after `pnpm fix` or `pnpm fix:unsafe`.
 - Use `pnpm clean:build` or `pnpm clean` instead of broad Git cleanup. `pnpm clean:unsafe` lists
   ignored `.env` files and local settings, so review the paths before choosing `clean`.
-- Generator watch scripts use `tsx watch --include` for non-code inputs, because the tsx glob
-  watcher grows in memory during repeated rebuilds.
+- Package scripts run TypeScript with `vpx <file>`, except where Node runs the file unaided. In a
+  package script, `vpx` is the project's own copy. In a shell, use `pnpm exec vpx`, because bare
+  `vpx` may be a global install.
+- Generator watch scripts use `vpx --watch --include` for inputs that the script reads from disk
+  rather than imports. Pass a directory to watch everything below it.
 
 ## Reading CI
 
