@@ -1,22 +1,16 @@
-import type { transformerTwoslash as createTwoslashTransformer } from 'fumadocs-twoslash';
+import type { ShikiTransformer } from 'shiki/core';
 
 /** A sample names the compiler error it expects on the line after this comment. */
 const EXPECT_ERROR_LINE = /^[ \t]*\/\/ @ts-expect-error TS(\d+)[^\n]*\n/gm;
 
-/**
- * Fumadocs' own transformer type, which declares `_fd_prepare`. The `shiki/core` type lacks it when
- * Fumadocs resolves another version of `@shikijs/types`.
- */
-type TwoslashTransformer = ReturnType<typeof createTwoslashTransformer>;
-
 export interface TwoslashSource {
 	code: string;
 	meta: Record<string, unknown>;
-	transformer: TwoslashTransformer;
+	transformer: ShikiTransformer;
 }
 
 // Reuse each compiler across rebuilds.
-const transformers = new Map<string, TwoslashTransformer>();
+const transformers = new Map<string, ShikiTransformer>();
 
 /** Prepares a sample and checks that TypeScript reports the expected errors. */
 export async function prepareTwoslashSource(path: string, source: string): Promise<TwoslashSource> {
