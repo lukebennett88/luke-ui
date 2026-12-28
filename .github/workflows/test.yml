@@ -101,3 +101,6 @@ jobs:
 
       - name: Run workflow script tests
         run: pnpm exec turbo run test --filter=@luke-ui/workflow-scripts
+
+      - name: Run docs tests
+        run: pnpm exec turbo run test --filter=docs

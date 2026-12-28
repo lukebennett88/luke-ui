@@ -46,10 +46,35 @@ MDX compilation, the page tree, search data, and prop extraction. Its one UI imp
 
 - `<ExampleBlock>` offers "Open in playground" only when every import is in
   `docs-playground-specifiers.ts`.
-- `templates/` holds the code behind the editor's Templates menu, including what a first visit
-  shows. To add one, add its file there and an entry in `template-menu.tsx`. Type checking accepts
-  an import that the preview cannot run, so load the template in the playground.
 - The page creates one session on mount and calls `resync()` for a preview that announced ready
   before the listener attached.
 - The page posts `luke-ui-docs:appearance` on a theme change and from `onPreviewReady`, so the
   preview applies the theme before the replayed code renders.
+
+### Templates
+
+A template is a starting point for one recognisable application task. A component example explains
+one behaviour and belongs in `src/examples/` instead.
+
+To add a template:
+
+1. Write its source in `src/playground/templates/`.
+2. Add its name and `?raw` import to `templates` in `src/playground/templates.ts`. The list order is
+   the menu order.
+3. Load it in the Playground and check it against the list below.
+
+A template must:
+
+- Complete its task with public Luke UI components and theme APIs, and import only modules that the
+  Playground can run.
+- Handle every state that it can reach, and simulate no network requests, delays, or failures.
+- Work by keyboard and at 375px, in every theme and colour mode.
+- Stand alone as code to copy into an application, with no import of a docs helper such as `#docs`.
+
+`scratch-starter.tsx` is the source of **Start from scratch**, in its own group at the end of the
+menu. It shows the least code that renders, so these requirements do not apply to it. A first visit
+opens the sign-in form, which `playground-page.tsx` imports directly to keep the other sources in
+the lazy editor chunk.
+
+`templates.test.ts` compiles and server-renders every template in the list and the scratch starter.
+Server rendering runs no effects or interactions, so check those in the Playground.

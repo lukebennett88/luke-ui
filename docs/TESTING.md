@@ -17,8 +17,9 @@ test. These are all the suites:
 | [Theme packages](#theme-packages) | Each published theme input still compiles                                        | `src/input.test.ts` in each theme package        | `pnpm exec turbo run test --filter='@luke-ui/theme-*'` |
 | [Packages](#package-consumption)  | The packed packages install, type-check, render, and bundle                      | `core/packed-consumer/`                          | `pnpm test:consumer`                                   |
 | Bundled version sync              | `pnpm sync:bundled` updates only the versions it owns, and stops when it cannot  | `.github/scripts/sync-bundled-versions.test.ts`  | `pnpm --filter @luke-ui/workflow-scripts test`         |
-| [Docs search](#docs)              | Result ranking, and the searchable text extracted from MDX                       | `apps/docs/src/components/search-*.test.ts`      | `pnpm --filter docs test`                              |
-| [Docs Copy Markdown](#docs)       | The write starts during the press, and a failed fetch keeps the clipboard        | `apps/docs/src/lib/copy-markdown.test.ts`        | `pnpm --filter docs test`                              |
+| [Docs search](#docs)              | Result ranking, and the searchable text extracted from MDX                       | `apps/docs/src/components/search-*.test.ts`      | `pnpm exec turbo run test --filter=docs`               |
+| [Docs Copy Markdown](#docs)       | The write starts during the press, and a failed fetch keeps the clipboard        | `apps/docs/src/lib/copy-markdown.test.ts`        | `pnpm exec turbo run test --filter=docs`               |
+| [Playground templates](#docs)     | Every template and the scratch starter compile and render in the Playground      | `apps/docs/src/playground/templates.test.ts`     | `pnpm exec turbo run test --filter=docs`               |
 
 The form fields are Checkbox field, Combobox field, Radio group, Select field, Switch field, and
 Text input field. The dialogs are Dialog, its primitives, and Alert dialog, which own focus,
@@ -26,8 +27,7 @@ dismissal, and pending behaviour. Any other component can have visual captures a
 tests.
 
 `pnpm test:code` runs everything except the visual comparison. Type checks, lint, Knip, and the
-build cover the rest of the docs site, the reference app, Squint, the playground, and the other
-workflow scripts.
+build cover the rest of the docs site, the reference app, Squint, and the other workflow scripts.
 
 To see which tests exist in `@luke-ui/react`, list their titles. This reads the source, so it needs
 no build. Pass a path to narrow the list:
@@ -255,9 +255,14 @@ tests.
 
 ## Docs
 
-Docs examples must type-check and build. Run the Node unit tests for search and Copy Markdown with
-`pnpm --filter docs test`.
+Docs examples must type-check and build. Run the docs app's Node unit tests with
+`pnpm exec turbo run test --filter=docs`, which prepares the generated files they read.
 
 The Copy Markdown test replaces the clipboard with a stand-in that rejects a write started after the
 press. It does not run a browser, so check a change to `copyMarkdown` by hand in Safari with a
 response delayed by at least six seconds.
+
+The Playground template test uses the real compiler and generated module list, because type checking
+accepts an import that the preview cannot run. It covers a new entry in `templates` without a
+change. No test runs the editor, the menu, the preview frame, or a template's effects and
+interactions, so check a change to those in a browser.
