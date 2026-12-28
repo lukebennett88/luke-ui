@@ -29,6 +29,11 @@ export default () => {
 		setSavedAt(new Date().toLocaleTimeString());
 	}
 
+	// Every field calls this, so the confirmation never sits beside unsaved changes.
+	function clearSaved() {
+		setSavedAt(null);
+	}
+
 	return (
 		<Form aria-labelledby={headingId} necessityIndicator="required-label" onSubmit={handleSubmit}>
 			<Stack gap="space.32" marginInline="auto" style={{ maxInlineSize: '40rem' }}>
@@ -49,12 +54,14 @@ export default () => {
 							isRequired
 							label="Display name"
 							name="displayName"
+							onChange={clearSaved}
 						/>
 						<TextInputField
 							autoComplete="organization-title"
 							defaultValue="Product designer"
 							label="Job title"
 							name="jobTitle"
+							onChange={clearSaved}
 						/>
 						<TextInputField
 							autoComplete="email"
@@ -63,6 +70,7 @@ export default () => {
 							isRequired
 							label="Email address"
 							name="email"
+							onChange={clearSaved}
 							type="email"
 						/>
 						<SelectField
@@ -71,11 +79,17 @@ export default () => {
 							items={timeZones}
 							label="Time zone"
 							name="timeZone"
+							onChange={clearSaved}
 						>
 							{(item) => <SelectItem>{item.label}</SelectItem>}
 						</SelectField>
 					</Grid>
-					<RadioGroup defaultValue="team" label="Who can see your profile" name="visibility">
+					<RadioGroup
+						defaultValue="team"
+						label="Who can see your profile"
+						name="visibility"
+						onChange={clearSaved}
+					>
 						<RadioField label="Anyone with the link" value="public" />
 						<RadioField label="Your team" value="team" />
 						<RadioField label="Only you" value="private" />

@@ -28,12 +28,12 @@ export default () => {
 		resolver: zodResolver(schema),
 	});
 
+	// Set on a valid submit, and cleared when a field changes.
+	const [signedInAs, setSignedInAs] = useState<string | null>(null);
+
 	const handleSubmit = form.handleSubmit((values) => {
 		setSignedInAs(values.email);
 	});
-
-	// Set on a valid submit only, so the confirmation never tracks keystrokes.
-	const [signedInAs, setSignedInAs] = useState<string | null>(null);
 
 	return (
 		<Box
@@ -75,7 +75,10 @@ export default () => {
 								label="Email address"
 								name="email"
 								onBlur={field.onBlur}
-								onChange={field.onChange}
+								onChange={(value) => {
+									field.onChange(value);
+									setSignedInAs(null);
+								}}
 								placeholder="you@example.com"
 								type="email"
 								validationBehavior="aria"
@@ -97,7 +100,10 @@ export default () => {
 								minLength={8}
 								name="password"
 								onBlur={field.onBlur}
-								onChange={field.onChange}
+								onChange={(value) => {
+									field.onChange(value);
+									setSignedInAs(null);
+								}}
 								type="password"
 								validationBehavior="aria"
 								value={field.value}
@@ -111,12 +117,20 @@ export default () => {
 						Sign in
 					</Button>
 				</Cluster>
+			</Stack>
+			{/* Stays mounted while empty, so a screen reader announces the confirmation. */}
+			<Box role="status">
 				{signedInAs ? (
-					<Box backgroundColor="success.subtle" borderRadius="control" padding="space.12">
+					<Box
+						backgroundColor="success.subtle"
+						borderRadius="control"
+						marginBlockStart="space.24"
+						padding="space.12"
+					>
 						<Text elementType="p">Signed in as {signedInAs}</Text>
 					</Box>
 				) : null}
-			</Stack>
+			</Box>
 		</Box>
 	);
 };
