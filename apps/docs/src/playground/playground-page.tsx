@@ -2,7 +2,8 @@ import { Box } from '@luke-ui/react/box';
 import { Cluster } from '@luke-ui/react/cluster';
 import { Stack } from '@luke-ui/react/stack';
 import { cx } from '@luke-ui/react/utils';
-import { ClientOnly } from '@tanstack/react-router';
+import { ClientOnly, trimPathRight, useRouter } from '@tanstack/react-router';
+import type { RouterHistory } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useReducer, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { Group, Panel, Separator } from 'react-resizable-panels';
@@ -10,10 +11,13 @@ import { useSpinDoctor } from 'spin-doctor';
 import { useDocsTheme } from '../appearance/theme-controls.js';
 import { withBasePath } from '../lib/base-path.js';
 import { SiteHeader } from '../navigation/site-header.js';
+import type { PlaygroundEditorHandle } from './editor';
 import { EditorSkeleton, EditorSkeletonShapeScript, LoadingPill } from './editor-skeleton';
-import { decodeCodeHash, encodeDocsPlaygroundHash } from './hash.js';
+import { decodeCodeHash } from './hash.js';
 import { postPlaygroundAppearance } from './playground-appearance-message.js';
 import type { PlaygroundAppearance } from './playground-appearance-message.js';
+import { createPlaygroundHistory } from './playground-history.js';
+import type { PlaygroundHistory } from './playground-history.js';
 import * as styles from './playground.css.js';
 import { PreviewToolbar } from './preview-toolbar';
 import { createPlaygroundPageSession } from './protocol.js';
@@ -24,8 +28,6 @@ import { useIsDesktop } from './use-is-desktop';
 import type { ViewportWidth } from './viewport-toggle';
 
 const PlaygroundEditor = lazy(() => import('./editor'));
-
-const CODE_DEBOUNCE_MS = 300;
 
 export function Playground() {
 	const { colorModePreference, themeIdentity } = useDocsTheme();
@@ -42,13 +44,53 @@ export function Playground() {
 	const isDesktop = useIsDesktop();
 	const iframeRef = useRef<HTMLIFrameElement>(null);
 	const codeRef = useRef(initialCode);
-	const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const editorRef = useRef<PlaygroundEditorHandle>(null);
 	const appearanceRef = useRef<PlaygroundAppearance>({
 		colorMode: colorModePreference,
 		themeIdentity,
 	});
 
 	const sessionRef = useRef<PlaygroundPageSession | undefined>(undefined);
+	const routerHistory: RouterHistory = useRouter().history;
+	const historyRef = useRef<PlaygroundHistory | undefined>(undefined);
+
+	useEffect(() => {
+		const playgroundHistory = createPlaygroundHistory({
+			defaultCode: rawDefaultCode,
+			getCode: () => codeRef.current,
+			// The router's own push gives the entry the index that it uses to tell Back from Forward.
+			pushHash: (hash) => {
+				const { pathname, search } = window.location;
+				routerHistory.push(`${pathname}${search}#${hash}`);
+			},
+			replaceCode: (code) => editorRef.current?.replaceCode(code),
+			replaceHash: (hash) => window.history.replaceState(window.history.state, '', `#${hash}`),
+			resetCode: (code) => {
+				codeRef.current = code;
+				editorRef.current?.resetCode(code);
+			},
+			showPreview: (code) => sessionRef.current?.postCode(code),
+		});
+		historyRef.current = playgroundHistory;
+
+		const playgroundPath = trimPathRight(routerHistory.location.pathname);
+		// The router reports a traversal or a hash change once, where the browser can send both
+		// `popstate` and `hashchange`.
+		const unsubscribe = routerHistory.subscribe(({ action, location }) => {
+			// The Playground stays mounted while the next page loads.
+			if (trimPathRight(location.pathname) !== playgroundPath) {
+				playgroundHistory.cancel();
+				return;
+			}
+			if (action.type === 'PUSH' || action.type === 'REPLACE') return;
+			playgroundHistory.restore(location.hash);
+		});
+		return () => {
+			unsubscribe();
+			playgroundHistory.cancel();
+			historyRef.current = undefined;
+		};
+	}, [routerHistory]);
 
 	useEffect(() => {
 		const session = createPlaygroundPageSession({
@@ -69,7 +111,6 @@ export function Playground() {
 		session.resync();
 		return () => {
 			window.removeEventListener('message', onMessage);
-			clearTimeout(debounceRef.current);
 			sessionRef.current = undefined;
 		};
 	}, [dispatch]);
@@ -93,12 +134,11 @@ export function Playground() {
 
 	const handleChange = (code: string) => {
 		codeRef.current = code;
-		clearTimeout(debounceRef.current);
-		debounceRef.current = setTimeout(() => {
-			history.replaceState(null, '', `#${encodeDocsPlaygroundHash(code)}`);
-			sessionRef.current?.postCode(code);
-		}, CODE_DEBOUNCE_MS);
+		historyRef.current?.handleChange();
 	};
+
+	const handleLoadTemplate: PlaygroundHistory['loadTemplate'] = (source, isPristine) =>
+		historyRef.current?.loadTemplate(source, isPristine) ?? false;
 
 	return (
 		<Stack style={{ blockSize: '100dvh' }}>
@@ -128,7 +168,10 @@ export function Playground() {
 							<Suspense fallback={<EditorSkeleton code={initialCode} showPill={showEditorPill} />}>
 								<PlaygroundEditor
 									defaultValue={initialCode}
+									getCode={() => codeRef.current}
 									onChange={handleChange}
+									onLoadTemplate={handleLoadTemplate}
+									ref={editorRef}
 									showLoadingPill={showEditorPill}
 								/>
 							</Suspense>

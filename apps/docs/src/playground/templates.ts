@@ -23,3 +23,10 @@ export const scratchStarter: PlaygroundTemplate = {
 	name: 'Start from scratch',
 	source: scratchStarterSource,
 };
+
+const pristineSources = new Set([...templates, scratchStarter].map(({ source }) => source));
+
+/** Whether code is the unedited source of a template or the scratch starter. */
+export function isPristineSource(code: string): boolean {
+	return pristineSources.has(code);
+}

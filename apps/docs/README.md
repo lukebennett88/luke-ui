@@ -51,6 +51,25 @@ MDX compilation, the page tree, search data, and prop extraction. Its one UI imp
 - The page posts `luke-ui-docs:appearance` on a theme change and from `onPreviewReady`, so the
   preview applies the theme before the replayed code renders.
 
+### History and sharing
+
+The URL hash holds the compressed code, so copying the URL shares it. `playground-history.ts` keeps
+the editor, the preview, and the browser history entry in agreement:
+
+- An edit rewrites the current entry 300ms after the last change.
+- Loading a template is one undoable edit. When the code it replaces is not an unedited template or
+  the scratch starter, that code keeps its own entry and the template gets a new one. Back then
+  recovers the code, even after a reload.
+- Back, Forward, and a changed hash restore the entry's code with a fresh undo history. An entry
+  with no usable code opens the default template.
+
+These limits are deliberate:
+
+- Undo is Monaco's own history, so a reload or a move through browser history clears it.
+- An edit made in the last 300ms before leaving an entry can be lost.
+- Undoing a template load rewrites the template's entry, so Forward no longer recovers the template,
+  and two entries in a row can hold the same code.
+
 ### Templates
 
 A template is a starting point for one recognisable application task. A component example explains
@@ -77,4 +96,4 @@ opens the sign-in form, which `playground-page.tsx` imports directly to keep the
 the lazy editor chunk.
 
 `templates.test.ts` compiles and server-renders every template in the list and the scratch starter.
-Server rendering runs no effects or interactions, so check those in the Playground.
+[Testing](../../docs/TESTING.md#docs) covers what the Playground tests leave out.

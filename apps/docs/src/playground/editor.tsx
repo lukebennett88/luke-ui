@@ -5,7 +5,8 @@ import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { Editor } from '@monaco-editor/react';
 import type { OnMount } from '@monaco-editor/react';
 import type * as Monaco from 'monaco-editor';
-import { use, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { use, useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore } from 'react';
+import type { Ref } from 'react';
 import { EditorSkeleton } from './editor-skeleton';
 import {
 	registerFormatDocumentKeybinding,
@@ -14,18 +15,30 @@ import {
 } from './monaco-format.js';
 import { ensurePlaygroundMonaco, loadPlaygroundTypes, monacoThemes } from './monaco-setup';
 import { PlaygroundPaneToolbar } from './pane-toolbar.js';
+import type { PlaygroundHistory } from './playground-history.js';
 import { TemplateMenu } from './template-menu.js';
+import { isPristineSource } from './templates.js';
 import type { PlaygroundTemplate } from './templates.js';
+
+/** Changes the open editor's code. Does nothing until Monaco is ready. */
+export type PlaygroundEditorHandle = Record<'replaceCode' | 'resetCode', (code: string) => void>;
 
 type PlaygroundEditorProps = {
 	defaultValue: string;
+	/** Returns the code to open with, which navigation can change while Monaco loads. */
+	getCode: () => string;
 	onChange: (code: string) => void;
+	onLoadTemplate: PlaygroundHistory['loadTemplate'];
+	ref: Ref<PlaygroundEditorHandle>;
 	showLoadingPill: boolean;
 };
 
 export default function PlaygroundEditor({
 	defaultValue,
+	getCode,
 	onChange,
+	onLoadTemplate,
+	ref,
 	showLoadingPill,
 }: PlaygroundEditorProps) {
 	// Suspends (showing the skeleton) until Monaco's themes and tokenizer exist.
@@ -42,10 +55,23 @@ export default function PlaygroundEditor({
 		void loadPlaygroundTypes();
 	}, []);
 
+	useImperativeHandle(
+		ref,
+		() => ({
+			replaceCode: (code) => {
+				if (editorRef.current) replaceCode(editorRef.current, code);
+			},
+			// `setValue` also clears Monaco's undo history.
+			resetCode: (code) => editorRef.current?.setValue(code),
+		}),
+		[],
+	);
+
 	const handleMount: OnMount = (editor, monaco) => {
 		editorRef.current = editor;
-		// Monaco can restore the undo history of a model it opened earlier in this tab.
-		setCanUndo(editor.getModel()?.canUndo() ?? false);
+		// Navigation can change the code while Monaco loads. Setting it also clears the undo history that
+		// Monaco keeps from an earlier visit in this tab.
+		editor.setValue(getCode());
 		setIsReady(true);
 		registerPlaygroundFormatter(monaco);
 		registerFormatDocumentKeybinding(editor, monaco);
@@ -70,10 +96,7 @@ export default function PlaygroundEditor({
 	};
 
 	const handleLoadTemplate = ({ name, source }: PlaygroundTemplate) => {
-		const editor = editorRef.current;
-		if (!editor || readCode(editor) === source) return;
-		replaceCode(editor, source);
-		setAnnouncement(`${name} loaded`);
+		if (onLoadTemplate(source, isPristineSource)) setAnnouncement(`${name} loaded`);
 	};
 
 	// Undoes on the model, because the editor's undo command also focuses the editor.

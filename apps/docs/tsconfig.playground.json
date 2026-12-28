@@ -9,6 +9,7 @@
 		"src/playground/compiler.ts",
 		"src/playground/format.ts",
 		"src/playground/hash.ts",
+		"src/playground/playground-history.ts",
 		"src/playground/protocol.ts",
 		"src/playground/specifiers.ts"
 	]
