@@ -911,9 +911,12 @@ for (const appearance of visualAppearances) {
 			{ appearance },
 		);
 
+		// Focus opens the list and then makes the selected option active. ArrowDown has to wait for that,
+		// because it moves from whichever option is active.
 		await focusViaKeyboard(page.getByRole('combobox', { name: 'Country' }));
-		await userEvent.keyboard('{ArrowDown}');
 		await waitForListBox();
+		await expect.element(option('Canada')).toHaveAttribute('data-focused', 'true');
+		await userEvent.keyboard('{ArrowDown}');
 		await expect.element(option('New Zealand')).toHaveAttribute('data-focused', 'true');
 		await userEvent.hover(option('Australia'));
 		await expect.element(option('Australia')).toHaveAttribute('data-hovered', 'true');
