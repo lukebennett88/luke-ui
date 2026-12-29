@@ -72,7 +72,7 @@ describe('responsive values', () => {
 				settledSurfaceColors(button);
 				return getComputedStyle(button).getPropertyValue(INTERACTION_STATE_LAYER_PROPERTY);
 			};
-			const expectButtonOn = (background: typeof narrow | typeof wide) => {
+			const expectButtonOn = (background: keyof typeof stateLayers) => {
 				const { hover, pressed } = stateLayers[background];
 				expect({ hover: layer('hover'), pressed: layer('pressed') }).toEqual({
 					hover: resolvedColor(hover, button),
