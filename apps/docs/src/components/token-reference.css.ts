@@ -124,8 +124,9 @@ export const typeHead = style({
 	},
 });
 
-// DS gap: Box has no container-query display. Each body groups one specimen and its five tokens.
-export const typeGroup = style({
+// DS gap: Box has no container-query display. Each table body, and the specimen row inside it, stacks
+// on narrow screens.
+export const typeStacked = style({
 	'@container': {
 		[TYPE_NARROW]: {
 			display: 'block',
@@ -143,15 +144,6 @@ export const typeSpecimen = style({
 		[TYPE_NARROW]: {
 			display: 'block',
 			paddingBlock: vars.space['16'],
-		},
-	},
-});
-
-// DS gap: Box has no container-query display prop. The specimen cell fills its stacked table row.
-export const typeSpecimenRow = style({
-	'@container': {
-		[TYPE_NARROW]: {
-			display: 'block',
 		},
 	},
 });
