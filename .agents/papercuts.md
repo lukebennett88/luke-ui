@@ -134,3 +134,12 @@ not help. Silence in this log is not evidence.
   consulting that guide.
 - Problem: The agent-authored guide sent the reader forwards and back despite the required guidance.
   Reordering the page does not establish that the workflow applies the rule.
+
+## Inline Numeral breaks its sentence onto separate lines
+
+- Seen: 2026-12-29 (PR #1235). "Spend A$90.50 more for free delivery." rendered on three lines in
+  the Playground's shopping cart template, with `Numeral` inside a `Text` paragraph.
+- Where: `packages/@luke-ui/react/src/core/numeral/numeral.tsx`.
+- Problem: `Numeral` renders a `span` but passes `shouldDisableTrim={false}` to `Text` outside a
+  heading, so `Text` cannot infer that inline elements skip trimming. The trim boxes are blocks and
+  break the line. The template passes `shouldDisableTrim` to avoid it.
