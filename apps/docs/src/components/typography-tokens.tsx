@@ -56,11 +56,11 @@ export function TypeStyleTable() {
 						</Box>
 						{tokenSections.typography.styles.map((row) => (
 							<Box
-								className={styles.typeGroup}
+								className={styles.typeStacked}
 								key={row.style}
 								renderRoot={(domProps) => <tbody {...domProps} />}
 							>
-								<tr className={styles.typeSpecimenRow}>
+								<tr className={styles.typeStacked}>
 									<Box
 										className={styles.typeSpecimen}
 										paddingInline="space.16"
