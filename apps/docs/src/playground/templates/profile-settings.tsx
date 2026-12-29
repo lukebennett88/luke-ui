@@ -50,7 +50,7 @@ export default () => {
 					<Grid columns={{ initial: 1, bp640: 2 }} gap="space.24">
 						<TextInputField
 							autoComplete="name"
-							defaultValue="Priya Nair"
+							defaultValue="Mark S."
 							isRequired
 							label="Display name"
 							name="displayName"
@@ -58,15 +58,15 @@ export default () => {
 						/>
 						<TextInputField
 							autoComplete="organization-title"
-							defaultValue="Product designer"
+							defaultValue="Department chief"
 							label="Job title"
 							name="jobTitle"
 							onChange={clearSaved}
 						/>
 						<TextInputField
 							autoComplete="email"
-							defaultValue="priya@example.com"
-							description="For sign-in links and receipts."
+							defaultValue="mark.s@lumon.example"
+							description="For sign-in links."
 							isRequired
 							label="Email address"
 							name="email"
@@ -85,13 +85,13 @@ export default () => {
 						</SelectField>
 					</Grid>
 					<RadioGroup
-						defaultValue="team"
+						defaultValue="department"
 						label="Who can see your profile"
 						name="visibility"
 						onChange={clearSaved}
 					>
-						<RadioField label="Anyone with the link" value="public" />
-						<RadioField label="Your team" value="team" />
+						<RadioField label="Everyone on the severed floor" value="floor" />
+						<RadioField label="Macrodata Refinement" value="department" />
 						<RadioField label="Only you" value="private" />
 					</RadioGroup>
 				</Stack>

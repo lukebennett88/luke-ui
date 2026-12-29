@@ -11,8 +11,12 @@ import { useId, useState } from 'react';
 
 const alerts = [
 	{ description: 'When someone mentions you by name.', id: 'mentions', label: 'Mentions' },
-	{ description: 'When someone replies to your comment.', id: 'replies', label: 'Replies' },
-	{ description: 'A summary every Monday morning.', id: 'digest', label: 'Weekly digest' },
+	{
+		description: 'When Ms. Casey has a session for you.',
+		id: 'wellness',
+		label: 'Wellness sessions',
+	},
+	{ description: 'When you reach a new perk tier.', id: 'perks', label: 'Perks' },
 ];
 
 // Each state picks a semantic role. The theme decides what the role looks like.
@@ -36,7 +40,7 @@ const states = {
 export default () => {
 	const headingId = useId();
 	const [isPaused, setIsPaused] = useState(false);
-	const [enabled, setEnabled] = useState(['mentions', 'replies']);
+	const [enabled, setEnabled] = useState(['mentions', 'wellness']);
 	const state = isPaused ? states.paused : states.active;
 
 	// Changes apply straight away, so the panel has switches and no save button.
@@ -114,7 +118,7 @@ export default () => {
 			</Stack>
 			<Box backgroundColor="surface.subdued" paddingBlock="space.16" paddingInline="space.24">
 				<Text color="secondary" elementType="p" typography="caption">
-					Security alerts always reach you, even while notifications are paused.
+					Messages from the Board always reach you, even while notifications are paused.
 				</Text>
 			</Box>
 		</Box>

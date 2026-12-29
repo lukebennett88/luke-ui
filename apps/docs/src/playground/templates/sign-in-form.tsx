@@ -61,7 +61,12 @@ export default () => {
 			style={{ maxInlineSize: '26rem' }}
 		>
 			<Stack gap="space.24">
-				<Heading level={2}>Sign in</Heading>
+				<Stack gap="space.16">
+					<Heading level={2}>Sign in</Heading>
+					<Text color="secondary" elementType="p">
+						“Now to start, who are you?”
+					</Text>
+				</Stack>
 				<Stack gap="space.16">
 					<Controller
 						control={form.control}
@@ -79,7 +84,7 @@ export default () => {
 									field.onChange(value);
 									setSignedInAs(null);
 								}}
-								placeholder="you@example.com"
+								placeholder="mark.s@lumon.example"
 								type="email"
 								validationBehavior="aria"
 								value={field.value}

@@ -270,5 +270,5 @@ change.
 The Playground history test runs the controller with fake time and stand-ins for the editor, the
 browser, and the preview, and checks the order and number of updates each one receives.
 
-No test runs Monaco, its undo history, the menu, the router, the preview frame, or a template's
-effects and interactions. Check a change to those in a browser.
+No test runs Monaco, its undo history, the template gallery, the router, the preview frame, or a
+template's effects and interactions. Check a change to those in a browser.

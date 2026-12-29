@@ -16,9 +16,9 @@ import {
 import { ensurePlaygroundMonaco, loadPlaygroundTypes, monacoThemes } from './monaco-setup';
 import { PlaygroundPaneToolbar } from './pane-toolbar.js';
 import type { PlaygroundHistory } from './playground-history.js';
-import { TemplateMenu } from './template-menu.js';
+import { TemplateGallery } from './template-gallery.js';
 import { isPristineSource } from './templates.js';
-import type { PlaygroundTemplate } from './templates.js';
+import type { PlaygroundStarter } from './templates.js';
 
 /** Changes the open editor's code. Does nothing until Monaco is ready. */
 export type PlaygroundEditorHandle = Record<'replaceCode' | 'resetCode', (code: string) => void>;
@@ -95,7 +95,7 @@ export default function PlaygroundEditor({
 		onChange(readCode(editor));
 	};
 
-	const handleLoadTemplate = ({ name, source }: PlaygroundTemplate) => {
+	const handleLoadTemplate = ({ name, source }: PlaygroundStarter) => {
 		if (onLoadTemplate(source, isPristineSource)) setAnnouncement(`${name} loaded`);
 	};
 
@@ -111,7 +111,7 @@ export default function PlaygroundEditor({
 	return (
 		<Stack blockSize="100%" minBlockSize="0">
 			<PlaygroundPaneToolbar gap="space.8">
-				<TemplateMenu
+				<TemplateGallery
 					isDisabled={!isReady}
 					onLoad={handleLoadTemplate}
 					triggerRef={templatesButtonRef}
@@ -123,8 +123,11 @@ export default function PlaygroundEditor({
 				<Button isDisabled={!canUndo} onPress={handleUndo} size="small">
 					Undo
 				</Button>
-				{/* Focus returns to the Templates button, so this reports what changed in the editor. */}
-				<VisuallyHidden role="status">{announcement}</VisuallyHidden>
+				{/* Focus returns to the Templates button, so this reports what changed in the editor. The
+				    attribute stops React Aria from hiding it while the gallery's dialog closes. */}
+				<VisuallyHidden data-live-announcer="true" role="status">
+					{announcement}
+				</VisuallyHidden>
 			</PlaygroundPaneToolbar>
 			<Box flexBasis="auto" flexGrow="1" flexShrink="1" minBlockSize="0">
 				<Editor
