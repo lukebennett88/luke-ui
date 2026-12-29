@@ -2,7 +2,7 @@ import type { StyleRule } from '@vanilla-extract/css';
 import { vars } from '../../theme/contract.css.js';
 import { focusRing } from './focus-ring.js';
 import type { composeInputStateSelectors } from './input-states.js';
-import { surfaceFill, surfaceStyle } from './surface.js';
+import { surfaceFill, surfaceFillStyle, surfaceStyle } from './surface.js';
 
 // Half a step from the base surface toward the subdued one, because a full step reads heavier than a
 // flat field. The compiler gates text, placeholder, and border contrast on both ends, so the mix
@@ -55,7 +55,7 @@ export function fieldChrome(states: ReturnType<typeof composeInputStateSelectors
 			[focusWithin]: focusRing(),
 			[hover]: { borderColor: vars.color.border.control.hover },
 			[readOnly]: {
-				...surfaceStyle('surface.base'),
+				...surfaceFillStyle('surface.base'),
 				backgroundImage: 'none',
 				boxShadow: 'none',
 			},

@@ -13,6 +13,7 @@ import { adaptiveStateLayer } from '../../styles/state-layer.js';
 import {
 	contextualForeground,
 	surfaceFill,
+	surfaceFillStyle,
 	surfaceFinish,
 	surfaceShadow,
 	surfaceStyle,
@@ -23,16 +24,54 @@ import { textActionAppearance, textLinkAppearance } from './text-action-appearan
 export const actionElementClassName = style({}, 'action');
 export const expandedButtonClassName = style({}, 'expanded-button');
 
-const enabled = ':not([data-disabled="true"]):not([data-pending="true"])';
+const enabled = ':not([data-disabled="true"], [data-pending="true"])';
 // The open branch sits in `:where()` so its extra class doesn't outrank `pressed`, which would keep
 // the hover finish on a pressed, open trigger.
-const hovered = `&[data-hovered="true"]${enabled}, &:where(.${expandedButtonClassName}[aria-expanded="true"])${enabled}`;
+const hoveredStates = [
+	`&[data-hovered="true"]${enabled}`,
+	`&:where(.${expandedButtonClassName}[aria-expanded="true"])${enabled}`,
+];
+const hovered = hoveredStates.join(', ');
 const pressed = `&[data-pressed="true"]${enabled}`;
 const layerGradient = `linear-gradient(${interactionStateLayer}, ${interactionStateLayer})`;
 
+/** Forced colours drop the finish and the state layer. */
+const forcedColorsImage = { '(forced-colors: active)': { backgroundImage: 'none' } } as const;
+
+/**
+ * A standard Button's fill, finish, and state layers: the adaptive state layer over the resting
+ * neutral fill. It is also the surface of a control that embeds a button segment, so it leaves out
+ * the resting edge, because the control draws its own border and divider.
+ */
+export const standardButtonSurface = (() => {
+	// Merge the adaptive layer's vars into the resting subtle pairing. A later `vars` object would
+	// replace the pairing's foreground resets, so a danger standard Button on a solid would keep
+	// inherited on-solid text over its light subtle fill.
+	const subtleRest = surfaceStyle('neutral.subtle');
+	return {
+		'@media': forcedColorsImage,
+		...subtleRest,
+		backgroundImage: `${vars.controlFinish.resting}, ${layerGradient}`,
+		vars: {
+			...subtleRest.vars,
+			[interactionStateLayer]: 'transparent',
+		},
+		selectors: {
+			[hovered]: {
+				...adaptiveStateLayer('hover'),
+				backgroundImage: `${vars.controlFinish.raised}, ${layerGradient}`,
+			},
+			[pressed]: {
+				...adaptiveStateLayer('pressed'),
+				backgroundImage: `${vars.controlFinish.recessed}, ${layerGradient}`,
+			},
+		},
+	};
+})();
+
 const textBase = [
 	textRecipe({ shouldDisableTrim: true, shouldInheritFont: true }),
-	{
+	style({
 		'@media': {
 			'(forced-colors: active)': {
 				color: 'LinkText',
@@ -61,7 +100,7 @@ const textBase = [
 		textAlign: 'start',
 		textDecorationColor: 'currentColor',
 		verticalAlign: 'baseline',
-	},
+	}),
 ] as const;
 
 /** Shared presentation recipe for Button and button-shaped Link. */
@@ -148,7 +187,7 @@ export const buttonRecipeInternal = recipe({
 					[hovered]: {
 						boxShadow: vars.shadow.raised,
 					},
-					'&[data-pressed="true"]:not([data-disabled="true"]):not([data-pending="true"])': {
+					[pressed]: {
 						boxShadow: vars.shadow.inset,
 					},
 				},
@@ -186,12 +225,19 @@ export const buttonRecipeInternal = recipe({
 		...(['link', 'text'] as const).map((appearance) => {
 			return { style: { minInlineSize: 'auto' }, variants: { appearance } };
 		}),
-		...buttonAppearance('neutral', 'low', 'transparent'),
-		...buttonAppearance('neutral', 'standard', 'subtle'),
-		...buttonAppearance('neutral', 'high', 'solid', 'accent'),
-		...buttonAppearance('danger', 'low', 'transparent'),
-		...buttonAppearance('danger', 'standard', 'subtle'),
-		...buttonAppearance('danger', 'high', 'solid'),
+		{ style: lowSurface(), variants: { appearance: 'button', prominence: 'low' } },
+		{ style: standardButton(), variants: { appearance: 'button', prominence: 'standard' } },
+		{ style: highFinish(), variants: { appearance: 'button', prominence: 'high' } },
+		// A danger tone changes only the text of a low or standard Button. It keeps the danger hue on a
+		// surrounding surface or subtle rest, and reads on-solid colour on a solid.
+		...(['low', 'standard'] as const).map((prominence) => {
+			return {
+				style: { color: contextualForeground('danger') },
+				variants: { appearance: 'button' as const, prominence, tone: 'danger' as const },
+			};
+		}),
+		highSurface('neutral', 'accent'),
+		highSurface('danger', 'danger'),
 		...textAppearance('text', 'neutral', 'low'),
 		...textAppearance('text', 'neutral', 'standard'),
 		...textAppearance('text', 'neutral', 'high'),
@@ -203,116 +249,73 @@ export const buttonRecipeInternal = recipe({
 });
 
 type Tone = 'neutral' | 'danger';
-type BackgroundTone = 'neutral' | 'danger' | 'accent';
-type ButtonSurface = 'transparent' | 'subtle' | 'solid';
 
 /**
- * A button's fill in each interaction state, paired with its foreground context through
- * `surfaceStyle`. A low Button paints the nearest managed surface's resting fill, with that
- * surface's hover or pressed fill as the state layer above it. A standard Button paints the adaptive
- * state layer over its resting subtle fill, with a faint edge at rest. Both keep their surrounding
- * foreground context, and a low Button on a solid keeps on-solid text in every state. Wherever a
- * Button paints a finish, the finish sits above its fill layer. Solid Buttons keep opaque state
- * tokens and the control finish. A danger tone keeps the danger hue on a surrounding surface or
- * subtle rest, and reads on-solid colour on a solid.
+ * A low Button paints the nearest managed surface's resting fill, with that surface's hover or
+ * pressed fill as the state layer above it. It keeps the surrounding foreground context, so on a
+ * solid it keeps on-solid text in every state. Wherever a Button paints a finish, the finish sits
+ * above its fill layer.
  */
-function buttonAppearance(
-	tone: Tone,
-	prominence: 'low' | 'standard' | 'high',
-	surface: ButtonSurface,
-	backgroundTone: BackgroundTone = tone === 'danger' ? 'danger' : 'neutral',
-) {
-	const toneColor = tone === 'danger' ? { color: contextualForeground('danger') } : ({} as const);
-	const variants = { appearance: 'button' as const, prominence, tone };
-	const restColor =
-		'color' in toneColor && toneColor.color !== undefined
-			? toneColor.color
-			: contextualForeground('primary');
-
-	if (surface === 'transparent') {
-		return [
-			{
-				style: {
-					'@media': {
-						'(forced-colors: active)': { backgroundImage: 'none' },
-					},
-					backgroundColor: fallbackVar(surfaceFill.rest, 'transparent'),
-					backgroundImage: layerGradient,
-					borderColor: 'transparent',
-					boxShadow: 'none',
-					color: restColor,
-					vars: { [interactionStateLayer]: 'transparent' },
-					selectors: {
-						[hovered]: {
-							vars: {
-								[interactionStateLayer]: fallbackVar(
-									surfaceFill.hover,
-									vars.interaction.tint.hover,
-								),
-							},
-							backgroundImage: `${fallbackVar(surfaceFinish.hover, 'none')}, ${layerGradient}`,
-							boxShadow: vars.shadow.raised,
-						},
-						[pressed]: {
-							vars: {
-								[interactionStateLayer]: fallbackVar(
-									surfaceFill.pressed,
-									vars.interaction.tint.pressed,
-								),
-							},
-							backgroundImage: `${fallbackVar(surfaceFinish.pressed, 'none')}, ${layerGradient}`,
-							boxShadow: fallbackVar(surfaceShadow.pressed, vars.shadow.inset),
-						},
-					},
+function lowSurface() {
+	return {
+		'@media': forcedColorsImage,
+		backgroundColor: fallbackVar(surfaceFill.rest, 'transparent'),
+		backgroundImage: layerGradient,
+		borderColor: 'transparent',
+		boxShadow: 'none',
+		color: contextualForeground('primary'),
+		vars: { [interactionStateLayer]: 'transparent' },
+		selectors: {
+			[hovered]: {
+				vars: {
+					[interactionStateLayer]: fallbackVar(surfaceFill.hover, vars.interaction.tint.hover),
 				},
-				variants,
+				backgroundImage: `${fallbackVar(surfaceFinish.hover, 'none')}, ${layerGradient}`,
+				boxShadow: vars.shadow.raised,
 			},
-		];
-	}
-
-	if (surface === 'solid') {
-		return [
-			{
-				style: {
-					'@media': {
-						'(forced-colors: active)': { backgroundImage: 'none' },
-					},
-					...surfaceStyle(`${backgroundTone}.solid.rest`),
-					...toneColor,
-					backgroundImage: vars.controlFinish.resting,
-					selectors: {
-						[hovered]: {
-							...surfaceStyle(`${backgroundTone}.solid.hover`),
-							...toneColor,
-							backgroundImage: vars.controlFinish.raised,
-						},
-						[pressed]: {
-							...surfaceStyle(`${backgroundTone}.solid.pressed`),
-							...toneColor,
-							backgroundImage: vars.controlFinish.recessed,
-						},
-					},
+			[pressed]: {
+				vars: {
+					[interactionStateLayer]: fallbackVar(surfaceFill.pressed, vars.interaction.tint.pressed),
 				},
-				variants,
+				backgroundImage: `${fallbackVar(surfaceFinish.pressed, 'none')}, ${layerGradient}`,
+				boxShadow: fallbackVar(surfaceShadow.pressed, vars.shadow.inset),
 			},
-		];
-	}
-
-	const surfaceStyles = standardSurface(toneColor);
-	return [
-		{
-			style: { ...surfaceStyles, selectors: { ...surfaceStyles.selectors, ...restingEdge() } },
-			variants,
 		},
-	];
+	};
 }
 
-/** Points each selector in a comma-separated list at its element's `::before`. */
-function before(selectors: string) {
-	return selectors
-		.split(', ')
-		.map((selector) => `${selector}::before`)
-		.join(', ');
+/** The control finish every high Button paints, whatever its tone. */
+function highFinish() {
+	return {
+		'@media': forcedColorsImage,
+		backgroundImage: vars.controlFinish.resting,
+		selectors: {
+			[hovered]: { backgroundImage: vars.controlFinish.raised },
+			[pressed]: { backgroundImage: vars.controlFinish.recessed },
+		},
+	};
+}
+
+/** A high Button's opaque fill. Hover and pressed keep the role's foreground context. */
+function highSurface(tone: Tone, role: 'accent' | 'danger') {
+	return {
+		style: {
+			...surfaceStyle(`${role}.solid.rest`),
+			selectors: {
+				[hovered]: surfaceFillStyle(`${role}.solid.hover`),
+				[pressed]: surfaceFillStyle(`${role}.solid.pressed`),
+			},
+		},
+		variants: { appearance: 'button' as const, prominence: 'high' as const, tone },
+	};
+}
+
+/** A standard Button: the shared surface, with a faint edge at rest. */
+function standardButton() {
+	return {
+		...standardButtonSurface,
+		selectors: { ...standardButtonSurface.selectors, ...restingEdge() },
+	};
 }
 
 /**
@@ -336,48 +339,9 @@ function restingEdge() {
 			position: 'absolute',
 			transition: `opacity ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 		},
-		[before(`${hovered}, ${pressed}`)]: { opacity: 0 },
+		[[...hoveredStates, pressed].map((state) => `${state}::before`).join(', ')]: { opacity: 0 },
 	} as const;
 }
-
-/**
- * A standard Button's fill, finish, and state layers. It always uses the neutral fill, and only its
- * text takes the tone.
- */
-function standardSurface(toneColor: { color?: string }) {
-	// Merge the adaptive layer's vars into the resting subtle pairing. A later `vars` object would
-	// replace the pairing's foreground resets, so a danger standard Button on a solid would keep
-	// inherited on-solid text over its light subtle fill.
-	const subtleRest = surfaceStyle('neutral.subtle');
-	return {
-		'@media': {
-			'(forced-colors: active)': { backgroundImage: 'none' },
-		},
-		...subtleRest,
-		...toneColor,
-		backgroundImage: `${vars.controlFinish.resting}, ${layerGradient}`,
-		vars: {
-			...subtleRest.vars,
-			[interactionStateLayer]: 'transparent',
-		},
-		selectors: {
-			[hovered]: {
-				...adaptiveStateLayer('hover'),
-				backgroundImage: `${vars.controlFinish.raised}, ${layerGradient}`,
-			},
-			[pressed]: {
-				...adaptiveStateLayer('pressed'),
-				backgroundImage: `${vars.controlFinish.recessed}, ${layerGradient}`,
-			},
-		},
-	};
-}
-
-/**
- * The standard Button's surface, for a control that embeds a button segment. It leaves out the resting
- * edge, because the control draws its own border and divider.
- */
-export const standardButtonSurface = standardSurface({});
 
 function buttonSize(size: 'medium' | 'small') {
 	const paddingInline = size === 'medium' ? vars.space['16'] : vars.space['12'];

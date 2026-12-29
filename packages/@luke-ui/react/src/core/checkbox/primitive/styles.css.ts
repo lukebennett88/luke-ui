@@ -5,11 +5,8 @@ import {
 	choiceControl,
 	choiceForcedColors,
 	choiceIndicator,
-	choiceIndicatorStates,
+	choiceIndicatorSelectors,
 	choiceSizeVars,
-	chosenForcedSelectors,
-	hovered,
-	pressed,
 } from '../../primitives/field/choice-control.css.js';
 import type { RecipeSelection } from '../../styles/recipe-types.js';
 import { recipe } from '../../styles/recipe.js';
@@ -53,10 +50,7 @@ function markPath(drawn: string) {
 	} as const;
 }
 
-const checkedForcedSelectors = chosenForcedSelectors(
-	'[data-selected="true"]',
-	'[data-indeterminate="true"]',
-);
+const chosen = ':is([data-selected="true"], [data-indeterminate="true"])';
 
 const checkboxConfig = {
 	slots: {
@@ -65,45 +59,10 @@ const checkboxConfig = {
 		},
 		control: choiceControl,
 		indicator: {
-			'@media': {
-				'(forced-colors: active)': {
-					...choiceForcedColors.indicator,
-					color: 'CanvasText',
-					selectors: {
-						'[data-focus-visible="true"] &': choiceForcedColors.focusVisible,
-						// The mark is an SVG stroked with `currentColor`, so it paints no text backplate and
-						// follows `color`. The fill rule repeats every checked state selector that sets an
-						// author colour, at the same specificity, so hover, press, and invalid colours cannot
-						// show through. Disabled comes last so a disabled box reads as disabled whether it is
-						// checked or not.
-						[checkedForcedSelectors]: choiceForcedColors.chosen,
-						[choiceForcedColors.disabledSelector]: choiceForcedColors.disabled,
-					},
-				},
-			},
 			...choiceIndicator,
+			'@media': { '(forced-colors: active)': choiceForcedColors(chosen) },
 			borderRadius: vars.radius.detail,
-			selectors: {
-				'[data-disabled="true"] &': choiceIndicatorStates.disabled,
-				'[data-focus-visible="true"] &': choiceIndicatorStates.focusVisible,
-				[hovered()]: choiceIndicatorStates.hover,
-				[pressed()]: choiceIndicatorStates.pressed,
-				'[data-indeterminate="true"] &': choiceIndicatorStates.chosen,
-				'[data-invalid="true"] &': choiceIndicatorStates.invalid,
-				'[data-selected="true"] &': choiceIndicatorStates.chosen,
-				[`${hovered('[data-selected="true"]')}, ${hovered('[data-indeterminate="true"]')}`]:
-					choiceIndicatorStates.chosenHover,
-				[`${pressed('[data-selected="true"]')}, ${pressed('[data-indeterminate="true"]')}`]:
-					choiceIndicatorStates.chosenPressed,
-				'[data-invalid="true"][data-selected="true"] &, [data-invalid="true"][data-indeterminate="true"] &':
-					choiceIndicatorStates.invalidChosen,
-				[hovered('[data-invalid="true"]')]: choiceIndicatorStates.invalidHover,
-				[pressed('[data-invalid="true"]')]: choiceIndicatorStates.invalidPressed,
-				[`${hovered('[data-invalid="true"][data-selected="true"]')}, ${hovered('[data-invalid="true"][data-indeterminate="true"]')}`]:
-					choiceIndicatorStates.invalidChosenHover,
-				[`${pressed('[data-invalid="true"][data-selected="true"]')}, ${pressed('[data-invalid="true"][data-indeterminate="true"]')}`]:
-					choiceIndicatorStates.invalidChosenPressed,
-			},
+			selectors: choiceIndicatorSelectors(chosen),
 		},
 		// The mark is an SVG drawn by `stroke-dashoffset`. Each path has `pathLength="1"`, so a dash
 		// of 1 with an offset of 1 is fully undrawn and 0 is fully drawn. A butt cap leaves nothing
