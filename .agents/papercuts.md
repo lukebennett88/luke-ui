@@ -58,6 +58,13 @@ are a reason to consider a skill, not a requirement for one. The maintainer appr
 and changes. Remove a skill when it is obsolete or when pilot or spot-check evidence shows it does
 not help. Silence in this log is not evidence.
 
+## The documented host visual capture command cannot write its screenshots
+
+- Seen: 2026-12-29 (inline `Numeral` fix). Every visual test failed with "Couldn't write file to
+  fs". The same capture passed once `VISUAL_CAPTURE_DIR` was an absolute path.
+- Where: `docs/VISUAL_TESTING.md`, "Run locally", and `packages/@luke-ui/react/vitest.config.ts`.
+- Problem: The guide sets `VISUAL_CAPTURE_DIR` to a relative path, which fails for the host capture.
+
 ## Production settings API adds a control used only by tests
 
 - Seen: 2026-10-21 (PR #903, #880). Review of `748dc121` found `holdMutations` and three mutation
