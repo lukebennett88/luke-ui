@@ -1,4 +1,5 @@
 import { Numeral } from '@luke-ui/react/numeral';
+import { Text } from '@luke-ui/react/text';
 import type { CSSProperties } from 'react';
 import { test } from 'vite-plus/test';
 import { render, visualAppearances } from '../test-utils/render.js';
@@ -32,6 +33,9 @@ test('formats and typography', { tags: ['visual'] }, async () => {
 						value={12_345.67}
 					/>
 				</div>
+				<Text elementType="p">
+					Spend <Numeral currency="AUD" value={90.5} /> more for free delivery.
+				</Text>
 			</Stack>,
 			{ appearance },
 		);

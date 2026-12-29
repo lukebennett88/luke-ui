@@ -63,7 +63,6 @@ export function Numeral(props: NumeralProps) {
 		formatOptions,
 		locale,
 		precision,
-		shouldDisableTrim,
 		unit,
 		value,
 		...textProps
@@ -88,14 +87,12 @@ export function Numeral(props: NumeralProps) {
 	});
 
 	const content = getCachedNumberFormat(resolvedLocale, numeralFormatOptions).format(value);
-	const resolvedShouldDisableTrim = shouldDisableTrim ?? isWithinHeading;
 
 	return (
 		<Text
 			{...textProps}
 			elementType={elementType}
 			fontVariantNumeric={fontVariantNumeric}
-			shouldDisableTrim={resolvedShouldDisableTrim}
 			shouldInheritFont={isWithinHeading}
 			textAlign={textAlign}
 			{...(color === undefined ? {} : { color })}
