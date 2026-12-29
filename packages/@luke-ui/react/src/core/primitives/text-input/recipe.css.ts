@@ -12,9 +12,7 @@ import {
 	touchInputTypography,
 } from './styles.css.js';
 
-// A bare `<input>` carries its own state: `:disabled` and `:read-only` match the element itself,
-// where the defaults probe for a descendant input.
-const input = composeInputStateSelectors({ disabled: ':disabled', readOnly: ':read-only' });
+const input = composeInputStateSelectors('input');
 
 const chrome = fieldChrome(input);
 const forcedChrome = chrome['@media']['(forced-colors: active)'];

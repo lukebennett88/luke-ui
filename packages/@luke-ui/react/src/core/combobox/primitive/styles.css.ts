@@ -49,9 +49,7 @@ const raisedSurface = surfaceStyle('surface.raised');
 /** Set by Select/Combobox popovers to the usable overlay inline size. */
 export const popoverAvailableInlineSizeVar = createVar();
 
-// React Aria publishes disabled and invalid state on the group, so those states
-// do not need to probe descendants.
-const states = composeInputStateSelectors();
+const states = composeInputStateSelectors('group');
 
 const chrome = fieldChrome({
 	...states,

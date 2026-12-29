@@ -143,3 +143,17 @@ not help. Silence in this log is not evidence.
 - Problem: `Numeral` renders a `span` but passes `shouldDisableTrim={false}` to `Text` outside a
   heading, so `Text` cannot infer that inline elements skip trimming. The trim boxes are blocks and
   break the line. The template passes `shouldDisableTrim` to avoid it.
+
+## Refactor leaves comments describing the replaced implementation
+
+- Seen: 2026-12-29 (PR #1244). Review of `423ef925` found a comment saying that Box backgrounds have
+  a class for each token, after the change gave them one class per foreground context, and the
+  `surfaceStyle()` JSDoc forbidding a background without it, after the change added
+  `surfaceFillStyle()` for that purpose.
+- Where: `packages/@luke-ui/react/src/core/box/box.browser.test.tsx` and
+  `packages/@luke-ui/react/src/core/styles/surface.ts`. `docs/DOCUMENTATION.md`, Keeping docs
+  current, says to search comments and JSDoc for what a behaviour change made false. The write-docs
+  workflow, which the change's `docs/STYLING.md` edits required, consults that guide.
+- Problem: The agent-authored refactor updated `docs/STYLING.md` but left two comments that
+  contradicted the code despite the required guidance. Correcting the comments does not establish
+  that the workflow applies the rule.

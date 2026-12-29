@@ -41,7 +41,6 @@ function textActionStates(role: Role, prominence: Prominence) {
 	// standard or high action loses it.
 	const active = {
 		textDecorationLine: prominence === 'low' ? 'underline' : 'none',
-		textDecorationStyle: 'solid',
 	} as const;
 	return {
 		rest: {

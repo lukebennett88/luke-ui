@@ -22,6 +22,12 @@ export type SurfaceBackground =
 	| `${SemanticRole}.subtle`
 	| `${SemanticRole}.solid.${SolidInteractionState}`;
 
+/** A background in its resting state, the only one `Box` offers. */
+export type RestingSurfaceBackground = Exclude<
+	SurfaceBackground,
+	`${string}.hover` | `${string}.pressed`
+>;
+
 type SurfaceStyle = {
 	backgroundColor: string;
 	color: string;
@@ -97,13 +103,53 @@ export function contextualDisabledForeground(): string {
 /**
  * Pairs a recognised background with its foreground context and sets `color` to contextual
  * primary, so the painted element and everything that inherits from it read correctly. Spread it
- * into any style rule, condition, or state selector that changes the background, and never set the
- * background without it.
+ * into any style rule, condition, or state selector that changes the background. Never set the
+ * background without it, except through `surfaceFillStyle()` where the context stays the same.
  */
 export function surfaceStyle(background: SurfaceBackground): SurfaceStyle {
 	const pairing = surfaceStyles.get(background);
 	if (!pairing) throw new Error(`No foreground pairing for the ${background} background.`);
 	return pairing;
+}
+
+/**
+ * Changes only the fill of an element that already spreads `surfaceStyle()`. Use it in a state
+ * selector whose background keeps the same foreground context: another state of the same role's
+ * solid, or another standard surface.
+ */
+export function surfaceFillStyle(background: SurfaceBackground) {
+	const { backgroundColor } = surfaceStyle(background);
+	return { backgroundColor, vars: { [surfaceFill.rest]: backgroundColor } };
+}
+
+/**
+ * The two foreground contexts a background can set, each with the values that differ between its
+ * backgrounds. `Box` writes one rule per context, and passes the values through variables.
+ */
+export const surfaceContexts = {
+	neutral: {
+		style: ([fill = '']: ReadonlyArray<string>) => neutralContext(fill),
+		valueCount: 1,
+	},
+	solid: {
+		style: ([fill = '', hover = '', pressed = '', onSolid = '']: ReadonlyArray<string>) => {
+			return solidContext({ fill, hover, onSolid, pressed });
+		},
+		valueCount: 4,
+	},
+} as const;
+
+/** A resting background's context, and the values it passes to that context's `style`. */
+export function surfaceContextValues(background: RestingSurfaceBackground): {
+	context: keyof typeof surfaceContexts;
+	values: Array<string>;
+} {
+	const role = SEMANTIC_ROLES.find((name) => background === `${name}.solid.rest`);
+	if (role === undefined) {
+		return { context: 'neutral', values: [surfaceStyle(background).backgroundColor] };
+	}
+	const { fill, hover, onSolid, pressed } = solidValues(role, 'rest');
+	return { context: 'solid', values: [fill, hover, pressed, onSolid] };
 }
 
 /**
@@ -153,18 +199,29 @@ function neutralForegroundContextVars() {
 	};
 }
 
-function solidContext(role: SemanticRole, backgroundColor: string): SurfaceStyle {
-	const { onSolid } = vars.color.foreground[role];
+type SolidValues = Record<'fill' | 'hover' | 'onSolid' | 'pressed', string>;
+
+function solidValues(role: SemanticRole, state: SolidInteractionState): SolidValues {
+	const { solid } = vars.color.background[role];
 	return {
-		backgroundColor,
+		fill: solid[state],
+		hover: solid.hover,
+		onSolid: vars.color.foreground[role].onSolid,
+		pressed: solid.pressed,
+	};
+}
+
+function solidContext({ fill, hover, onSolid, pressed }: SolidValues): SurfaceStyle {
+	return {
+		backgroundColor: fill,
 		color: onSolid,
 		vars: {
 			[surfaceFinish.hover]: vars.controlFinish.raised,
 			[surfaceFinish.pressed]: `${vars.controlFinish.recessed}, ${vars.controlFinish.recessed}`,
 			[surfaceShadow.pressed]: `${vars.shadow.inset}, ${vars.shadow.inset}, ${vars.shadow.inset}`,
-			[surfaceFill.rest]: backgroundColor,
-			[surfaceFill.hover]: vars.color.background[role].solid.hover,
-			[surfaceFill.pressed]: vars.color.background[role].solid.pressed,
+			[surfaceFill.rest]: fill,
+			[surfaceFill.hover]: hover,
+			[surfaceFill.pressed]: pressed,
 			[foregroundOverride.primary]: onSolid,
 			[foregroundOverride.secondary]: onSolid,
 			[foregroundOverride.tone]: onSolid,
@@ -178,9 +235,8 @@ for (const [surface, backgroundColor] of typedEntries(vars.color.background.surf
 	surfaceStyles.set(`surface.${surface}`, neutralContext(backgroundColor));
 }
 for (const role of SEMANTIC_ROLES) {
-	const { subtle, solid } = vars.color.background[role];
-	surfaceStyles.set(`${role}.subtle`, neutralContext(subtle));
+	surfaceStyles.set(`${role}.subtle`, neutralContext(vars.color.background[role].subtle));
 	for (const state of SOLID_STATES) {
-		surfaceStyles.set(`${role}.solid.${state}`, solidContext(role, solid[state]));
+		surfaceStyles.set(`${role}.solid.${state}`, solidContext(solidValues(role, state)));
 	}
 }

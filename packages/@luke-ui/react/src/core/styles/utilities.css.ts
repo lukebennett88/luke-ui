@@ -1,4 +1,4 @@
-import { style } from '@vanilla-extract/css';
+import { createVar, style } from '@vanilla-extract/css';
 import type { Properties as CSSProperties } from 'csstype';
 import { typedEntries } from '../../shared/utils/utils.js';
 import { vars } from '../../theme/contract.css.js';
@@ -13,10 +13,10 @@ import {
 } from './define-responsive-property.js';
 import { layers } from './layers.css.js';
 import type { responsiveConditions } from './responsive-conditions.js';
-import type { ConditionNames, Utility } from './responsive-engine.js';
+import type { TokenUtility, Utility } from './responsive-engine.js';
 import { spaceTokens } from './space-tokens.js';
-import { surfaceStyle } from './surface.js';
-import type { SurfaceBackground } from './surface.js';
+import { surfaceContexts, surfaceContextValues } from './surface.js';
+import type { RestingSurfaceBackground } from './surface.js';
 
 // Every token-backed scale below derives from the public `vars` contract, so a token removed from
 // the contract removes its Box value too.
@@ -87,25 +87,36 @@ const backgroundColors = [
 	...typedEntries(vars.color.background.surface).map(([surface]) => {
 		return [`surface.${surface}`, `surface.${surface}`] as const;
 	}),
-] satisfies ReadonlyArray<readonly [BackgroundColorToken, SurfaceBackground]>;
+] satisfies ReadonlyArray<readonly [BackgroundColorToken, RestingSurfaceBackground]>;
 
 type BreakpointName = keyof typeof responsiveConditions;
 
 /**
- * One utilities-layer class per background and condition. Each pairs the fill with its text colour
- * and foreground context. Conditions are the outer loop, so each breakpoint's rules follow every
- * narrower breakpoint's rules and win when both match.
+ * One utilities-layer class per foreground context and condition. Each pairs the fill with its text
+ * colour and foreground context, and reads the values that differ between backgrounds from
+ * variables. Conditions are the outer loop, so each breakpoint's rules follow every narrower
+ * breakpoint's rules and win when both match.
  */
-const backgroundColorTokens: Record<string, ConditionNames> = {};
+const backgroundContexts: TokenUtility['contexts'] = {};
 for (const condition of allConditions) {
-	for (const [token, background] of backgroundColors) {
+	for (const [context, { style: contextStyle, valueCount }] of typedEntries(surfaceContexts)) {
+		const cssVars = Array.from({ length: valueCount }, (_, index) => {
+			return createVar(`backgroundColor-${context}-${index}-${condition}`);
+		});
 		const className = style(
-			{ '@layer': { [layers.utilities]: withCondition(condition, surfaceStyle(background)) } },
-			`backgroundColor-${token.replace('.', '-')}-${condition}`,
+			{ '@layer': { [layers.utilities]: withCondition(condition, contextStyle(cssVars)) } },
+			`backgroundColor-${context}-${condition}`,
 		);
-		(backgroundColorTokens[token] ??= {})[condition] = className;
+		(backgroundContexts[context] ??= {})[condition] = { className, vars: cssVars };
 	}
 }
+
+const backgroundColorUtility: TokenUtility = {
+	contexts: backgroundContexts,
+	tokens: Object.fromEntries(
+		backgroundColors.map(([token, background]) => [token, surfaceContextValues(background)]),
+	),
+};
 
 /**
  * Border colours: the structural borders plus each role's `strong` border, keyed as `<role>.strong`
@@ -463,5 +474,5 @@ export const createSprinkles = defineSprinkles({
 	// Side widths must beat the all-sides shorthand even across responsive conditions.
 	...defineUtilities(logicalBorderProperties, { selector: '&&' }),
 	...defineUtilities(singleValueProperties, { conditions: ['initial'] }),
-	backgroundColor: { tokens: backgroundColorTokens },
+	backgroundColor: backgroundColorUtility,
 }) as CreateSprinkles;
