@@ -137,44 +137,49 @@ function GalleryContent({ onChoose }: GalleryContentProps) {
 					</VisuallyHidden>
 				</Stack>
 			</Box>
-			<Stack
+			{/* The scrollport takes focus itself, so it also scrolls without the search field. */}
+			<ScrollFade
+				aria-label="Templates"
+				axis="block"
 				flexBasis="0"
 				flexGrow="1"
-				gap="space.40"
-				overflowY="auto"
-				overscrollBehavior="contain"
 				paddingBlock="space.24"
 				paddingInline={gutter}
-				renderRoot={(domProps) => (
-					<ListBox
-						{...domProps}
-						aria-label="Templates"
-						layout="grid"
-						renderEmptyState={() => (
-							<Stack alignItems="center" gap="space.12" paddingBlock="space.64">
-								<Text elementType="p" fontWeight="emphasis">
-									No templates match
-								</Text>
-								<Text color="secondary" elementType="p" textAlign="center">
-									Try another word or category, or start from scratch.
-								</Text>
-							</Stack>
-						)}
-					>
-						{categories.map((name) => (
-							<TemplateSection
-								key={name}
-								name={name}
-								onChoose={onChoose}
-								templates={matches.filter((template) => template.category === name)}
-							/>
-						))}
-					</ListBox>
-				)}
 				// Room for the section heading above a card that the keyboard scrolls to. The minimum
 				// lets the dialog scroll as a whole when the window is too short for a useful list.
-				style={{ minBlockSize: '12rem', outline: 'none', scrollPaddingBlock: vars.space['48'] }}
-			/>
+				style={{ minBlockSize: '12rem', scrollPaddingBlock: vars.space['48'] }}
+			>
+				<Stack
+					gap="space.40"
+					renderRoot={(domProps) => (
+						<ListBox
+							{...domProps}
+							aria-label="Templates"
+							layout="grid"
+							renderEmptyState={() => (
+								<Stack alignItems="center" gap="space.12" paddingBlock="space.64">
+									<Text elementType="p" fontWeight="emphasis">
+										No templates match
+									</Text>
+									<Text color="secondary" elementType="p" textAlign="center">
+										Try another word or category, or start from scratch.
+									</Text>
+								</Stack>
+							)}
+						>
+							{categories.map((name) => (
+								<TemplateSection
+									key={name}
+									name={name}
+									onChoose={onChoose}
+									templates={matches.filter((template) => template.category === name)}
+								/>
+							))}
+						</ListBox>
+					)}
+					style={{ outline: 'none' }}
+				/>
+			</ScrollFade>
 			<Box
 				borderBlockStartWidth="thin"
 				borderColor="decorative"
