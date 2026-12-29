@@ -103,8 +103,8 @@ export function contextualDisabledForeground(): string {
 /**
  * Pairs a recognised background with its foreground context and sets `color` to contextual
  * primary, so the painted element and everything that inherits from it read correctly. Spread it
- * into any style rule, condition, or state selector that changes the background, and never set the
- * background without it.
+ * into any style rule, condition, or state selector that changes the background. Never set the
+ * background without it, except through `surfaceFillStyle()` where the context stays the same.
  */
 export function surfaceStyle(background: SurfaceBackground): SurfaceStyle {
 	const pairing = surfaceStyles.get(background);

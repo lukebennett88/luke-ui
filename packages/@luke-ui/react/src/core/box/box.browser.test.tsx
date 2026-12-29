@@ -1,9 +1,18 @@
 import { Box } from '@luke-ui/react/box';
+import { Button } from '@luke-ui/react/button';
+import { vars } from '@luke-ui/react/theme';
 import { afterEach, describe, expect, test } from 'vite-plus/test';
 import { page } from 'vite-plus/test/context';
 import { breakpoints } from '../../theme/breakpoints.js';
 import { SEMANTIC_ROLES } from '../../theme/contrast-policy.js';
+import { INTERACTION_STATE_LAYER_PROPERTY } from '../styles/interaction-state-layer.js';
 import { render, visualAppearances } from '../test-utils/render.js';
+import {
+	pairedColors,
+	resolvedColor,
+	setInteractionState,
+	settledSurfaceColors,
+} from '../test-utils/surface-colors.js';
 import { captureVisualAppearance } from '../test-utils/visual.js';
 
 afterEach(async () => {
@@ -32,7 +41,12 @@ describe('responsive values', () => {
 		});
 	}
 
-	// Backgrounds have a class for each token, not a variable, so they need their own check.
+	// A background sets several declarations through one class per foreground context, so it needs its
+	// own check. A nested low Button reads the whole context: fill, foregrounds, and state layers.
+	const stateLayers = {
+		'accent.subtle': vars.interaction.tint,
+		'danger.solid': vars.color.background.danger.solid,
+	};
 	for (const [narrow, wide] of [
 		['accent.subtle', 'danger.solid'],
 		['danger.solid', 'accent.subtle'],
@@ -40,7 +54,9 @@ describe('responsive values', () => {
 		test(`overrides ${narrow} with ${wide} at the wider breakpoint`, async () => {
 			const { locator } = render(
 				<>
-					<Box backgroundColor={{ initial: wide, bp640: narrow, bp1024: wide }} data-testid="box" />
+					<Box backgroundColor={{ initial: wide, bp640: narrow, bp1024: wide }} data-testid="box">
+						<Button prominence="low">Cancel</Button>
+					</Box>
 					<Box backgroundColor={narrow} data-testid="narrow" />
 					<Box backgroundColor={wide} data-testid="wide" />
 				</>,
@@ -50,13 +66,31 @@ describe('responsive values', () => {
 				return { backgroundColor, color };
 			};
 			expect(surface('narrow')).not.toEqual(surface('wide'));
+			const button = locator.getByRole('button', { name: 'Cancel' }).element();
+			const layer = (state: 'hover' | 'pressed') => {
+				setInteractionState(button, state);
+				settledSurfaceColors(button);
+				return getComputedStyle(button).getPropertyValue(INTERACTION_STATE_LAYER_PROPERTY);
+			};
+			const expectButtonOn = (background: typeof narrow | typeof wide) => {
+				const { hover, pressed } = stateLayers[background];
+				expect({ hover: layer('hover'), pressed: layer('pressed') }).toEqual({
+					hover: resolvedColor(hover, button),
+					pressed: resolvedColor(pressed, button),
+				});
+				setInteractionState(button, 'rest');
+				expect(settledSurfaceColors(button)).toEqual(pairedColors(button, background));
+			};
 
 			await page.viewport(breakpoints.bp640 - 1, 800);
 			await expect.poll(() => surface('box')).toEqual(surface('wide'));
+			expectButtonOn(wide);
 			await page.viewport(breakpoints.bp1024 - 1, 800);
 			await expect.poll(() => surface('box')).toEqual(surface('narrow'));
+			expectButtonOn(narrow);
 			await page.viewport(breakpoints.bp1024, 800);
 			await expect.poll(() => surface('box')).toEqual(surface('wide'));
+			expectButtonOn(wide);
 		});
 	}
 

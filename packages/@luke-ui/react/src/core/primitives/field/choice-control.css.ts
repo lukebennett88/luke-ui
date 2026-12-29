@@ -15,22 +15,25 @@ import { inlineControlGap, inlineFieldIndent } from './recipe.css.js';
 const controlSize = createVar();
 const indicatorSize = createVar();
 
+// Disabled and read-only controls give no hover or press feedback.
+const interactive = ':not([data-disabled="true"], [data-readonly="true"])';
+
 /**
  * Selects a part while the control matches `state`, such as `[data-selected="true"]`. It adds no
- * specificity, so states need no guards against one another: the last matching rule wins.
+ * specificity, so the last matching rule wins.
  */
 export function whenState(state: string) {
 	return `:where(${state}) &`;
 }
 
-/** As `whenState`, while hovered. React Aria reports no hover on a disabled or read-only control. */
+/** As `whenState`, while the control is interactive and hovered. */
 export function hovered(state = '') {
-	return whenState(`${state}[data-hovered="true"]`);
+	return whenState(`${state}[data-hovered="true"]${interactive}`);
 }
 
-/** As `whenState`, while pressed. React Aria reports no press on a disabled control. */
+/** As `whenState`, while the control is interactive and pressed. */
 export function pressed(state = '') {
-	return whenState(`${state}[data-pressed="true"]:not([data-readonly="true"])`);
+	return whenState(`${state}[data-pressed="true"]${interactive}`);
 }
 
 /** Uses a restrained portion of the shared tint over the indicator's small base surface. */
