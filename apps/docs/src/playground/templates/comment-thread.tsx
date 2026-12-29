@@ -58,6 +58,12 @@ export default () => {
 		setDraft('');
 	}
 
+	function toggleResolved() {
+		setIsResolved(!isResolved);
+		// The draft survives, but an error about it would be out of date.
+		setError('');
+	}
+
 	return (
 		<Box
 			aria-labelledby={headingId}
@@ -80,7 +86,7 @@ export default () => {
 						{comments.length} comments on Tumwater
 					</Text>
 				</Stack>
-				<Button onPress={() => setIsResolved(!isResolved)} size="small">
+				<Button onPress={toggleResolved} size="small">
 					{isResolved ? 'Reopen' : 'Resolve'}
 				</Button>
 			</Cluster>

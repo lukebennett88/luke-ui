@@ -18,6 +18,9 @@ import type { ReactNode, SubmitEvent } from 'react';
 type Member = { email: string; name: string; role: string };
 type Invitation = { email: string; role: string };
 
+/** A removal that someone asked for. It outlives its dialog, so the title stays put as that fades out. */
+type Removal = { member: Member; status: 'cancelled' | 'confirmed' | 'confirming' };
+
 const roles = [
 	{ id: 'supervisor', label: 'Supervisor' },
 	{ id: 'chief', label: 'Department chief' },
@@ -40,27 +43,22 @@ export default () => {
 	const [members, setMembers] = useState(initialMembers);
 	const [invitations, setInvitations] = useState(initialInvitations);
 	const [status, setStatus] = useState('');
-	// Kept after the dialog closes, so its title does not change while it fades out.
-	const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
-	const [isRemoving, setIsRemoving] = useState(false);
-	const [removedEmail, setRemovedEmail] = useState<string>();
+	const [removal, setRemoval] = useState<Removal | null>(null);
 
 	// The button that opened the dialog leaves with its row, so give focus somewhere to go.
 	useEffect(() => {
-		if (removedEmail) headingRef.current?.focus();
-	}, [removedEmail]);
+		if (removal?.status === 'confirmed') headingRef.current?.focus();
+	}, [removal]);
 
 	function setRole(member: Member, role: string) {
 		setMembers(members.map((other) => (other === member ? { ...other, role } : other)));
 		setStatus(`${member.name} is now a ${getRoleLabel(role).toLowerCase()}`);
 	}
 
-	function removeMember() {
-		if (!memberToRemove) return;
-		setMembers(members.filter((member) => member.email !== memberToRemove.email));
-		setStatus(`${memberToRemove.name} removed`);
-		setIsRemoving(false);
-		setRemovedEmail(memberToRemove.email);
+	function removeMember(member: Member) {
+		setMembers(members.filter(({ email }) => email !== member.email));
+		setRemoval({ member, status: 'confirmed' });
+		setStatus(`${member.name} removed`);
 	}
 
 	function cancelInvitation({ email }: Invitation) {
@@ -111,10 +109,7 @@ export default () => {
 								<IconButton
 									aria-label={`Remove ${member.name}`}
 									icon="delete"
-									onPress={() => {
-										setMemberToRemove(member);
-										setIsRemoving(true);
-									}}
+									onPress={() => setRemoval({ member, status: 'confirming' })}
 									prominence="low"
 									size="small"
 								/>
@@ -147,14 +142,17 @@ export default () => {
 					</Stack>
 				</Stack>
 			) : null}
-			<AlertDialog
-				confirmAction={removeMember}
-				confirmLabel="Remove"
-				description="They lose access to the severed floor today."
-				isOpen={isRemoving}
-				onOpenChange={setIsRemoving}
-				title={`Remove ${memberToRemove?.name}?`}
-			/>
+			{removal ? (
+				<AlertDialog
+					confirmAction={() => removeMember(removal.member)}
+					confirmLabel="Remove"
+					description="They lose access to the severed floor today."
+					isOpen={removal.status === 'confirming'}
+					// The dialog reports only a cancel. Confirming closes it through `status`.
+					onOpenChange={() => setRemoval({ ...removal, status: 'cancelled' })}
+					title={`Remove ${removal.member.name}?`}
+				/>
+			) : null}
 		</Stack>
 	);
 };

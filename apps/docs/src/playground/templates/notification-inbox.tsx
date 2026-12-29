@@ -8,7 +8,7 @@ import { SwitchField } from '@luke-ui/react/switch-field';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 const notifications = [
 	{
@@ -38,38 +38,43 @@ const notifications = [
 ];
 
 export default () => {
-	const [unreadIds, setUnreadIds] = useState(['dance', 'wellness', 'request']);
+	const headingRef = useRef<HTMLElement>(null);
+	const [storedUnreadIds, setStoredUnreadIds] = useState(['dance', 'wellness', 'request']);
+	// Hides the stored ids instead of clearing them, so Undo only has to turn this off.
+	const [isAllRead, setIsAllRead] = useState(false);
 	const [openId, setOpenId] = useState<string | null>(null);
 	const [isUnreadOnly, setIsUnreadOnly] = useState(false);
-	// What was unread before "Mark all as read", until something else changes.
-	const [undoIds, setUndoIds] = useState<Array<string> | null>(null);
+	const unreadIds = isAllRead ? [] : storedUnreadIds;
 	// The open notification stays in a filtered list, so reading it does not make it vanish.
 	const visible = notifications.filter(
 		({ id }) => !isUnreadOnly || unreadIds.includes(id) || id === openId,
 	);
 
 	function toggleOpen(id: string) {
-		setOpenId(id === openId ? null : id);
-		setUnreadIds(unreadIds.filter((unreadId) => unreadId !== id));
-		setUndoIds(null);
-	}
-
-	function toggleAllRead() {
-		setUnreadIds(undoIds ?? []);
-		setUndoIds(undoIds ? null : unreadIds);
+		const isClosing = id === openId;
+		setOpenId(isClosing ? null : id);
+		setStoredUnreadIds(unreadIds.filter((unreadId) => unreadId !== id));
+		setIsAllRead(false);
+		// With the filter on, a read notification leaves the list when it closes, and its button with it.
+		if (isClosing && isUnreadOnly) headingRef.current?.focus();
 	}
 
 	return (
 		<Stack gap="space.24" marginInline="auto" style={{ maxInlineSize: '44rem' }}>
 			<Cluster gap="space.16" justifyContent="space-between">
 				<Stack gap="space.16">
-					<Heading level={2}>Notifications</Heading>
+					<Heading level={2} ref={headingRef} tabIndex={-1}>
+						Notifications
+					</Heading>
 					<Text color="secondary" elementType="p" role="status">
-						{undoIds ? 'All marked as read' : `${unreadIds.length} unread`}
+						{isAllRead ? 'All marked as read' : `${unreadIds.length} unread`}
 					</Text>
 				</Stack>
-				<Button isDisabled={unreadIds.length === 0 && !undoIds} onPress={toggleAllRead}>
-					{undoIds ? 'Undo' : 'Mark all as read'}
+				<Button
+					isDisabled={unreadIds.length === 0 && !isAllRead}
+					onPress={() => setIsAllRead(!isAllRead)}
+				>
+					{isAllRead ? 'Undo' : 'Mark all as read'}
 				</Button>
 			</Cluster>
 			<SwitchField isSelected={isUnreadOnly} label="Unread only" onChange={setIsUnreadOnly} />

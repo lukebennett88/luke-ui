@@ -55,6 +55,13 @@ const MONTHS_CHARGED_PER_YEAR = 10;
 type Plan = (typeof plans)[number];
 type Billing = 'monthly' | 'yearly';
 
+/** A switch that someone asked for. It outlives its dialog, so the text stays put as that fades out. */
+type PlanSwitch = {
+	isSamePlan: boolean;
+	plan: Plan;
+	status: 'cancelled' | 'confirmed' | 'confirming';
+};
+
 export default () => {
 	const headingRef = useRef<HTMLElement>(null);
 	// The period on show. The one being paid for belongs to the subscription.
@@ -63,23 +70,18 @@ export default () => {
 		billing: 'monthly',
 		planId: 'unsevered',
 	});
-	// Kept after the dialog closes, so its text does not change while it fades out.
-	const [planToConfirm, setPlanToConfirm] = useState<Plan | null>(null);
-	const [isConfirming, setIsConfirming] = useState(false);
-	const [hasSwitched, setHasSwitched] = useState(false);
+	const [planSwitch, setPlanSwitch] = useState<PlanSwitch | null>(null);
 	const currentPlan = plans.find((plan) => plan.id === subscription.planId);
 
 	// Confirming disables the button that opened the dialog, so give focus somewhere to go.
 	useEffect(() => {
-		if (hasSwitched) headingRef.current?.focus();
-	}, [hasSwitched, subscription]);
+		if (planSwitch?.status === 'confirmed') headingRef.current?.focus();
+	}, [planSwitch]);
 
-	function confirmPlan() {
-		if (!planToConfirm) return;
+	function confirmSwitch(confirmed: PlanSwitch) {
 		// Charge for the plan on your server here.
-		setSubscription({ billing, planId: planToConfirm.id });
-		setHasSwitched(true);
-		setIsConfirming(false);
+		setSubscription({ billing, planId: confirmed.plan.id });
+		setPlanSwitch({ ...confirmed, status: 'confirmed' });
 	}
 
 	return (
@@ -154,10 +156,9 @@ export default () => {
 								aria-label={isCurrent ? `${plan.name}, current plan` : undefined}
 								inlineSize="full"
 								isDisabled={isCurrent}
-								onPress={() => {
-									setPlanToConfirm(plan);
-									setIsConfirming(true);
-								}}
+								onPress={() =>
+									setPlanSwitch({ isSamePlan: isCurrentPlan, plan, status: 'confirming' })
+								}
 								prominence={plan.isRecommended ? 'high' : 'standard'}
 							>
 								{isCurrent ? 'Current plan' : action}
@@ -176,16 +177,23 @@ export default () => {
 					);
 				})}
 			</Grid>
-			<AlertDialog
-				cancelLabel="Keep my plan"
-				confirmAction={confirmPlan}
-				confirmLabel={planToConfirm?.monthlyPrice === 0 ? 'Switch plan' : 'Switch and pay'}
-				confirmTone="neutral"
-				description={planToConfirm ? describeCharge(planToConfirm, billing) : ''}
-				isOpen={isConfirming}
-				onOpenChange={setIsConfirming}
-				title={`Switch to ${planToConfirm?.name}?`}
-			/>
+			{planSwitch ? (
+				<AlertDialog
+					cancelLabel="Keep my plan"
+					confirmAction={() => confirmSwitch(planSwitch)}
+					confirmLabel={planSwitch.plan.monthlyPrice === 0 ? 'Switch plan' : 'Switch and pay'}
+					confirmTone="neutral"
+					description={describeCharge(planSwitch.plan, billing)}
+					isOpen={planSwitch.status === 'confirming'}
+					// The dialog reports only a cancel. Confirming closes it through `status`.
+					onOpenChange={() => setPlanSwitch({ ...planSwitch, status: 'cancelled' })}
+					title={
+						planSwitch.isSamePlan
+							? `Switch to ${billing} billing?`
+							: `Switch to ${planSwitch.plan.name}?`
+					}
+				/>
+			) : null}
 		</Stack>
 	);
 };
