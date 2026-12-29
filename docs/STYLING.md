@@ -142,8 +142,9 @@ Under `forced-colors: active`, use system colours such as `Canvas`, `CanvasText`
   box needs no opt-out.
 - A forced rule must match every state selector that sets an author colour. Otherwise the more
   specific state rule wins, and the browser forces its fill to `Canvas`, or keeps the author colour
-  under `forced-color-adjust: none`. Checkbox, Radio, and Switch build theirs with
-  `chosenForcedSelectors` from `core/primitives/field/choice-control.css.ts`.
+  under `forced-color-adjust: none`. Checkbox, Radio, and Switch avoid this with `whenState` from
+  `core/primitives/field/choice-control.css.ts`, which adds no specificity. The forced rule comes
+  later in the stylesheet, so it wins.
 
 ### Icons
 
@@ -218,7 +219,7 @@ selectors stay in the owning recipe.
 ```ts
 import { composeInputStateSelectors, descendantDisabledSelector } from './input-states.js';
 
-const { disabled, focusWithin, hover, invalid, readOnly } = composeInputStateSelectors();
+const { disabled, focusWithin, hover, invalid, readOnly } = composeInputStateSelectors('group');
 ```
 
 Text Input and Combobox spread the recessed well that `fieldChrome` in `core/styles/field-chrome.ts`
@@ -237,10 +238,11 @@ Every field control follows one model:
 - Read-only comes up flush: the base surface and `border.control.rest`, with no inset shadow or
   finish.
 
-Pass `extraStates` for a state the defaults miss, such as a bare `<input>` that is itself
-`:read-only`. Use the group's data attributes, such as `data-disabled` and `data-invalid`, rather
-than `:has()`, which cannot tell a disabled control from one that contains a disabled button. Use
-`descendantDisabledSelector` to style a part when an ancestor control is disabled.
+Pass `'group'` when a React Aria `Group` draws the chrome around an input, and `'input'` when a bare
+`<input>` draws its own. Prefer the group's data attributes, such as `data-disabled` and
+`data-invalid`, to `:has()`. Scope a necessary `:has()` to `input`, because `:has(:disabled)` cannot
+tell a disabled control from one that contains a disabled button. Use `descendantDisabledSelector`
+to style a part when an ancestor control is disabled.
 
 ## Styling utilities
 
@@ -291,8 +293,10 @@ its value through a variable, so narrowing a scale changes types, not emitted CS
 
 One engine serves the utilities, `Bleed`, and `Grid`. `core/styles/define-responsive-property.ts`
 defines a property's variables and classes at build time, and `core/styles/responsive-engine.ts`
-applies them at runtime. When you add a longhand to `utilities.css.ts`, also add it to
-`longhandGroups`, whose comment explains how overlapping properties cascade.
+applies them at runtime. `Box`'s `backgroundColor` sets several declarations at once, so it has one
+class per condition for each foreground context, neutral and solid, and passes the token's colours
+through variables. When you add a longhand to `utilities.css.ts`, also add it to `longhandGroups`,
+whose comment explains how overlapping properties cascade.
 
 There is no `flex` shorthand prop, because it silently resets basis and shrink. `flexGrow="1"` is
 usually enough. Add `flexBasis="0"` only when items must share space regardless of content, and
@@ -329,13 +333,17 @@ text colour. It also sets the private context that text, focus rings, and low Bu
 surface read. Comments in that module explain what each kind of surface sets.
 
 - Spread `surfaceStyle()` into the same rule, condition, or state selector that sets the background.
-  Never set a recognised background without it. Controls pair their fill in every interaction state.
+  Never set a recognised background without it.
+- In a state selector that only moves an already paired element to another state of the same role's
+  solid, or to another standard surface, spread `surfaceFillStyle()`. It leaves out the context,
+  which has not changed.
 - Text a component draws on whatever surrounds it, such as field labels and errors, text actions,
   and Prose links, reads `contextualForeground()`, or `contextualDisabledForeground()` when it is
   disabled.
 - An element that stops painting its fill, as inline `Code` does inside `pre`, spreads
   `transparentSurfaceStyle()`.
-- Fills that hold no text, such as the switch and the loading skeleton, keep their own colours.
+- Fills that hold no content of their own beyond a mark, such as the switch, the Checkbox and Radio
+  indicators, and the loading skeleton, set plain colours.
 
 A role's colour collapses to on-solid on a solid fill, so a state cue cannot be hue alone. Text
 Links toggle the underline on hover and press. A field error adds an icon hidden from assistive

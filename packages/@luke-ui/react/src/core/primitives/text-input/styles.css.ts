@@ -94,7 +94,7 @@ export const textInputInputBase = {
 	},
 } as const satisfies StyleRule;
 
-const chrome = fieldChrome(composeInputStateSelectors());
+const chrome = fieldChrome(composeInputStateSelectors('group'));
 
 /** Layout and typography of a control that wraps a text input. Combobox shares it. */
 export const inputControlLayout = {

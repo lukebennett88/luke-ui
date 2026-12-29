@@ -22,8 +22,17 @@ export type ResponsiveCssProperty = {
 /** A property set through variables. Its scale maps tokens to CSS, and other values pass through. */
 type VariableUtility = ResponsiveCssProperty & { scale?: Record<string, string> };
 
-/** A property whose tokens each have their own classes, so it sets no variable. */
-type TokenUtility = { tokens: Record<string, ConditionNames> };
+/**
+ * A property that sets several declarations at once. Tokens that set the same declarations share a
+ * context, which has one class per condition. A token supplies one value for each context variable.
+ */
+export type TokenUtility = {
+	contexts: Record<
+		string,
+		Partial<Record<ResponsiveCondition, { className: string; vars: ReadonlyArray<string> }>>
+	>;
+	tokens: Record<string, { context: string; values: ReadonlyArray<string> }>;
+};
 
 export type Utility = TokenUtility | VariableUtility;
 
@@ -99,9 +108,17 @@ export function createSprinklesFn(utilities: Record<string, Utility>): Sprinkles
 					const token = Object.hasOwn(utility.tokens, conditionValue)
 						? utility.tokens[conditionValue]
 						: undefined;
-					const className = token && Object.hasOwn(token, condition) ? token[condition] : undefined;
-					if (className) classNames.push(className);
-					else reportInvalidValue(name, `one of ${Object.keys(utility.tokens).join(', ')}`, value);
+					const classes = token && utility.contexts[token.context];
+					const rule =
+						classes && Object.hasOwn(classes, condition) ? classes[condition] : undefined;
+					if (!token || !rule) {
+						reportInvalidValue(name, `one of ${Object.keys(utility.tokens).join(', ')}`, value);
+						continue;
+					}
+					classNames.push(rule.className);
+					for (const [index, cssVar] of rule.vars.entries()) {
+						styleVars[cssVar] = token.values[index] ?? '';
+					}
 					continue;
 				}
 				const className = Object.hasOwn(utility.classes, condition)

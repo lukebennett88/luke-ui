@@ -6,7 +6,7 @@ import type { RecipeSelection } from '../../styles/recipe-types.js';
 import { recipe } from '../../styles/recipe.js';
 import type { SlottedConfigInput } from '../../styles/recipe.js';
 import { textLineHeight } from '../../text/recipe.css.js';
-import { choiceForcedColors, chosenForcedSelectors } from '../field/choice-control.css.js';
+import { choiceForcedColors, hovered, pressed, whenState } from '../field/choice-control.css.js';
 import { inlineControlGap, inlineFieldIndent } from '../field/recipe.css.js';
 
 const trackBlockSize = createVar();
@@ -23,18 +23,6 @@ const thumbTravel = `calc(${trackInlineSize} - ${trackBlockSize})`;
 /** How much a pressed thumb stretches along the track, towards the side it would move to. */
 const thumbStretch = `calc(${thumbSize} * 0.3)`;
 
-// React Aria drops hover while the switch is disabled or read-only, and press while it is disabled,
-// so only press needs a read-only guard. Hover and pressed stay separate so each has its own look.
-/** Selects a part while the switch matches `state` and is hovered. */
-function hovered(state = '') {
-	return `${state}[data-hovered="true"] &`;
-}
-
-/** Selects a part while the switch matches `state` and is pressed. */
-function pressed(state = '') {
-	return `${state}[data-pressed="true"]:not([data-readonly="true"]) &`;
-}
-
 /** Sets the track size for a size variant. The track is 1.75 times as wide as it is tall. */
 function sizeVars(blockSize: string) {
 	return {
@@ -46,7 +34,8 @@ function sizeVars(blockSize: string) {
 	};
 }
 
-const selectedForcedSelectors = chosenForcedSelectors('[data-selected="true"]');
+const selected = '[data-selected="true"]';
+const invalidSelected = `[data-invalid="true"]${selected}`;
 
 const switchConfig = {
 	slots: {
@@ -55,17 +44,7 @@ const switchConfig = {
 		},
 		control: {
 			'@media': {
-				'(forced-colors: active)': {
-					...choiceForcedColors.indicator,
-					selectors: {
-						'[data-focus-visible="true"] &': choiceForcedColors.focusVisible,
-						// The fill rule matches every on state that sets an author colour. Without it, the browser
-						// turns the hover, pressed, and invalid fills `Canvas`, which hides the `HighlightText`
-						// thumb. Disabled comes last so a disabled switch reads as disabled whether it is on or off.
-						[selectedForcedSelectors]: choiceForcedColors.chosen,
-						[choiceForcedColors.disabledSelector]: choiceForcedColors.disabled,
-					},
-				},
+				'(forced-colors: active)': choiceForcedColors(selected),
 			},
 			// Off, the track is filled with the control border colour; on, it is a solid fill with the
 			// control finish. Hover and pressed change colour, so they stay distinct without materials.
@@ -92,49 +71,39 @@ const switchConfig = {
 			transitionProperty: 'background-color, background-image, border-color, box-shadow, opacity',
 			transitionTimingFunction: vars.motion.feedback.easing,
 			selectors: {
-				'[data-disabled="true"] &': {
-					opacity: vars.interaction.disabledOpacity,
-				},
-				'[data-focus-visible="true"] &': focusRing(),
+				[whenState('[data-disabled="true"]')]: { opacity: vars.interaction.disabledOpacity },
+				[whenState('[data-focus-visible="true"]')]: focusRing(),
 				[`${hovered()}, ${pressed()}`]: {
 					backgroundColor: vars.color.border.control.hover,
 					borderColor: vars.color.border.control.hover,
 				},
-				'[data-invalid="true"] &': {
-					borderColor: vars.color.border.danger.strong,
-				},
-				// `border.danger.strong` is the guaranteed 3:1 boundary, so an invalid track keeps it through
-				// hover and press. The track fill and the thumb carry the feedback instead.
-				[`${hovered('[data-invalid="true"]')}, ${pressed('[data-invalid="true"]')}`]: {
-					borderColor: vars.color.border.danger.strong,
-				},
-				'[data-selected="true"] &': {
+				[whenState(selected)]: {
 					backgroundColor: vars.color.background.accent.solid.rest,
 					backgroundImage: vars.controlFinish.resting,
 					borderColor: vars.color.background.accent.solid.rest,
 					boxShadow: 'none',
 				},
-				[hovered('[data-selected="true"]')]: {
+				[hovered(selected)]: {
 					backgroundColor: vars.color.background.accent.solid.hover,
 					backgroundImage: vars.controlFinish.raised,
 					borderColor: vars.color.background.accent.solid.hover,
 				},
-				[pressed('[data-selected="true"]')]: {
+				[pressed(selected)]: {
 					backgroundColor: vars.color.background.accent.solid.pressed,
 					backgroundImage: vars.controlFinish.recessed,
 					borderColor: vars.color.background.accent.solid.pressed,
 				},
-				'[data-invalid="true"][data-selected="true"] &': {
+				// Invalid comes last. `border.danger.strong` is the guaranteed 3:1 boundary, so an invalid
+				// track keeps it through hover and press. The track fill and the thumb carry the feedback.
+				[whenState('[data-invalid="true"]')]: { borderColor: vars.color.border.danger.strong },
+				[whenState(invalidSelected)]: {
 					backgroundColor: vars.color.background.danger.solid.rest,
-					borderColor: vars.color.border.danger.strong,
 				},
-				[hovered('[data-invalid="true"][data-selected="true"]')]: {
+				[hovered(invalidSelected)]: {
 					backgroundColor: vars.color.background.danger.solid.hover,
-					borderColor: vars.color.border.danger.strong,
 				},
-				[pressed('[data-invalid="true"][data-selected="true"]')]: {
+				[pressed(invalidSelected)]: {
 					backgroundColor: vars.color.background.danger.solid.pressed,
-					borderColor: vars.color.border.danger.strong,
 				},
 			},
 		},
@@ -147,15 +116,8 @@ const switchConfig = {
 					// The thumb opts out of forced colours to stay visible, so every state that sets an
 					// author colour needs a system colour here. Disabled comes last.
 					selectors: {
-						'[data-invalid="true"] &': {
-							backgroundColor: 'CanvasText',
-						},
-						'[data-selected="true"] &, [data-invalid="true"][data-selected="true"] &': {
-							backgroundColor: 'HighlightText',
-						},
-						[choiceForcedColors.disabledSelector]: {
-							backgroundColor: 'GrayText',
-						},
+						[whenState(selected)]: { backgroundColor: 'HighlightText' },
+						[whenState('[data-disabled="true"]')]: { backgroundColor: 'GrayText' },
 					},
 				},
 				// The thumb stops sliding and stretching. Its colour still fades.
@@ -185,14 +147,14 @@ const switchConfig = {
 				[pressed()]: {
 					inlineSize: `calc(${thumbSize} + ${thumbStretch})`,
 				},
-				'[data-selected="true"] &': {
+				[whenState(selected)]: {
 					backgroundColor: vars.color.foreground.accent.onSolid,
 					marginInlineStart: thumbTravel,
 				},
-				[pressed('[data-selected="true"]')]: {
+				[pressed(selected)]: {
 					marginInlineStart: `calc(${thumbTravel} - ${thumbStretch})`,
 				},
-				'[data-invalid="true"][data-selected="true"] &': {
+				[whenState(invalidSelected)]: {
 					backgroundColor: vars.color.foreground.danger.onSolid,
 				},
 			},

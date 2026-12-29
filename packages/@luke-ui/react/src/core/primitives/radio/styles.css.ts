@@ -6,11 +6,8 @@ import {
 	choiceControl,
 	choiceForcedColors,
 	choiceIndicator,
-	choiceIndicatorStates,
+	choiceIndicatorSelectors,
 	choiceSizeVars,
-	chosenForcedSelectors,
-	hovered,
-	pressed,
 } from '../field/choice-control.css.js';
 
 /**
@@ -20,7 +17,7 @@ import {
  */
 const markEnterScale = 0.5;
 
-const selectedForcedSelectors = chosenForcedSelectors('[data-selected="true"]');
+const selected = '[data-selected="true"]';
 
 const radioConfig = {
 	slots: {
@@ -35,43 +32,16 @@ const radioConfig = {
 		},
 		control: choiceControl,
 		indicator: {
+			...choiceIndicator,
 			'@media': {
-				'(forced-colors: active)': {
-					...choiceForcedColors.indicator,
-					selectors: {
-						'[data-focus-visible="true"] &': choiceForcedColors.focusVisible,
-						// The fill rule repeats every selected state selector that sets an author colour, at
-						// the same specificity, so hover, press, and invalid colours cannot show through.
-						// Disabled comes last so a disabled radio reads as disabled whether it is selected or
-						// not.
-						[selectedForcedSelectors]: choiceForcedColors.chosen,
-						[choiceForcedColors.disabledSelector]: choiceForcedColors.disabled,
-					},
-				},
+				'(forced-colors: active)': choiceForcedColors(selected),
 				'(prefers-reduced-motion: reduce)': {
 					transitionDuration: '0s',
 				},
 			},
-			...choiceIndicator,
 			borderRadius: vars.radius.full,
 			boxSizing: 'border-box',
-			selectors: {
-				'[data-disabled="true"] &': choiceIndicatorStates.disabled,
-				'[data-focus-visible="true"] &': choiceIndicatorStates.focusVisible,
-				[hovered()]: choiceIndicatorStates.hover,
-				[pressed()]: choiceIndicatorStates.pressed,
-				'[data-invalid="true"] &': choiceIndicatorStates.invalid,
-				'[data-selected="true"] &': choiceIndicatorStates.chosen,
-				[hovered('[data-selected="true"]')]: choiceIndicatorStates.chosenHover,
-				[pressed('[data-selected="true"]')]: choiceIndicatorStates.chosenPressed,
-				'[data-invalid="true"][data-selected="true"] &': choiceIndicatorStates.invalidChosen,
-				[hovered('[data-invalid="true"]')]: choiceIndicatorStates.invalidHover,
-				[pressed('[data-invalid="true"]')]: choiceIndicatorStates.invalidPressed,
-				[hovered('[data-invalid="true"][data-selected="true"]')]:
-					choiceIndicatorStates.invalidChosenHover,
-				[pressed('[data-invalid="true"][data-selected="true"]')]:
-					choiceIndicatorStates.invalidChosenPressed,
-			},
+			selectors: choiceIndicatorSelectors(selected),
 		},
 		// The mark is always laid out and centred. Unselected it is transparent and slightly small;
 		// selected it grows in. Only the selected state carries a transition, and a transition runs

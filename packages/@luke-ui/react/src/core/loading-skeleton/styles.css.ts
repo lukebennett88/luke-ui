@@ -125,11 +125,9 @@ export const loadingSkeletonClassName = style({
 	selectors: {
 		// Inline mode: the element itself is the skeleton and the animation root.
 		'&[data-skeleton-inline]': {
-			...surface,
 			...sheen,
 			borderRadius: fallbackVar(skeletonRadiusVar, vars.radius.detail),
 		},
-		'&[data-skeleton-inline]:dir(rtl)': surfaceRtl,
 		// Block mode: wrapper paints nothing but stays the sole animation root. `display: contents`
 		// still inherits computed style, so `sheenPositionVar` flows to the children below.
 		'&:not([data-skeleton-inline])': {
@@ -139,54 +137,36 @@ export const loadingSkeletonClassName = style({
 	},
 });
 
-globalStyleInLayer('recipes', `${loadingSkeletonClassName}:not([data-skeleton-inline]) > *`, {
-	...surface,
+const inlineSkeleton = `${loadingSkeletonClassName}[data-skeleton-inline]`;
+const blockSkeleton = `${loadingSkeletonClassName}:not([data-skeleton-inline])`;
+
+// Everything that paints the placeholder: an inline skeleton itself, or a block skeleton's children,
+// all their descendants, and the overlay on each child.
+const surfaceSelectors = [inlineSkeleton, `${blockSkeleton} *`, `${blockSkeleton} > *::after`];
+const surfaceRtlSelectors = [
+	`${inlineSkeleton}:dir(rtl)`,
+	`${blockSkeleton} *:dir(rtl)`,
+	`${blockSkeleton} > *:dir(rtl)::after`,
+];
+globalStyleInLayer('recipes', surfaceSelectors.join(', '), surface);
+globalStyleInLayer('recipes', surfaceRtlSelectors.join(', '), surfaceRtl);
+
+globalStyleInLayer('recipes', `${blockSkeleton} > *`, {
 	borderRadius: fallbackVar(skeletonRadiusVar, '0px'),
 	overflow: 'hidden !important',
 	position: 'relative !important' as 'relative',
 });
 
-globalStyleInLayer(
-	'recipes',
-	`${loadingSkeletonClassName}:not([data-skeleton-inline]) > *:dir(rtl)`,
-	surfaceRtl,
-);
-
-globalStyleInLayer('recipes', `${loadingSkeletonClassName}:not([data-skeleton-inline]) > * *`, {
-	...surface,
-});
-
-globalStyleInLayer(
-	'recipes',
-	`${loadingSkeletonClassName}:not([data-skeleton-inline]) > * *:dir(rtl)`,
-	surfaceRtl,
-);
-
 // A masked `Icon` would clip the surface and the overlay below to its glyph, so a wrapped icon drops
 // its mask and reads as one placeholder block.
-globalStyleInLayer(
-	'recipes',
-	`${loadingSkeletonClassName}:not([data-skeleton-inline]) > ${iconMask}`,
-	{
-		maskImage: 'none !important',
-	},
-);
+globalStyleInLayer('recipes', `${blockSkeleton} > ${iconMask}`, {
+	maskImage: 'none !important',
+});
 
 // Overlay covers visuals forced styles can't reach (nested backgrounds, rounded corners).
-globalStyleInLayer(
-	'recipes',
-	`${loadingSkeletonClassName}:not([data-skeleton-inline]) > *::after`,
-	{
-		...surface,
-		borderRadius: fallbackVar(skeletonRadiusVar, '0px'),
-		content: '""',
-		inset: '-1px',
-		position: 'absolute',
-	},
-);
-
-globalStyleInLayer(
-	'recipes',
-	`${loadingSkeletonClassName}:not([data-skeleton-inline]) > *:dir(rtl)::after`,
-	surfaceRtl,
-);
+globalStyleInLayer('recipes', `${blockSkeleton} > *::after`, {
+	borderRadius: fallbackVar(skeletonRadiusVar, '0px'),
+	content: '""',
+	inset: '-1px',
+	position: 'absolute',
+});
