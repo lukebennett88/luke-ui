@@ -1,8 +1,8 @@
+import { Box } from '@luke-ui/react/box';
 import { StrictMode, Suspense, useEffect, useId, useRef } from 'react';
-import type { ComponentType } from 'react';
+import type { ComponentType, CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from 'react-error-boundary';
-import * as styles from './template-gallery.css.js';
 
 type TemplatePreviewProps = {
 	Preview: ComponentType;
@@ -55,8 +55,32 @@ export function TemplatePreview({ Preview }: TemplatePreviewProps) {
 	}, [Preview, identifierPrefix]);
 
 	return (
-		<div aria-hidden className={styles.stage} inert>
-			<div className={styles.miniature} ref={stageRef} />
-		</div>
+		<Box
+			aria-hidden
+			backgroundColor="surface.base"
+			borderBlockEndWidth="thin"
+			borderColor="decorative"
+			borderStyle="solid"
+			borderWidth="none"
+			flexShrink="0"
+			inert
+			overflow="hidden"
+			style={{ blockSize: '12rem' }}
+		>
+			<Box padding="space.32" ref={stageRef} style={miniatureStyle} />
+		</Box>
 	);
 }
+
+const MINIATURE_SCALE = 0.4;
+
+/**
+ * Lays the template out at its real size, then scales the result to the stage's width. As a size
+ * container, it answers the template's breakpoints with that real width, not the page's.
+ */
+const miniatureStyle = {
+	containerType: 'inline-size',
+	inlineSize: `${100 / MINIATURE_SCALE}%`,
+	scale: String(MINIATURE_SCALE),
+	transformOrigin: '0 0',
+} as const satisfies CSSProperties;

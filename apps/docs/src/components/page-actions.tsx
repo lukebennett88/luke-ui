@@ -9,7 +9,6 @@ import { MenuTrigger, Menu, MenuItem } from 'react-aria-components/Menu';
 import { Popover } from 'react-aria-components/Popover';
 import { copyMarkdown } from '../lib/copy-markdown.js';
 import { useCopyButton } from '../lib/use-clipboard-feedback.js';
-import * as menuStyles from './action-menu.css.js';
 import { CodeBlockIcon } from './docs-icons.js';
 import { GithubMark } from './github-mark.js';
 import * as styles from './page-actions.css.js';
@@ -95,10 +94,10 @@ function PageMenu({ githubUrl, markdownUrl }: { githubUrl: string; markdownUrl: 
 				<Button endContent={<Icon name="chevronDown" />} prominence="low" size="small">
 					Page
 				</Button>
-				<Popover className={menuStyles.popover} placement="bottom start">
-					<Menu aria-label="Page actions" className={menuStyles.menu}>
+				<Popover className={styles.popover} placement="bottom start">
+					<Menu aria-label="Page actions" className={styles.menu}>
 						<MenuItem
-							className={menuStyles.item}
+							className={styles.item}
 							id="copy-markdown"
 							onAction={onCopy}
 							textValue="Copy Markdown"
@@ -107,7 +106,7 @@ function PageMenu({ githubUrl, markdownUrl }: { githubUrl: string; markdownUrl: 
 							Copy Markdown
 						</MenuItem>
 						<MenuItem
-							className={menuStyles.item}
+							className={styles.item}
 							href={markdownUrl}
 							id="view-markdown"
 							rel="noreferrer noopener"
@@ -118,7 +117,7 @@ function PageMenu({ githubUrl, markdownUrl }: { githubUrl: string; markdownUrl: 
 							View as Markdown
 						</MenuItem>
 						<MenuItem
-							className={menuStyles.item}
+							className={styles.item}
 							href={githubUrl}
 							id="edit-on-github"
 							rel="noreferrer noopener"
