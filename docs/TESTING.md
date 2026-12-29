@@ -5,20 +5,22 @@
 The suite covers each contract whose failure would break consumers, once. Most changes need no new
 test. These are all the suites:
 
-| Suite                             | What it protects                                                                 | Where                                            | Command                                                |
-| --------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------ |
-| Component behaviour and axe       | Button, the form fields, and the dialogs                                         | `core/<component>/*.browser.test.tsx`            | `pnpm test:browser`                                    |
-| Layout                            | `GridItem` placement, and how responsive Box and Bleed props override each other | The Grid, Box, and Bleed component tests         | `pnpm test:browser`                                    |
-| Cascade layers                    | The layer order in the built stylesheet                                          | `core/styles/layer-order.browser.test.ts`        | `pnpm test:browser`                                    |
-| Page background                   | The base surface fills a page shorter than the window                            | `core/styles/global-styles.browser.test.tsx`     | `pnpm test:browser`                                    |
-| [Contrast](#material-contrast)    | Rendered `onSolid` text over solid fills and their control finish                | `core/styles/material-contrast.browser.test.tsx` | `pnpm test:browser`                                    |
-| [Visual](#visual-regression)      | The appearance of every visually meaningful component                            | `visual`-tagged component tests                  | `pnpm test:visual`                                     |
-| Theme compiler and pure logic     | Theme generation, contrast validation, responsive values, and prop types         | `src/**/*.test.ts` in `@luke-ui/react`           | `pnpm test:unit`                                       |
-| [Theme packages](#theme-packages) | Each published theme input still compiles                                        | `src/input.test.ts` in each theme package        | `pnpm exec turbo run test --filter='@luke-ui/theme-*'` |
-| [Packages](#package-consumption)  | The packed packages install, type-check, render, and bundle                      | `core/packed-consumer/`                          | `pnpm test:consumer`                                   |
-| Bundled version sync              | `pnpm sync:bundled` updates only the versions it owns, and stops when it cannot  | `.github/scripts/sync-bundled-versions.test.ts`  | `pnpm --filter @luke-ui/workflow-scripts test`         |
-| [Docs search](#docs)              | Result ranking, and the searchable text extracted from MDX                       | `apps/docs/src/components/search-*.test.ts`      | `pnpm --filter docs test`                              |
-| [Docs Copy Markdown](#docs)       | The write starts during the press, and a failed fetch keeps the clipboard        | `apps/docs/src/lib/copy-markdown.test.ts`        | `pnpm --filter docs test`                              |
+| Suite                             | What it protects                                                                 | Where                                                 | Command                                                |
+| --------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
+| Component behaviour and axe       | Button, the form fields, and the dialogs                                         | `core/<component>/*.browser.test.tsx`                 | `pnpm test:browser`                                    |
+| Layout                            | `GridItem` placement, and how responsive Box and Bleed props override each other | The Grid, Box, and Bleed component tests              | `pnpm test:browser`                                    |
+| Cascade layers                    | The layer order in the built stylesheet                                          | `core/styles/layer-order.browser.test.ts`             | `pnpm test:browser`                                    |
+| Page background                   | The base surface fills a page shorter than the window                            | `core/styles/global-styles.browser.test.tsx`          | `pnpm test:browser`                                    |
+| [Contrast](#material-contrast)    | Rendered `onSolid` text over solid fills and their control finish                | `core/styles/material-contrast.browser.test.tsx`      | `pnpm test:browser`                                    |
+| [Visual](#visual-regression)      | The appearance of every visually meaningful component                            | `visual`-tagged component tests                       | `pnpm test:visual`                                     |
+| Theme compiler and pure logic     | Theme generation, contrast validation, responsive values, and prop types         | `src/**/*.test.ts` in `@luke-ui/react`                | `pnpm test:unit`                                       |
+| [Theme packages](#theme-packages) | Each published theme input still compiles                                        | `src/input.test.ts` in each theme package             | `pnpm exec turbo run test --filter='@luke-ui/theme-*'` |
+| [Packages](#package-consumption)  | The packed packages install, type-check, render, and bundle                      | `core/packed-consumer/`                               | `pnpm test:consumer`                                   |
+| Bundled version sync              | `pnpm sync:bundled` updates only the versions it owns, and stops when it cannot  | `.github/scripts/sync-bundled-versions.test.ts`       | `pnpm --filter @luke-ui/workflow-scripts test`         |
+| [Docs search](#docs)              | Result ranking, and the searchable text extracted from MDX                       | `apps/docs/src/components/search-*.test.ts`           | `pnpm exec turbo run test --filter=docs`               |
+| [Docs Copy Markdown](#docs)       | The write starts during the press, and a failed fetch keeps the clipboard        | `apps/docs/src/lib/copy-markdown.test.ts`             | `pnpm exec turbo run test --filter=docs`               |
+| [Playground templates](#docs)     | Every template and the scratch starter compile and render in the Playground      | `apps/docs/src/playground/templates.test.ts`          | `pnpm exec turbo run test --filter=docs`               |
+| [Playground history](#docs)       | Loading a template and moving through browser history lose no settled code       | `apps/docs/src/playground/playground-history.test.ts` | `pnpm exec turbo run test --filter=docs`               |
 
 The form fields are Checkbox field, Combobox field, Radio group, Select field, Switch field, and
 Text input field. The dialogs are Dialog, its primitives, and Alert dialog, which own focus,
@@ -26,8 +28,7 @@ dismissal, and pending behaviour. Any other component can have visual captures a
 tests.
 
 `pnpm test:code` runs everything except the visual comparison. Type checks, lint, Knip, and the
-build cover the rest of the docs site, the reference app, Squint, the playground, and the other
-workflow scripts.
+build cover the rest of the docs site, the reference app, Squint, and the other workflow scripts.
 
 To see which tests exist in `@luke-ui/react`, list their titles. This reads the source, so it needs
 no build. Pass a path to narrow the list:
@@ -255,9 +256,19 @@ tests.
 
 ## Docs
 
-Docs examples must type-check and build. Run the Node unit tests for search and Copy Markdown with
-`pnpm --filter docs test`.
+Docs examples must type-check and build. Run the docs app's Node unit tests with
+`pnpm exec turbo run test --filter=docs`, which prepares the generated files they read.
 
 The Copy Markdown test replaces the clipboard with a stand-in that rejects a write started after the
 press. It does not run a browser, so check a change to `copyMarkdown` by hand in Safari with a
 response delayed by at least six seconds.
+
+The Playground template test uses the real compiler and generated module list, because type checking
+accepts an import that the preview cannot run. It covers a new entry in `templates` without a
+change.
+
+The Playground history test runs the controller with fake time and stand-ins for the editor, the
+browser, and the preview, and checks the order and number of updates each one receives.
+
+No test runs Monaco, its undo history, the template gallery, the router, the preview frame, or a
+template's effects and interactions. Check a change to those in a browser.

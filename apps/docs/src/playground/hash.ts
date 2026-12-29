@@ -21,8 +21,8 @@ export function encodeDocsPlaygroundHash(code: string): string {
 /**
  * Decodes playground code from a URL hash (with or without the leading `#`).
  * Returns `null` when the hash has no `code` param, or when the param cannot
- * be decoded back into code, including malformed input that makes `lz-string`
- * throw instead of returning `null`. `encodeDocsPlaygroundHash('')` still round-trips
+ * be decoded back into code, including malformed input that `lz-string` throws
+ * on or decodes to `''`. `encodeDocsPlaygroundHash('')` still round-trips
  * to `''`, because empty code compresses to the non-empty string `'Q'`.
  */
 export function decodeCodeHash(hash: string): string | null {
@@ -31,7 +31,10 @@ export function decodeCodeHash(hash: string): string | null {
 	if (compressed === null) return null;
 
 	try {
-		return decompressFromEncodedURIComponent(compressed);
+		const code = decompressFromEncodedURIComponent(compressed);
+		// `lz-string` also returns `''` for some malformed input.
+		if (code === '' && compressed !== compressToEncodedURIComponent('')) return null;
+		return code;
 	} catch {
 		return null;
 	}

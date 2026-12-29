@@ -22,18 +22,47 @@ const schema = z.object({
 		}),
 });
 
+const modes = {
+	signIn: {
+		confirmation: 'Signed in as',
+		otherMode: 'signUp',
+		passwordAutoComplete: 'current-password',
+		submit: 'Sign in',
+		switchTo: 'Create an account',
+		title: 'Sign in',
+	},
+	signUp: {
+		confirmation: 'Account created for',
+		otherMode: 'signIn',
+		passwordAutoComplete: 'new-password',
+		submit: 'Create account',
+		switchTo: 'Sign in instead',
+		title: 'Create an account',
+	},
+} as const;
+
 export default () => {
+	const [modeName, setModeName] = useState<keyof typeof modes>('signIn');
+	const mode = modes[modeName];
 	const form = useForm({
 		defaultValues: { email: '', password: '' },
 		resolver: zodResolver(schema),
 	});
 
+	// Set on a valid submit, and cleared when a field changes.
+	const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null);
+
 	const handleSubmit = form.handleSubmit((values) => {
-		setSignedInAs(values.email);
+		// Sign in, or create the account, on your server here.
+		setConfirmedEmail(values.email);
 	});
 
-	// Set on a valid submit only, so the confirmation never tracks keystrokes.
-	const [signedInAs, setSignedInAs] = useState<string | null>(null);
+	// Keeps what someone has typed, and drops messages about the other mode.
+	function switchMode() {
+		setModeName(mode.otherMode);
+		setConfirmedEmail(null);
+		form.clearErrors();
+	}
 
 	return (
 		<Box
@@ -61,7 +90,12 @@ export default () => {
 			style={{ maxInlineSize: '26rem' }}
 		>
 			<Stack gap="space.24">
-				<Heading level={2}>Sign in</Heading>
+				<Stack gap="space.16">
+					<Heading level={2}>{mode.title}</Heading>
+					<Text color="secondary" elementType="p">
+						“Now to start, who are you?”
+					</Text>
+				</Stack>
 				<Stack gap="space.16">
 					<Controller
 						control={form.control}
@@ -75,8 +109,11 @@ export default () => {
 								label="Email address"
 								name="email"
 								onBlur={field.onBlur}
-								onChange={field.onChange}
-								placeholder="you@example.com"
+								onChange={(value) => {
+									field.onChange(value);
+									setConfirmedEmail(null);
+								}}
+								placeholder="mark.s@lumon.example"
 								type="email"
 								validationBehavior="aria"
 								value={field.value}
@@ -88,7 +125,7 @@ export default () => {
 						name="password"
 						render={({ field, fieldState }) => (
 							<TextInputField
-								autoComplete="current-password"
+								autoComplete={mode.passwordAutoComplete}
 								description="At least 8 characters, including a number."
 								errorMessage={fieldState.error?.message}
 								inputRef={field.ref}
@@ -97,7 +134,10 @@ export default () => {
 								minLength={8}
 								name="password"
 								onBlur={field.onBlur}
-								onChange={field.onChange}
+								onChange={(value) => {
+									field.onChange(value);
+									setConfirmedEmail(null);
+								}}
 								type="password"
 								validationBehavior="aria"
 								value={field.value}
@@ -106,17 +146,29 @@ export default () => {
 					/>
 				</Stack>
 				<Cluster gap="space.12" justifyContent="flex-end">
-					<Button type="button">Create an account</Button>
+					<Button onPress={switchMode} type="button">
+						{mode.switchTo}
+					</Button>
 					<Button prominence="high" type="submit">
-						Sign in
+						{mode.submit}
 					</Button>
 				</Cluster>
-				{signedInAs ? (
-					<Box backgroundColor="success.subtle" borderRadius="control" padding="space.12">
-						<Text elementType="p">Signed in as {signedInAs}</Text>
+			</Stack>
+			{/* Stays mounted while empty, so a screen reader announces the confirmation. */}
+			<Box role="status">
+				{confirmedEmail ? (
+					<Box
+						backgroundColor="success.subtle"
+						borderRadius="control"
+						marginBlockStart="space.24"
+						padding="space.12"
+					>
+						<Text elementType="p">
+							{mode.confirmation} {confirmedEmail}
+						</Text>
 					</Box>
 				) : null}
-			</Stack>
+			</Box>
 		</Box>
 	);
 };
