@@ -51,7 +51,8 @@ and how to write them.
 ## Prefix and suffix
 
 Use `prefix` and `suffix` for content inside the input, such as a search icon, currency code, or URL
-scheme. Both accept any `ReactNode`. Give an interactive prefix or suffix an accessible name and
+scheme. Both accept any `ReactNode`. Set `slot={null}` on a `Text` or `Numeral` you place there,
+because it throws an error without it. Give an interactive prefix or suffix an accessible name and
 keyboard behaviour.
 
 <ExampleBlock

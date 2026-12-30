@@ -21,7 +21,7 @@ interface _ComboboxTrayProps {
 
 export type ComboboxTrayProps = Prettify<_ComboboxTrayProps>;
 
-/** Full-screen options tray, paired with a `ComboboxTrayTrigger`. */
+/** Modal options tray, paired with a `ComboboxTrayTrigger`. */
 export function ComboboxTray(props: ComboboxTrayProps): JSX.Element {
 	const { children } = props;
 	const labelContext = useSlottedContext(LabelContext);

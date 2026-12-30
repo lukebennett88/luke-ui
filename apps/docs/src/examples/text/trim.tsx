@@ -2,12 +2,7 @@ import { Box } from '@luke-ui/react/box';
 import { CheckboxField } from '@luke-ui/react/checkbox-field';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
-import { vars } from '@luke-ui/react/theme';
 import { useState } from 'react';
-
-const lineBoxStyle = {
-	borderBlock: `${vars.borderWidth.thin} dashed ${vars.color.border.decorative}`,
-} as const;
 
 export default () => {
 	const [isTrimmed, setIsTrimmed] = useState(true);
@@ -15,7 +10,15 @@ export default () => {
 	return (
 		<Stack gap="space.16">
 			<CheckboxField isSelected={isTrimmed} label="Trim text" onChange={setIsTrimmed} />
-			<Box backgroundColor="surface.subdued" paddingInline="space.12" style={lineBoxStyle}>
+			<Box
+				backgroundColor="surface.subdued"
+				borderBlockEndWidth="thin"
+				borderBlockStartWidth="thin"
+				borderColor="decorative"
+				borderStyle="dashed"
+				borderWidth="none"
+				paddingInline="space.12"
+			>
 				<Text elementType="div" shouldDisableTrim={!isTrimmed} typography="display">
 					Aa
 				</Text>

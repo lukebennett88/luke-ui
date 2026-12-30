@@ -39,8 +39,9 @@ Make two independent choices.
 	previewWidth="narrow"
 />
 
-A prefix or suffix accepts any React node, including an interactive one such as a button. Give an
-interactive part an accessible name, keyboard behaviour, and a considered focus order.
+A prefix or suffix accepts any React node, including an interactive one such as a button. Set
+`slot={null}` on a `Text` or `Numeral` you place there, because it throws an error without it. Give
+an interactive part an accessible name, keyboard behaviour, and a considered focus order.
 
 ## Root and input props
 

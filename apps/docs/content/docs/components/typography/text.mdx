@@ -82,7 +82,8 @@ Read [Colour](/docs/color#text-on-a-background) for the backgrounds Luke UI reco
 
 ## Alignment
 
-Set `textAlign` when the layout needs a different inline alignment.
+`Text` renders an inline `span`, which is only as wide as its content. Set `elementType` to a block
+element, such as `p`, for `textAlign` to have an effect.
 
 <ExampleBlock src="text/alignment" title="Text: Alignment" />
 
@@ -102,8 +103,9 @@ the element-type inference.
 
 <ExampleBlock src="text/trim" title="Text: Trimming" />
 
-Use `Text` with `elementType` to apply trim to a custom text element. The style's trim values are
-private to the typography components.
+Use `Text` with `elementType` to apply trim to a custom text element. For an element that `Text`
+does not trim by default, such as `figcaption`, also set `shouldDisableTrim={false}`. The style's
+trim values are private to the typography components.
 
 ## Fonts
 

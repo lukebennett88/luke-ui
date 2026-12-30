@@ -59,7 +59,7 @@ interface TextStyleProps {
 	textDecoration?: TextRecipeVariants['textDecoration'];
 	/**
 	 * Sets text transform.
-	 * @default 'none'
+	 * @default 'default'
 	 */
 	textTransform?: TextRecipeVariants['textTransform'];
 	/**

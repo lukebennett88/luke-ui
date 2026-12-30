@@ -1,3 +1,4 @@
+import { Icon } from '@luke-ui/react/icon';
 import {
 	ComboboxControl,
 	ComboboxInput,
@@ -18,7 +19,9 @@ export function CountryCombobox() {
 		<ComboboxRoot defaultItems={countries} aria-label="Country">
 			<ComboboxControl>
 				<ComboboxInput />
-				<ComboboxTrigger aria-label="Toggle options" />
+				<ComboboxTrigger aria-label="Toggle options">
+					<Icon name="chevronDown" />
+				</ComboboxTrigger>
 			</ComboboxControl>
 			<ComboboxPopover>
 				<ComboboxListBox<{ id: string; label: string }>>
