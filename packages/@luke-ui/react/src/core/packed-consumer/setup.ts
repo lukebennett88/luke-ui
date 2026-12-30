@@ -145,9 +145,8 @@ async function createConsumer(
 				},
 				devDependencies: {
 					...Object.assign({}, ...fixtures.map((fixture) => fixture.devDependencies)),
-					// DefinitelyTyped publishes its patch versions independently of the runtimes.
-					'@types/react': reactVersion.split('.')[0]!,
-					'@types/react-dom': reactDomVersion.split('.')[0]!,
+					'@types/react': typesRange(reactVersion, peerSet),
+					'@types/react-dom': typesRange(reactDomVersion, peerSet),
 					typescript,
 					vite: VITE_SPEC,
 				},
@@ -182,6 +181,15 @@ async function createConsumer(
 		),
 		typescript,
 	};
+}
+
+/**
+ * DefinitelyTyped publishes its patch versions independently of the runtimes. The lowest peers take
+ * the types of their own minor, so declarations that need newer React types fail the type check.
+ */
+function typesRange(runtimeVersion: string, { isLowest }: PeerSet): string {
+	const [major, minor] = runtimeVersion.split('.');
+	return isLowest ? `~${major}.${minor}.0` : major!;
 }
 
 function tsconfig(module: string, moduleResolution: string, files: Array<string>): string {
@@ -277,7 +285,12 @@ function publishedVersion(
 	const versions: unknown = JSON.parse(
 		npm(['view', `${name}@${range}`, 'version', '--json'], workDir),
 	);
-	const version = Array.isArray(versions) ? versions.at(edge === 'lowest' ? 0 : -1) : versions;
+	// npm lists versions by publish date, so a patch to an older minor can come last.
+	const version = Array.isArray(versions)
+		? versions
+				.toSorted((a: string, b: string) => a.localeCompare(b, 'en', { numeric: true }))
+				.at(edge === 'lowest' ? 0 : -1)
+		: versions;
 	if (typeof version !== 'string') {
 		throw new Error(`No published version of ${name} satisfies "${range}".`);
 	}

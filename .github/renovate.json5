@@ -74,11 +74,10 @@
 			groupName: 'react',
 		},
 		{
-			// react and react-dom are peerDependencies of the published package, and the catalog range is
-			// what gets published. Widening it on every minor would narrow the range consumers can satisfy.
-			matchDepTypes: ['pnpm.catalog.default'],
-			matchPackageNames: ['react', 'react-dom'],
-			rangeStrategy: 'replace',
+			// The `peers` catalog is the published peer range. Raising it drops support for older React, so
+			// change it by hand.
+			matchDepTypes: ['pnpm.catalog.peers'],
+			enabled: false,
 		},
 		{
 			matchPackageNames: ['@react-aria/**', 'react-aria', 'react-aria-components'],

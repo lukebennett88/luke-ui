@@ -1,5 +1,5 @@
 import { use } from 'react';
-import type { JSX, Ref, SubmitEventHandler } from 'react';
+import type { ComponentProps, JSX, Ref } from 'react';
 import { Form as RacForm } from 'react-aria-components/Form';
 import type { FormProps as RacFormProps } from 'react-aria-components/Form';
 import { FormNecessityContext } from '../primitives/field/necessity-context.js';
@@ -32,7 +32,8 @@ interface _FormProps extends _FormOmit {
 	 * Called when the form submits. Use this when you need the submit event, such as calling
 	 * `preventDefault` or wiring a form library.
 	 */
-	onSubmit?: SubmitEventHandler<HTMLFormElement>;
+	// Read from the element, because `@types/react` 19.0 has no `SubmitEventHandler` to import.
+	onSubmit?: ComponentProps<'form'>['onSubmit'];
 	/**
 	 * Determines whether native validation can block submission. Use `'aria'` when a form library
 	 * handles validation.

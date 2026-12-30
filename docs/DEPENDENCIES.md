@@ -5,6 +5,11 @@
 Put versions in the `catalog:` block of `pnpm-workspace.yaml` and write `catalog:` in package
 manifests, so Renovate moves a shared dependency once.
 
+The `peers` catalog holds the React range that `@luke-ui/react` publishes, separate from the version
+the workspace develops against. Its lower bound is the oldest React the package supports, and the
+packed-consumer tests install that version with its matching types. Renovate leaves this catalog
+alone. Raise it by hand, and only when the package needs a newer React.
+
 Three dependencies have coupled versions:
 
 - `vite-plus` pins `vite` (as an alias for `@voidzero-dev/vite-plus-core`), `vitest`, and
