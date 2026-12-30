@@ -33,18 +33,19 @@ other `Intl.NumberFormat` options.
 
 ## Formatting rules
 
-`Numeral` throws when:
+Pass only one of `currency` and `unit`. `Numeral` throws when:
 
-- you provide both `currency` and `unit`.
 - you use `format="currency"` without a `currency` code.
 - you use `format="unit"` without a `unit` value.
-- `precision` is not a non-negative integer or a valid `[min, max]` tuple.
+- `precision` is out of range, such as a negative number or a `[min, max]` tuple whose `min` is
+  larger than its `max`.
 
 ## Typography and alignment
 
 Numerals use tabular figures and end alignment by default, so values remain readable in a column.
-Set `fontVariantNumeric`, `textAlign`, or inherited `Text` typography props when the context needs a
-different treatment.
+Alignment shows only when the element is wider than the number, so set `elementType="div"` in a
+table cell. Set `fontVariantNumeric`, `textAlign`, or inherited `Text` typography props when the
+context needs a different treatment.
 
 ## API
 

@@ -14,7 +14,7 @@ type NumeralPrecision = number | readonly [number, number];
 
 type _NumeralOmit = DistributiveOmit<
 	TextElementProps,
-	'children' | 'fontVariantNumeric' | 'textAlign'
+	'children' | 'fontVariantNumeric' | 'shouldInheritFont' | 'textAlign'
 >;
 
 type _NumeralProps = _NumeralOmit & {
@@ -36,7 +36,13 @@ type _NumeralProps = _NumeralOmit & {
 	/** Precision as fixed digits or `[min, max]` digits. */
 	precision?: NumeralPrecision;
 	/**
-	 * Text alignment. Right-aligned by default for numeric columns.
+	 * Makes the number inherit its surrounding font styles. Defaults to `true` inside a `Heading`, and
+	 * to `false` elsewhere.
+	 */
+	shouldInheritFont?: TextProps['shouldInheritFont'];
+	/**
+	 * Text alignment, for numeric columns. It shows only when the element is wider than the number,
+	 * such as a `div`.
 	 * @default 'end'
 	 */
 	textAlign?: TextProps['textAlign'];
@@ -63,6 +69,7 @@ export function Numeral(props: NumeralProps) {
 		formatOptions,
 		locale,
 		precision,
+		shouldInheritFont = isWithinHeading,
 		unit,
 		value,
 		...textProps
@@ -93,7 +100,7 @@ export function Numeral(props: NumeralProps) {
 			{...textProps}
 			elementType={elementType}
 			fontVariantNumeric={fontVariantNumeric}
-			shouldInheritFont={isWithinHeading}
+			shouldInheritFont={shouldInheritFont}
 			textAlign={textAlign}
 			{...(color === undefined ? {} : { color })}
 		>
