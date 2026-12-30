@@ -1,7 +1,7 @@
 /*
  * Geist (variable `wght` axis) and Geist Mono (variable `wght` axis), Latin subset, from
- * @fontsource-variable/geist and @fontsource-variable/geist-mono 5.3.0. Geist Serif, Latin
- * subset, from @fontsource/geist-serif 5.2.2. Geist Serif has one weight, Regular (400), and no
+ * @fontsource-variable/geist and @fontsource-variable/geist-mono. Geist Serif, Latin
+ * subset, from @fontsource/geist-serif. Geist Serif has one weight, Regular (400), and no
  * `wght` axis, so Paper sets its headings at 400. SIL Open Font License 1.1: see fonts/OFL-*.txt.
  */
 @font-face {

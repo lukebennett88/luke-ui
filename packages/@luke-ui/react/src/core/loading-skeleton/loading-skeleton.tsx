@@ -43,8 +43,8 @@ interface _LoadingSkeletonProps extends HTMLAttributes<HTMLElement> {
 	 */
 	isLoading?: boolean;
 	/**
-	 * Sets the semantic corner radius of the skeleton overlay. Use when the wrapped child has no
-	 * radius of its own but a visual descendant does (e.g. wrapping a `TextInputField`).
+	 * Sets the semantic corner radius of the skeleton overlay. Without it, a wrapped control gets
+	 * square corners. Use `control` for a `Button` or a `TextInputField`.
 	 */
 	radius?: keyof typeof vars.radius;
 	/** Ref to the rendered skeleton element. */

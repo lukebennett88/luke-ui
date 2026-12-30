@@ -191,7 +191,7 @@ export const themeContractTree = {
 	},
 	/** Interaction treatment shared by every control recipe. */
 	interaction: {
-		/** The fade applied to disabled and pending controls. */
+		/** The fade applied to disabled controls. */
 		disabledOpacity: null,
 		tint: {
 			hover: null,

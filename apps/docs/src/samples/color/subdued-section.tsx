@@ -6,7 +6,6 @@ export function SubduedSection({ children }: PropsWithChildren) {
 		<section
 			style={{
 				backgroundColor: vars.color.background.surface.subdued,
-				borderColor: vars.color.border.decorative,
 				color: vars.color.foreground.primary,
 			}}
 		>

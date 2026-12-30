@@ -4,8 +4,8 @@ import { Text } from '@luke-ui/react/text';
 export default () => {
 	return (
 		<Text>
-			Use the <Code>useTheme</Code> hook to access the current theme. The <Code>theme</Code> prop
-			supports <Code>"light"</Code>, <Code>"dark"</Code>, and <Code>"system"</Code>.
+			Use the <Code>useHeadingLevel</Code> hook to read the heading level. The <Code>level</Code>{' '}
+			prop accepts <Code>1</Code> to <Code>6</Code>.
 		</Text>
 	);
 };

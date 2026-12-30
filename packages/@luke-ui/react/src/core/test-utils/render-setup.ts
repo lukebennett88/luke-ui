@@ -18,6 +18,17 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+	const wasScrolled = window.scrollY > 0;
 	cleanupMountedRenders();
+	// Unmounting a tall scene clamps the page scroll, and the browser reports it a frame later. React
+	// Aria closes popovers on page scroll, so let the event pass before the next test opens one.
+	if (wasScrolled) await nextFrames();
 	await parkPointer();
 });
+
+/** Scroll events fire just before a frame's callbacks, so the second frame is past them. */
+function nextFrames(): Promise<void> {
+	return new Promise((resolve) => {
+		requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+	});
+}

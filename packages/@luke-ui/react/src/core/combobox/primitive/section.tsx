@@ -15,6 +15,7 @@ type _ComboboxSectionOmit<T extends object> = DistributiveOmit<
 
 interface _ComboboxSectionProps<T extends object> extends _ComboboxSectionOmit<T> {
 	className?: RacListBoxSectionProps<T>['className'];
+	/** Heading above the options. Renders only when `children` is not a function. */
 	title?: ReactNode;
 }
 

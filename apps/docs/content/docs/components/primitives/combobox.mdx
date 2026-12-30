@@ -25,12 +25,15 @@ its items in `ComboboxPopover`.
 
 `ComboboxInput` opens the menu when someone clicks it and supplies the editable combobox input.
 `ComboboxTrigger` toggles the option menu. Place it last in `ComboboxControl`, because it draws a
-button segment attached to the control's trailing end. `ComboboxClearButton` renders only when the
-root has a selection, clears both the selection and input value, and returns focus to the input.
+button segment attached to the control's trailing end. Outside a [tray](#tray-presentation),
+`ComboboxClearButton` renders only when the root has a selection. It clears both the selection and
+input value, and returns focus to the input. It still works when the root is disabled or read-only,
+so leave it out in those states.
 
 Use `ComboboxItem` for options. It adds a checkmark for the selected option. `ComboboxSection`
-groups related options and can render a heading. `ComboboxListBox` accepts static children or a
-render function with `items`. Its `loadMoreItem` slot appends content after the main collection.
+groups related options. Its `title` renders a heading above static children, but not above a render
+function. `ComboboxListBox` accepts static children or a render function with `items`. Its
+`loadMoreItem` slot appends content after the main collection.
 
 ## Size
 
@@ -46,15 +49,16 @@ empty content, including a loading message or spinner.
 
 ## Validation
 
-Set `isInvalid` or a validation prop on `ComboboxRoot`. `ComboboxControl` takes a danger border. Add
-a `FieldError` inside `Field` to show the message and the error icon, because the border signals the
-error by colour alone. See [Validation](/docs/validation).
+Set `isInvalid` or a validation prop on `ComboboxRoot`. `ComboboxControl` takes a danger border.
+Show the message with [`Field`](/components/primitives/field#validation-messages), because the
+border signals the error by colour alone. See [Validation](/docs/validation).
 
 ## Tray presentation
 
-`ComboboxTray` shows options in a full-screen tray. Pair it with `ComboboxTrayTrigger` to show the
-current selection and open the tray. The tray dialog takes its accessible name from the root: a
-connected label, or `aria-label` / `aria-labelledby` on `ComboboxRoot`.
+`ComboboxTray` shows options in a modal tray that slides up from the bottom of the screen. Pair it
+with `ComboboxTrayTrigger` to show the current selection and open the tray. The tray dialog takes
+its accessible name from the root: a connected label, or `aria-label` / `aria-labelledby` on
+`ComboboxRoot`.
 
 <ExampleBlock
 	src="combobox-primitive/tray"
@@ -62,8 +66,9 @@ connected label, or `aria-label` / `aria-labelledby` on `ComboboxRoot`.
 	previewWidth="narrow"
 />
 
-Inside the tray, `ComboboxInput` is the search field. `ComboboxClearButton` clears the search and
-the selection. `ComboboxField` chooses the tray or the popover for you.
+Inside the tray, `ComboboxInput` is the search field. `ComboboxClearButton` shows while the search
+field has text, and clears the search and the selection. `ComboboxField` chooses the tray or the
+popover for you.
 
 `ComboboxRoot` defaults `allowsEmptyCollection` to `true`, so typing a filter that matches no
 options keeps the tray open for empty states and custom values.

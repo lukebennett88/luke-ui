@@ -54,6 +54,13 @@ motion are not authored. Read [Fonts](#fonts) for the font input.
 
 <auto-type-table path="packages/@luke-ui/react/src/theme/define-theme.ts" name="ThemeInput" />
 
+The examples on this page import font metrics from `@capsizecss/metrics`. Install it as a
+development dependency:
+
+```bash
+pnpm add --save-dev @capsizecss/metrics
+```
+
 This minimal theme, saved as `theme.ts`, authors one colour, a neutral character, and a body font:
 
 <SourceCodeBlock src="theming/theme.ts" />
@@ -62,9 +69,9 @@ This minimal theme, saved as `theme.ts`, authors one colour, a neutral character
 
 Each body or display font is a `ThemeFont`: a CSS `family` stack, and Capsize `metrics` for the
 stack's first font. Luke UI trims each typography style with its font's metrics. The metrics need
-`familyName`, `ascent`, `capHeight`, `descent`, `lineGap`, and `unitsPerEm`. Import them from
-`@capsizecss/metrics`, which you install as a development dependency, or read them from a font file
-with `@capsizecss/unpack`.
+`familyName`, `ascent`, `capHeight`, `descent`, `lineGap`, and `unitsPerEm`. If
+`@capsizecss/metrics` does not include your font, read them from the font file with
+`@capsizecss/unpack`.
 
 `typography.fonts.body` sets `caption`, `label`, `body`, and `lead`. The optional
 `typography.fonts.display` sets `heading4` through `heading1` and `display`. Without a display font,
@@ -204,8 +211,8 @@ sit on any surface, so every surface check covers all three: `base`, `subdued`, 
 At 4.5:1:
 
 - `color.foreground.primary`, `color.foreground.secondary`, and `color.foreground.placeholder`
-  against every standard surface and all six roles' subtle resting backgrounds. The placeholder is
-  the lowest-contrast neutral that still clears 4.5:1.
+  against every standard surface and all six roles' subtle resting backgrounds. The placeholder is a
+  low-contrast neutral that clears 4.5:1 with a small margin.
 - Each role's rest, hover, and pressed foreground against every standard surface and every role's
   subtle resting backgrounds, including cross-role combinations.
 - Each role's `onSolid` against its solid rest, hover, and pressed backgrounds.
