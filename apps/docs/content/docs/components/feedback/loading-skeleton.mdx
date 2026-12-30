@@ -17,9 +17,8 @@ Wrap a fixed-size element to keep its shape while it loads.
 
 <ExampleBlock src="loading-skeleton/custom-dimensions" title="Loading Skeleton: Fixed-size shape" />
 
-Set `radius` when the direct child has square corners but a visible descendant has rounded corners.
-Use `radius="control"` for a `TextInputField`, whose input control has rounded corners inside the
-field wrapper.
+The skeleton squares the corners of a wrapped control unless you set `radius`. Use
+`radius="control"` for a Luke UI control.
 
 <ExampleBlock
 	src="loading-skeleton/border-radius"
@@ -37,7 +36,8 @@ when it needs a different loading state.
 ## Element type
 
 `LoadingSkeleton` renders a `span` by default. Set `elementType` when the parent requires another
-element, such as an `li` inside a list.
+element, such as an `li` inside a list. When loading ends, it renders only its children. For a list
+item that stays after loading, put your own `li` around the skeleton.
 
 <ExampleBlock src="loading-skeleton/element" title="Loading Skeleton: List item" />
 

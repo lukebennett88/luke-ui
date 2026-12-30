@@ -49,16 +49,16 @@ but it still names Bricolage Grotesque, Public Sans, and DM Mono, so keep import
 
 ## Fonts
 
-<!-- font roles from src/input.ts typography.fonts; families, weights, and versions from src/fonts.css, vite.config.ts fonts, and pnpm-workspace.yaml catalog; licence files from vite.config.ts fonts.licenses -->
+<!-- font roles from src/input.ts typography.fonts; families and weights from src/fonts.css and vite.config.ts fonts; licence files from vite.config.ts fonts.licenses -->
 
 Tactile sets headings in Bricolage Grotesque, body text in Public Sans, and code in DM Mono.
 `fonts.css` declares each as the Latin subset, with `font-display: swap`:
 
-| Family              | Weights                              | Source                                                                                                                        |
-| ------------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Bricolage Grotesque | 200–800 (variable `wght` and `opsz`) | [`@fontsource-variable/bricolage-grotesque` 5.3.0](https://npmx.dev/package/@fontsource-variable/bricolage-grotesque/v/5.3.0) |
-| Public Sans         | 100–900 (variable `wght`)            | [`@fontsource-variable/public-sans` 5.3.0](https://npmx.dev/package/@fontsource-variable/public-sans/v/5.3.0)                 |
-| DM Mono             | 400, 500                             | [`@fontsource/dm-mono` 5.3.0](https://npmx.dev/package/@fontsource/dm-mono/v/5.3.0)                                           |
+| Family              | Weights                              | Source                                                                                                          |
+| ------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Bricolage Grotesque | 200–800 (variable `wght` and `opsz`) | [`@fontsource-variable/bricolage-grotesque`](https://npmx.dev/package/@fontsource-variable/bricolage-grotesque) |
+| Public Sans         | 100–900 (variable `wght`)            | [`@fontsource-variable/public-sans`](https://npmx.dev/package/@fontsource-variable/public-sans)                 |
+| DM Mono             | 400, 500                             | [`@fontsource/dm-mono`](https://npmx.dev/package/@fontsource/dm-mono)                                           |
 
 Bricolage Grotesque's `opsz` axis follows the font size, because browsers apply
 `font-optical-sizing: auto` by default. Large headings get the tighter display cut and small ones

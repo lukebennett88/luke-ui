@@ -18,7 +18,7 @@ Set `isRequired` on a field or radio group to require a value before the form su
 `type="email"` or `type="url"` to check the value's format.
 
 Leave out `errorMessage`. The field renders the message the constraint produces. Constraint errors
-normally appear after someone blurs a field or submits the form.
+normally appear when someone leaves a field after editing it, or submits the form.
 
 <ExampleBlock src="forms/constraint-validation" title="Validation: Constraint validation" />
 
@@ -38,7 +38,7 @@ To customise a constraint message from the field's validity state, compose the
 Pass a `validate` function for a rule the browser cannot check, such as a reserved username. The
 function takes the value and returns the validation message, or `null` when the value is valid.
 Leave out `errorMessage`. The field renders the message `validate` returns. Those messages normally
-appear after blur or submit, not between keystrokes.
+appear at the same times, not between keystrokes.
 
 <ExampleBlock src="forms/custom-validation" title="Validation: Custom rule" />
 

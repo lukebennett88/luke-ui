@@ -21,7 +21,13 @@ type HeadingRenderRoot = (
 ) => ReturnType<NonNullable<TextRenderRootProps['renderRoot']>>;
 
 // Text props are a union (`elementType` vs `renderRoot`), so each branch stays a type alias.
-type _HeadingElementProps = DistributiveOmit<TextElementProps, 'fontWeight' | 'typography'>;
+type _HeadingElementProps = DistributiveOmit<
+	TextElementProps,
+	'elementType' | 'fontWeight' | 'typography'
+> & {
+	/** Renders a different element in place of the `h1`–`h6` for the resolved level. */
+	elementType?: TextElementProps['elementType'];
+};
 type _HeadingRenderRootProps = DistributiveOmit<
 	TextRenderRootProps,
 	'fontWeight' | 'typography' | 'renderRoot'

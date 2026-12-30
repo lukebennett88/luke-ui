@@ -10,7 +10,7 @@ type _DialogTriggerOmit = DistributiveOmit<
 >;
 
 interface _DialogTriggerProps extends _DialogTriggerOmit {
-	/** A pressable trigger, such as a `Button`, followed by a `DialogOverlay`. */
+	/** A pressable trigger, such as a `Button`, followed by the dialog it opens. */
 	children: RacDialogTriggerProps['children'];
 	/** Whether the dialog starts open (uncontrolled). */
 	defaultOpen?: RacDialogTriggerProps['defaultOpen'];
@@ -23,7 +23,7 @@ interface _DialogTriggerProps extends _DialogTriggerOmit {
 export type DialogTriggerProps = Prettify<_DialogTriggerProps>;
 
 /**
- * Connects a pressable trigger to a `DialogOverlay`. Pressing the trigger opens the dialog, and
+ * Connects a pressable trigger to the dialog that follows it. Pressing the trigger opens the dialog, and
  * closing the dialog returns focus to the trigger. It renders no element of its own.
  *
  * Leave the open state uncontrolled, or control it with `isOpen` and `onOpenChange`.

@@ -29,8 +29,9 @@ Use semantic HTML when you need no layout properties.
 
 ## Responsive values
 
-Properties passed to `Box` and the other layout components accept either a direct value or an object
-keyed by breakpoint.
+Most properties of `Box` and the other layout components accept either a direct value or an object
+keyed by breakpoint. Some require `initial` in that object. The API table in each component's guide
+shows what a property accepts.
 
 Responsive values resolve against the nearest ancestor size container. Luke UI's stylesheet makes
 the document root a size container, so the root is the fallback, with or without a theme. Unlayered

@@ -38,7 +38,8 @@ the underline on hover and press. Keyboard focus shows the focus ring.
 
 ## Tone
 
-`neutral` is the default tone for ordinary actions. Set `tone="danger"` for destructive actions.
+`neutral` is the default tone for ordinary actions. Set `tone="danger"` for destructive actions. A
+danger Button with `appearance="text"` has no `high` prominence.
 
 <ExampleBlock src="button/tones" title="Button: Tone" />
 
@@ -140,8 +141,9 @@ The visible label provides the accessible name, so most buttons do not need `ari
 label that describes the action, such as “Save changes” or “Delete account”, rather than a vague
 label such as “OK”.
 
-The spinner is hidden from assistive technology. Pending state is announced through the button’s
-pending semantics, so the label does not need to change while pending.
+The spinner is hidden from assistive technology. When a focused button becomes pending, assistive
+technology announces its name again and reports it as disabled. It does not announce that work is in
+progress.
 
 ## API
 

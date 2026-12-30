@@ -49,16 +49,16 @@ but it still names Geist, Geist Serif, and Geist Mono, so keep importing `fonts.
 
 ## Fonts
 
-<!-- font roles from src/input.ts typography.fonts; families, weights, and versions from src/fonts.css, vite.config.ts fonts, and pnpm-workspace.yaml catalog; licence files from vite.config.ts fonts.licenses -->
+<!-- font roles from src/input.ts typography.fonts; families and weights from src/fonts.css and vite.config.ts fonts; licence files from vite.config.ts fonts.licenses -->
 
 Paper sets body text in Geist, headings in Geist Serif, and code in Geist Mono. `fonts.css` declares
 each as the Latin subset, with `font-display: swap`:
 
-| Family      | Weights                   | Source                                                                                                      |
-| ----------- | ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Geist       | 100–900 (variable `wght`) | [`@fontsource-variable/geist` 5.3.0](https://npmx.dev/package/@fontsource-variable/geist/v/5.3.0)           |
-| Geist Serif | 400                       | [`@fontsource/geist-serif` 5.2.2](https://npmx.dev/package/@fontsource/geist-serif/v/5.2.2)                 |
-| Geist Mono  | 100–900 (variable `wght`) | [`@fontsource-variable/geist-mono` 5.3.0](https://npmx.dev/package/@fontsource-variable/geist-mono/v/5.3.0) |
+| Family      | Weights                   | Source                                                                                        |
+| ----------- | ------------------------- | --------------------------------------------------------------------------------------------- |
+| Geist       | 100–900 (variable `wght`) | [`@fontsource-variable/geist`](https://npmx.dev/package/@fontsource-variable/geist)           |
+| Geist Serif | 400                       | [`@fontsource/geist-serif`](https://npmx.dev/package/@fontsource/geist-serif)                 |
+| Geist Mono  | 100–900 (variable `wght`) | [`@fontsource-variable/geist-mono`](https://npmx.dev/package/@fontsource-variable/geist-mono) |
 
 Geist Serif has one weight and no `wght` axis, so Paper sets its heading weight to 400 and the
 browser never synthesises a bold. Its Capsize metrics come from the shipped font file, because
