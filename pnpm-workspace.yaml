@@ -109,7 +109,7 @@ catalog:
   schema-dts: 2.1.0
   serve: ^14.2.8
   shiki: ^4.8.2
-  spin-doctor: ^0.0.1
+  spin-doctor: ^0.0.2
   sucrase: ^3.35.1
   ts-morph: ^29.1.0
   turbo: ^2.11.17
@@ -131,6 +131,7 @@ catalogs:
 
 minimumReleaseAgeExclude:
   - fumadocs-twoslash@4.0.8
+  - spin-doctor@0.0.2
   - vite-plus
   - '@voidzero-dev/*'
   - oxlint
