@@ -9,8 +9,8 @@ See [Getting started](/docs/installation).
 
 <ExampleBlock src="text/basic" title="Text: Basic" />
 
-Pass `slot` to fill a named text slot defined by a React Aria parent. Pass `slot={null}` to opt out
-of surrounding slotted text context.
+Pass `slot` to fill a named text slot defined by a React Aria parent. Inside such a parent, `Text`
+throws an error when it has no `slot`. Pass `slot={null}` to render it as ordinary content instead.
 
 ## Visually hidden
 
