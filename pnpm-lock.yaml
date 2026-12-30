@@ -388,8 +388,8 @@ catalogs:
       specifier: ^4.8.2
       version: 4.8.2
     spin-doctor:
-      specifier: ^0.0.1
-      version: 0.0.1
+      specifier: ^0.0.2
+      version: 0.0.2
     sucrase:
       specifier: ^3.35.1
       version: 3.35.1
@@ -550,7 +550,7 @@ importers:
         version: 4.8.2
       spin-doctor:
         specifier: 'catalog:'
-        version: 0.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       sucrase:
         specifier: 'catalog:'
         version: 3.35.1
@@ -745,7 +745,7 @@ importers:
         version: 3.54.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       spin-doctor:
         specifier: 'catalog:'
-        version: 0.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
       '@arethetypeswrong/core':
         specifier: 'catalog:'
@@ -4979,12 +4979,12 @@ packages:
   space-separated-tokens@2.0.2:
     resolution: {integrity: sha512-PEGlAwrG8yXGXRjW32fGbg66JAlOAwbObuqVoJpv/mRgoWDQfgH1wDPvtzWyUSNAXBGSk8h755YDbbcEy3SH2Q==}
 
-  spin-doctor@0.0.1:
-    resolution: {integrity: sha512-KW47Ktli5NejGGFsDQr6kxyvni+K/bmhrdMxruVDuXLBmAIcwRkd0FJDnPFr87EbKYoZtUxbZPqS9BjvUhVyEQ==}
+  spin-doctor@0.0.2:
+    resolution: {integrity: sha512-MpmhgKl0yl3CqB1Mc6k1lXxqLdaLFPCpjGpFbMm6cvbtgzAfeRsfQp8gxQOEUolT69NWUU+d6KK4IsFmJIsGtg==}
     engines: {node: '>=18'}
     peerDependencies:
-      react: ^19.2.7
-      react-dom: ^19.2.7
+      react: ^19.0.0
+      react-dom: ^19.0.0
 
   srvx@1.0.8:
     resolution: {integrity: sha512-ngFS/J6St4PJfHRHGjr78xkPPtbyXtdMOLNE4x/XZunEK3OhV7aGUWMHf9WTUEy6wm1U0W4okkd82ZFFWRVQTw==}
@@ -9257,7 +9257,7 @@ snapshots:
 
   space-separated-tokens@2.0.2: {}
 
-  spin-doctor@0.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  spin-doctor@0.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)

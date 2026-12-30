@@ -154,8 +154,8 @@
 		"vitest": "catalog:"
 	},
 	"peerDependencies": {
-		"react": "catalog:",
+		"react": "catalog:peers",
 		"react-aria-components": "catalog:",
-		"react-dom": "catalog:"
+		"react-dom": "catalog:peers"
 	}
 }

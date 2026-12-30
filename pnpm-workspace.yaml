@@ -109,7 +109,7 @@ catalog:
   schema-dts: 2.1.0
   serve: ^14.2.8
   shiki: ^4.8.2
-  spin-doctor: ^0.0.1
+  spin-doctor: ^0.0.2
   sucrase: ^3.35.1
   ts-morph: ^29.1.0
   turbo: ^2.11.17
@@ -121,8 +121,17 @@ catalog:
   vitest: 5.1.2
   zbsearch: ^4.0.6
   zod: ^4.6.7
+
+catalogs:
+  # The oldest React that @luke-ui/react supports, published as its peer range. The default catalog
+  # holds the version this workspace develops against.
+  peers:
+    react: ^19.0.0
+    react-dom: ^19.0.0
+
 minimumReleaseAgeExclude:
   - fumadocs-twoslash@4.0.8
+  - spin-doctor@0.0.2
   - vite-plus
   - '@voidzero-dev/*'
   - oxlint
