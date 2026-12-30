@@ -4,6 +4,7 @@ import type { JSX, ReactNode, Ref } from 'react';
 import { ButtonContext, Button as RacButton } from 'react-aria-components/Button';
 import type { ButtonProps as RacButtonProps } from 'react-aria-components/Button';
 import { ComboBoxStateContext, ComboBoxValue } from 'react-aria-components/ComboBox';
+import { InputContext } from 'react-aria-components/Input';
 import { LabelContext } from 'react-aria-components/Label';
 import { composeRenderProps } from 'react-aria-components/composeRenderProps';
 import { useSlottedContext } from 'react-aria-components/slots';
@@ -42,8 +43,11 @@ export function ComboboxTrayTrigger(props: ComboboxTrayTriggerProps): JSX.Elemen
 	const { children, isDisabled, placeholder, ref, size: sizeProp, ...buttonProps } = props;
 	const size = useComboboxSize(sizeProp);
 	const labelContext = useSlottedContext(LabelContext);
+	const inputContext = useSlottedContext(InputContext);
 	const buttonContext = useSlottedContext(ButtonContext);
 	const state = useContext(ComboBoxStateContext);
+	const generatedId = useId();
+	const triggerId = buttonProps.id ?? generatedId;
 	const valueId = useId();
 	const triggerRef = useObjectRef(ref);
 
@@ -59,16 +63,24 @@ export function ComboboxTrayTrigger(props: ComboboxTrayTriggerProps): JSX.Elemen
 		if (buttonProps['aria-label'] != null) {
 			return { ariaLabel: buttonProps['aria-label'], ariaLabelledBy: undefined };
 		}
-		if (labelContext?.id != null) {
-			return { ariaLabel: undefined, ariaLabelledBy: cx(labelContext.id, valueId) };
+		// The input is not rendered while the tray is closed, so the trigger takes over the name and
+		// description that the root gives it.
+		const rootLabelledBy = labelContext?.id ?? inputContext?.['aria-labelledby'];
+		if (rootLabelledBy != null) {
+			return { ariaLabel: undefined, ariaLabelledBy: cx(rootLabelledBy, valueId) };
 		}
-		return { ariaLabel: labelContext?.['aria-label'], ariaLabelledBy: undefined };
+		const rootLabel = labelContext?.['aria-label'] ?? inputContext?.['aria-label'];
+		return {
+			ariaLabel: rootLabel,
+			ariaLabelledBy: rootLabel == null ? undefined : cx(triggerId, valueId),
+		};
 	})();
 
 	return (
 		<>
 			<RacButton
 				{...buttonProps}
+				aria-describedby={buttonProps['aria-describedby'] ?? inputContext?.['aria-describedby']}
 				aria-expanded={state.isOpen}
 				aria-haspopup="dialog"
 				aria-label={ariaLabel}
@@ -76,6 +88,7 @@ export function ComboboxTrayTrigger(props: ComboboxTrayTriggerProps): JSX.Elemen
 				className={composeRenderProps(buttonProps.className, (className) => {
 					return comboboxRecipe({ size }).trayTrigger({ className });
 				})}
+				id={triggerId}
 				isDisabled={resolvedIsDisabled}
 				onPress={(event) => {
 					if (resolvedIsDisabled) return;
