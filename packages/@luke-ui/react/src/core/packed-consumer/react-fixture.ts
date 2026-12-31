@@ -1,6 +1,6 @@
 /**
  * The React consumer: an app the server renders and the browser hydrates, typed usage of every
- * public entrypoint, and one entry per bundle boundary. It needs only `@luke-ui/react`.
+ * public entrypoint, and one entry per bundle boundary. It needs `@luke-ui/react` and Tactile.
  */
 
 import type { ConsumerFixture, Manifest, PackedPackage } from './environment.js';

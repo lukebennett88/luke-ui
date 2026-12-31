@@ -47,6 +47,7 @@
 			"dependsOn": ["build", "@luke-ui/theme-paper#build", "@luke-ui/theme-tactile#build"],
 			"passThroughEnv": [
 				"LUKE_UI_REACT_SPEC",
+				"LUKE_UI_TACTILE_SPEC",
 				"PLAYWRIGHT_BROWSERS_PATH",
 				"HTTP_PROXY",
 				"HTTPS_PROXY",

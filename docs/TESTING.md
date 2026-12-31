@@ -245,7 +245,8 @@ stylesheet and its fonts. Keep it to those checks.
   code, or components it does not render. When a boundary check fails, fix the import graph. Move a
   boundary only when the flagged code has intentionally become runtime code.
 - **Registry runs:** Set `LUKE_UI_REACT_SPEC` to a published version or dist-tag to test React from
-  the registry. That run skips the theme package checks.
+  the registry with the latest published Tactile. Set `LUKE_UI_TACTILE_SPEC` as well when that React
+  needs another Tactile version, such as a snapshot. A registry run skips the theme package checks.
 
 ## Theme packages
 
