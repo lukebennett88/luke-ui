@@ -71,14 +71,22 @@ Before `@luke-ui/react` 1.0.0, no pull request needs a changeset, including one 
 or peer dependency. [#721](https://github.com/lukebennett88/luke-ui/issues/721) owns release
 mechanics, the theme packages' final peer ranges, and dependency compatibility.
 
-To release, merge a changeset to `main`. `release.yml` opens a "Version Packages" pull request, and
-merging that stages the new versions. Approve `@luke-ui/react` first, then the themes, in npm's
-**Staged Packages** tab. Then create each package's GitHub release at the staged commit, tagged like
-`@luke-ui/react@1.0.0`.
+To release:
 
-A push to `main` while versions wait for approval makes the Release run fail with `409 Conflict`.
-pnpm reports npm's error under a code that Changesets does not skip. The staged versions are
-unchanged, and nothing is published. Approve or reject them, and ignore that run.
+1. Merge a changeset to `main`. `release.yml` opens a "Version Packages" pull request.
+2. On that pull request, select **Approve workflows to run**. Merge it when the checks pass, which
+   stages the new versions on npm.
+3. In npm's **Staged Packages** tab, approve `@luke-ui/react` first, then the themes.
+4. Create each package's GitHub release at the staged commit, tagged like `@luke-ui/react@1.0.0`.
+
+If a Release run fails, check the **Staged Packages** tab before you dismiss it:
+
+- **Every new version is staged or published.** Ignore the run. A push to `main` while versions wait
+  for approval fails with `409 Conflict`, because Changesets does not skip pnpm's error for a
+  version that is already staged.
+- **A version is missing.** Fix the cause and reject the versions still waiting, or they fail with
+  the same `409`. Then select **Re-run all jobs** on the run from the "Version Packages" merge. It
+  uses the original commit and skips versions that are already published.
 
 ## Renovate
 
