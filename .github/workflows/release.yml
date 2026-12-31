@@ -1,10 +1,7 @@
 name: Release
 
-# Changesets on `main` open or update the "Version Packages" pull request. Merging that pull request
-# stages the new versions on npm. Nothing is public until a maintainer approves them there with 2FA.
-#
-# npm trusts this file name and the `npm` environment, which only runs from `main`, so there is no npm
-# token. Renaming either one stops releases until each package's trusted publisher is updated.
+# Each package's trusted publisher on npm names this file and the `npm` environment. Rename either
+# and releases fail until those settings change to match.
 on:
   push:
     branches:
@@ -51,8 +48,8 @@ jobs:
     if: needs.select.outputs.mode == 'version'
     runs-on: ubuntu-latest
     permissions:
-      contents: write # push the version branch
-      pull-requests: write # open and update the version pull request
+      contents: write
+      pull-requests: write
     steps:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -104,7 +101,6 @@ jobs:
         with:
           publish-plan-artifact-id: ${{ needs.select.outputs.publish-plan }}
 
-  # The only job that npm trusts. It stages the tarballs from `pack` and builds nothing.
   publish:
     name: publish
     needs: pack
@@ -112,7 +108,7 @@ jobs:
     environment: npm
     permissions:
       contents: read
-      id-token: write # sign in to npm
+      id-token: write
     steps:
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

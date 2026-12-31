@@ -119,11 +119,11 @@
 			groupName: 'playwright',
 		},
 		{
-			// Workflows pin actions at the major tag, so the only update Renovate can offer is a major tag
-			// move. Read the changelog before merging one. The visual review workflows hold deploy
-			// secrets, so they pin cloudflare/wrangler-action to a commit SHA with a version comment. The
-			// `Sync Renovate branches` workflow pushes with an App token, and the `Release` workflow can stage
-			// packages on npm, so both pin every action that way.
+			// Most workflows use an action's major tag, so Renovate only offers them a new major. Read the
+			// changelog before merging one. A commit SHA with a version comment gets every release. The visual
+			// review workflows pin cloudflare/wrangler-action that way because it receives deploy secrets.
+			// `Sync Renovate branches` can push commits and `Release` can stage packages on npm, so they pin
+			// every action.
 			matchManagers: ['github-actions'],
 			groupName: 'github actions',
 			automerge: false,
