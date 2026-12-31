@@ -1,6 +1,6 @@
 {
 	"name": "@luke-ui/theme-tactile",
-	"version": "0.0.0",
+	"version": "0.0.1",
 	"description": "Tactile, the default Luke UI theme: a teal accent, a neutral near-white light canvas, and a restrained dimensional material.",
 	"license": "MIT",
 	"repository": {
