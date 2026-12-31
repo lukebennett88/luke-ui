@@ -68,8 +68,28 @@ in `packages/@luke-ui/theme-build/theme-package.ts`.
 ## Changesets
 
 Before `@luke-ui/react` 1.0.0, no pull request needs a changeset, including one that moves a runtime
-or peer dependency. [#721](https://github.com/lukebennett88/luke-ui/issues/721) owns release
-mechanics, the theme packages' final peer ranges, and dependency compatibility.
+or peer dependency. [#721](https://github.com/lukebennett88/luke-ui/issues/721) owns the 1.0.0
+release, the theme packages' final peer ranges, and dependency compatibility.
+
+### Releasing
+
+CI builds the packages and stages them on npm. Nobody can install them until a maintainer approves
+them there with 2FA.
+
+1. Merge a changeset to `main`. The `Release` workflow opens a "Version Packages" pull request.
+2. On that pull request, click **Approve workflows to run**. Merge it when the checks pass.
+3. When the `Release` run finishes, open the **Staged Packages** tab in your npm account settings.
+   Approve `@luke-ui/react` first, then the themes, which depend on it.
+4. Create a GitHub release for each package at the commit that was staged, with a tag such as
+   `@luke-ui/react@1.0.0`.
+
+If a `Release` run fails, look in the **Staged Packages** tab:
+
+- If every new version is staged or published, ignore the failure. A push to `main` while versions
+  wait for approval stages them again, and npm answers `409 Conflict`.
+- If a version is missing, fix the cause and reject the versions still waiting, because they would
+  fail with the same `409`. Then click **Re-run all jobs** on the run that merging "Version
+  Packages" started. It stages the same commit and skips published versions.
 
 ## Renovate
 

@@ -4,12 +4,13 @@
 	"changelog": "@changesets/cli/changelog",
 	"commit": false,
 	"fixed": [],
-	"format": "oxfmt",
+	"format": false,
 	"ignore": ["docs"],
 	"linked": [],
 	"privatePackages": {
 		"tag": false,
 		"version": true
 	},
+	"stagedPublishing": true,
 	"updateInternalDependencies": "patch"
 }
