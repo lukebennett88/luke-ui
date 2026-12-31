@@ -3,10 +3,10 @@
  * their npm installs need network access.
  *
  * It packs the workspace builds of React, Paper, and Tactile. When `LUKE_UI_REACT_SPEC` names a
- * version or dist-tag, it uses that published React with the latest published Tactile instead. It
- * then installs one consumer outside the repository with the newest peers the published ranges
- * allow, and one with the lowest, and builds both. Every scenario reads the result through
- * `inject('packedConsumer')`.
+ * version or dist-tag, it uses that published React instead, with the published Tactile that
+ * `LUKE_UI_TACTILE_SPEC` names, or `latest`. It then installs one consumer outside the repository
+ * with the newest peers the published ranges allow, and one with the lowest, and builds both. Every
+ * scenario reads the result through `inject('packedConsumer')`.
  */
 
 import { readdirSync } from 'node:fs';
@@ -28,6 +28,7 @@ import { DEFINE_THEME_ENTRY, reactFixture } from './react-fixture.js';
 import { themeFixture } from './theme-fixture.js';
 
 const registrySpec = process.env.LUKE_UI_REACT_SPEC?.trim() || undefined;
+const tactileSpec = process.env.LUKE_UI_TACTILE_SPEC?.trim() || 'latest';
 
 const THEME_PACKAGES = ['@luke-ui/theme-paper', '@luke-ui/theme-tactile'];
 
@@ -228,25 +229,26 @@ async function packWorkspacePackage(workDir: string, name: string): Promise<Pack
 	};
 }
 
-async function fetchFromRegistry(workDir: string, version: string): Promise<PackedPackage> {
-	const spec = `@luke-ui/react@${version}`;
+async function fetchFromRegistry(workDir: string, spec: string): Promise<PackedPackage> {
 	const destination = path.join(workDir, 'pack', 'registry');
 	await mkdir(destination, { recursive: true });
-	npm(['pack', spec, '--pack-destination', destination], workDir);
+	npm(['pack', `@luke-ui/react@${spec}`, '--pack-destination', destination], workDir);
 	const contents = await extract(
 		workDir,
 		path.join(destination, onlyTarball(destination)),
 		'react',
 	);
+	const manifest = readManifest(path.join(contents, 'package.json'));
 	return {
 		contents,
 		files: listFiles(contents),
 		installSpecs: {
-			'@luke-ui/react': version,
+			// The exact version, because a dist-tag can move between the pack and the install.
+			'@luke-ui/react': manifest.version,
 			// The React consumer imports Tactile's stylesheet, and a registry run packs no themes.
-			'@luke-ui/theme-tactile': 'latest',
+			'@luke-ui/theme-tactile': tactileSpec,
 		},
-		manifest: readManifest(path.join(contents, 'package.json')),
+		manifest,
 	};
 }
 

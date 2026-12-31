@@ -13,6 +13,12 @@ on:
           branch.
         required: false
         type: string
+      tactile-spec:
+        description:
+          Published @luke-ui/theme-tactile version or dist-tag to test with react-spec. Defaults to
+          latest.
+        required: false
+        type: string
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -75,6 +81,7 @@ jobs:
         run: pnpm test:consumer
         env:
           LUKE_UI_REACT_SPEC: ${{ inputs.react-spec }}
+          LUKE_UI_TACTILE_SPEC: ${{ inputs.tactile-spec }}
 
   theme-tests:
     name: theme-tests
