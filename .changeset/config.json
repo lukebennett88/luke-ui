@@ -5,12 +5,8 @@
 	"commit": false,
 	"fixed": [],
 	"format": false,
-	"ignore": ["docs"],
 	"linked": [],
-	"privatePackages": {
-		"tag": false,
-		"version": true
-	},
+	"privatePackages": false,
 	"stagedPublishing": true,
 	"updateInternalDependencies": "patch"
 }
