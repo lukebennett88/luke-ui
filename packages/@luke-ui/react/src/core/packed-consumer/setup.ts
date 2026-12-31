@@ -2,10 +2,11 @@
  * Global setup for the packed-consumer scenarios, which run with `pnpm run test:consumer` because
  * their npm installs need network access.
  *
- * It packs the workspace builds of React, Paper, and Tactile, or fetches a published React when
- * `LUKE_UI_REACT_SPEC` names a version or dist-tag. It then installs one consumer outside the
- * repository with the newest peers the published ranges allow, and one with the lowest, and builds
- * both. Every scenario reads the result through `inject('packedConsumer')`.
+ * It packs the workspace builds of React, Paper, and Tactile. When `LUKE_UI_REACT_SPEC` names a
+ * version or dist-tag, it uses that published React with the latest published Tactile instead. It
+ * then installs one consumer outside the repository with the newest peers the published ranges
+ * allow, and one with the lowest, and builds both. Every scenario reads the result through
+ * `inject('packedConsumer')`.
  */
 
 import { readdirSync } from 'node:fs';
@@ -75,8 +76,8 @@ export default async function setup(project: TestProject): Promise<() => Promise
 		themes = await Promise.all(THEME_PACKAGES.map((name) => packWorkspacePackage(workDir, name)));
 	} else {
 		process.stdout.write(
-			'Skipping the theme package checks: LUKE_UI_REACT_SPEC tests a published @luke-ui/react, and ' +
-				'the theme packages have no matching published versions to install beside it.\n',
+			'Skipping the theme package checks, which test the workspace builds. ' +
+				'LUKE_UI_REACT_SPEC tests a published @luke-ui/react.\n',
 		);
 	}
 	const fixtures = [reactFixture(react)];
@@ -240,7 +241,11 @@ async function fetchFromRegistry(workDir: string, version: string): Promise<Pack
 	return {
 		contents,
 		files: listFiles(contents),
-		installSpecs: { '@luke-ui/react': spec },
+		installSpecs: {
+			'@luke-ui/react': version,
+			// The React consumer imports Tactile's stylesheet, and a registry run packs no themes.
+			'@luke-ui/theme-tactile': 'latest',
+		},
 		manifest: readManifest(path.join(contents, 'package.json')),
 	};
 }
