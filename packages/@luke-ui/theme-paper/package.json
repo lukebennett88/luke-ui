@@ -1,6 +1,6 @@
 {
 	"name": "@luke-ui/theme-paper",
-	"version": "0.0.0",
+	"version": "0.0.1",
 	"description": "Paper, a materially minimal Luke UI theme: flat, hairline-bordered surfaces with a blue accent.",
 	"license": "MIT",
 	"repository": {
