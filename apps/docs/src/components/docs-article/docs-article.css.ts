@@ -67,7 +67,7 @@ export const tocSummary = style({
 	blockSize: TOC_BAR_BLOCK_SIZE,
 	color: vars.color.foreground.primary,
 	columnGap: vars.space['8'],
-	cursor: 'pointer',
+	cursor: 'default',
 	display: 'flex',
 	fontSize: vars.font.label.fontSize,
 	fontWeight: vars.font.weight.label,

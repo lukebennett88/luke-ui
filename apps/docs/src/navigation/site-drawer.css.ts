@@ -4,7 +4,6 @@ import { createVar } from '@vanilla-extract/css';
 import { overlayMotion } from '../lib/overlay-motion.js';
 import { style } from '../styles/layered-style.js';
 import { navLinkMinBlockSize } from './docs-shell.css.js';
-import { SITE_HEADER_BLOCK_SIZE } from './site-header-size.js';
 
 // `translate` is physical, so the sign flips in RTL.
 const drawerOffset = createVar();
@@ -64,56 +63,9 @@ export const dialog = style({
 	overflow: 'hidden',
 });
 
-/** Matches the site header row, so the close button lands where Menu was. */
-export const header = style({
-	alignItems: 'center',
-	display: 'flex',
-	flexShrink: 0,
-	justifyContent: 'space-between',
-	minBlockSize: SITE_HEADER_BLOCK_SIZE,
-	paddingInline: vars.space['16'],
-});
-
-export const title = style({
-	fontSize: vars.font.label.fontSize,
-	fontWeight: vars.font.weight.emphasis,
-	lineHeight: vars.font.label.lineHeight,
-});
-
-/** No gap: the tree's sections carry their own block padding. Rows grow to touch-target size. */
+/** Rows grow to touch-target size. */
 export const body = style({
-	display: 'flex',
-	flex: '1 1 auto',
-	flexDirection: 'column',
-	minBlockSize: 0,
-	overflowY: 'auto',
-	overscrollBehavior: 'contain',
-	paddingBlockEnd: vars.space['16'],
-	paddingInline: vars.space['16'],
 	vars: { [navLinkMinBlockSize]: '2.75rem' },
-});
-
-export const group = style({
-	display: 'flex',
-	flexDirection: 'column',
-	gap: vars.space['4'],
-});
-
-export const footer = style({
-	borderBlockStart: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-	paddingBlockStart: vars.space['16'],
-});
-
-/** The border keeps the track visible where its surface matches the drawer's. */
-export const switcher = style({
-	backgroundColor: vars.color.background.surface.subdued,
-	border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-	borderRadius: vars.radius.control,
-	display: 'grid',
-	gap: vars.space['4'],
-	gridAutoFlow: 'column',
-	gridAutoColumns: '1fr',
-	padding: vars.space['4'],
 });
 
 export const segment = style({

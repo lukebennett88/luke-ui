@@ -45,7 +45,7 @@ export const item = style({
 	borderRadius: vars.radius.control,
 	color: vars.color.foreground.primary,
 	columnGap: vars.space['8'],
-	cursor: 'pointer',
+	cursor: 'default',
 	display: 'flex',
 	// The type of the small "Page" trigger.
 	...vars.font.caption,

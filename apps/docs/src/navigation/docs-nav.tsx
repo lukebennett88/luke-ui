@@ -11,7 +11,6 @@ import type { Folder, Node, Root, Separator } from 'fumadocs-core/page-tree';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { DocsLink } from '../components/docs-link.js';
-import { plainList } from '../styles/plain-list.css.js';
 import * as styles from './docs-shell.css.js';
 import { getActiveSiteDestination } from './site-destinations.js';
 
@@ -85,9 +84,9 @@ function NavList({
 	return (
 		<Stack
 			aria-labelledby={labelledBy}
-			className={plainList}
 			elementType="ul"
 			gap="0"
+			listStyle="none"
 			margin="0"
 			padding="0"
 		>

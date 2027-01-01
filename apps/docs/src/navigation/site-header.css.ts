@@ -21,9 +21,6 @@ const siteGutter = {
 	desktop: vars.space['24'],
 } as const;
 
-/** Wider than the links' own gap, so the wordmark does not read as a fourth destination. */
-const START_GAP = vars.space['24'];
-
 // Below the compact row's intrinsic width, keep the buttons in one row with the wordmark.
 const narrowHeader = `${SITE_HEADER_CONTAINER} (inline-size < 15rem)`;
 
@@ -54,13 +51,6 @@ export const row = style({
 			paddingInline: siteGutter.desktop,
 		},
 	},
-});
-
-export const start = style({
-	alignItems: 'center',
-	columnGap: START_GAP,
-	display: 'flex',
-	minInlineSize: 0,
 });
 
 export const wordmark = style({

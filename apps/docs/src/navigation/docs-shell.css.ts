@@ -115,13 +115,6 @@ export const sidebar = style({
 	},
 });
 
-export const sidebarNav = style({
-	flex: '1 1 auto',
-	minBlockSize: 0,
-	overflowY: 'auto',
-	overscrollBehavior: 'contain',
-});
-
 /** Nav link minimum block size. The drawer raises it to touch-target size. */
 export const navLinkMinBlockSize = createVar();
 

@@ -174,9 +174,3 @@ globalStyle(`${monospace} code`, {
 	paddingBlock: 0,
 	paddingInline: 0,
 });
-
-/** Caption metrics for the icon-gallery filter toolbar. */
-export const filterToolbarCaption = style({
-	fontSize: vars.font.caption.fontSize,
-	lineHeight: vars.font.caption.lineHeight,
-});

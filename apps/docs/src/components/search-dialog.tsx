@@ -3,6 +3,7 @@ import { Button } from '@luke-ui/react/button';
 import { Icon } from '@luke-ui/react/icon';
 import { Kbd } from '@luke-ui/react/kbd';
 import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
+import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
 import { useRouter } from '@tanstack/react-router';
@@ -64,8 +65,21 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 
 	const field = (
 		// A managed surface, so the close Button and Kbd paint against the panel, not the page.
-		<Box backgroundColor="surface.raised" className={styles.panelFieldShell}>
-			<div className={styles.autocomplete}>
+		<Box
+			backgroundColor="surface.raised"
+			borderColor="decorative"
+			borderRadius="surface"
+			borderStyle="solid"
+			borderWidth="thin"
+			boxShadow="floating"
+			display="flex"
+			flexDirection="column"
+			inlineSize="100%"
+			minBlockSize="0"
+			overflow="hidden"
+			style={{ maxBlockSize: 'min(70dvh, 40rem)' }}
+		>
+			<Stack flexGrow="1" minBlockSize="0">
 				<Autocomplete inputValue={search} onInputChange={setSearch}>
 					{/* The rails centre on the input's first line, so the icon and the Esc key stay level with
 					    the text however tall the close Button is. */}
@@ -101,17 +115,36 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 							</Button>
 						</LockupRail>
 					</Lockup>
-					<div className={styles.panelResultsRegion}>
+					<Box
+						borderBlockStartWidth="thin"
+						borderColor="decorative"
+						borderStyle="solid"
+						borderWidth="none"
+						display="flex"
+						flexDirection="column"
+						minBlockSize="0"
+						overflow="hidden"
+						paddingBlockEnd="space.8"
+						style={{ maxBlockSize: 'min(calc(70dvh - 3rem), 36rem)' }}
+					>
 						{/* Static empty copy: embedding the query would re-announce on every keystroke. */}
-						<Text
-							className={hasResults ? styles.statusHidden : styles.empty}
-							color="secondary"
-							elementType="p"
-							role="status"
-							typography="caption"
+						<Box
+							paddingBlock={hasResults ? '0' : 'space.24'}
+							paddingInline={hasResults ? '0' : 'space.16'}
 						>
-							{statusMessage}
-						</Text>
+							{/* With results showing, the list says everything, so only assistive technology
+							    reads the count. */}
+							<Text
+								color="secondary"
+								elementType="p"
+								isVisuallyHidden={hasResults}
+								role="status"
+								textAlign="center"
+								typography="caption"
+							>
+								{statusMessage}
+							</Text>
+						</Box>
 						<Menu
 							aria-busy={status === 'loading' || undefined}
 							aria-label="Search results"
@@ -138,9 +171,9 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 								</MenuItem>
 							))}
 						</Menu>
-					</div>
+					</Box>
 				</Autocomplete>
-			</div>
+			</Stack>
 		</Box>
 	);
 
@@ -265,12 +298,24 @@ function HitResultBody({ hit, query }: { hit: SearchResultHit; query: string }) 
 	}
 
 	return (
-		<span className={styles.hitText}>
-			{hit.section ? <span className={styles.hitSection}>{hit.section}</span> : null}
-			<span className={styles.snippet}>
+		<Stack
+			className={styles.hitText}
+			elementType="span"
+			flexBasis="0"
+			flexGrow="1"
+			flexShrink="1"
+			gap="space.4"
+			minInlineSize="0"
+		>
+			{hit.section ? (
+				<Text color="primary" fontWeight="label" shouldInheritFont>
+					{hit.section}
+				</Text>
+			) : null}
+			<Text lineClamp={2} shouldInheritFont>
 				<Segments segments={createSnippet(hit.text, query)} />
-			</span>
-		</span>
+			</Text>
+		</Stack>
 	);
 }
 

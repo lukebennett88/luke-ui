@@ -18,7 +18,6 @@ import { useClipboardFeedback } from '../lib/use-clipboard-feedback.js';
 import type { ClipboardFeedbackStatus } from '../lib/use-clipboard-feedback.js';
 import * as styles from './icon-gallery.css.js';
 import { TextToggleButtonGroup } from './icon-toggle-button-group.js';
-import * as referenceStyles from './reference-table.css.js';
 
 type GalleryIconSize = NonNullable<IconProps['size']>;
 
@@ -65,41 +64,39 @@ export function IconGallery(): JSX.Element {
 
 	return (
 		<Stack className="not-prose" gap="space.16" marginBlockStart="space.32">
-			<Lockup
-				className={referenceStyles.filterToolbarCaption}
-				gap="space.12"
-				railAlignment="center"
-			>
-				<LockupBody>
-					<Cluster gap="space.12">
-						<Box flexGrow="1" style={{ flexBasis: '14rem', minInlineSize: '12rem' }}>
-							<TextInputField
-								aria-label="Filter icons by name"
-								inputRef={inputRef}
-								onChange={setFilter}
-								placeholder="Filter by name"
-								prefix={<Icon name="search" size="small" />}
-								size="small"
-								value={filter}
+			<Text elementType="div" shouldDisableTrim typography="caption">
+				<Lockup gap="space.12" railAlignment="center">
+					<LockupBody>
+						<Cluster gap="space.12">
+							<Box flexGrow="1" style={{ flexBasis: '14rem', minInlineSize: '12rem' }}>
+								<TextInputField
+									aria-label="Filter icons by name"
+									inputRef={inputRef}
+									onChange={setFilter}
+									placeholder="Filter by name"
+									prefix={<Icon name="search" size="small" />}
+									size="small"
+									value={filter}
+								/>
+							</Box>
+							<TextToggleButtonGroup
+								label="Preview size"
+								onChange={setPreviewSize}
+								options={SIZE_OPTIONS}
+								value={previewSize}
 							/>
-						</Box>
-						<TextToggleButtonGroup
-							label="Preview size"
-							onChange={setPreviewSize}
-							options={SIZE_OPTIONS}
-							value={previewSize}
-						/>
-					</Cluster>
-				</LockupBody>
-				<LockupRail>
-					<Text color="secondary" fontVariantNumeric="tabular-nums" typography="caption">
-						{countText}
-					</Text>
-					<VisuallyHidden aria-live="polite" elementType="p">
-						{deferredCountText}
-					</VisuallyHidden>
-				</LockupRail>
-			</Lockup>
+						</Cluster>
+					</LockupBody>
+					<LockupRail>
+						<Text color="secondary" fontVariantNumeric="tabular-nums" typography="caption">
+							{countText}
+						</Text>
+						<VisuallyHidden aria-live="polite" elementType="p">
+							{deferredCountText}
+						</VisuallyHidden>
+					</LockupRail>
+				</Lockup>
+			</Text>
 
 			{filteredNames.length === 0 ? (
 				<IconGalleryEmptyState onClear={handleClearFilter} query={filter.trim()} />

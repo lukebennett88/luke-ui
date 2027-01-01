@@ -1,4 +1,8 @@
+import { Box } from '@luke-ui/react/box';
+import { Cluster } from '@luke-ui/react/cluster';
 import { IconButton } from '@luke-ui/react/icon-button';
+import { Stack } from '@luke-ui/react/stack';
+import { Text } from '@luke-ui/react/text';
 import { useRouterState } from '@tanstack/react-router';
 import type { Root } from 'fumadocs-core/page-tree';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -12,6 +16,7 @@ import { DocsNav, DocsNavLink } from './docs-nav.js';
 import { MenuIcon } from './menu-icon.js';
 import { getActiveSiteDestination, siteDestinations } from './site-destinations.js';
 import * as styles from './site-drawer.css.js';
+import { SITE_HEADER_BLOCK_SIZE } from './site-header-size.js';
 
 /**
  * The Menu button and the drawer it opens. The drawer holds what the header leaves out: the
@@ -45,10 +50,17 @@ export function SiteDrawer({ className, tree }: { className?: string; tree?: Roo
 					<Dialog aria-labelledby={titleId} className={styles.dialog}>
 						{({ close }) => (
 							<>
-								<div className={styles.header}>
-									<span className={styles.title} id={titleId}>
+								{/* Matches the site header row, so the close button lands where Menu was. */}
+								<Cluster
+									flexShrink="0"
+									flexWrap="nowrap"
+									justifyContent="space-between"
+									paddingInline="space.16"
+									style={{ minBlockSize: SITE_HEADER_BLOCK_SIZE }}
+								>
+									<Text fontWeight="emphasis" id={titleId} typography="label">
 										Menu
-									</span>
+									</Text>
 									<IconButton
 										aria-label="Close menu"
 										icon="close"
@@ -56,8 +68,17 @@ export function SiteDrawer({ className, tree }: { className?: string; tree?: Roo
 										prominence="low"
 										size="medium"
 									/>
-								</div>
-								<div className={styles.body}>
+								</Cluster>
+								{/* No gap: the tree's sections carry their own block padding. */}
+								<Stack
+									className={styles.body}
+									flexGrow="1"
+									minBlockSize="0"
+									overflowY="auto"
+									overscrollBehavior="contain"
+									paddingBlockEnd="space.16"
+									paddingInline="space.16"
+								>
 									{tree ? (
 										<TreeDrawerContent
 											isHeaderDesktop={isHeaderDesktop}
@@ -67,7 +88,7 @@ export function SiteDrawer({ className, tree }: { className?: string; tree?: Roo
 									) : (
 										<SiteLinks onNavigate={close} />
 									)}
-								</div>
+								</Stack>
 							</>
 						)}
 					</Dialog>
@@ -80,7 +101,7 @@ export function SiteDrawer({ className, tree }: { className?: string; tree?: Roo
 function SiteLinks({ onNavigate }: { onNavigate: () => void }) {
 	const activeDestination = useActiveSiteDestination();
 	return (
-		<nav aria-label="Site" className={styles.group}>
+		<Stack aria-label="Site" elementType="nav" gap="space.4">
 			{siteDestinations.map((destination) => (
 				<DocsNavLink
 					href={destination.url}
@@ -92,7 +113,7 @@ function SiteLinks({ onNavigate }: { onNavigate: () => void }) {
 				</DocsNavLink>
 			))}
 			<GithubFooter onNavigate={onNavigate} />
-		</nav>
+		</Stack>
 	);
 }
 
@@ -127,7 +148,20 @@ function TreeDrawerContent({
 function SectionSwitcher({ onNavigate }: { onNavigate: () => void }) {
 	const activeDestination = useActiveSiteDestination();
 	return (
-		<nav aria-label="Sections" className={styles.switcher}>
+		// The border keeps the track visible where its surface matches the drawer's.
+		<Box
+			aria-label="Sections"
+			backgroundColor="surface.subdued"
+			borderColor="decorative"
+			borderRadius="control"
+			borderStyle="solid"
+			borderWidth="thin"
+			display="grid"
+			elementType="nav"
+			gap="space.4"
+			padding="space.4"
+			style={{ gridAutoColumns: '1fr', gridAutoFlow: 'column' }}
+		>
 			{siteDestinations.map((destination) => (
 				<DocsLink
 					activeOptions={{ exact: true }}
@@ -140,17 +174,23 @@ function SectionSwitcher({ onNavigate }: { onNavigate: () => void }) {
 					{destination.label}
 				</DocsLink>
 			))}
-		</nav>
+		</Box>
 	);
 }
 
 function GithubFooter({ onNavigate }: { onNavigate: () => void }) {
 	return (
-		<div className={styles.footer}>
+		<Box
+			borderBlockStartWidth="thin"
+			borderColor="decorative"
+			borderStyle="solid"
+			borderWidth="none"
+			paddingBlockStart="space.16"
+		>
 			<DocsNavLink href={GITHUB_REPO_URL} icon={<GithubMark />} isExternal onNavigate={onNavigate}>
 				GitHub
 			</DocsNavLink>
-		</div>
+		</Box>
 	);
 }
 

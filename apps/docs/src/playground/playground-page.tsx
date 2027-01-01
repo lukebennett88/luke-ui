@@ -1,6 +1,7 @@
 import { Box } from '@luke-ui/react/box';
 import { Cluster } from '@luke-ui/react/cluster';
 import { Stack } from '@luke-ui/react/stack';
+import { Text } from '@luke-ui/react/text';
 import { cx } from '@luke-ui/react/utils';
 import { ClientOnly, trimPathRight, useRouter } from '@tanstack/react-router';
 import type { RouterHistory } from '@tanstack/react-router';
@@ -194,9 +195,26 @@ export function Playground() {
 							viewportWidth={viewportWidth}
 						/>
 						{error === null ? null : (
-							<div className={styles.compileError} role="alert">
-								{error}
-							</div>
+							<Box
+								backgroundColor="surface.base"
+								borderBlockEndWidth="thin"
+								borderColor="decorative"
+								borderStyle="solid"
+								borderWidth="none"
+								paddingBlock="space.8"
+								paddingInline="space.16"
+								role="alert"
+							>
+								<Text
+									className={styles.compileErrorText}
+									color="danger"
+									elementType="div"
+									shouldDisableTrim
+									typography="caption"
+								>
+									{error}
+								</Text>
+							</Box>
 						)}
 						<Box
 							className={styles.previewCanvas}
@@ -205,7 +223,20 @@ export function Playground() {
 							flexShrink="1"
 							minBlockSize="0"
 						>
-							<div className={styles.previewFrame} style={{ inlineSize: viewportWidth }}>
+							<Box
+								backgroundColor="surface.base"
+								blockSize="100%"
+								borderColor="decorative"
+								borderRadius="surface"
+								borderStyle="solid"
+								borderWidth="thin"
+								className={styles.previewFrame}
+								marginInline="auto"
+								maxInlineSize="100%"
+								overflow="hidden"
+								position="relative"
+								style={{ inlineSize: viewportWidth }}
+							>
 								{/* Iframes swallow pointer events, which kills separator drags that cross into the preview — disable them while the separator is engaged. */}
 								{/* The executable preview needs same-origin access to its parent. */}
 								{/* oxlint-disable-next-line react/iframe-missing-sandbox */}
@@ -225,7 +256,7 @@ export function Playground() {
 								>
 									<LoadingPill label="Loading preview" />
 								</Cluster>
-							</div>
+							</Box>
 						</Box>
 					</Stack>
 				</Panel>

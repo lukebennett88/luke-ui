@@ -34,39 +34,6 @@ export const panel = style({
 	zIndex: 101,
 });
 
-export const panelFieldShell = style({
-	borderColor: vars.color.border.decorative,
-	borderRadius: vars.radius.surface,
-	borderStyle: 'solid',
-	borderWidth: '1px',
-	boxShadow: vars.shadow.floating,
-	display: 'flex',
-	flexDirection: 'column',
-	inlineSize: '100%',
-	maxBlockSize: 'min(70dvh, 40rem)',
-	minBlockSize: 0,
-	overflow: 'hidden',
-});
-
-export const panelResultsRegion = style({
-	borderBlockStartColor: vars.color.border.decorative,
-	borderBlockStartStyle: 'solid',
-	borderBlockStartWidth: '1px',
-	display: 'flex',
-	flexDirection: 'column',
-	maxBlockSize: 'min(calc(70dvh - 3rem), 36rem)',
-	minBlockSize: 0,
-	overflow: 'hidden',
-	paddingBlockEnd: vars.space['8'],
-});
-
-export const autocomplete = style({
-	display: 'flex',
-	flex: 1,
-	flexDirection: 'column',
-	minBlockSize: 0,
-});
-
 export const dialog = style({
 	display: 'flex',
 	flex: 1,
@@ -174,19 +141,6 @@ export const results = style({
 			padding: 0,
 		},
 	},
-});
-
-// The status line is a live region. With results showing, the list says everything, so only
-// assistive technology reads the count.
-export const statusHidden = style({
-	blockSize: '1px',
-	clipPath: 'inset(50%)',
-	inlineSize: '1px',
-	margin: '-1px',
-	overflow: 'hidden',
-	padding: 0,
-	position: 'absolute',
-	whiteSpace: 'nowrap',
 });
 
 // Every row is a size container, so a page row can stack its breadcrumbs under the title once the
@@ -313,28 +267,9 @@ export const hitTitle = style({
 	overflowWrap: 'anywhere',
 });
 
+// Past the hash column and its gap, so a snippet lines up with a heading hit's text.
 export const hitText = style({
-	display: 'flex',
-	flex: 1,
-	flexDirection: 'column',
-	gap: vars.space['4'],
-	minInlineSize: 0,
-	// Past the hash column and its gap, so a snippet lines up with a heading hit's text.
 	paddingInlineStart: `calc(${hashColumnSize} + ${vars.space['8']})`,
-});
-
-export const hitSection = style({
-	color: vars.color.foreground.primary,
-	fontWeight: vars.font.weight.label,
-	overflowWrap: 'anywhere',
-});
-
-export const snippet = style({
-	WebkitBoxOrient: 'vertical',
-	WebkitLineClamp: 2,
-	display: '-webkit-box',
-	overflow: 'hidden',
-	overflowWrap: 'anywhere',
 });
 
 // A match is one mark on the text itself: the emphasis weight and an accent underline. A tinted
@@ -348,12 +283,6 @@ export const highlight = style({
 	textDecorationLine: 'underline',
 	textDecorationThickness: '2px',
 	textUnderlineOffset: '0.2em',
-});
-
-export const empty = style({
-	paddingBlock: vars.space['24'],
-	paddingInline: vars.space['16'],
-	textAlign: 'center',
 });
 
 export const pill = style({

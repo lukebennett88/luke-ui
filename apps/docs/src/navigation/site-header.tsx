@@ -1,4 +1,5 @@
 import { Box } from '@luke-ui/react/box';
+import { Cluster } from '@luke-ui/react/cluster';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { IconLink } from '@luke-ui/react/icon-link';
 import { cx } from '@luke-ui/react/utils';
@@ -43,10 +44,11 @@ export function SiteHeader({ className, hideActiveDestination = false, tree }: S
 			id={SITE_HEADER_ID}
 		>
 			<div className={styles.row} data-site-header-row="">
-				<div className={styles.start}>
+				{/* Wider than the links' own gap, so the wordmark does not read as a fourth destination. */}
+				<Cluster flexWrap="nowrap" gap="space.24" minInlineSize="0">
 					<SiteWordmark />
 					<SiteDestinations hideActiveDestination={hideActiveDestination} />
-				</div>
+				</Cluster>
 				{/* The toggle sits with the actions, so it never moves the nav. */}
 				<div className={styles.actions}>
 					{tree ? <SidebarToggle /> : null}

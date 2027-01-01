@@ -3,6 +3,7 @@ import { Cluster } from '@luke-ui/react/cluster';
 import { LoadingSkeleton } from '@luke-ui/react/loading-skeleton';
 import { LoadingSpinner } from '@luke-ui/react/loading-spinner';
 import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
+import { Text } from '@luke-ui/react/text';
 import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import shapeScript from '../generated/editor-skeleton-script.iife.js?raw';
 import { toSkeletonLines } from './playground-editor-shape.js';
@@ -67,7 +68,13 @@ export function EditorSkeleton({ code, showPill }: { code: string; showPill: boo
 				</Cluster>
 			))}
 			{showPill ? (
-				<Cluster aria-hidden className={styles.skeletonPillOverlay} justifyContent="center">
+				<Cluster
+					aria-hidden
+					inset="0"
+					justifyContent="center"
+					position="absolute"
+					style={{ pointerEvents: 'none' }}
+				>
 					<LoadingPill label="Loading editor" />
 				</Cluster>
 			) : null}
@@ -89,11 +96,23 @@ export function EditorSkeletonShapeScript() {
 /** Shared loading indicator so the editor and preview speak the same language. */
 export function LoadingPill({ label }: { label: string }) {
 	return (
-		<Lockup className={styles.loadingPill} gap="space.8">
-			<LockupRail>
-				<LoadingSpinner aria-hidden size="small" />
-			</LockupRail>
-			<LockupBody>{label}</LockupBody>
-		</Lockup>
+		<Box
+			backgroundColor="surface.raised"
+			borderColor="decorative"
+			borderRadius="full"
+			borderStyle="solid"
+			borderWidth="thin"
+			paddingBlock="space.4"
+			paddingInline="space.12"
+		>
+			<Text color="secondary" elementType="div" shouldDisableTrim typography="caption">
+				<Lockup gap="space.8">
+					<LockupRail>
+						<LoadingSpinner aria-hidden size="small" />
+					</LockupRail>
+					<LockupBody>{label}</LockupBody>
+				</Lockup>
+			</Text>
+		</Box>
 	);
 }

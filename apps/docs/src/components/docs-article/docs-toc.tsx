@@ -9,7 +9,6 @@ import type { TOCItemType } from 'fumadocs-core/toc';
 import { useCallback, useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { docsNavPaneProps } from '../../navigation/docs-nav.js';
-import { plainList } from '../../styles/plain-list.css.js';
 import * as styles from './docs-article.css.js';
 
 const TOC_LABEL = 'On this page';
@@ -93,7 +92,7 @@ function TocLinks({ onNavigate, toc }: { onNavigate?: () => void; toc: Array<TOC
 	const activeId = useActiveAnchor();
 
 	return (
-		<Box className={plainList} elementType="ul" margin="0" padding="0" style={tocListBorder}>
+		<Box elementType="ul" listStyle="none" margin="0" padding="0" style={tocListBorder}>
 			{toc.map((item) => (
 				<Box elementType="li" key={item.url}>
 					<TocLink

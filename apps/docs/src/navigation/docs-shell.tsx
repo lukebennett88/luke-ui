@@ -34,7 +34,14 @@ export function DocsShell({ children, tree }: { children: ReactNode; tree: Root 
 					id={DOCS_SIDEBAR_ID}
 					inert={isCollapsed}
 				>
-					<Box className={styles.sidebarNav} paddingBlockEnd="space.24" paddingInline="space.16">
+					<Box
+						flexGrow="1"
+						minBlockSize="0"
+						overflowY="auto"
+						overscrollBehavior="contain"
+						paddingBlockEnd="space.24"
+						paddingInline="space.16"
+					>
 						<DocsNav tree={tree} />
 					</Box>
 				</Box>
