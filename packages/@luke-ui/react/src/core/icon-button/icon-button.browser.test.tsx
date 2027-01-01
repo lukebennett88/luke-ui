@@ -1,7 +1,10 @@
 import { IconButton } from '@luke-ui/react/icon-button';
-import { test } from 'vite-plus/test';
+import { createRef } from 'react';
+import { expect, test, vi } from 'vite-plus/test';
+import { page } from 'vite-plus/test/context';
+import { getDescribedText } from '../test-utils/get-described-text.js';
 import { render, visualAppearances } from '../test-utils/render.js';
-import { captureVisualAppearance, Grid } from '../test-utils/visual.js';
+import { captureVisualAppearance, focusViaKeyboard, Grid } from '../test-utils/visual.js';
 
 function IconButtonScene() {
 	return (
@@ -17,6 +20,43 @@ function IconButtonScene() {
 		</Grid>
 	);
 }
+
+test('shows its tooltip and keeps its own name, ref, description, and focus handler', async () => {
+	const onFocus = vi.fn<() => void>();
+	const ref = createRef<HTMLButtonElement>();
+	render(
+		<>
+			<IconButton
+				aria-describedby="hint"
+				aria-label="Copy"
+				icon="copy"
+				onFocus={onFocus}
+				ref={ref}
+				tooltip="Copy to clipboard"
+			/>
+			<p id="hint">Example hint.</p>
+		</>,
+	);
+	const button = page.getByRole('button', { exact: true, name: 'Copy' });
+
+	await focusViaKeyboard(button);
+	await expect.element(page.getByRole('tooltip')).toHaveTextContent('Copy to clipboard');
+	expect(getDescribedText(button.element())).toBe('Example hint. Copy to clipboard');
+	expect(onFocus).toHaveBeenCalledOnce();
+	expect(ref.current).toBe(button.element());
+});
+
+test('shows its tooltip while pending, and closes it when disabled', async () => {
+	const props = { 'aria-label': 'Copy', icon: 'copy', tooltip: 'Copy to clipboard' } as const;
+	const { rerender } = render(<IconButton {...props} isPending />);
+	const tooltip = page.getByRole('tooltip');
+
+	await focusViaKeyboard(page.getByRole('button', { name: 'Copy' }));
+	await expect.element(tooltip).toBeVisible();
+
+	rerender(<IconButton {...props} isDisabled />);
+	await expect.element(tooltip).not.toBeInTheDocument();
+});
 
 test('kitchen sink', { tags: ['visual'] }, async () => {
 	for (const appearance of visualAppearances) {
