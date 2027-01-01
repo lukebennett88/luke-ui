@@ -7,6 +7,9 @@
 	"format": false,
 	"linked": [],
 	"privatePackages": false,
+	"snapshot": {
+		"useCalculatedVersion": true
+	},
 	"stagedPublishing": true,
 	"updateInternalDependencies": "patch"
 }
