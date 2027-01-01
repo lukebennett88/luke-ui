@@ -22,17 +22,17 @@ const OPEN_DELAY_MS = 600;
 type TriggerElement = Element & HTMLOrSVGElement;
 
 interface TooltipTriggerProps {
-	'aria-describedby': string | undefined;
-	onBlur: FocusEventHandler;
-	onFocus: FocusEventHandler;
-	onKeyDown: KeyboardEventHandler;
-	onPointerDown: PointerEventHandler;
-	onPointerEnter: PointerEventHandler;
-	onPointerLeave: PointerEventHandler;
+	'aria-describedby'?: string | undefined;
+	onBlur?: FocusEventHandler;
+	onFocus?: FocusEventHandler;
+	onKeyDown?: KeyboardEventHandler;
+	onPointerDown?: PointerEventHandler;
+	onPointerEnter?: PointerEventHandler;
+	onPointerLeave?: PointerEventHandler;
 }
 
 type GetTriggerProps = <TriggerRef = undefined>(
-	ownProps?: Partial<TooltipTriggerProps> & { ref?: TriggerRef },
+	ownProps?: TooltipTriggerProps & { ref?: TriggerRef },
 ) => TooltipTriggerProps & { ref?: TriggerRef };
 
 interface _TooltipProps {
@@ -53,7 +53,10 @@ interface _TooltipProps {
 		 */
 		getTriggerProps: GetTriggerProps;
 	}) => ReactNode;
-	/** The text in the tooltip. It describes the control and does not name it. */
+	/**
+	 * The text in the tooltip. It describes the control and does not name it. An empty string shows no
+	 * tooltip.
+	 */
 	content: string;
 	/**
 	 * Where the tooltip sits beside the control. It moves to the opposite side when there is no room.
@@ -74,52 +77,59 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 	const triggerRef = useRef<TriggerElement>(null);
 	const { tooltipProps, triggerProps } = useTooltipTrigger({}, state, triggerRef);
 
-	// Nothing else closes the tooltip when its trigger becomes disabled under the pointer, or when a
-	// React Aria link becomes disabled, which replaces its element.
+	// Nothing else closes the tooltip when its content becomes empty, when its trigger becomes
+	// disabled under the pointer, or when a React Aria link becomes disabled, which replaces its
+	// element.
 	useEffect(() => {
+		if (!state.isOpen) return;
 		const trigger = triggerRef.current;
-		if (state.isOpen && trigger && (!trigger.isConnected || isDisabled(trigger))) state.close(true);
+		if (!content || (trigger && (!trigger.isConnected || isDisabled(trigger)))) state.close(true);
 	});
 
-	const getTriggerProps: GetTriggerProps = (ownProps = {}) => ({
-		...ownProps,
-		'aria-describedby': joinIds(ownProps['aria-describedby'], triggerProps['aria-describedby']),
-		onBlur: chain(ownProps.onBlur, triggerProps.onBlur),
-		onFocus(event: FocusEvent<TriggerElement>) {
-			ownProps.onFocus?.(event);
-			triggerRef.current = event.currentTarget;
-			triggerProps.onFocus?.(event);
-		},
-		onKeyDown(event: KeyboardEvent<TriggerElement> & { continuePropagation?: () => void }) {
-			triggerProps.onKeyDown?.(event);
-			if (ownProps.onKeyDown) ownProps.onKeyDown(event);
-			// React Aria stops a key event that reaches an `onKeyDown`, which traps Tab in a modal dialog.
-			else event.continuePropagation?.();
-		},
-		onPointerDown: chain(ownProps.onPointerDown, triggerProps.onPointerDown),
-		onPointerEnter(event: PointerEvent<TriggerElement>) {
-			ownProps.onPointerEnter?.(event);
-			if (isDisabled(event.currentTarget)) return;
-			triggerRef.current = event.currentTarget;
-			triggerProps.onPointerEnter?.(event);
-		},
-		onPointerLeave: chain(ownProps.onPointerLeave, triggerProps.onPointerLeave),
-	});
+	const getTriggerProps: GetTriggerProps = (ownProps = {}) => {
+		if (!content) return ownProps;
+		return {
+			...ownProps,
+			'aria-describedby': joinIds(ownProps['aria-describedby'], triggerProps['aria-describedby']),
+			onBlur: chain(ownProps.onBlur, triggerProps.onBlur),
+			onFocus(event: FocusEvent<TriggerElement>) {
+				ownProps.onFocus?.(event);
+				triggerRef.current = event.currentTarget;
+				triggerProps.onFocus?.(event);
+			},
+			onKeyDown(event: KeyboardEvent<TriggerElement> & { continuePropagation?: () => void }) {
+				triggerProps.onKeyDown?.(event);
+				if (ownProps.onKeyDown) ownProps.onKeyDown(event);
+				// React Aria stops a key event that reaches an `onKeyDown`, which traps Tab in a modal dialog.
+				else event.continuePropagation?.();
+			},
+			onPointerDown: chain(ownProps.onPointerDown, triggerProps.onPointerDown),
+			onPointerEnter(event: PointerEvent<TriggerElement>) {
+				ownProps.onPointerEnter?.(event);
+				if (isDisabled(event.currentTarget)) return;
+				triggerRef.current = event.currentTarget;
+				triggerProps.onPointerEnter?.(event);
+			},
+			onPointerLeave: chain(ownProps.onPointerLeave, triggerProps.onPointerLeave),
+		};
+	};
 
 	return (
 		<>
 			{children({ getTriggerProps })}
-			<TooltipTriggerStateContext value={state}>
-				<RacTooltip
-					{...tooltipProps}
-					className={tooltip}
-					offset={8}
-					placement={placement}
-					triggerRef={triggerRef}
-				>
-					{content}
-				</RacTooltip>
-			</TooltipTriggerStateContext>
+			{content && (
+				<TooltipTriggerStateContext value={state}>
+					<RacTooltip
+						{...tooltipProps}
+						className={tooltip}
+						offset={8}
+						placement={placement}
+						triggerRef={triggerRef}
+					>
+						{content}
+					</RacTooltip>
+				</TooltipTriggerStateContext>
+			)}
 		</>
 	);
 }
