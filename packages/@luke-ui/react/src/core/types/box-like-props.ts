@@ -50,8 +50,16 @@ type BoxLikeResolvedRenderProps = DistributiveOmit<BoxLikePresentationProps, 're
 	ref: UseRenderRef;
 };
 
+/**
+ * DOM attributes a component leaves to the element `renderRoot` returns. TypeScript does not report
+ * unknown props in a JSX spread, so declaring each one as `never` makes that an error too.
+ */
+export type CallerOwnedAttributes = {
+	[K in Exclude<keyof HTMLAttributes<HTMLElement>, 'children' | 'className' | 'style'>]?: never;
+};
+
 /** Props a Box-like component accepts when a caller owns the rendered element. */
-export interface BoxLikeRenderProps extends BoxLikePresentationProps {
+export interface BoxLikeRenderProps extends BoxLikePresentationProps, CallerOwnedAttributes {
 	/** Use `elementType` instead of `renderRoot` for a supported structural element. */
 	elementType?: never;
 	/**
