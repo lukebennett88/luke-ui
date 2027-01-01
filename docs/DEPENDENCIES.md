@@ -91,21 +91,21 @@ can still be breaking.
 
 For a 0.x package, use minor for anything major or minor above, and patch for the rest.
 
-### Releasing the themes with React
+### Releasing the themes with `@luke-ui/react`
 
 Each theme's `workspace:~` peer range on `@luke-ui/react` starts at the version the theme was
-compiled with and accepts only later patches of the same minor. Releasing a theme after a React
-patch therefore raises the oldest patch the theme supports.
+compiled with and accepts only later patches of the same minor. Releasing a theme after an
+`@luke-ui/react` patch therefore raises the oldest patch the theme supports.
 
-Changesets releases the themes by itself only when React leaves that range, and only as a patch. Add
-the themes to the changeset yourself in two cases:
+Changesets releases the themes by itself only when `@luke-ui/react` leaves that range, and only as a
+patch. Add the themes to the changeset yourself in two cases:
 
-- **React has a minor or major release.** Mark every 0.x theme minor, because the new theme version
-  drops support for the React version before it. As a patch, it would reach applications whose range
-  is `^0.1.0` and conflict with the React they have installed.
-- **A React patch changes the CSS that `defineTheme` generates for them.** Mark the affected themes
-  patch, or npm keeps serving the old CSS. To find them, build the packages before and after the
-  change and compare each theme's `dist/stylesheet.css`.
+- **`@luke-ui/react` has a minor or major release.** Mark every 0.x theme minor, because the new
+  theme version drops support for the `@luke-ui/react` version before it. As a patch, it would reach
+  applications whose range is `^0.1.0` and conflict with the `@luke-ui/react` they have installed.
+- **An `@luke-ui/react` patch changes the CSS that `defineTheme` generates for them.** Mark the
+  affected themes patch, or npm keeps serving the old CSS. To find them, build the packages before
+  and after the change and compare each theme's `dist/stylesheet.css`.
 
 ### Releasing
 
