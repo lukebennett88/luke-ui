@@ -2,8 +2,9 @@ import { breakpoints, vars } from '@luke-ui/react/theme';
 import { pxToRem } from '@luke-ui/react/utils';
 import { style } from '@vanilla-extract/css';
 
+// Rows sit inside `Container`, which is a size container, so an unnamed query would measure it. The
+// name lets them follow the shell instead.
 const settingsShellContainer = 'settings-shell';
-const shellBp768Up = `${settingsShellContainer} (inline-size >= ${breakpoints.bp768}px)`;
 const shellBelowBp768 = `${settingsShellContainer} (inline-size < ${breakpoints.bp768}px)`;
 const avatarSize = pxToRem(34);
 
@@ -12,43 +13,16 @@ export const shell = style({
 	containerType: 'inline-size',
 });
 
-export const sidebarHeader = style({
-	paddingInline: vars.space['12'],
-});
-
-export const sidebarScroll = style({
-	flexGrow: 1,
-	minBlockSize: 0,
-	overscrollBehavior: 'contain',
-	paddingInline: vars.space['12'],
-});
-
+/** Applies while focused. `VisuallyHidden` hides the link the rest of the time. */
 export const skipLink = style({
 	background: vars.color.background.surface.raised,
-	blockSize: '1px',
-	clip: 'rect(1px, 1px, 1px, 1px)',
-	clipPath: 'inset(100%)',
 	color: vars.color.foreground.primary,
-	inlineSize: '1px',
-	overflow: 'hidden',
+	insetBlockStart: vars.space['8'],
+	insetInlineStart: vars.space['8'],
 	paddingBlock: vars.space['8'],
 	paddingInline: vars.space['12'],
 	position: 'absolute',
-	selectors: {
-		'&:focus, &:focus-visible': {
-			blockSize: 'auto',
-			clip: 'auto',
-			clipPath: 'none',
-			inlineSize: 'auto',
-			insetBlockStart: vars.space['8'],
-			insetInlineStart: vars.space['8'],
-			outline: `2px solid ${vars.color.focus}`,
-			outlineOffset: '2px',
-			overflow: 'visible',
-		},
-	},
 	textDecoration: 'none',
-	whiteSpace: 'nowrap',
 	zIndex: 100,
 });
 
@@ -62,10 +36,6 @@ export const navLink = style({
 	paddingBlock: vars.space['8'],
 	paddingInline: vars.space['8'],
 	selectors: {
-		'&:focus-visible': {
-			outline: `2px solid ${vars.color.focus}`,
-			outlineOffset: '2px',
-		},
 		'&:hover': {
 			background: `color-mix(in oklab, ${vars.color.foreground.primary} 6%, transparent)`,
 			color: vars.color.foreground.primary,
@@ -99,43 +69,6 @@ export const menuNavLink = style([
 	},
 ]);
 
-export const main = style({
-	'@container': {
-		[shellBp768Up]: {
-			borderRadius: '12px',
-		},
-	},
-});
-
-export const mainScroll = style({
-	overscrollBehavior: 'contain',
-});
-
-export const mobileHeaderLink = style({
-	alignItems: 'center',
-	color: vars.color.foreground.secondary,
-	display: 'inline-flex',
-	gap: vars.space['4'],
-	minBlockSize: '44px',
-	selectors: {
-		'&:focus-visible': {
-			outline: `2px solid ${vars.color.focus}`,
-			outlineOffset: '2px',
-		},
-		'&:hover': {
-			color: vars.color.foreground.primary,
-		},
-	},
-	textDecoration: 'none',
-});
-
-export const panel = style({
-	background: vars.color.background.surface.base,
-	border: `${vars.borderWidth.thin} solid color-mix(in oklab, ${vars.color.border.decorative} 85%, transparent)`,
-	borderRadius: vars.radius.surface,
-	overflow: 'hidden',
-});
-
 export const settingsRow = style({
 	'@container': {
 		[shellBelowBp768]: {
@@ -143,7 +76,7 @@ export const settingsRow = style({
 		},
 	},
 	alignItems: 'center',
-	borderBlockEnd: `${vars.borderWidth.thin} solid color-mix(in oklab, ${vars.color.border.decorative} 85%, transparent)`,
+	borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
 	display: 'flex',
 	gap: vars.space['12'],
 	paddingBlock: vars.space['12'],
@@ -195,12 +128,6 @@ export const avatarButton = style({
 	paddingBlock: 0,
 	paddingInline: 0,
 	position: 'relative',
-	selectors: {
-		'&[data-focus-visible]': {
-			outline: `2px solid ${vars.color.focus}`,
-			outlineOffset: '2px',
-		},
-	},
 });
 
 export const avatarOverlay = style({
@@ -268,36 +195,6 @@ export const menuItem = style({
 		},
 		'&[data-focused]': {
 			background: `color-mix(in oklab, ${vars.color.foreground.primary} 8%, transparent)`,
-		},
-	},
-});
-
-export const emailEditButton = style({
-	alignItems: 'center',
-	appearance: 'none',
-	background: vars.color.background.surface.base,
-	blockSize: '1.75rem',
-	border: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-	borderRadius: vars.radius.full,
-	color: vars.color.foreground.secondary,
-	display: 'inline-flex',
-	flexShrink: 0,
-	inlineSize: '1.75rem',
-	justifyContent: 'center',
-	padding: 0,
-	selectors: {
-		'&:hover': {
-			borderColor: `color-mix(in oklab, ${vars.color.border.decorative} 70%, ${vars.color.foreground.primary})`,
-		},
-		'&[data-disabled]': {
-			opacity: vars.interaction.disabledOpacity,
-		},
-		'&[data-focus-visible]': {
-			outline: `2px solid ${vars.color.focus}`,
-			outlineOffset: '2px',
-		},
-		'&[data-hovered]': {
-			borderColor: `color-mix(in oklab, ${vars.color.border.decorative} 70%, ${vars.color.foreground.primary})`,
 		},
 	},
 });

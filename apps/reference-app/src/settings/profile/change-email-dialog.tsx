@@ -1,6 +1,6 @@
 import { Button } from '@luke-ui/react/button';
 import { Dialog, DialogTrigger } from '@luke-ui/react/dialog';
-import { Icon } from '@luke-ui/react/icon';
+import { IconButton } from '@luke-ui/react/icon-button';
 import { Prose } from '@luke-ui/react/prose';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
@@ -8,10 +8,8 @@ import { TextInputField } from '@luke-ui/react/text-input-field';
 import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
-import { Button as RacButton } from 'react-aria-components/Button';
 import { settingsApi, settingsMutationErrorMessage } from '../settings-api.js';
 import { settingsQueryKey } from '../settings-query.js';
-import * as styles from '../settings.css.js';
 import { profileSchema } from './schema.js';
 
 const EMAIL_MUTATION_KEY = [...settingsQueryKey, 'profile-field', 'email'] as const;
@@ -65,9 +63,7 @@ export function ChangeEmailDialog({ email }: { email: string }) {
 
 	return (
 		<DialogTrigger isOpen={isOpen} onOpenChange={handleOpenChange}>
-			<RacButton aria-label="Change email" className={styles.emailEditButton}>
-				<Icon aria-hidden="true" name="edit" size="xsmall" />
-			</RacButton>
+			<IconButton aria-label="Change email" icon="edit" size="small" />
 			<Dialog
 				actions={
 					<>

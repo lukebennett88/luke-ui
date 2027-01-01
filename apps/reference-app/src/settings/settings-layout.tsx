@@ -6,9 +6,10 @@ import { Link } from '@luke-ui/react/link';
 import { ScrollFade } from '@luke-ui/react/scroll-fade';
 import { Stack } from '@luke-ui/react/stack';
 import { Text } from '@luke-ui/react/text';
+import { VisuallyHidden } from '@luke-ui/react/visually-hidden';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { Outlet, Link as RouterLink, useLocation } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { usePreferencesMutation } from './preferences/preferences-mutation.js';
 import type { Settings } from './schemas.js';
 import { SETTINGS_NAV, SettingsNav, SettingsNavSearch } from './settings-nav.js';
@@ -47,9 +48,17 @@ export function SettingsLayout() {
 				minBlockSize="100%"
 				overflow="hidden"
 			>
-				<a className={styles.skipLink} href={`#${MAIN_ID}`}>
+				<VisuallyHidden
+					className={styles.skipLink}
+					isFocusable
+					renderRoot={(domProps) => (
+						<a {...domProps} href={`#${MAIN_ID}`}>
+							{domProps.children}
+						</a>
+					)}
+				>
 					Skip to content
-				</a>
+				</VisuallyHidden>
 				{/* Box owns display — Stack forces flex and would defeat VE hide-on-narrow. */}
 				<Box
 					aria-label="Settings navigation"
@@ -63,7 +72,7 @@ export function SettingsLayout() {
 					paddingBlock="space.16"
 					style={{ inlineSize: '244px' }}
 				>
-					<Stack className={styles.sidebarHeader} flexShrink="0" gap="space.12">
+					<Stack flexShrink="0" gap="space.12" paddingInline="space.12">
 						<Box>
 							<Link
 								appearance="button"
@@ -77,14 +86,20 @@ export function SettingsLayout() {
 						</Box>
 						<SettingsNavSearch onChange={setSidebarNavQuery} value={sidebarNavQuery} />
 					</Stack>
-					<ScrollFade aria-label="Settings sections" axis="block" className={styles.sidebarScroll}>
+					<ScrollFade
+						aria-label="Settings sections"
+						axis="block"
+						flexGrow="1"
+						overscrollBehavior="contain"
+						paddingInline="space.12"
+					>
 						<SettingsNav query={sidebarNavQuery} variant="sidebar" />
 					</ScrollFade>
 				</Box>
 				<Box
 					backgroundColor="surface.base"
+					borderRadius={{ bp768: 'surface' }}
 					boxShadow={{ bp768: 'raised' }}
-					className={styles.main}
 					elementType="main"
 					flexGrow="1"
 					id={MAIN_ID}
@@ -97,9 +112,9 @@ export function SettingsLayout() {
 				>
 					<Box
 						blockSize="100%"
-						className={styles.mainScroll}
 						overflowX="hidden"
 						overflowY="auto"
+						overscrollBehavior="contain"
 						paddingBlockEnd={{ bp768: 'space.64', initial: 'space.48' }}
 						paddingBlockStart={{ bp768: 'space.64', initial: 'space.16' }}
 						paddingInline={{ bp768: 'space.40', initial: 'space.16' }}
@@ -112,10 +127,16 @@ export function SettingsLayout() {
 								gap="space.4"
 								marginBlockEnd="space.16"
 							>
-								<RouterLink className={styles.mobileHeaderLink} to="/settings/menu">
-									<Icon name="chevronLeft" size="xsmall" />
+								<Link
+									appearance="button"
+									href="/settings/menu"
+									prominence="low"
+									size="small"
+									startContent={<Icon name="chevronLeft" />}
+									style={{ minBlockSize: '44px' }}
+								>
 									Settings
-								</RouterLink>
+								</Link>
 							</Box>
 						)}
 						<Container maxInlineSize="container.672">
