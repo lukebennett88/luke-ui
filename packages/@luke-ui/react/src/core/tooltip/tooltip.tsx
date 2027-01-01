@@ -1,11 +1,11 @@
 import { chain } from '@react-aria/utils';
 import { useEffect, useRef } from 'react';
 import type {
-	EventHandler,
 	FocusEvent,
 	FocusEventHandler,
 	JSX,
 	KeyboardEvent,
+	KeyboardEventHandler,
 	PointerEvent,
 	PointerEventHandler,
 	ReactNode,
@@ -21,14 +21,11 @@ const OPEN_DELAY_MS = 600;
 
 type TriggerElement = Element & HTMLOrSVGElement;
 
-/** React Aria components pass their own key event, which stops unless a handler continues it. */
-type TriggerKeyboardEvent = KeyboardEvent & { continuePropagation?: () => void };
-
 interface TooltipTriggerProps {
 	'aria-describedby': string | undefined;
 	onBlur: FocusEventHandler;
 	onFocus: FocusEventHandler;
-	onKeyDown: EventHandler<TriggerKeyboardEvent>;
+	onKeyDown: KeyboardEventHandler;
 	onPointerDown: PointerEventHandler;
 	onPointerEnter: PointerEventHandler;
 	onPointerLeave: PointerEventHandler;
@@ -40,11 +37,22 @@ type GetTriggerProps = <TriggerRef = undefined>(
 
 interface _TooltipProps {
 	/**
-	 * Renders the control that the tooltip describes. Spread `getTriggerProps()` onto it. Pass the
+	 * Renders the control that the tooltip describes, with `getTriggerProps()` spread onto it. Pass the
 	 * control's own `ref`, `aria-describedby`, and focus, key, and pointer handlers to
-	 * `getTriggerProps`, which combines them with the tooltip's.
+	 * `getTriggerProps`.
 	 */
-	children: (renderProps: { getTriggerProps: GetTriggerProps }) => ReactNode;
+	children: (renderProps: {
+		/**
+		 * Combines the control's own `ref`, `aria-describedby`, `onBlur`, `onFocus`, `onKeyDown`,
+		 * `onPointerDown`, `onPointerEnter`, and `onPointerLeave` with the tooltip's. It keeps the `ref`,
+		 * puts your description first, and runs your handlers as well as its own. A prop written after
+		 * the spread replaces the tooltip's.
+		 *
+		 * A React Aria control stops a key event once it has an `onKeyDown`, with or without a tooltip.
+		 * Call `event.continuePropagation()` in yours to let Tab and parent shortcuts work.
+		 */
+		getTriggerProps: GetTriggerProps;
+	}) => ReactNode;
 	/** The text in the tooltip. It describes the control and does not name it. */
 	content: string;
 	/**
@@ -90,7 +98,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 			triggerRef.current = event.currentTarget;
 			triggerProps.onFocus?.(event);
 		},
-		onKeyDown(event: TriggerKeyboardEvent & KeyboardEvent<TriggerElement>) {
+		onKeyDown(event: KeyboardEvent<TriggerElement> & { continuePropagation?: () => void }) {
 			triggerProps.onKeyDown?.(event);
 			if (ownProps.onKeyDown) ownProps.onKeyDown(event);
 			// React Aria stops a key event that reaches an `onKeyDown`, which traps Tab in a modal dialog.

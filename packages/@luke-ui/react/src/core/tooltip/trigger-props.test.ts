@@ -8,6 +8,8 @@ import type { TooltipProps } from '../../exports/tooltip.js';
 const buttonRef: Ref<HTMLButtonElement> = { current: null };
 const anchorRef: Ref<HTMLAnchorElement> = { current: null };
 function onFocus(_event: FocusEvent<HTMLButtonElement>) {}
+/** Only the control's own prop type has `continuePropagation`. */
+const onKeyDown: IconButtonProps['onKeyDown'] = (event) => event.continuePropagation();
 
 test('getTriggerProps fits Luke UI and native triggers, with their own handlers and ref', () => {
 	assertType<TooltipProps>({
@@ -20,7 +22,8 @@ test('getTriggerProps fits Luke UI and native triggers, with their own handlers 
 				...getTriggerProps({
 					'aria-describedby': 'hint',
 					onFocus,
-					onKeyDown: (event) => event.key,
+					onKeyDown,
+					onPointerEnter: (event) => event.clientX,
 					ref: buttonRef,
 				}),
 			});
