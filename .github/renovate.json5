@@ -80,7 +80,7 @@
 			enabled: false,
 		},
 		{
-			matchPackageNames: ['@react-aria/**', 'react-aria', 'react-aria-components'],
+			matchPackageNames: ['@react-aria/**', 'react-aria', 'react-aria-components', 'react-stately'],
 			groupName: 'react-aria',
 		},
 		{
@@ -188,6 +188,7 @@
 				'react-aria',
 				'react-aria-components',
 				'react-dom',
+				'react-stately',
 				'spin-doctor',
 			],
 			addLabels: ['needs-changeset'],
