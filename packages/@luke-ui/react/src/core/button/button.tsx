@@ -6,6 +6,7 @@ import { pendingContent } from '../pending-spinner/styles.css.js';
 import { Button as PrimitiveButton } from '../primitives/button/button.js';
 import type { ButtonProps as PrimitiveButtonProps } from '../primitives/button/button.js';
 import { Text } from '../text/text.js';
+import { Tooltip } from '../tooltip/tooltip.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { DocumentedPressProps } from '../types/documented-rac-props.js';
 import type { Prettify } from '../types/prettify.js';
@@ -53,6 +54,11 @@ type _ButtonProps = _ButtonOmit &
 		 * operation. Prefer a native `<form action>` when the operation is a form submission.
 		 */
 		pressAction?: PressAction;
+		/**
+		 * Short text shown on hover and keyboard focus. It describes the button and does not name it. A
+		 * disabled button shows none. Use `Tooltip` itself to choose where it appears.
+		 */
+		tooltip?: string;
 	};
 
 export type ButtonProps = Prettify<_ButtonProps & ButtonPresentationProps & ButtonContentProps>;
@@ -83,51 +89,63 @@ export type ButtonViewProps = DistributiveOmit<
  * the pending state of an Action it runs through the button.
  */
 export function ButtonView(props: ButtonViewProps): JSX.Element {
-	const { children, endContent, pressState, startContent, ...restProps } = props;
+	const { children, endContent, pressState, startContent, tooltip = '', ...restProps } = props;
 	const { isPendingState, onPress: handlePress, showSpinner } = pressState;
 
-	if (props.appearance === 'text') {
-		return (
-			<PrimitiveButton
-				{...restProps}
-				// The types forbid both, but `inlineSize="full"` would stretch an untyped caller's text.
-				inlineSize={undefined}
-				size={undefined}
-				isPending={isPendingState}
-				onPress={handlePress}
-			>
-				{(renderProps) => (
-					<>
-						{showSpinner && <PendingSpinner />}
-						<Text
-							className={pendingContent({ isPending: showSpinner })}
-							elementType="span"
-							shouldInheritFont
-							slot={null}
-							textDecoration="inherit"
-						>
-							{typeof children === 'function' ? children(renderProps) : children}
-						</Text>
-					</>
-				)}
-			</PrimitiveButton>
-		);
-	}
-
 	return (
-		<PrimitiveButton {...restProps} isPending={isPendingState} onPress={handlePress}>
-			{(renderProps) => (
-				<span className={buttonContent()}>
-					{showSpinner && <PendingSpinner />}
-					<span className={cx(pendingContent({ isPending: showSpinner }), buttonLabel())}>
-						{startContent}
-						<Text elementType="span" lineClamp shouldInheritFont slot={null}>
-							{typeof children === 'function' ? children(renderProps) : children}
-						</Text>
-						{endContent}
-					</span>
-				</span>
-			)}
-		</PrimitiveButton>
+		<Tooltip content={tooltip}>
+			{({ getTriggerProps }) => {
+				if (props.appearance === 'text') {
+					return (
+						<PrimitiveButton
+							{...restProps}
+							{...getTriggerProps(restProps)}
+							// The types forbid both, but `inlineSize="full"` would stretch an untyped caller's text.
+							inlineSize={undefined}
+							size={undefined}
+							isPending={isPendingState}
+							onPress={handlePress}
+						>
+							{(renderProps) => (
+								<>
+									{showSpinner && <PendingSpinner />}
+									<Text
+										className={pendingContent({ isPending: showSpinner })}
+										elementType="span"
+										shouldInheritFont
+										slot={null}
+										textDecoration="inherit"
+									>
+										{typeof children === 'function' ? children(renderProps) : children}
+									</Text>
+								</>
+							)}
+						</PrimitiveButton>
+					);
+				}
+
+				return (
+					<PrimitiveButton
+						{...restProps}
+						{...getTriggerProps(restProps)}
+						isPending={isPendingState}
+						onPress={handlePress}
+					>
+						{(renderProps) => (
+							<span className={buttonContent()}>
+								{showSpinner && <PendingSpinner />}
+								<span className={cx(pendingContent({ isPending: showSpinner }), buttonLabel())}>
+									{startContent}
+									<Text elementType="span" lineClamp shouldInheritFont slot={null}>
+										{typeof children === 'function' ? children(renderProps) : children}
+									</Text>
+									{endContent}
+								</span>
+							</span>
+						)}
+					</PrimitiveButton>
+				);
+			}}
+		</Tooltip>
 	);
 }
