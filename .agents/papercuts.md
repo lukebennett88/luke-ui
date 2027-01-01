@@ -157,3 +157,13 @@ not help. Silence in this log is not evidence.
 - Problem: The agent-authored refactor updated `docs/STYLING.md` but left two comments that
   contradicted the code despite the required guidance. Correcting the comments does not establish
   that the workflow applies the rule.
+
+## Text inside a React Aria item cuts the item's accessible name
+
+- Seen: 2027-01-02 (PR #1257, #840). Review of `5c6a7b61` found docs search results named only by
+  their section heading, such as "Open state", after native spans became `Text`. One search also
+  repeated up to 11 IDs.
+- Where: `apps/docs/src/components/search-dialog.tsx`. `docs/PUBLIC_API.md`, `slot`, says that
+  `slot={null}` opts out of surrounding slotted text context.
+- Problem: `Text` takes the label slot of a React Aria `MenuItem` without any warning. Pixel, focus
+  and keyboard comparisons all matched, so only an accessible name or duplicate ID check shows it.

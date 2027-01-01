@@ -105,29 +105,9 @@ export const previewPanelFullscreen = style({
 	zIndex: 50,
 });
 
-/** Keeps the editor and preview toolbars the same block size when their controls differ. */
-export const paneToolbar = style({
-	backgroundColor: vars.color.background.surface.base,
-	borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-	minBlockSize: `calc(${vars.controlSize['32']} + ${vars.space['8']} * 2 + 1px)`,
-	paddingBlock: vars.space['8'],
-	paddingInline: vars.space['8'],
-	'@container': {
-		[docsTabletMinInlineSize]: {
-			paddingInline: vars.space['12'],
-		},
-	},
-});
-
-export const compileError = style({
-	backgroundColor: vars.color.background.surface.base,
-	borderBlockEnd: `${vars.borderWidth.thin} solid ${vars.color.border.decorative}`,
-	color: vars.color.foreground.danger.rest,
+/** Text has no font family prop. */
+export const compileErrorText = style({
 	fontFamily: vars.font.family.code,
-	fontSize: vars.font.caption.fontSize,
-	lineHeight: vars.font.caption.lineHeight,
-	paddingBlock: vars.space['8'],
-	paddingInline: vars.space['16'],
 });
 
 export const previewCanvas = style({
@@ -141,17 +121,8 @@ export const previewCanvas = style({
 	},
 });
 
+/** The DOM-width buttons change this frame's inline size. */
 export const previewFrame = style({
-	backgroundColor: vars.color.background.surface.base,
-	borderColor: vars.color.border.decorative,
-	borderRadius: vars.radius.surface,
-	borderStyle: 'solid',
-	borderWidth: '1px',
-	blockSize: '100%',
-	marginInline: 'auto',
-	maxInlineSize: '100%',
-	overflow: 'hidden',
-	position: 'relative',
 	transition: `inline-size ${vars.motion.enter.duration} ${vars.motion.enter.easing}`,
 	'@media': {
 		'(prefers-reduced-motion: reduce)': {
@@ -195,19 +166,6 @@ export const previewLoadingHidden = style({
 	visibility: 'hidden',
 });
 
-export const loadingPill = style({
-	backgroundColor: vars.color.background.surface.raised,
-	borderColor: vars.color.border.decorative,
-	borderRadius: vars.radius.full,
-	borderStyle: 'solid',
-	borderWidth: '1px',
-	color: vars.color.foreground.secondary,
-	fontSize: vars.font.caption.fontSize,
-	lineHeight: vars.font.caption.lineHeight,
-	paddingBlock: vars.space['4'],
-	paddingInline: vars.space['12'],
-});
-
 export const editorSkeleton = style({
 	blockSize: '100%',
 	fontFamily: vars.font.family.code,
@@ -240,12 +198,6 @@ export const skeletonBar = style({
 	display: 'block',
 	inlineSize: 'var(--length)',
 	marginInlineStart: 'var(--indent)',
-});
-
-export const skeletonPillOverlay = style({
-	inset: 0,
-	pointerEvents: 'none',
-	position: 'absolute',
 });
 
 /**

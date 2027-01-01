@@ -16,6 +16,7 @@ import type { DocsPage } from '../src/lib/docs-pages.js';
 import { extractProseForRules, findProseRuleLabels } from '../src/lib/docs-prose-rules.js';
 import { exampleBlockSources } from '../src/lib/example-block-sources.js';
 import { findExportCoverageIssues } from '../src/lib/export-coverage.js';
+import { setsPointerCursor } from '../src/lib/pointer-cursor.js';
 
 const MARKDOWN_H2_PATTERN = /^##\s+(.+?)\s*$/;
 const FENCED_CODE_PATTERN = /```[\s\S]*?```/g;
@@ -26,6 +27,7 @@ const SCRIPT_LANGUAGES = new Set(['javascript', 'js', 'jsx', 'ts', 'tsx', 'types
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const docsAppRoot = resolve(scriptDir, '..');
 const repoRoot = resolve(docsAppRoot, '../..');
+const docsSrcDir = resolve(docsAppRoot, 'src');
 const contentDir = resolve(docsAppRoot, 'content/docs');
 const componentsDir = resolve(contentDir, 'components');
 const authoredDocsDir = resolve(contentDir, 'docs');
@@ -70,6 +72,7 @@ async function findDocsIssues(): Promise<Array<string>> {
 		...pages.flatMap(findInlineExampleIssues),
 		...findSharedExampleIssues(),
 		...findProseIssues(),
+		...findPointerCursorIssues(),
 	];
 }
 
@@ -85,6 +88,16 @@ function findInlineExampleIssues({ fences, file }: DocsPage): Array<string> {
 			`${file}:${line}: move this ${lang} example to src/samples, or mark a short piece with no import as \`\`\`${lang} fragment`,
 		];
 	});
+}
+
+/** Links already set their own cursor, so a docs stylesheet never needs `pointer`. */
+function findPointerCursorIssues(): Array<string> {
+	return readdirSync(docsSrcDir, { encoding: 'utf8', recursive: true })
+		.filter((file) => file.endsWith('.css.ts'))
+		.filter((file) => setsPointerCursor(readFileSync(resolve(docsSrcDir, file), 'utf8')))
+		.map((file) => {
+			return `apps/docs/src/${file}: only links get cursor: pointer (docs/STYLING.md#implementation-rules)`;
+		});
 }
 
 function findAuthoredGuideFiles(): Array<{ relativePath: string; source: string }> {

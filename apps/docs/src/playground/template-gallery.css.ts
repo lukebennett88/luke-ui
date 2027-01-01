@@ -9,7 +9,7 @@ import { style } from '../styles/layered-style.js';
 /** The card's hover, pressed, and focus states, which `Box` has no props for. */
 export const card = style({
 	backgroundImage: interactionStateBackgroundImage,
-	cursor: 'pointer',
+	cursor: 'default',
 	outline: 'none',
 	transition: `${interactionStateTransitionProperty} ${vars.motion.feedback.duration} ${vars.motion.feedback.easing}`,
 	selectors: {

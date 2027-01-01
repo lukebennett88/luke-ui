@@ -45,7 +45,6 @@ export const item = style({
 	borderRadius: vars.radius.control,
 	color: vars.color.foreground.primary,
 	columnGap: vars.space['8'],
-	cursor: 'pointer',
 	display: 'flex',
 	// The type of the small "Page" trigger.
 	...vars.font.caption,
@@ -57,6 +56,10 @@ export const item = style({
 	// Icons take the text's small size instead of the 24px default.
 	vars: iconSizeVars('xsmall'),
 	selectors: {
+		// Two of the items are links, which keep the browser's pointer.
+		'&:not(a)': {
+			cursor: 'default',
+		},
 		'&[data-hovered], &[data-focused]': {
 			...interactionState('hover'),
 		},
