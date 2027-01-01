@@ -78,16 +78,8 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 	// React Aria link becomes disabled, which replaces its element.
 	useEffect(() => {
 		const trigger = triggerRef.current;
-		if (!state.isOpen || !trigger) return;
-
-		const closeIfUnavailable = () => {
-			if (!trigger.isConnected || isDisabled(trigger)) state.close(true);
-		};
-		const observer = new MutationObserver(closeIfUnavailable);
-		observer.observe(trigger, { attributeFilter: ['data-disabled', 'disabled'] });
-		closeIfUnavailable();
-		return () => observer.disconnect();
-	}, [state]);
+		if (state.isOpen && trigger && (!trigger.isConnected || isDisabled(trigger))) state.close(true);
+	});
 
 	const getTriggerProps: GetTriggerProps = (ownProps = {}) => ({
 		...ownProps,
