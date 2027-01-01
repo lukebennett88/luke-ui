@@ -59,6 +59,15 @@ to presses.
 
 <ExampleBlock src="icon-button/disabled" layout="centered" title="Icon Button: Disabled" />
 
+## Tooltip
+
+Pass `tooltip` to show a short hint on hover and keyboard focus. It describes the button and does
+not name it, so `aria-label` is still required. A pending button keeps its tooltip, and a disabled
+button shows none. See [`Tooltip`](/components/overlays/tooltip) for what to put in one and how to
+change its placement.
+
+<ExampleBlock src="icon-button/tooltip" layout="centered" title="Icon Button: Tooltip" />
+
 ## Accessibility
 
 Provide `aria-label` or `aria-labelledby` for every icon button. Name the action, not the icon. The
