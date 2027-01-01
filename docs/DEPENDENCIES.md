@@ -69,7 +69,43 @@ in `packages/@luke-ui/theme-build/theme-package.ts`.
 
 Before `@luke-ui/react` 1.0.0, no pull request needs a changeset, including one that moves a runtime
 or peer dependency. [#721](https://github.com/lukebennett88/luke-ui/issues/721) owns the 1.0.0
-release, the theme packages' final peer ranges, and dependency compatibility.
+release.
+
+### Choosing a release type
+
+From 1.0.0, add a changeset for every change that affects a published package, and describe any
+visual change in it. Choose the release type by the effect on consumers. A change to private code
+can still be breaking.
+
+- **Major:** Remove or rename a public token, prop, or theme option, or break documented behaviour.
+  Breaking an existing custom theme is also major, such as by requiring a new token or rejecting an
+  input that used to compile. That holds when the published themes are updated in the same release,
+  and when the stricter validation is for accessibility.
+- **Minor:** Add a compatible token, prop, or theme option, or deliberately change the look of a
+  whole theme or several component families. A new token is compatible when every existing theme
+  input compiles unchanged and generates it.
+- **Patch:** Fix a defect or make a narrow visual refinement. Exact generated colours are not
+  guaranteed, so a small change to them is a patch. A patch of `@luke-ui/react` must work with theme
+  stylesheets compiled by any earlier patch of the same minor, so its components cannot start
+  reading a theme custom property that those stylesheets lack.
+
+For a 0.x package, use minor for anything major or minor above, and patch for the rest.
+
+### Releasing the themes with React
+
+Each theme's `workspace:~` peer range on `@luke-ui/react` starts at the version the theme was
+compiled with and accepts only later patches of the same minor. Releasing a theme after a React
+patch therefore raises the oldest patch the theme supports.
+
+Changesets releases the themes by itself only when React leaves that range, and only as a patch. Add
+the themes to the changeset yourself in two cases:
+
+- **React has a minor or major release.** Mark every 0.x theme minor, because the new theme version
+  drops support for the React version before it. As a patch, it would reach applications whose range
+  is `^0.1.0` and conflict with the React they have installed.
+- **A React patch changes the CSS that `defineTheme` generates for them.** Mark the affected themes
+  patch, or npm keeps serving the old CSS. To find them, build the packages before and after the
+  change and compare each theme's `dist/stylesheet.css`.
 
 ### Releasing
 

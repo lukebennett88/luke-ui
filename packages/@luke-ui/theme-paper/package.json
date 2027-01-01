@@ -50,7 +50,7 @@
 		"vite-plus": "catalog:"
 	},
 	"peerDependencies": {
-		"@luke-ui/react": "workspace:^"
+		"@luke-ui/react": "workspace:~"
 	},
 	"inlinedDependencies": {
 		"@capsizecss/metrics": "4.5.0"

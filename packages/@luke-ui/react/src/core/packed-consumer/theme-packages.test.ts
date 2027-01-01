@@ -40,7 +40,7 @@ describe.skipIf(themes.length === 0)('the packed theme packages', () => {
 				expect.arrayContaining(['dist/fonts.css', ...(THEME_FONT_FILES[manifest.name] ?? [])]),
 			);
 			expect(THEME_FONT_FILES).toHaveProperty([manifest.name]);
-			expect(manifest.peerDependencies).toEqual({ '@luke-ui/react': `^${react.manifest.version}` });
+			expect(manifest.peerDependencies).toEqual({ '@luke-ui/react': `~${react.manifest.version}` });
 			expect(manifest.dependencies ?? {}).toEqual({});
 		});
 	}
