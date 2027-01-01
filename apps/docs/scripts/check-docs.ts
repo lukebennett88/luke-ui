@@ -16,12 +16,12 @@ import type { DocsPage } from '../src/lib/docs-pages.js';
 import { extractProseForRules, findProseRuleLabels } from '../src/lib/docs-prose-rules.js';
 import { exampleBlockSources } from '../src/lib/example-block-sources.js';
 import { findExportCoverageIssues } from '../src/lib/export-coverage.js';
+import { setsPointerCursor } from '../src/lib/pointer-cursor.js';
 
 const MARKDOWN_H2_PATTERN = /^##\s+(.+?)\s*$/;
 const FENCED_CODE_PATTERN = /```[\s\S]*?```/g;
 const PROPS_TABLE_TAG_PATTERN = /<component-props-table\b/g;
 const IMPORT_PATTERN = /^import\b/m;
-const POINTER_CURSOR_PATTERN = /\bcursor:\s*'pointer'/;
 const SCRIPT_LANGUAGES = new Set(['javascript', 'js', 'jsx', 'ts', 'tsx', 'typescript']);
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
@@ -94,7 +94,7 @@ function findInlineExampleIssues({ fences, file }: DocsPage): Array<string> {
 function findPointerCursorIssues(): Array<string> {
 	return readdirSync(docsSrcDir, { encoding: 'utf8', recursive: true })
 		.filter((file) => file.endsWith('.css.ts'))
-		.filter((file) => POINTER_CURSOR_PATTERN.test(readFileSync(resolve(docsSrcDir, file), 'utf8')))
+		.filter((file) => setsPointerCursor(readFileSync(resolve(docsSrcDir, file), 'utf8')))
 		.map((file) => {
 			return `apps/docs/src/${file}: only links get cursor: pointer (docs/STYLING.md#implementation-rules)`;
 		});

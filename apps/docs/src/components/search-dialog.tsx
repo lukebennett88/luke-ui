@@ -307,12 +307,14 @@ function HitResultBody({ hit, query }: { hit: SearchResultHit; query: string }) 
 			gap="space.4"
 			minInlineSize="0"
 		>
+			{/* `slot={null}` keeps each Text from becoming the item's label, which would drop the rest of
+			    the result from its accessible name. */}
 			{hit.section ? (
-				<Text color="primary" fontWeight="label" shouldInheritFont>
+				<Text color="primary" fontWeight="label" shouldInheritFont slot={null}>
 					{hit.section}
 				</Text>
 			) : null}
-			<Text lineClamp={2} shouldInheritFont>
+			<Text lineClamp={2} shouldInheritFont slot={null}>
 				<Segments segments={createSnippet(hit.text, query)} />
 			</Text>
 		</Stack>
