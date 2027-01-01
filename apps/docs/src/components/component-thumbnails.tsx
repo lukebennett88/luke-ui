@@ -389,6 +389,24 @@ const thumbnails: Record<string, ReactNode> = {
 			</DialogActions>
 		</DialogSpecimen>
 	),
+	// A tooltip appears only on hover or focus, outside the card, so a Box carries its surface tokens.
+	'overlays/tooltip': (
+		<Stack alignItems="center" gap="space.8">
+			<Box
+				backgroundColor="surface.raised"
+				borderColor="decorative"
+				borderRadius="control"
+				borderStyle="solid"
+				borderWidth="thin"
+				boxShadow="floating"
+				paddingBlock="space.4"
+				paddingInline="space.8"
+			>
+				<Text typography="caption">Copy to clipboard</Text>
+			</Box>
+			<IconButton aria-label="Copy" icon="copy" />
+		</Stack>
+	),
 	'primitives/button': <ButtonPrimitive>Continue</ButtonPrimitive>,
 	'primitives/checkbox': (
 		<Column>

@@ -1,0 +1,61 @@
+---
+title: Tooltip
+description: A short text hint that describes a control on hover and keyboard focus.
+source: packages/@luke-ui/react/src/exports/tooltip.ts
+reactAria: https://react-spectrum.adobe.com/react-aria/Tooltip.html
+---
+
+Use `Tooltip` to add a hint to one control, such as an icon-only button. Pass the text to `content`,
+return the control from `children`, and spread `getTriggerProps()` onto it.
+
+<ExampleBlock src="tooltip/basic" layout="centered" title="Tooltip: Basic" />
+
+## Best practices
+
+| Guidance | Practices                                                                                                            |
+| -------- | -------------------------------------------------------------------------------------------------------------------- |
+| Do       | Keep the text to a few words.                                                                                        |
+| Don't    | Put essential information in a tooltip. It does not appear on touch screens, so show the information in the page.    |
+| Don't    | Use a tooltip to explain why a button is disabled. A disabled button shows none, so give the reason in visible text. |
+
+## The control's own props
+
+`getTriggerProps` combines the control's own props with the tooltip's. Pass it the control's `ref`,
+`aria-describedby`, `onBlur`, `onFocus`, `onKeyDown`, `onPointerDown`, `onPointerEnter`, and
+`onPointerLeave`. It keeps the `ref`, puts your description before the tooltip's, and runs your
+handlers as well as its own. If you write one of these props after the spread, it replaces the
+tooltip's. Set every other prop on the control itself.
+
+<ExampleBlock
+	src="tooltip/control-props"
+	layout="centered"
+	title="Tooltip: The control's own props"
+/>
+
+A React Aria control, such as `Button`, stops a key event once it has an `onKeyDown`, with or
+without a tooltip. Call `event.continuePropagation()` in your handler to let Tab work inside a
+dialog and parent shortcuts run. Type the handler as the control's own prop, such as
+`IconButtonProps['onKeyDown']`, because React's event type does not have that method.
+
+When a component such as [`Box`](/components/layout/box#own-the-rendered-element) renders the
+control through `renderRoot`, spread both `domProps` and `getTriggerProps()` onto the element inside
+the callback.
+
+## Placement
+
+The tooltip appears above the control by default. Pass `placement` to move it. It switches to the
+opposite side when there is no room.
+
+<ExampleBlock src="tooltip/placement" title="Tooltip: Placement" />
+
+## Accessibility
+
+A tooltip describes its control and does not name it, so an icon-only button still needs
+`aria-label`.
+
+## API
+
+<component-props-table
+	path="packages/@luke-ui/react/src/core/tooltip/tooltip.tsx"
+	name="TooltipProps"
+/>
