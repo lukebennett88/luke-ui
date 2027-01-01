@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { create, load, search } from 'zbsearch';
+import type * as zbsearch from 'zbsearch';
 import { withBasePath } from '../lib/base-path.js';
 import { stripMdx } from './search-content.js';
 import { rankSearch } from './search-ranking.js';
@@ -32,10 +32,13 @@ interface IndexedRecord {
 }
 
 interface SearchIndex {
-	db: ReturnType<typeof createDatabase>;
+	db: Parameters<SearchEngine['search']>[0];
+	engine: SearchEngine;
 	headings: Array<IndexedHeading>;
 	pages: Array<IndexedPage>;
 }
+
+type SearchEngine = typeof zbsearch;
 
 /** How many body-text records the engine returns before ranking trims them to a few pages. */
 const BODY_HIT_LIMIT = 200;
@@ -48,11 +51,16 @@ let indexPromise: Promise<SearchIndex> | undefined;
 
 /**
  * Searches the docs as `query` changes, after a short pause. The previous results stay on screen
- * while the next ones load, so typing does not flash the list empty.
+ * while the next ones load, so typing does not flash the list empty. The downloads start when
+ * search opens, so the first query waits less.
  */
-export function useDocsSearchResults(query: string): SearchState {
+export function useDocsSearchResults(query: string, isOpen: boolean): SearchState {
 	const trimmed = query.trim();
 	const [state, setState] = useState<SettledSearch | null>(null);
+
+	useEffect(() => {
+		if (isOpen) void loadIndex();
+	}, [isOpen]);
 
 	useEffect(() => {
 		if (trimmed === '') return;
@@ -82,7 +90,7 @@ export function useDocsSearchResults(query: string): SearchState {
 
 async function runSearch(query: string): Promise<Array<SearchPageResult>> {
 	const index = await loadIndex();
-	const found = await search(index.db, {
+	const found = await index.engine.search(index.db, {
 		limit: BODY_HIT_LIMIT,
 		properties: ['content'],
 		term: query,
@@ -102,16 +110,19 @@ async function runSearch(query: string): Promise<Array<SearchPageResult>> {
 }
 
 /**
- * Downloads the index the `/api/search` route exports, once, and loads it into the engine. A failed
- * download is not cached, so the next search retries it.
+ * Downloads the engine and the index the `/api/search` route exports, once, and loads one into the
+ * other. A failed download is not cached, so the next search retries it.
  */
 function loadIndex(): Promise<SearchIndex> {
 	indexPromise ??= (async () => {
-		const response = await fetch(withBasePath('/api/search', import.meta.env.BASE_URL));
+		const [engine, response] = await Promise.all([
+			import('zbsearch'),
+			fetch(withBasePath('/api/search', import.meta.env.BASE_URL)),
+		]);
 		if (!response.ok) throw new Error(`Search index request failed with ${response.status}.`);
 		const data: unknown = await response.json();
-		const db = createDatabase();
-		load(db, data as Parameters<typeof load>[1]);
+		const db = engine.create({ language: 'english', schema: { content: 'string' } });
+		engine.load(db, data as Parameters<SearchEngine['load']>[1]);
 
 		const pages: Array<IndexedPage> = [];
 		const headings: Array<IndexedHeading> = [];
@@ -131,7 +142,7 @@ function loadIndex(): Promise<SearchIndex> {
 				});
 			}
 		}
-		return { db, headings, pages };
+		return { db, engine, headings, pages };
 	})();
 	indexPromise.catch(() => {
 		indexPromise = undefined;
@@ -148,8 +159,4 @@ function readRecords(data: unknown): Array<IndexedRecord> {
 	return typeof byId === 'object' && byId !== null
 		? (Object.values(byId) as Array<IndexedRecord>)
 		: [];
-}
-
-function createDatabase() {
-	return create({ language: 'english', schema: { content: 'string' } });
 }

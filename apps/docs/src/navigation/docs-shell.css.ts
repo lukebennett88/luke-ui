@@ -1,6 +1,6 @@
 import { vars } from '@luke-ui/react/theme';
 import { interactionState } from '@luke-ui/react/utils';
-import { createVar } from '@vanilla-extract/css';
+import { createVar, fallbackVar } from '@vanilla-extract/css';
 import { ARTICLE_MAX_INLINE_SIZE } from '../components/docs-article/article-size.js';
 import { style } from '../styles/layered-style.js';
 import {
@@ -118,11 +118,12 @@ export const sidebar = style({
 /** Nav link minimum block size. The drawer raises it to touch-target size. */
 export const navLinkMinBlockSize = createVar();
 
-/** Hover, current, and focus styles for docs nav links. Layout lives on Box. */
+/** Hover, current, and focus styles for docs nav links, and their hit-target size. */
 export const navLink = style({
 	color: vars.color.foreground.secondary,
 	fontSize: vars.font.label.fontSize,
 	lineHeight: vars.font.label.lineHeight,
+	minBlockSize: fallbackVar(navLinkMinBlockSize, '2rem'),
 	textDecoration: 'none',
 	'@media': {
 		'(hover: hover) and (pointer: fine)': {

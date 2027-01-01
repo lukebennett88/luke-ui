@@ -6,7 +6,6 @@ import { Lockup, LockupBody, LockupRail } from '@luke-ui/react/lockup';
 import { Stack } from '@luke-ui/react/stack';
 import { cx } from '@luke-ui/react/utils';
 import { useRouterState } from '@tanstack/react-router';
-import { fallbackVar } from '@vanilla-extract/css';
 import type { Folder, Node, Root, Separator } from 'fumadocs-core/page-tree';
 import { useId } from 'react';
 import type { ReactNode } from 'react';
@@ -29,8 +28,6 @@ const navRowProps = {
 } as const;
 
 const navRowMinBlockSize = '1.75rem';
-
-const navLinkRestMinBlockSize = '2rem';
 
 /** Top inset shared by the article and desktop TOC so the two columns line up. */
 export const docsContentPaddingBlockStart =
@@ -287,9 +284,6 @@ export function DocsNavLink({
 						to={href}
 					/>
 				);
-			}}
-			style={{
-				minBlockSize: fallbackVar(styles.navLinkMinBlockSize, navLinkRestMinBlockSize),
 			}}
 		>
 			{icon == null ? (
