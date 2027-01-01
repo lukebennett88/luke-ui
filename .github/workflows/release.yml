@@ -6,9 +6,13 @@ on:
   push:
     branches:
       - main
+  # A manual run stages a snapshot of `main` instead of a release.
+  workflow_dispatch:
 
 concurrency:
   group: release-${{ github.ref }}
+  # By default, a waiting release is cancelled when another run, such as a snapshot, joins the queue.
+  queue: max
 
 permissions: {}
 
@@ -18,6 +22,7 @@ env:
 jobs:
   select:
     name: select
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -101,15 +106,107 @@ jobs:
         with:
           publish-plan-artifact-id: ${{ needs.select.outputs.publish-plan }}
 
+  snapshot:
+    name: snapshot
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tarballs: ${{ steps.upload.outputs.artifact-id }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup tooling
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --no-runtime
+
+      - name: Version packages
+        run: |
+          {
+            echo '---'
+            pnpm ls --recursive --depth -1 --json |
+              jq -r '.[] | select(.private != true) | "\(.name | @json): patch"'
+            echo '---'
+          } > .changeset/snapshot.md
+          pnpm exec changeset version --snapshot snapshot
+
+      - name: Build packages
+        run: pnpm run build:packages
+
+      # `changeset pack` has no option for the dist-tag and would use `latest`.
+      - name: Pack packages
+        run: |
+          pnpm exec changeset pack --out-dir "$RUNNER_TEMP/snapshot-pack"
+          plan=$(jq '.plan[][].tag = "snapshot"' "$RUNNER_TEMP/snapshot-pack/publish-plan.json")
+          echo "$plan" > "$RUNNER_TEMP/snapshot-pack/publish-plan.json"
+
+      - name: Check the packed snapshots
+        run: |
+          expected=$(
+            pnpm ls --recursive --depth -1 --json |
+              jq -r '.[] | select(.private != true) | "\(.name)@\(.version)"' | sort
+          )
+          planned=$(
+            jq -r '
+              if .version == 1 then .plan[][] else error("unknown publish plan version") end |
+              if .kind == "publish" and .tag == "snapshot" and (.version | contains("-snapshot-"))
+              then "\(.name)@\(.version) \(.tarball.path)"
+              else error("not a snapshot: \(.)")
+              end
+            ' "$RUNNER_TEMP/snapshot-pack/publish-plan.json" |
+              while read -r package tarball; do
+                packed=$(
+                  tar -xzOf "$RUNNER_TEMP/snapshot-pack/$tarball" package/package.json |
+                    jq -r '"\(.name)@\(.version)"'
+                )
+                if [[ "$packed" != "$package" ]]; then
+                  echo "$tarball should contain $package but contains ${packed:-nothing}" >&2
+                  exit 1
+                fi
+                echo "$package"
+              done | sort
+          )
+          echo "$expected"
+          test -n "$expected"
+          diff <(echo "$expected") <(echo "$planned")
+
+      - name: Upload packed snapshots
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snapshot-pack
+          path: ${{ runner.temp }}/snapshot-pack
+          if-no-files-found: error
+
   publish:
     name: publish
-    needs: pack
+    needs: [pack, snapshot]
+    # One of the two is always skipped, which would skip this job too without `!cancelled()`.
+    if:
+      ${{ !cancelled() && (needs.pack.result == 'success' || needs.snapshot.result == 'success') }}
     runs-on: ubuntu-latest
     environment: npm
     permissions:
       contents: read
       id-token: write
+    env:
+      TARBALLS: ${{ needs.pack.outputs.tarballs || needs.snapshot.outputs.tarballs }}
     steps:
+      # Without an artifact, the publish action would publish the checkout instead.
+      - name: Require packed packages
+        run: test -n "$TARBALLS"
+
       - name: Checkout repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,7 +223,7 @@ jobs:
       - name: Stage on npm
         uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
         with:
-          pack-dir-artifact-id: ${{ needs.pack.outputs.tarballs }}
+          pack-dir-artifact-id: ${{ env.TARBALLS }}
           # A staged version can still be rejected, so tags and releases wait for approval.
           create-github-releases: false
           push-git-tags: false
