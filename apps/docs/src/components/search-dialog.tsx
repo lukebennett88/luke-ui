@@ -35,7 +35,7 @@ export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps
 	const hasResults = results.length > 0;
 	const rows = toRows(results);
 	const statusMessage: string = (() => {
-		if (status === 'error') return 'Search is unavailable.';
+		if (status === 'error') return 'Search is unavailable. Try refreshing the page.';
 		if (status === 'loading') return 'Searching…';
 		if (status === 'idle') return 'Type to search the docs.';
 		if (!hasResults) return 'No results found.';
