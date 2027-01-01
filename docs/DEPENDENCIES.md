@@ -69,7 +69,39 @@ in `packages/@luke-ui/theme-build/theme-package.ts`.
 
 Before `@luke-ui/react` 1.0.0, no pull request needs a changeset, including one that moves a runtime
 or peer dependency. [#721](https://github.com/lukebennett88/luke-ui/issues/721) owns the 1.0.0
-release, the theme packages' final peer ranges, and dependency compatibility.
+release.
+
+### Choosing a release type
+
+From 1.0.0, add a changeset for every change that affects a published package, and describe any
+visual change in it. Choose the release type by the effect on consumers. A change to private code
+can still be breaking.
+
+- **Major:** Remove or rename a public token, prop, or theme option, or break documented behaviour.
+  Breaking an existing custom theme is also major, such as by requiring a new token or rejecting an
+  input that used to compile. That holds when the published themes are updated in the same release,
+  and when the stricter validation is for accessibility.
+- **Minor:** Add a compatible token, prop, or theme option, or deliberately change the look of a
+  whole theme or several component families. A new token is compatible when every existing theme
+  input compiles unchanged and generates it.
+- **Patch:** Fix a defect or make a narrow visual refinement. Exact generated colours are not
+  guaranteed, so a small change to them is a patch. A patch of `@luke-ui/react` must work with theme
+  stylesheets compiled by any earlier patch of the same minor, so its components cannot start
+  reading a theme custom property that those stylesheets lack.
+
+For a 0.x package, use minor for anything major or minor above, and patch for the rest.
+
+### Releasing the themes with React
+
+Each theme's `workspace:~` peer range on `@luke-ui/react` accepts only patches of the version it was
+compiled with. When React's new version leaves that range, Changesets gives every theme a patch
+release that requires the new version. Add the themes to the changeset yourself in two cases:
+
+- **A React patch changes the CSS that `defineTheme` generates for them.** Changesets sees no reason
+  to release them, so npm would keep serving the old CSS. To find the affected themes, build the
+  packages before and after the change and compare each theme's `dist/stylesheet.css`.
+- **React has a major release.** Mark the themes minor, because requiring a new React major is
+  breaking.
 
 ### Releasing
 
