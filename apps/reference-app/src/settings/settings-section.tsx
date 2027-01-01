@@ -25,7 +25,16 @@ export function SettingsSection({ children, title }: { children: ReactNode; titl
 					{title}
 				</Heading>
 			) : null}
-			<div className={styles.panel}>{children}</div>
+			<Box
+				backgroundColor="surface.base"
+				borderColor="decorative"
+				borderRadius="surface"
+				borderStyle="solid"
+				borderWidth="thin"
+				overflow="hidden"
+			>
+				{children}
+			</Box>
 		</Stack>
 	);
 }

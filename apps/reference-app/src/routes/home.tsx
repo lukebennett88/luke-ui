@@ -26,8 +26,8 @@ export function HomePage() {
 			<title>Home</title>
 			<Box
 				backgroundColor="surface.base"
+				borderRadius={{ bp768: 'surface' }}
 				boxShadow={{ bp768: 'raised' }}
-				className={styles.main}
 				elementType="main"
 				flexGrow="1"
 				marginBlock={{ bp768: 'space.8' }}
@@ -37,8 +37,8 @@ export function HomePage() {
 			>
 				<Box
 					blockSize="100%"
-					className={styles.mainScroll}
 					overflowY="auto"
+					overscrollBehavior="contain"
 					paddingBlock={{ bp768: 'space.64', initial: 'space.32' }}
 					paddingInline={{ bp768: 'space.40', initial: 'space.16' }}
 				>
