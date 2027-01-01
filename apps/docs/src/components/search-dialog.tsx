@@ -30,7 +30,7 @@ const EXTERNAL_URL_PATTERN = /^https?:\/\//;
 
 export function DocsSearchDialog({ isOpen, onOpenChange }: DocsSearchDialogProps) {
 	const [search, setSearch] = useState('');
-	const { results, status } = useDocsSearchResults(search);
+	const { results, status } = useDocsSearchResults(search, isOpen);
 	const router = useRouter();
 	const hasResults = results.length > 0;
 	const rows = toRows(results);
