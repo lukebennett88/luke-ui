@@ -11,6 +11,8 @@ on:
 
 concurrency:
   group: release-${{ github.ref }}
+  # By default, a waiting release is cancelled when another run, such as a snapshot, joins the queue.
+  queue: max
 
 permissions: {}
 

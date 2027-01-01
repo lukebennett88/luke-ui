@@ -99,7 +99,10 @@ before a release. It leaves `latest` and the repository alone.
 1. On the **Actions** tab, run the `Release` workflow on `main`.
 2. In the **Staged Packages** tab, check that each new version contains `-snapshot-` and has the
    `snapshot` tag. Approve all of them, `@luke-ui/react` first.
-3. Run the `Test` workflow with `react-spec` and `tactile-spec` set to the exact versions you
+3. On each package's npm page, check that the new version's provenance names `release.yml` and the
+   commit the run used. The `snapshot` tag should point to that version, and `latest` should not
+   have moved.
+4. Run the `Test` workflow with `react-spec` and `tactile-spec` set to the exact versions you
    approved, because the `snapshot` tag can move. Install any other theme with the matching
    `@luke-ui/react` by hand.
 
