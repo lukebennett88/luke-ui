@@ -85,7 +85,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 		closeIfUnavailable();
 		const observer = new MutationObserver(closeIfUnavailable);
 		observer.observe(triggerRef.current.ownerDocument, {
-			attributeFilter: ['disabled', 'data-disabled'],
+			attributeFilter: ['disabled', 'data-disabled', 'inert'],
 			childList: true,
 			subtree: true,
 		});
@@ -121,9 +121,12 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 		<>
 			{children({ getTriggerProps })}
 			<TooltipTriggerStateContext value={state}>
+				{/* A modal dialog makes an element outside it inert, which stops the pointer reaching the
+				tooltip, unless the element has React Aria's `data-react-aria-top-layer`. */}
 				<RacTooltip
 					{...tooltipProps}
 					className={tooltip}
+					data-react-aria-top-layer
 					offset={8}
 					placement={placement}
 					triggerRef={triggerRef}
@@ -139,7 +142,10 @@ function joinIds(...ids: Array<string | undefined>): string | undefined {
 	return ids.filter(Boolean).join(' ') || undefined;
 }
 
-/** A pending button is `aria-disabled` too, but it stays focusable and keeps its tooltip. */
+/**
+ * A pending button is `aria-disabled` too, but it stays focusable and keeps its tooltip. An open modal
+ * dialog makes the page behind it `inert`.
+ */
 function isUnavailable(trigger: Element): boolean {
-	return !trigger.isConnected || trigger.matches(':disabled, [data-disabled]');
+	return !trigger.isConnected || trigger.matches(':disabled, [data-disabled], [inert], [inert] *');
 }

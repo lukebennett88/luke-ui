@@ -1,5 +1,5 @@
 import { Button } from '@luke-ui/react/button';
-import { Dialog } from '@luke-ui/react/dialog';
+import { Dialog, DialogTrigger } from '@luke-ui/react/dialog';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { Link } from '@luke-ui/react/link';
 import { Tooltip } from '@luke-ui/react/tooltip';
@@ -15,6 +15,7 @@ import { Stack, captureVisualAppearance, focusViaKeyboard } from '../test-utils/
 import { waitForOverlayEnter } from '../test-utils/wait-for-overlay-enter.js';
 
 const HOVER_DELAY_MS = 600;
+const CLOSE_DELAY_MS = 500;
 
 function tooltip() {
 	return page.getByRole('tooltip');
@@ -90,6 +91,56 @@ test('opens at once on keyboard focus, and after a delay on hover', async () => 
 	expect(tooltip().elements()).toHaveLength(0);
 	advance(1);
 	expect(tooltip().elements()).toHaveLength(1);
+});
+
+for (const place of ['on the page', 'in a dialog'] as const) {
+	test(`stays open while the pointer is on the tooltip, ${place}`, async () => {
+		installFakeClock();
+		render(
+			place === 'in a dialog' ? (
+				<Dialog isOpen onOpenChange={vi.fn<() => void>()} title="Example dialog">
+					<CopyButton />
+				</Dialog>
+			) : (
+				<CopyButton />
+			),
+		);
+		const trigger = page.getByRole('button', { name: 'Copy' });
+		await hover(trigger);
+		advance(HOVER_DELAY_MS);
+		await waitForOverlayEnter(tooltip().element());
+
+		await hover(tooltip());
+		expect(tooltip().element().matches(':hover')).toBe(true);
+		advance(CLOSE_DELAY_MS);
+		expect(trigger.element()).toHaveAttribute('aria-describedby', tooltip().element().id);
+
+		await hover(page.getByRole('button', { name: 'Next' }));
+		advance(CLOSE_DELAY_MS);
+		await expect.element(tooltip()).not.toBeInTheDocument();
+	});
+}
+
+test('closes when a dialog opens over the page and the pointer stays on the tooltip', async () => {
+	installFakeClock();
+	render(
+		<>
+			<DialogTrigger>
+				<Button>Open dialog</Button>
+				<Dialog title="Example dialog">Dialog content.</Dialog>
+			</DialogTrigger>
+			<CopyButton />
+		</>,
+	);
+	await focusViaKeyboard(page.getByRole('button', { name: 'Open dialog' }));
+	await hover(page.getByRole('button', { name: 'Copy' }));
+	advance(HOVER_DELAY_MS);
+	await waitForOverlayEnter(tooltip().element());
+	await hover(tooltip());
+
+	await userEvent.keyboard('{Enter}');
+	await expect.element(page.getByRole('dialog', { name: 'Example dialog' })).toBeVisible();
+	await expect.element(tooltip()).not.toBeInTheDocument();
 });
 
 test('keeps the props the trigger already had, and sits beside the trigger', async () => {
