@@ -8,6 +8,7 @@ import type {
 	Ref,
 } from 'react';
 import { mergeProps } from '../../shared/utils/merge-props.js';
+import type { CallerOwnedAttributes } from '../types/box-like-props.js';
 import type { DistributiveOmit } from '../types/distributive-omit.js';
 import type { Prettify } from '../types/prettify.js';
 import { useRender } from '../use-render/use-render.js';
@@ -64,7 +65,7 @@ interface VisuallyHiddenResolvedRenderProps
 }
 
 /** Props when a caller owns the rendered element. */
-interface VisuallyHiddenRenderProps extends VisuallyHiddenBaseProps {
+interface VisuallyHiddenRenderProps extends VisuallyHiddenBaseProps, CallerOwnedAttributes {
 	/** Use `elementType` instead of `renderRoot` for a supported semantic element. */
 	elementType?: never;
 	/**
