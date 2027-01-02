@@ -1,3 +1,4 @@
+import { Box } from '@luke-ui/react/box';
 import { Button } from '@luke-ui/react/button';
 import { Dialog, DialogTrigger } from '@luke-ui/react/dialog';
 import { IconButton } from '@luke-ui/react/icon-button';
@@ -185,11 +186,54 @@ test('keeps the props the trigger already had, and sits beside the trigger', asy
 	await userEvent.tab();
 	const unused = Object.entries(handlers).filter(([, handler]) => handler.mock.calls.length === 0);
 	expect(unused.map(([name]) => name)).toEqual([]);
+	await expect.element(trigger).toHaveAttribute('aria-describedby', 'hint');
 });
 
 function inlineCentre(bounds: DOMRect) {
 	return bounds.left + bounds.width / 2;
 }
+
+test('moves below its trigger when there is no room above', async () => {
+	render(
+		<Tooltip content="Copy to clipboard" placement="top">
+			{({ getTriggerProps }) => <IconButton aria-label="Copy" icon="copy" {...getTriggerProps()} />}
+		</Tooltip>,
+	);
+	const trigger = page.getByRole('button', { name: 'Copy' });
+
+	await focusViaKeyboard(trigger);
+	await waitForOverlayEnter(tooltip().element());
+	expect(tooltip().element().getBoundingClientRect().top).toBeGreaterThan(
+		trigger.element().getBoundingClientRect().bottom,
+	);
+});
+
+test('describes the control that Box renders through renderRoot, and keeps the ref of Box', async () => {
+	const ref = createRef<HTMLElement>();
+	render(
+		<Scene>
+			<Tooltip content="Copy to clipboard">
+				{({ getTriggerProps }) => (
+					<Box
+						padding="space.8"
+						ref={ref}
+						renderRoot={(domProps) => (
+							<button {...domProps} {...getTriggerProps()}>
+								Copy
+							</button>
+						)}
+					/>
+				)}
+			</Tooltip>
+		</Scene>,
+	);
+	const trigger = page.getByRole('button', { name: 'Copy' });
+	expect(ref.current).toBe(trigger.element());
+
+	await focusViaKeyboard(trigger);
+	await expect.element(tooltip()).toBeVisible();
+	expect(getDescribedText(trigger.element())).toBe('Copy to clipboard');
+});
 
 test('shows on a focusable trigger that is only aria-disabled', async () => {
 	render(
@@ -316,7 +360,8 @@ for (const change of ['disabled', 'removed', 'replaced'] as const) {
 	});
 }
 
-test('Tab moves on from the trigger inside a modal dialog', async () => {
+test('in a modal dialog, Escape closes the tooltip first, and Tab moves on from the trigger', async () => {
+	const onOpenChange = vi.fn<(isOpen: boolean) => void>();
 	render(
 		<Dialog
 			actions={
@@ -330,7 +375,7 @@ test('Tab moves on from the trigger inside a modal dialog', async () => {
 				</>
 			}
 			isOpen
-			onOpenChange={vi.fn<(isOpen: boolean) => void>()}
+			onOpenChange={onOpenChange}
 			title="Example dialog"
 		>
 			Dialog content.
@@ -340,8 +385,16 @@ test('Tab moves on from the trigger inside a modal dialog', async () => {
 
 	await focusViaKeyboard(search);
 	await focusViaKeyboard(page.getByRole('button', { name: 'Copy' }));
+	await expect.element(tooltip()).toBeVisible();
+
+	await userEvent.keyboard('{Escape}');
+	await expect.element(tooltip()).not.toBeInTheDocument();
+	expect(onOpenChange).not.toHaveBeenCalled();
+
 	await userEvent.tab();
 	await expect.element(search).toHaveFocus();
+	await userEvent.keyboard('{Escape}');
+	expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 });
 
 test('has no axe violations while open', async () => {
