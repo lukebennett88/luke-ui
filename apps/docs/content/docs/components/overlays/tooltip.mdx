@@ -12,11 +12,11 @@ return the control from `children`, and spread `getTriggerProps()` onto it.
 
 ## Best practices
 
-| Guidance | Practices                                                                                                            |
-| -------- | -------------------------------------------------------------------------------------------------------------------- |
-| Do       | Keep the text to a few words.                                                                                        |
-| Don't    | Put essential information in a tooltip. It does not appear on touch screens, so show the information in the page.    |
-| Don't    | Use a tooltip to explain why a button is disabled. A disabled button shows none, so give the reason in visible text. |
+| Guidance | Practices                                                                                                         |
+| -------- | ----------------------------------------------------------------------------------------------------------------- |
+| Do       | Keep the text to a few words.                                                                                     |
+| Don't    | Put essential information in a tooltip. It does not appear on touch screens, so show the information in the page. |
+| Don't    | Use a tooltip to explain why a control is disabled. Give the reason in visible text.                              |
 
 ## Refs and handlers
 
@@ -66,6 +66,9 @@ there is no room on that side, the tooltip moves to the opposite one.
 
 A tooltip describes its control and does not name it, so an icon-only button still needs
 `aria-label`.
+
+A disabled control cannot be focused, so it shows no tooltip. A control that is only
+`aria-disabled`, such as a pending `Button`, stays focusable and keeps its tooltip.
 
 ## API
 

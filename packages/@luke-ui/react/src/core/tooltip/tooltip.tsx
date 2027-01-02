@@ -153,8 +153,9 @@ function joinIds(...ids: Array<string | undefined>): string | undefined {
 }
 
 /**
- * A pending button is `aria-disabled` too, but it stays focusable and keeps its tooltip. An open modal
- * dialog makes the page behind it `inert`.
+ * A disabled control cannot be focused, so it shows no tooltip. One that is only `aria-disabled`, such
+ * as a pending button, can be focused and keeps its tooltip. An open modal dialog makes the page
+ * behind it `inert`.
  */
 function isUnavailable(trigger: Element): boolean {
 	return !trigger.isConnected || trigger.matches(':disabled, [data-disabled], [inert], [inert] *');

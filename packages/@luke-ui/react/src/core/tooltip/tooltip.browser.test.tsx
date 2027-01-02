@@ -191,6 +191,23 @@ function inlineCentre(bounds: DOMRect) {
 	return bounds.left + bounds.width / 2;
 }
 
+test('shows on a focusable trigger that is only aria-disabled', async () => {
+	render(
+		<Scene>
+			<Tooltip content="Copy to clipboard">
+				{({ getTriggerProps }) => (
+					<button aria-disabled="true" {...getTriggerProps()}>
+						Copy
+					</button>
+				)}
+			</Tooltip>
+		</Scene>,
+	);
+
+	await focusViaKeyboard(page.getByRole('button', { name: 'Copy' }));
+	await expect.element(tooltip()).toBeVisible();
+});
+
 test('shows on a pending trigger, and on a disabled one only after it is enabled', async () => {
 	installFakeClock();
 	const { rerender } = render(<CopyButton isPending />);
