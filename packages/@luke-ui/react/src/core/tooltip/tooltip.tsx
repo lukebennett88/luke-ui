@@ -32,8 +32,13 @@ interface TooltipTriggerProps {
 	onPointerLeave?: PointerEventHandler;
 }
 
+interface TriggerNameProps {
+	'aria-label'?: string | undefined;
+	'aria-labelledby'?: string | undefined;
+}
+
 type GetTriggerProps = <TriggerRef = undefined>(
-	ownProps?: TooltipTriggerProps & { ref?: TriggerRef },
+	ownProps?: TooltipTriggerProps & TriggerNameProps & { ref?: TriggerRef },
 ) => TooltipTriggerProps & { ref?: TriggerRef };
 
 interface _TooltipProps {
@@ -48,6 +53,9 @@ interface _TooltipProps {
 		 * `onPointerDown`, `onPointerEnter`, and `onPointerLeave` with the tooltip's. It keeps the `ref`,
 		 * puts your description first, and runs your handlers as well as its own. A prop written after
 		 * the spread replaces the tooltip's.
+		 *
+		 * If you also pass an `aria-label` that is the same as `content`, and no `aria-labelledby`, the
+		 * tooltip still shows but does not describe the control.
 		 *
 		 * A React Aria control stops a key event once it has an `onKeyDown`, with or without a tooltip.
 		 * Call `event.continuePropagation()` in yours to let Tab and parent shortcuts work.
@@ -89,9 +97,10 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 
 	const getTriggerProps: GetTriggerProps = (ownProps = {}) => {
 		if (!content) return ownProps;
+		const repeatsName = ownProps['aria-label'] === content && !ownProps['aria-labelledby'];
 		return {
 			...ownProps,
-			'aria-describedby': joinIds(ownProps['aria-describedby'], openId),
+			'aria-describedby': joinIds(ownProps['aria-describedby'], repeatsName ? undefined : openId),
 			onBlur(event) {
 				ownProps.onBlur?.(event);
 				bubbleRef.current?.onBlur?.(event);

@@ -46,6 +46,42 @@ test('shows its tooltip and keeps its own name, ref, description, and focus hand
 	expect(ref.current).toBe(button.element());
 });
 
+test('a tooltip that repeats its aria-label shows without describing it', async () => {
+	function Scene(props: { 'aria-describedby'?: string }) {
+		return (
+			<>
+				<IconButton {...props} aria-label="Copy" icon="copy" tooltip="Copy" />
+				<p id="hint">Example hint.</p>
+			</>
+		);
+	}
+	const { rerender } = render(<Scene />);
+	const button = page.getByRole('button', { name: 'Copy' });
+	const tooltip = page.getByRole('tooltip');
+
+	await focusViaKeyboard(button);
+	await expect.element(tooltip).toBeVisible();
+	await expect.element(button).not.toHaveAttribute('aria-describedby');
+
+	rerender(<Scene aria-describedby="hint" />);
+	await expect.element(tooltip).toBeVisible();
+	await expect.element(button).toHaveAttribute('aria-describedby', 'hint');
+});
+
+test('a tooltip that repeats its aria-labelledby text still describes it', async () => {
+	render(
+		<>
+			<IconButton aria-labelledby="name" icon="copy" tooltip="Copy" />
+			<span id="name">Copy</span>
+		</>,
+	);
+	const button = page.getByRole('button', { name: 'Copy' });
+
+	await focusViaKeyboard(button);
+	await expect.element(page.getByRole('tooltip')).toBeVisible();
+	expect(getDescribedText(button.element())).toBe('Copy');
+});
+
 test('shows its tooltip while pending, and closes it when disabled', async () => {
 	const props = { 'aria-label': 'Copy', icon: 'copy', tooltip: 'Copy to clipboard' } as const;
 	const { rerender } = render(<IconButton {...props} isPending />);
