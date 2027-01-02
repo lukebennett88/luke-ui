@@ -18,33 +18,47 @@ return the control from `children`, and spread `getTriggerProps()` onto it.
 | Don't    | Put essential information in a tooltip. It does not appear on touch screens, so show the information in the page.    |
 | Don't    | Use a tooltip to explain why a button is disabled. A disabled button shows none, so give the reason in visible text. |
 
-## The control's own props
+## Refs and handlers
 
-`getTriggerProps` combines the control's own props with the tooltip's. Pass it the control's `ref`,
-`aria-describedby`, `onBlur`, `onFocus`, `onKeyDown`, `onPointerDown`, `onPointerEnter`, and
-`onPointerLeave`. It keeps the `ref`, puts your description before the tooltip's, and runs your
-handlers as well as its own. If you write one of these props after the spread, it replaces the
-tooltip's. Set every other prop on the control itself.
+Pass these props to `getTriggerProps` instead of setting them on the control:
 
-<ExampleBlock
-	src="tooltip/control-props"
-	layout="centered"
-	title="Tooltip: The control's own props"
-/>
+| Prop                                                                                      | Result                                              |
+| ----------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `ref`                                                                                     | Your ref reaches the control.                       |
+| `aria-describedby`                                                                        | Your description comes before the tooltip's.        |
+| `onBlur`, `onFocus`, `onKeyDown`, `onPointerDown`, `onPointerEnter`, and `onPointerLeave` | Your handler runs as well as the tooltip's handler. |
 
-A React Aria control, such as `Button`, stops a key event once it has an `onKeyDown`, with or
-without a tooltip. Call `event.continuePropagation()` in your handler to let Tab work inside a
-dialog and parent shortcuts run. Type the handler as the control's own prop, such as
-`IconButtonProps['onKeyDown']`, because React's event type does not have that method.
+If you write one of these props after the spread, it replaces the tooltip's. Set every other prop on
+the control itself.
+
+<ExampleBlock src="tooltip/control-props" layout="centered" title="Tooltip: Your own ref" />
+
+### Key handlers
+
+A React Aria control, such as `Button`, stops every key event once it has an `onKeyDown`, with or
+without a tooltip. Call `event.continuePropagation()` for each key you do not handle. Without that
+call, Tab does not work inside a dialog, and shortcuts on parent elements do not run.
+
+```tsx fragment
+const onKeyDown: IconButtonProps['onKeyDown'] = (event) => {
+	if (event.key === 'c') copy();
+	else event.continuePropagation();
+};
+```
+
+React's own event type does not have `continuePropagation`, so take the handler's type from the
+control's props, as in this example.
+
+### Controls rendered through `renderRoot`
 
 When a component such as [`Box`](/components/layout/box#own-the-rendered-element) renders the
-control through `renderRoot`, spread both `domProps` and `getTriggerProps()` onto the element inside
-the callback.
+control through `renderRoot`, spread both `domProps` and `getTriggerProps()` onto the element you
+return.
 
 ## Placement
 
-The tooltip appears above the control by default. Pass `placement` to move it. It switches to the
-opposite side when there is no room.
+The tooltip appears above the control by default. Pass `placement` to put it on another side. When
+there is no room on that side, the tooltip moves to the opposite one.
 
 <ExampleBlock src="tooltip/placement" title="Tooltip: Placement" />
 
