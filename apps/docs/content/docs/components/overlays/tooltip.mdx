@@ -32,7 +32,11 @@ Pass these props to `getTriggerProps` instead of setting them on the control:
 | `aria-describedby`                                                                        | Your description comes before the tooltip's.        |
 | `onBlur`, `onFocus`, `onKeyDown`, `onPointerDown`, `onPointerEnter`, and `onPointerLeave` | Your handler runs as well as the tooltip's handler. |
 
-If you write one of these props after the spread, it replaces the tooltip's. Set every other prop on
+If you write one of these props after the spread, it replaces the tooltip's.
+
+If the tooltip has the same text as the control's `aria-label`, pass `aria-label` to
+`getTriggerProps` as well, so that the description does not repeat the name. Pass `aria-labelledby`
+too if the control has one, because it replaces `aria-label` as the name. Set every other prop on
 the control itself.
 
 <ExampleBlock src="tooltip/control-props" layout="centered" title="Tooltip: Your own ref" />
@@ -69,7 +73,7 @@ there is no room on that side, the tooltip moves to the opposite one.
 ## Accessibility
 
 A tooltip describes its control and does not name it, so an icon-only control still needs
-`aria-label`.
+`aria-label` or `aria-labelledby`.
 
 A disabled control cannot be focused, so it shows no tooltip. A control that is only
 `aria-disabled`, such as a pending `Button`, stays focusable and keeps its tooltip.
