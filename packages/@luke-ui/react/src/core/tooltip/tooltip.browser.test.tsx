@@ -431,6 +431,8 @@ test('has no axe violations while open', async () => {
 
 for (const appearance of visualAppearances) {
 	test(`theme matrix: ${appearance.theme} ${appearance.mode}`, { tags: ['visual'] }, async () => {
+		// The capture uses this size. Resizing later would move the open tooltip outside `act`.
+		await page.viewport(1024, 800);
 		render(
 			<Stack align="center">
 				<Tooltip
