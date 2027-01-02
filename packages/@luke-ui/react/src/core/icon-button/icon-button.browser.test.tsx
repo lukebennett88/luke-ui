@@ -1,10 +1,11 @@
 import { IconButton } from '@luke-ui/react/icon-button';
-import { createRef } from 'react';
+import { act, createRef } from 'react';
 import { expect, test, vi } from 'vite-plus/test';
 import { page } from 'vite-plus/test/context';
 import { getDescribedText } from '../test-utils/get-described-text.js';
 import { render, visualAppearances } from '../test-utils/render.js';
 import { captureVisualAppearance, focusViaKeyboard, Grid } from '../test-utils/visual.js';
+import { waitForOverlayEnter } from '../test-utils/wait-for-overlay-enter.js';
 
 function IconButtonScene() {
 	return (
@@ -39,7 +40,8 @@ test('shows its tooltip and keeps its own name, ref, description, and focus hand
 	);
 	const button = page.getByRole('button', { exact: true, name: 'Copy' });
 
-	await focusViaKeyboard(button);
+	await act(() => focusViaKeyboard(button));
+	await act(() => waitForOverlayEnter(page.getByRole('tooltip').element()));
 	await expect.element(page.getByRole('tooltip')).toHaveTextContent('Copy to clipboard');
 	expect(getDescribedText(button.element())).toBe('Example hint. Copy to clipboard');
 	expect(onFocus).toHaveBeenCalledOnce();
@@ -59,7 +61,8 @@ test('a tooltip that repeats its aria-label shows without describing it', async 
 	const button = page.getByRole('button', { name: 'Copy' });
 	const tooltip = page.getByRole('tooltip');
 
-	await focusViaKeyboard(button);
+	await act(() => focusViaKeyboard(button));
+	await act(() => waitForOverlayEnter(tooltip.element()));
 	await expect.element(tooltip).toBeVisible();
 	await expect.element(button).not.toHaveAttribute('aria-describedby');
 
@@ -77,7 +80,8 @@ test('a tooltip that repeats its aria-labelledby text still describes it', async
 	);
 	const button = page.getByRole('button', { name: 'Copy' });
 
-	await focusViaKeyboard(button);
+	await act(() => focusViaKeyboard(button));
+	await act(() => waitForOverlayEnter(page.getByRole('tooltip').element()));
 	await expect.element(page.getByRole('tooltip')).toBeVisible();
 	expect(getDescribedText(button.element())).toBe('Copy');
 });
@@ -87,11 +91,12 @@ test('shows its tooltip while pending, and closes it when disabled', async () =>
 	const { rerender } = render(<IconButton {...props} isPending />);
 	const tooltip = page.getByRole('tooltip');
 
-	await focusViaKeyboard(page.getByRole('button', { name: 'Copy' }));
+	await act(() => focusViaKeyboard(page.getByRole('button', { name: 'Copy' })));
+	await act(() => waitForOverlayEnter(tooltip.element()));
 	await expect.element(tooltip).toBeVisible();
 
-	rerender(<IconButton {...props} isDisabled />);
-	await expect.element(tooltip).not.toBeInTheDocument();
+	await act(async () => rerender(<IconButton {...props} isDisabled />));
+	await act(() => expect.element(tooltip).not.toBeInTheDocument());
 });
 
 test('kitchen sink', { tags: ['visual'] }, async () => {

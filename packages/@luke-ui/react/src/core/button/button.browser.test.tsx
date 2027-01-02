@@ -42,6 +42,7 @@ import {
 	pressPointer,
 	releasePointer,
 } from '../test-utils/visual.js';
+import { waitForOverlayEnter } from '../test-utils/wait-for-overlay-enter.js';
 
 /** Intended spinner timing, kept in the test so a change to the production values fails. */
 const SPINNER_DELAY_MS = 300;
@@ -163,7 +164,8 @@ for (const props of [{ appearance: 'button' }, { appearance: 'text' }] as const)
 		);
 		const button = page.getByRole('button', { exact: true, name: 'Save' });
 
-		await focusViaKeyboard(button);
+		await act(() => focusViaKeyboard(button));
+		await act(() => waitForOverlayEnter(page.getByRole('tooltip').element()));
 		await expect.element(page.getByRole('tooltip')).toHaveTextContent('Saves a draft');
 		expect(getDescribedText(button.element())).toBe('Example hint. Saves a draft');
 		expect(onFocus).toHaveBeenCalledOnce();
@@ -177,7 +179,8 @@ test('a Button keeps its element and focus when its tooltip is removed and added
 	const element = button.element();
 	const tooltip = page.getByRole('tooltip');
 
-	await focusViaKeyboard(button);
+	await act(() => focusViaKeyboard(button));
+	await act(() => waitForOverlayEnter(tooltip.element()));
 	await expect.element(tooltip).toBeVisible();
 
 	rerender(<Button>Save</Button>);
