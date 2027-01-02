@@ -15,7 +15,7 @@ function onInputKeyDown(_event: KeyboardEvent<HTMLInputElement>) {}
 /** Only the control's own prop type has `continuePropagation`. */
 const onIconButtonKeyDown: IconButtonProps['onKeyDown'] = (event) => event.continuePropagation();
 
-test('getTriggerProps fits Luke UI and native triggers, with their own handlers and ref', () => {
+test('getTriggerProps fits Luke UI and native triggers, with their own handlers, ref, and name', () => {
 	assertType<TooltipProps>({
 		content: 'Copy to clipboard',
 		children({ getTriggerProps }) {
@@ -31,6 +31,11 @@ test('getTriggerProps fits Luke UI and native triggers, with their own handlers 
 					onPointerEnter: (event) => event.clientX,
 					ref: buttonRef,
 				}),
+			});
+			assertType<IconButtonProps>({ icon: 'copy', ...getTriggerProps({ 'aria-label': 'Copy' }) });
+			assertType<IconButtonProps>({
+				icon: 'copy',
+				...getTriggerProps({ 'aria-labelledby': 'name' }),
 			});
 			assertType<LinkProps>({
 				children: 'Copy',
@@ -50,12 +55,15 @@ test('getTriggerProps fits Luke UI and native triggers, with their own handlers 
 			assertType<ComponentProps<'input'>>(getTriggerProps());
 			// A component that wraps a control can pass all of its props.
 			assertType<ComponentProps<'button'>>(getTriggerProps(buttonProps));
+			assertType<(props: IconButtonProps) => IconButtonProps>((props) => {
+				return { ...props, ...getTriggerProps(props) };
+			});
 			return null;
 		},
 	});
 });
 
-test('getTriggerProps rejects a ref or handler for another element, and props it does not combine', () => {
+test('getTriggerProps rejects a ref or handler for another element, a missing name, and props it does not combine', () => {
 	assertType<TooltipProps>({
 		content: 'Copy to clipboard',
 		children({ getTriggerProps }) {
@@ -65,6 +73,8 @@ test('getTriggerProps rejects a ref or handler for another element, and props it
 			assertType<ComponentProps<'button'>>(getTriggerProps({ onFocus: onInputFocus }));
 			// @ts-expect-error The handler is for an input.
 			assertType<ComponentProps<'button'>>(getTriggerProps({ onKeyDown: onInputKeyDown }));
+			// @ts-expect-error An icon button needs a name.
+			assertType<IconButtonProps>({ icon: 'copy', ...getTriggerProps({ ref: buttonRef }) });
 			// @ts-expect-error A string is not a handler.
 			getTriggerProps({ onFocus: 'focus' });
 			// @ts-expect-error `isDisabled` belongs on the trigger itself.

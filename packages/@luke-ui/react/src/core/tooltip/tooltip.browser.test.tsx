@@ -4,7 +4,7 @@ import { Dialog, DialogTrigger } from '@luke-ui/react/dialog';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { Link } from '@luke-ui/react/link';
 import { Tooltip } from '@luke-ui/react/tooltip';
-import { act, createRef, useEffect, useState } from 'react';
+import { act, createRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { assert, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
@@ -49,6 +49,18 @@ function CopyButton(props: { isDisabled?: boolean; isPending?: boolean }) {
 	);
 }
 
+const copyButtons = {
+	Tooltip: (
+		<Tooltip content="Copy to clipboard">
+			{({ getTriggerProps }) => <Button {...getTriggerProps()}>Copy</Button>}
+		</Tooltip>
+	),
+	'the tooltip prop of Button': <Button tooltip="Copy to clipboard">Copy</Button>,
+	'the tooltip prop of IconButton': (
+		<IconButton aria-label="Copy" icon="copy" tooltip="Copy to clipboard" />
+	),
+};
+
 /**
  * Puts the hover delay on a fake clock. `userEvent` keeps its own timers. A polling assertion moves
  * this clock on by its interval each time it retries.
@@ -82,27 +94,90 @@ async function hover(target: Locator) {
 	});
 }
 
-test('opens at once on keyboard focus, and after a delay on hover', async () => {
-	installFakeClock();
-	render(<CopyButton />);
-	const trigger = page.getByRole('button', { name: 'Copy' });
+for (const [name, copyButton] of Object.entries(copyButtons)) {
+	test(`opens at once on keyboard focus, and after a delay on hover, with ${name}`, async () => {
+		installFakeClock();
+		render(<Scene>{copyButton}</Scene>);
+		const trigger = page.getByRole('button', { name: 'Copy' });
 
-	await act(() => focusViaKeyboard(trigger));
-	await waitForTooltipEnter();
-	await expect.element(tooltip()).toHaveTextContent('Copy to clipboard');
-	expect(getDescribedText(trigger.element())).toBe('Copy to clipboard');
-	await act(() => userEvent.tab());
-	await act(() => expect.element(tooltip()).not.toBeInTheDocument());
+		await act(() => focusViaKeyboard(trigger));
+		await waitForTooltipEnter();
+		await expect.element(tooltip()).toHaveTextContent('Copy to clipboard');
+		expect(getDescribedText(trigger.element())).toBe('Copy to clipboard');
+		await act(() => userEvent.tab());
+		await act(() => expect.element(tooltip()).not.toBeInTheDocument());
 
-	// React Aria skips the delay for a short time after a tooltip closes.
-	await advance(HOVER_DELAY_MS);
-	await hover(trigger);
-	await advance(HOVER_DELAY_MS - 1);
-	expect(tooltip().elements()).toHaveLength(0);
-	await advance(1);
-	expect(tooltip().elements()).toHaveLength(1);
-	await waitForTooltipEnter();
-});
+		// React Aria skips the delay for a short time after a tooltip closes.
+		await advance(HOVER_DELAY_MS);
+		await hover(trigger);
+		await advance(HOVER_DELAY_MS - 1);
+		expect(tooltip().elements()).toHaveLength(0);
+		await advance(1);
+		expect(tooltip().elements()).toHaveLength(1);
+		await waitForTooltipEnter();
+	});
+}
+
+const focusSources = ['autoFocus', 'its own layout effect', 'an earlier layout effect'] as const;
+
+function SelfFocusingButton({
+	focusedBy,
+	...props
+}: ComponentProps<'button'> & { focusedBy: (typeof focusSources)[number] }) {
+	const ref = useRef<HTMLButtonElement>(null);
+	useLayoutEffect(() => {
+		if (focusedBy === 'its own layout effect') ref.current?.focus();
+	}, [focusedBy]);
+
+	return (
+		<button
+			{...props}
+			// oxlint-disable-next-line jsx-a11y/no-autofocus
+			autoFocus={focusedBy === 'autoFocus'}
+			ref={ref}
+		>
+			Copy
+		</button>
+	);
+}
+
+/** Its layout effect runs before the layout effects of anything that renders after it. */
+function FocusOnMount({ id }: { id: string }) {
+	useLayoutEffect(() => document.getElementById(id)?.focus(), [id]);
+	return null;
+}
+
+for (const focusedBy of focusSources) {
+	test(`opens when a key press mounts a trigger that takes focus from ${focusedBy}`, async () => {
+		function Example() {
+			const [isShown, setIsShown] = useState(false);
+			return (
+				<Scene>
+					<Button onPress={() => setIsShown(true)}>Show</Button>
+					{isShown && (
+						<>
+							{focusedBy === 'an earlier layout effect' && <FocusOnMount id="copy" />}
+							<Tooltip content="Copy to clipboard">
+								{({ getTriggerProps }) => (
+									<SelfFocusingButton focusedBy={focusedBy} id="copy" {...getTriggerProps()} />
+								)}
+							</Tooltip>
+						</>
+					)}
+				</Scene>
+			);
+		}
+		render(<Example />);
+		await act(() => focusViaKeyboard(page.getByRole('button', { name: 'Show' })));
+
+		await act(() => userEvent.keyboard('{Enter}'));
+		const trigger = page.getByRole('button', { name: 'Copy' });
+		expect(trigger.element()).toHaveFocus();
+		await waitForTooltipEnter();
+		await expect.element(tooltip()).toBeVisible();
+		expect(getDescribedText(trigger.element())).toBe('Copy to clipboard');
+	});
+}
 
 for (const place of ['on the page', 'in a dialog'] as const) {
 	test(`stays open while the pointer is on the tooltip, ${place}`, async () => {
@@ -379,43 +454,47 @@ for (const change of ['disabled', 'removed', 'replaced'] as const) {
 	});
 }
 
-test('in a modal dialog, Escape closes the tooltip first, and Tab moves on from the trigger', async () => {
-	const onOpenChange = vi.fn<(isOpen: boolean) => void>();
-	render(
-		<Dialog
-			actions={
-				<>
-					<IconButton aria-label="Search" icon="search" />
-					<Tooltip content="Copy to clipboard">
-						{({ getTriggerProps }) => (
-							<IconButton aria-label="Copy" icon="copy" {...getTriggerProps()} />
-						)}
-					</Tooltip>
-				</>
-			}
-			isOpen
-			onOpenChange={onOpenChange}
-			title="Example dialog"
-		>
-			Dialog content.
-		</Dialog>,
-	);
-	const search = page.getByRole('button', { name: 'Search' });
+for (const [name, copyButton] of Object.entries(copyButtons)) {
+	test(`in a modal dialog, Tab moves on from the trigger, and Escape closes the tooltip first, with ${name}`, async () => {
+		const onOpenChange = vi.fn<(isOpen: boolean) => void>();
+		render(
+			<DialogTrigger onOpenChange={onOpenChange}>
+				<Button>Open dialog</Button>
+				<Dialog
+					actions={
+						<>
+							{copyButton}
+							{copyButton}
+						</>
+					}
+					title="Example dialog"
+				>
+					Dialog content.
+				</Dialog>
+			</DialogTrigger>,
+		);
+		const opener = page.getByRole('button', { name: 'Open dialog' });
+		const triggers = page.getByRole('button', { name: 'Copy' });
 
-	await act(() => focusViaKeyboard(search));
-	await act(() => focusViaKeyboard(page.getByRole('button', { name: 'Copy' })));
-	await waitForTooltipEnter();
-	await expect.element(tooltip()).toBeVisible();
+		await act(() => focusViaKeyboard(opener));
+		await act(() => userEvent.keyboard('{Enter}'));
+		await act(() => focusViaKeyboard(triggers.first()));
+		await act(() => focusViaKeyboard(triggers.last()));
+		// Focus wraps only when the trigger lets the key reach the dialog.
+		await act(() => focusViaKeyboard(triggers.first()));
+		await act(() => userEvent.tab({ shift: true }));
+		await expect.element(triggers.last()).toHaveFocus();
+		await act(() => expect.element(tooltip()).toBeVisible());
 
-	await act(() => userEvent.keyboard('{Escape}'));
-	await act(() => expect.element(tooltip()).not.toBeInTheDocument());
-	expect(onOpenChange).not.toHaveBeenCalled();
+		await act(() => userEvent.keyboard('{Escape}'));
+		await act(() => expect.element(tooltip()).not.toBeInTheDocument());
+		expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
 
-	await act(() => userEvent.tab());
-	await expect.element(search).toHaveFocus();
-	await act(() => userEvent.keyboard('{Escape}'));
-	expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
-});
+		await act(() => userEvent.keyboard('{Escape}'));
+		expect(onOpenChange).toHaveBeenLastCalledWith(false);
+		await act(() => expect.element(opener).toHaveFocus());
+	});
+}
 
 test('has no axe violations while open', async () => {
 	const { container } = render(<CopyButton />);

@@ -4,7 +4,7 @@ import { Icon } from '@luke-ui/react/icon';
 import { Link } from '@luke-ui/react/link';
 import { Text } from '@luke-ui/react/text';
 import { vars } from '@luke-ui/react/theme';
-import { act, Fragment } from 'react';
+import { act, createRef, Fragment } from 'react';
 import { Button as AriaButton } from 'react-aria-components/Button';
 import { ToggleButton } from 'react-aria-components/ToggleButton';
 import { ErrorBoundary } from 'react-error-boundary';
@@ -22,6 +22,7 @@ import { watchSpinner } from '../test-utils/action-spinner.js';
 import { renderedPixels } from '../test-utils/autofill.js';
 import { expectAxeContrastPasses, expectNoAxeViolations } from '../test-utils/axe.js';
 import { emulateReducedMotion } from '../test-utils/emulate-media.js';
+import { getDescribedText } from '../test-utils/get-described-text.js';
 import { render, visualAppearances } from '../test-utils/render.js';
 import { lowestRenderedTextContrast } from '../test-utils/rendered-contrast.js';
 import { renderedFill } from '../test-utils/rendered-fill.js';
@@ -41,6 +42,7 @@ import {
 	pressPointer,
 	releasePointer,
 } from '../test-utils/visual.js';
+import { waitForOverlayEnter } from '../test-utils/wait-for-overlay-enter.js';
 
 /** Intended spinner timing, kept in the test so a change to the production values fails. */
 const SPINNER_DELAY_MS = 300;
@@ -140,6 +142,58 @@ test('the Button scene has no axe violations', async () => {
 	const { container } = render(<ButtonScene />);
 
 	await expectNoAxeViolations(container);
+});
+
+for (const props of [{ appearance: 'button' }, { appearance: 'text' }] as const) {
+	test(`a ${props.appearance} Button shows its tooltip and keeps its own name, ref, description, and focus handler`, async () => {
+		const onFocus = vi.fn<() => void>();
+		const ref = createRef<HTMLButtonElement>();
+		render(
+			<>
+				<Button
+					{...props}
+					aria-describedby="hint"
+					onFocus={onFocus}
+					ref={ref}
+					tooltip="Saves a draft"
+				>
+					Save
+				</Button>
+				<p id="hint">Example hint.</p>
+			</>,
+		);
+		const button = page.getByRole('button', { exact: true, name: 'Save' });
+
+		await act(() => focusViaKeyboard(button));
+		await act(() => waitForOverlayEnter(page.getByRole('tooltip').element()));
+		await expect.element(page.getByRole('tooltip')).toHaveTextContent('Saves a draft');
+		expect(getDescribedText(button.element())).toBe('Example hint. Saves a draft');
+		expect(onFocus).toHaveBeenCalledOnce();
+		expect(ref.current).toBe(button.element());
+	});
+}
+
+test('a Button keeps its element and focus when its tooltip is removed and added', async () => {
+	const { rerender } = render(<Button tooltip="Saves a draft">Save</Button>);
+	const button = page.getByRole('button', { name: 'Save' });
+	const element = button.element();
+	const tooltip = page.getByRole('tooltip');
+
+	await act(() => focusViaKeyboard(button));
+	await act(() => waitForOverlayEnter(tooltip.element()));
+	await expect.element(tooltip).toBeVisible();
+
+	rerender(<Button>Save</Button>);
+	expect(tooltip.elements()).toHaveLength(0);
+	expect(element).not.toHaveAttribute('aria-describedby');
+	expect(button.element()).toBe(element);
+	await expect.element(button).toHaveFocus();
+
+	// The removal closed the tooltip, so it does not come back by itself.
+	rerender(<Button tooltip="Saves a draft">Save</Button>);
+	expect(tooltip.elements()).toHaveLength(0);
+	expect(button.element()).toBe(element);
+	await expect.element(button).toHaveFocus();
 });
 
 // The inset is the padding plus the 1px border it replaces, so the Button keeps the outer size it

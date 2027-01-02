@@ -20,7 +20,7 @@ export interface BundleBoundary {
 export const bundleBoundaries: Array<BundleBoundary> = [
 	{ composes: ['text'], entry: 'blockquote', exportName: 'Blockquote' },
 	{
-		composes: ['loading-spinner', 'primitives/button', 'text', 'visually-hidden'],
+		composes: ['loading-spinner', 'primitives/button', 'text', 'tooltip', 'visually-hidden'],
 		entry: 'button',
 		exportName: 'Button',
 	},
