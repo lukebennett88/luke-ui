@@ -1,5 +1,4 @@
-import { chain } from '@react-aria/utils';
-import { useEffect, useRef } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type {
 	FocusEvent,
 	FocusEventHandler,
@@ -9,6 +8,8 @@ import type {
 	PointerEvent,
 	PointerEventHandler,
 	ReactNode,
+	Ref,
+	RefObject,
 } from 'react';
 import { Tooltip as RacTooltip, TooltipTriggerStateContext } from 'react-aria-components/Tooltip';
 import type { TooltipProps as RacTooltipProps } from 'react-aria-components/Tooltip';
@@ -73,44 +74,53 @@ export type TooltipProps = Prettify<_TooltipProps>;
  */
 export function Tooltip(props: TooltipProps): JSX.Element {
 	const { children, content, placement = 'top' } = props;
-	const state = useTooltipTriggerState({ delay: OPEN_DELAY_MS });
 	const triggerRef = useRef<TriggerElement>(null);
-	const { tooltipProps, triggerProps } = useTooltipTrigger({}, state, triggerRef);
+	const bubbleRef = useRef<TooltipBubbleHandle>(null);
+	const [openId, setOpenId] = useState<string>();
 
-	// Nothing else closes the tooltip when its content becomes empty, when its trigger becomes
-	// disabled under the pointer, or when a React Aria link becomes disabled, which replaces its
-	// element.
+	// Nothing else closes the tooltip when its trigger becomes disabled under the pointer, or when a
+	// React Aria link becomes disabled, which replaces its element. The check runs here because
+	// React Compiler skips `TooltipBubble` when only the trigger changes.
 	useEffect(() => {
-		if (!state.isOpen) return;
+		if (!openId) return;
 		const trigger = triggerRef.current;
-		if (!content || (trigger && (!trigger.isConnected || isDisabled(trigger)))) state.close(true);
+		if (trigger && (!trigger.isConnected || isDisabled(trigger))) bubbleRef.current?.close();
 	});
 
 	const getTriggerProps: GetTriggerProps = (ownProps = {}) => {
 		if (!content) return ownProps;
 		return {
 			...ownProps,
-			'aria-describedby': joinIds(ownProps['aria-describedby'], triggerProps['aria-describedby']),
-			onBlur: chain(ownProps.onBlur, triggerProps.onBlur),
+			'aria-describedby': joinIds(ownProps['aria-describedby'], openId),
+			onBlur(event) {
+				ownProps.onBlur?.(event);
+				bubbleRef.current?.onBlur?.(event);
+			},
 			onFocus(event: FocusEvent<TriggerElement>) {
 				ownProps.onFocus?.(event);
 				triggerRef.current = event.currentTarget;
-				triggerProps.onFocus?.(event);
+				bubbleRef.current?.onFocus?.(event);
 			},
 			onKeyDown(event: KeyboardEvent<TriggerElement> & { continuePropagation?: () => void }) {
-				triggerProps.onKeyDown?.(event);
+				bubbleRef.current?.onKeyDown?.(event);
 				if (ownProps.onKeyDown) ownProps.onKeyDown(event);
 				// React Aria stops a key event that reaches an `onKeyDown`, which traps Tab in a modal dialog.
 				else event.continuePropagation?.();
 			},
-			onPointerDown: chain(ownProps.onPointerDown, triggerProps.onPointerDown),
+			onPointerDown(event) {
+				ownProps.onPointerDown?.(event);
+				bubbleRef.current?.onPointerDown?.(event);
+			},
 			onPointerEnter(event: PointerEvent<TriggerElement>) {
 				ownProps.onPointerEnter?.(event);
 				if (isDisabled(event.currentTarget)) return;
 				triggerRef.current = event.currentTarget;
-				triggerProps.onPointerEnter?.(event);
+				bubbleRef.current?.onPointerEnter?.(event);
 			},
-			onPointerLeave: chain(ownProps.onPointerLeave, triggerProps.onPointerLeave),
+			onPointerLeave(event) {
+				ownProps.onPointerLeave?.(event);
+				bubbleRef.current?.onPointerLeave?.(event);
+			},
 		};
 	};
 
@@ -118,19 +128,59 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 		<>
 			{children({ getTriggerProps })}
 			{content && (
-				<TooltipTriggerStateContext value={state}>
-					<RacTooltip
-						{...tooltipProps}
-						className={tooltip}
-						offset={8}
-						placement={placement}
-						triggerRef={triggerRef}
-					>
-						{content}
-					</RacTooltip>
-				</TooltipTriggerStateContext>
+				<TooltipBubble
+					content={content}
+					onOpenIdChange={setOpenId}
+					placement={placement}
+					ref={bubbleRef}
+					triggerRef={triggerRef}
+				/>
 			)}
 		</>
+	);
+}
+
+interface TooltipBubbleHandle extends TooltipTriggerProps {
+	close: () => void;
+}
+
+interface TooltipBubbleProps {
+	content: string;
+	onOpenIdChange: (openId: string | undefined) => void;
+	placement: RacTooltipProps['placement'];
+	ref: Ref<TooltipBubbleHandle>;
+	triggerRef: RefObject<TriggerElement | null>;
+}
+
+/**
+ * Runs React Aria's tooltip hooks. Every button renders through `Tooltip`, so they live in a child
+ * that mounts only when there is content.
+ */
+function TooltipBubble(props: TooltipBubbleProps): JSX.Element {
+	const { content, onOpenIdChange, placement, ref, triggerRef } = props;
+	const state = useTooltipTriggerState({ delay: OPEN_DELAY_MS });
+	const { tooltipProps, triggerProps } = useTooltipTrigger({}, state, triggerRef);
+	const openId = triggerProps['aria-describedby'];
+
+	useImperativeHandle(ref, () => ({ ...triggerProps, close: () => state.close(true) }));
+
+	useLayoutEffect(() => {
+		onOpenIdChange(openId);
+		return () => onOpenIdChange(undefined);
+	}, [onOpenIdChange, openId]);
+
+	return (
+		<TooltipTriggerStateContext value={state}>
+			<RacTooltip
+				{...tooltipProps}
+				className={tooltip}
+				offset={8}
+				placement={placement}
+				triggerRef={triggerRef}
+			>
+				{content}
+			</RacTooltip>
+		</TooltipTriggerStateContext>
 	);
 }
 

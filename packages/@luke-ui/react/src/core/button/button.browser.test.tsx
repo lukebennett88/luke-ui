@@ -182,6 +182,7 @@ test('a Button keeps its element and focus when its tooltip is removed and added
 
 	rerender(<Button>Save</Button>);
 	expect(tooltip.elements()).toHaveLength(0);
+	expect(element).not.toHaveAttribute('aria-describedby');
 	expect(button.element()).toBe(element);
 	await expect.element(button).toHaveFocus();
 
