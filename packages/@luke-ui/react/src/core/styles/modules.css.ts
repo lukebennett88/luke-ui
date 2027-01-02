@@ -35,5 +35,6 @@ import '../scroll-fade/recipe.css.js';
 import '../bleed/recipe.css.js';
 import '../primitives/switch/styles.css.js';
 import '../dialog/primitive/styles.css.js';
+import '../tooltip/styles.css.js';
 import '../primitives/field/group-recipe.css.js';
 import '../combobox/primitive/section-scope.css.js';

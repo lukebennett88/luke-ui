@@ -67,6 +67,7 @@
 		"./text-input-field": "./dist/text-input-field.js",
 		"./theme": "./dist/theme.js",
 		"./theme/compiler": "./dist/theme/compiler.js",
+		"./tooltip": "./dist/tooltip.js",
 		"./utils": "./dist/utils.js",
 		"./visually-hidden": "./dist/visually-hidden.js",
 		"./package.json": "./package.json",
@@ -110,6 +111,7 @@
 		"@vanilla-extract/recipes": "catalog:",
 		"csstype": "catalog:",
 		"react-aria": "catalog:",
+		"react-stately": "catalog:",
 		"spin-doctor": "catalog:"
 	},
 	"devDependencies": {

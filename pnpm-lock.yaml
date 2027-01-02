@@ -375,6 +375,9 @@ catalogs:
     react-router:
       specifier: ^8.5.5
       version: 8.5.5
+    react-stately:
+      specifier: ^3.52.0
+      version: 3.52.0
     remark-mdx:
       specifier: ^3.1.1
       version: 3.1.1
@@ -743,6 +746,9 @@ importers:
       react-aria:
         specifier: 'catalog:'
         version: 3.54.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-stately:
+        specifier: 'catalog:'
+        version: 3.52.0(@types/react@19.3.4)(react@19.3.1)
       spin-doctor:
         specifier: 'catalog:'
         version: 0.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

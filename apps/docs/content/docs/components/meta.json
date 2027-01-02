@@ -37,6 +37,7 @@
 		"---Overlays---",
 		"overlays/alert-dialog",
 		"overlays/dialog",
+		"overlays/tooltip",
 		"---Typography---",
 		"typography/blockquote",
 		"typography/code",

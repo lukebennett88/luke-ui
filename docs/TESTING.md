@@ -7,7 +7,7 @@ test. These are all the suites:
 
 | Suite                             | What it protects                                                                 | Where                                                 | Command                                                |
 | --------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
-| Component behaviour and axe       | Button, the form fields, and the dialogs                                         | `core/<component>/*.browser.test.tsx`                 | `pnpm test:browser`                                    |
+| Component behaviour and axe       | Button, the form fields, the dialogs, and Tooltip                                | `core/<component>/*.browser.test.tsx`                 | `pnpm test:browser`                                    |
 | Layout                            | `GridItem` placement, and how responsive Box and Bleed props override each other | The Grid, Box, and Bleed component tests              | `pnpm test:browser`                                    |
 | Cascade layers                    | The layer order in the built stylesheet                                          | `core/styles/layer-order.browser.test.ts`             | `pnpm test:browser`                                    |
 | Page background                   | The base surface fills a page shorter than the window                            | `core/styles/global-styles.browser.test.tsx`          | `pnpm test:browser`                                    |
