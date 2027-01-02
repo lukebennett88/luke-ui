@@ -7,6 +7,7 @@ import type { TooltipProps } from '../../exports/tooltip.js';
 
 const buttonRef: Ref<HTMLButtonElement> = { current: null };
 const anchorRef: Ref<HTMLAnchorElement> = { current: null };
+const buttonProps: ComponentProps<'button'> = { type: 'button' };
 function onButtonFocus(_event: FocusEvent<HTMLButtonElement>) {}
 function onButtonKeyDown(_event: KeyboardEvent<HTMLButtonElement>) {}
 function onInputFocus(_event: FocusEvent<HTMLInputElement>) {}
@@ -47,6 +48,8 @@ test('getTriggerProps fits Luke UI and native triggers, with their own handlers 
 				}),
 			);
 			assertType<ComponentProps<'input'>>(getTriggerProps());
+			// A component that wraps a control can pass all of its props.
+			assertType<ComponentProps<'button'>>(getTriggerProps(buttonProps));
 			return null;
 		},
 	});
