@@ -31,9 +31,18 @@ interface TooltipTriggerProps {
 	onPointerLeave: PointerEventHandler;
 }
 
-type GetTriggerProps = <TriggerRef = undefined>(
-	ownProps?: Partial<TooltipTriggerProps> & { ref?: TriggerRef },
-) => TooltipTriggerProps & { ref?: TriggerRef };
+type OwnTriggerProps = Partial<TooltipTriggerProps> & { ref?: unknown };
+
+/**
+ * Returns the control's own `ref` and handlers with their own types, so TypeScript rejects one that is
+ * for another element, as it does without a tooltip.
+ */
+type GetTriggerProps = <OwnProps = {}>(
+	ownProps?: OwnTriggerProps &
+		OwnProps &
+		Record<Exclude<keyof OwnProps, keyof OwnTriggerProps>, never>,
+) => Omit<OwnProps, 'aria-describedby'> &
+	Omit<TooltipTriggerProps, Exclude<keyof OwnProps, 'aria-describedby'>>;
 
 interface _TooltipProps {
 	/**
@@ -92,7 +101,8 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 		return () => observer.disconnect();
 	}, [state]);
 
-	const getTriggerProps: GetTriggerProps = (ownProps = {}) => ({
+	// TypeScript cannot tell that each of the control's own handlers still runs under its own name.
+	const getTriggerProps = ((ownProps: OwnTriggerProps = {}): TooltipTriggerProps => ({
 		...ownProps,
 		'aria-describedby': joinIds(ownProps['aria-describedby'], triggerProps['aria-describedby']),
 		onBlur: chain(ownProps.onBlur, triggerProps.onBlur),
@@ -115,7 +125,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 			triggerProps.onPointerEnter?.(event);
 		},
 		onPointerLeave: chain(ownProps.onPointerLeave, triggerProps.onPointerLeave),
-	});
+	})) as GetTriggerProps;
 
 	return (
 		<>

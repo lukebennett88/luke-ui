@@ -1,4 +1,4 @@
-import type { ComponentProps, FocusEvent, Ref } from 'react';
+import type { ComponentProps, FocusEvent, KeyboardEvent, Ref } from 'react';
 import { assertType, test } from 'vite-plus/test';
 import type { ButtonProps } from '../../exports/button.js';
 import type { IconButtonProps } from '../../exports/icon-button.js';
@@ -7,9 +7,12 @@ import type { TooltipProps } from '../../exports/tooltip.js';
 
 const buttonRef: Ref<HTMLButtonElement> = { current: null };
 const anchorRef: Ref<HTMLAnchorElement> = { current: null };
-function onFocus(_event: FocusEvent<HTMLButtonElement>) {}
+function onButtonFocus(_event: FocusEvent<HTMLButtonElement>) {}
+function onButtonKeyDown(_event: KeyboardEvent<HTMLButtonElement>) {}
+function onInputFocus(_event: FocusEvent<HTMLInputElement>) {}
+function onInputKeyDown(_event: KeyboardEvent<HTMLInputElement>) {}
 /** Only the control's own prop type has `continuePropagation`. */
-const onKeyDown: IconButtonProps['onKeyDown'] = (event) => event.continuePropagation();
+const onIconButtonKeyDown: IconButtonProps['onKeyDown'] = (event) => event.continuePropagation();
 
 test('getTriggerProps fits Luke UI and native triggers, with their own handlers and ref', () => {
 	assertType<TooltipProps>({
@@ -21,8 +24,9 @@ test('getTriggerProps fits Luke UI and native triggers, with their own handlers 
 				icon: 'copy',
 				...getTriggerProps({
 					'aria-describedby': 'hint',
-					onFocus,
-					onKeyDown,
+					// React Aria types this event's target as any element.
+					onFocus: (event) => event.currentTarget.id,
+					onKeyDown: onIconButtonKeyDown,
 					onPointerEnter: (event) => event.clientX,
 					ref: buttonRef,
 				}),
@@ -32,23 +36,36 @@ test('getTriggerProps fits Luke UI and native triggers, with their own handlers 
 				href: '/',
 				...getTriggerProps({ ref: anchorRef }),
 			});
-			assertType<ComponentProps<'button'>>(getTriggerProps({ onFocus, ref: buttonRef }));
+			assertType<IconButtonProps['onKeyDown']>(
+				getTriggerProps({ onKeyDown: onButtonKeyDown }).onKeyDown,
+			);
+			assertType<ComponentProps<'button'>>(
+				getTriggerProps({
+					onFocus: onButtonFocus,
+					onKeyDown: onIconButtonKeyDown,
+					ref: buttonRef,
+				}),
+			);
 			assertType<ComponentProps<'input'>>(getTriggerProps());
 			return null;
 		},
 	});
 });
 
-test('getTriggerProps rejects a ref for another element, and props it does not combine', () => {
+test('getTriggerProps rejects a ref or handler for another element, and props it does not combine', () => {
 	assertType<TooltipProps>({
 		content: 'Copy to clipboard',
 		children({ getTriggerProps }) {
 			// @ts-expect-error The ref is for a link.
 			assertType<ComponentProps<'button'>>(getTriggerProps({ ref: anchorRef }));
+			// @ts-expect-error The handler is for an input.
+			assertType<ComponentProps<'button'>>(getTriggerProps({ onFocus: onInputFocus }));
+			// @ts-expect-error The handler is for an input.
+			assertType<ComponentProps<'button'>>(getTriggerProps({ onKeyDown: onInputKeyDown }));
 			// @ts-expect-error A string is not a handler.
 			getTriggerProps({ onFocus: 'focus' });
 			// @ts-expect-error `isDisabled` belongs on the trigger itself.
-			getTriggerProps({ isDisabled: true });
+			getTriggerProps({ isDisabled: true, ref: buttonRef });
 			return null;
 		},
 	});
