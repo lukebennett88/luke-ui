@@ -1,4 +1,4 @@
-import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { useInsertionEffect, useLayoutEffect, useRef, useState } from 'react';
 import type {
 	FocusEvent,
 	FocusEventHandler,
@@ -8,7 +8,6 @@ import type {
 	PointerEvent,
 	PointerEventHandler,
 	ReactNode,
-	Ref,
 	RefObject,
 } from 'react';
 import { Tooltip as RacTooltip, TooltipTriggerStateContext } from 'react-aria-components/Tooltip';
@@ -185,7 +184,7 @@ interface TooltipBubbleProps {
 	content: string;
 	onOpenIdChange: (openId: string | undefined) => void;
 	placement: RacTooltipProps['placement'];
-	ref: Ref<TooltipTriggerProps>;
+	ref: RefObject<TooltipTriggerProps | null>;
 	triggerRef: RefObject<TriggerElement | null>;
 }
 
@@ -199,7 +198,11 @@ function TooltipBubble(props: TooltipBubbleProps): JSX.Element {
 	const { tooltipProps, triggerProps } = useTooltipTrigger({}, state, triggerRef);
 	const openId = triggerProps['aria-describedby'];
 
-	useImperativeHandle(ref, () => triggerProps);
+	// An insertion effect runs before `autoFocus` and every layout effect, so a trigger that takes focus
+	// as it mounts finds these handlers. `useImperativeHandle` sets them too late.
+	useInsertionEffect(() => {
+		ref.current = triggerProps;
+	});
 
 	useLayoutEffect(() => {
 		onOpenIdChange(openId);

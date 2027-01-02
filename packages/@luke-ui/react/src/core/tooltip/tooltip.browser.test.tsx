@@ -4,7 +4,7 @@ import { Dialog, DialogTrigger } from '@luke-ui/react/dialog';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { Link } from '@luke-ui/react/link';
 import { Tooltip } from '@luke-ui/react/tooltip';
-import { act, createRef, useEffect, useState } from 'react';
+import { act, createRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { assert, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
@@ -103,6 +103,67 @@ test('opens at once on keyboard focus, and after a delay on hover', async () => 
 	expect(tooltip().elements()).toHaveLength(1);
 	await waitForTooltipEnter();
 });
+
+const focusSources = ['autoFocus', 'its own layout effect', 'an earlier layout effect'] as const;
+
+function SelfFocusingButton({
+	focusedBy,
+	...props
+}: ComponentProps<'button'> & { focusedBy: (typeof focusSources)[number] }) {
+	const ref = useRef<HTMLButtonElement>(null);
+	useLayoutEffect(() => {
+		if (focusedBy === 'its own layout effect') ref.current?.focus();
+	}, [focusedBy]);
+
+	return (
+		<button
+			{...props}
+			// oxlint-disable-next-line jsx-a11y/no-autofocus
+			autoFocus={focusedBy === 'autoFocus'}
+			ref={ref}
+		>
+			Copy
+		</button>
+	);
+}
+
+/** Its layout effect runs before the layout effects of anything that renders after it. */
+function FocusOnMount({ id }: { id: string }) {
+	useLayoutEffect(() => document.getElementById(id)?.focus(), [id]);
+	return null;
+}
+
+for (const focusedBy of focusSources) {
+	test(`opens when a key press mounts a trigger that takes focus from ${focusedBy}`, async () => {
+		function Example() {
+			const [isShown, setIsShown] = useState(false);
+			return (
+				<Scene>
+					<Button onPress={() => setIsShown(true)}>Show</Button>
+					{isShown && (
+						<>
+							{focusedBy === 'an earlier layout effect' && <FocusOnMount id="copy" />}
+							<Tooltip content="Copy to clipboard">
+								{({ getTriggerProps }) => (
+									<SelfFocusingButton focusedBy={focusedBy} id="copy" {...getTriggerProps()} />
+								)}
+							</Tooltip>
+						</>
+					)}
+				</Scene>
+			);
+		}
+		render(<Example />);
+		await act(() => focusViaKeyboard(page.getByRole('button', { name: 'Show' })));
+
+		await act(() => userEvent.keyboard('{Enter}'));
+		const trigger = page.getByRole('button', { name: 'Copy' });
+		expect(trigger.element()).toHaveFocus();
+		await waitForTooltipEnter();
+		await expect.element(tooltip()).toBeVisible();
+		expect(getDescribedText(trigger.element())).toBe('Copy to clipboard');
+	});
+}
 
 for (const place of ['on the page', 'in a dialog'] as const) {
 	test(`stays open while the pointer is on the tooltip, ${place}`, async () => {
