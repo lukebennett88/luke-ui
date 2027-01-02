@@ -47,9 +47,18 @@ interface TriggerNameProps {
 
 /**
  * Returns the control's own `ref` and handlers with their own types, so TypeScript rejects one that is
- * for another element, as it does without a tooltip.
+ * for another element, as it does without a tooltip. Each overload also returns the naming props that
+ * it requires, so TypeScript accepts them as the name of an `IconButton`. The last overload requires
+ * none, so it takes a whole props object that may have no name.
  */
-type GetTriggerProps = <
+type GetTriggerProps = (() => TooltipTriggerProps<undefined>) &
+	GetNamedTriggerProps<'aria-label' | 'aria-labelledby'> &
+	GetNamedTriggerProps<'aria-label'> &
+	GetNamedTriggerProps<'aria-labelledby'> &
+	GetNamedTriggerProps<never>;
+
+type GetNamedTriggerProps<Name extends keyof TriggerNameProps> = <
+	NameValue extends string | undefined,
 	TriggerRef = undefined,
 	OnBlur extends FocusEventHandler = FocusEventHandler,
 	OnFocus extends FocusEventHandler = FocusEventHandler,
@@ -58,7 +67,8 @@ type GetTriggerProps = <
 	OnPointerEnter extends PointerEventHandler = PointerEventHandler,
 	OnPointerLeave extends PointerEventHandler = PointerEventHandler,
 >(
-	ownProps?: TriggerNameProps &
+	ownProps?: Record<Name, NameValue> &
+		TriggerNameProps &
 		TooltipTriggerProps<
 			TriggerRef,
 			OnBlur,
@@ -68,15 +78,16 @@ type GetTriggerProps = <
 			OnPointerEnter,
 			OnPointerLeave
 		>,
-) => TooltipTriggerProps<
-	TriggerRef,
-	OnBlur,
-	OnFocus,
-	OnKeyDown,
-	OnPointerDown,
-	OnPointerEnter,
-	OnPointerLeave
->;
+) => Record<Name, NameValue> &
+	TooltipTriggerProps<
+		TriggerRef,
+		OnBlur,
+		OnFocus,
+		OnKeyDown,
+		OnPointerDown,
+		OnPointerEnter,
+		OnPointerLeave
+	>;
 
 interface _TooltipProps {
 	/**
