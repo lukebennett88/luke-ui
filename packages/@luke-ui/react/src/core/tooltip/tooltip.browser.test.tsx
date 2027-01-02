@@ -49,7 +49,10 @@ function CopyButton(props: { isDisabled?: boolean; isPending?: boolean }) {
 	);
 }
 
-/** Puts the hover delay on a fake clock. `userEvent` and polling keep their own timers. */
+/**
+ * Puts the hover delay on a fake clock. `userEvent` keeps its own timers. A polling assertion moves
+ * this clock on by its interval each time it retries.
+ */
 function installFakeClock() {
 	vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 	onTestFinished(() => {
@@ -57,10 +60,15 @@ function installFakeClock() {
 	});
 }
 
-function advance(milliseconds: number) {
-	act(() => {
+async function advance(milliseconds: number) {
+	await act(async () => {
 		vi.advanceTimersByTime(milliseconds);
 	});
+}
+
+/** Waits inside `act`, because React Aria sets state again on the first frame after opening. */
+async function waitForTooltipEnter() {
+	await act(() => waitForOverlayEnter(tooltip().element()));
 }
 
 /**
@@ -79,19 +87,21 @@ test('opens at once on keyboard focus, and after a delay on hover', async () => 
 	render(<CopyButton />);
 	const trigger = page.getByRole('button', { name: 'Copy' });
 
-	await focusViaKeyboard(trigger);
+	await act(() => focusViaKeyboard(trigger));
+	await waitForTooltipEnter();
 	await expect.element(tooltip()).toHaveTextContent('Copy to clipboard');
 	expect(getDescribedText(trigger.element())).toBe('Copy to clipboard');
-	await userEvent.tab();
-	await expect.element(tooltip()).not.toBeInTheDocument();
+	await act(() => userEvent.tab());
+	await act(() => expect.element(tooltip()).not.toBeInTheDocument());
 
 	// React Aria skips the delay for a short time after a tooltip closes.
-	advance(HOVER_DELAY_MS);
+	await advance(HOVER_DELAY_MS);
 	await hover(trigger);
-	advance(HOVER_DELAY_MS - 1);
+	await advance(HOVER_DELAY_MS - 1);
 	expect(tooltip().elements()).toHaveLength(0);
-	advance(1);
+	await advance(1);
 	expect(tooltip().elements()).toHaveLength(1);
+	await waitForTooltipEnter();
 });
 
 for (const place of ['on the page', 'in a dialog'] as const) {
@@ -108,17 +118,17 @@ for (const place of ['on the page', 'in a dialog'] as const) {
 		);
 		const trigger = page.getByRole('button', { name: 'Copy' });
 		await hover(trigger);
-		advance(HOVER_DELAY_MS);
-		await waitForOverlayEnter(tooltip().element());
+		await advance(HOVER_DELAY_MS);
+		await waitForTooltipEnter();
 
 		await hover(tooltip());
 		expect(tooltip().element().matches(':hover')).toBe(true);
-		advance(CLOSE_DELAY_MS);
+		await advance(CLOSE_DELAY_MS);
 		expect(trigger.element()).toHaveAttribute('aria-describedby', tooltip().element().id);
 
 		await hover(page.getByRole('button', { name: 'Next' }));
-		advance(CLOSE_DELAY_MS);
-		await expect.element(tooltip()).not.toBeInTheDocument();
+		await advance(CLOSE_DELAY_MS);
+		await act(() => expect.element(tooltip()).not.toBeInTheDocument());
 	});
 }
 
@@ -133,15 +143,17 @@ test('closes when a dialog opens over the page and the pointer stays on the tool
 			<CopyButton />
 		</>,
 	);
-	await focusViaKeyboard(page.getByRole('button', { name: 'Open dialog' }));
+	await act(() => focusViaKeyboard(page.getByRole('button', { name: 'Open dialog' })));
 	await hover(page.getByRole('button', { name: 'Copy' }));
-	advance(HOVER_DELAY_MS);
-	await waitForOverlayEnter(tooltip().element());
+	await advance(HOVER_DELAY_MS);
+	await waitForTooltipEnter();
 	await hover(tooltip());
 
-	await userEvent.keyboard('{Enter}');
-	await expect.element(page.getByRole('dialog', { name: 'Example dialog' })).toBeVisible();
-	await expect.element(tooltip()).not.toBeInTheDocument();
+	await act(() => userEvent.keyboard('{Enter}'));
+	await act(() =>
+		expect.element(page.getByRole('dialog', { name: 'Example dialog' })).toBeVisible(),
+	);
+	await act(() => expect.element(tooltip()).not.toBeInTheDocument());
 });
 
 test('keeps the props the trigger already had, and sits beside the trigger', async () => {
@@ -171,8 +183,8 @@ test('keeps the props the trigger already had, and sits beside the trigger', asy
 	const trigger = page.getByRole('button', { name: 'Copy' });
 	expect(ref.current).toBe(trigger.element());
 
-	await focusViaKeyboard(trigger);
-	await waitForOverlayEnter(tooltip().element());
+	await act(() => focusViaKeyboard(trigger));
+	await waitForTooltipEnter();
 	expect(getDescribedText(trigger.element())).toBe('Copies the link. Copy to clipboard');
 	const tooltipBounds = tooltip().element().getBoundingClientRect();
 	const triggerBounds = trigger.element().getBoundingClientRect();
@@ -180,10 +192,10 @@ test('keeps the props the trigger already had, and sits beside the trigger', asy
 	expect(tooltipBounds.top - triggerBounds.bottom).toBeLessThan(10);
 	expect(inlineCentre(tooltipBounds)).toBeCloseTo(inlineCentre(triggerBounds), 0);
 
-	await userEvent.keyboard('{Shift}');
-	await userEvent.click(trigger);
-	await userEvent.unhover(trigger);
-	await userEvent.tab();
+	await act(() => userEvent.keyboard('{Shift}'));
+	await act(() => userEvent.click(trigger));
+	await act(() => userEvent.unhover(trigger));
+	await act(() => userEvent.tab());
 	const unused = Object.entries(handlers).filter(([, handler]) => handler.mock.calls.length === 0);
 	expect(unused.map(([name]) => name)).toEqual([]);
 	await expect.element(trigger).toHaveAttribute('aria-describedby', 'hint');
@@ -201,8 +213,8 @@ test('moves below its trigger when there is no room above', async () => {
 	);
 	const trigger = page.getByRole('button', { name: 'Copy' });
 
-	await focusViaKeyboard(trigger);
-	await waitForOverlayEnter(tooltip().element());
+	await act(() => focusViaKeyboard(trigger));
+	await waitForTooltipEnter();
 	expect(tooltip().element().getBoundingClientRect().top).toBeGreaterThan(
 		trigger.element().getBoundingClientRect().bottom,
 	);
@@ -230,7 +242,8 @@ test('describes the control that Box renders through renderRoot, and keeps the r
 	const trigger = page.getByRole('button', { name: 'Copy' });
 	expect(ref.current).toBe(trigger.element());
 
-	await focusViaKeyboard(trigger);
+	await act(() => focusViaKeyboard(trigger));
+	await waitForTooltipEnter();
 	await expect.element(tooltip()).toBeVisible();
 	expect(getDescribedText(trigger.element())).toBe('Copy to clipboard');
 });
@@ -248,7 +261,8 @@ test('shows on a focusable trigger that is only aria-disabled', async () => {
 		</Scene>,
 	);
 
-	await focusViaKeyboard(page.getByRole('button', { name: 'Copy' }));
+	await act(() => focusViaKeyboard(page.getByRole('button', { name: 'Copy' })));
+	await waitForTooltipEnter();
 	await expect.element(tooltip()).toBeVisible();
 });
 
@@ -258,28 +272,31 @@ test('shows on a pending trigger, and on a disabled one only after it is enabled
 	const trigger = page.getByRole('button', { name: 'Copy' });
 
 	await hover(trigger);
-	advance(HOVER_DELAY_MS);
+	await advance(HOVER_DELAY_MS);
+	await waitForTooltipEnter();
 	await expect.element(tooltip()).toBeVisible();
 
-	// The pointer is still over the trigger when it becomes disabled.
-	rerender(<CopyButton isDisabled />);
-	await expect.element(tooltip()).not.toBeInTheDocument();
+	// The pointer is still over the trigger when it becomes disabled. `act` is async because `Tooltip`
+	// observes that change, and closes after `rerender` returns.
+	await act(async () => rerender(<CopyButton isDisabled />));
+	await act(() => expect.element(tooltip()).not.toBeInTheDocument());
 
 	await hover(trigger);
-	advance(HOVER_DELAY_MS);
+	await advance(HOVER_DELAY_MS);
 	expect(tooltip().elements()).toHaveLength(0);
 
 	// The trigger becomes disabled while the tooltip waits to open.
 	rerender(<CopyButton />);
 	await hover(trigger);
-	advance(HOVER_DELAY_MS - 1);
+	await advance(HOVER_DELAY_MS - 1);
 	rerender(<CopyButton isDisabled />);
-	advance(1);
-	await expect.element(tooltip()).not.toBeInTheDocument();
+	await advance(1);
+	await act(() => expect.element(tooltip()).not.toBeInTheDocument());
 
 	rerender(<CopyButton />);
 	await hover(trigger);
-	advance(HOVER_DELAY_MS);
+	await advance(HOVER_DELAY_MS);
+	await waitForTooltipEnter();
 	await expect.element(tooltip()).toBeVisible();
 });
 
@@ -299,11 +316,12 @@ test('closes when its trigger is a focused link that becomes disabled', async ()
 	}
 	const { rerender } = render(<HelpLink />);
 
-	await focusViaKeyboard(page.getByRole('link', { name: 'Help' }));
+	await act(() => focusViaKeyboard(page.getByRole('link', { name: 'Help' })));
+	await waitForTooltipEnter();
 	await expect.element(tooltip()).toBeVisible();
 
-	rerender(<HelpLink isDisabled />);
-	await expect.element(tooltip()).not.toBeInTheDocument();
+	await act(async () => rerender(<HelpLink isDisabled />));
+	await act(() => expect.element(tooltip()).not.toBeInTheDocument());
 });
 
 const SELF_CHANGE_DELAY_MS = 2000;
@@ -346,14 +364,15 @@ for (const change of ['disabled', 'removed', 'replaced'] as const) {
 		// trigger that leaves the page.
 		if (change === 'disabled') {
 			await hover(trigger);
-			advance(HOVER_DELAY_MS);
+			await advance(HOVER_DELAY_MS);
 		} else {
-			await focusViaKeyboard(trigger);
+			await act(() => focusViaKeyboard(trigger));
 		}
+		await waitForTooltipEnter();
 		await expect.element(tooltip()).toBeVisible();
 
-		advance(SELF_CHANGE_DELAY_MS);
-		await expect.element(tooltip()).not.toBeInTheDocument();
+		await advance(SELF_CHANGE_DELAY_MS);
+		await act(() => expect.element(tooltip()).not.toBeInTheDocument());
 		for (const element of trigger.elements()) {
 			expect(element).not.toHaveAttribute('aria-describedby');
 		}
@@ -383,27 +402,28 @@ test('in a modal dialog, Escape closes the tooltip first, and Tab moves on from 
 	);
 	const search = page.getByRole('button', { name: 'Search' });
 
-	await focusViaKeyboard(search);
-	await focusViaKeyboard(page.getByRole('button', { name: 'Copy' }));
+	await act(() => focusViaKeyboard(search));
+	await act(() => focusViaKeyboard(page.getByRole('button', { name: 'Copy' })));
+	await waitForTooltipEnter();
 	await expect.element(tooltip()).toBeVisible();
 
-	await userEvent.keyboard('{Escape}');
-	await expect.element(tooltip()).not.toBeInTheDocument();
+	await act(() => userEvent.keyboard('{Escape}'));
+	await act(() => expect.element(tooltip()).not.toBeInTheDocument());
 	expect(onOpenChange).not.toHaveBeenCalled();
 
-	await userEvent.tab();
+	await act(() => userEvent.tab());
 	await expect.element(search).toHaveFocus();
-	await userEvent.keyboard('{Escape}');
+	await act(() => userEvent.keyboard('{Escape}'));
 	expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
 });
 
 test('has no axe violations while open', async () => {
 	const { container } = render(<CopyButton />);
 
-	await focusViaKeyboard(page.getByRole('button', { name: 'Copy' }));
+	await act(() => focusViaKeyboard(page.getByRole('button', { name: 'Copy' })));
 	const bubble = tooltip().element();
 	assert(bubble instanceof HTMLElement);
-	await waitForOverlayEnter(bubble);
+	await waitForTooltipEnter();
 
 	await expectNoAxeViolations(container);
 	await expectNoAxeViolations(bubble);
@@ -424,8 +444,8 @@ for (const appearance of visualAppearances) {
 			</Stack>,
 			{ appearance },
 		);
-		await focusViaKeyboard(page.getByRole('button', { name: 'Copy' }));
-		await waitForOverlayEnter(tooltip().element());
+		await act(() => focusViaKeyboard(page.getByRole('button', { name: 'Copy' })));
+		await waitForTooltipEnter();
 
 		await captureVisualAppearance(
 			page.elementLocator(document.body),

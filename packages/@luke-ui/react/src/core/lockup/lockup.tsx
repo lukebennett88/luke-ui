@@ -1,6 +1,7 @@
 import { createContext, use } from 'react';
 import type { JSX } from 'react';
 import { Box, omitUnsupportedSprinklesProps } from '../box/box.js';
+import type { BoxProps } from '../box/box.js';
 import { layoutProperties } from '../styles/layout-props.js';
 import type { LayoutProps } from '../styles/layout-props.js';
 import type { RequiredInitialResponsive } from '../styles/responsive.js';
@@ -23,64 +24,48 @@ export type LockupBodyProps = Prettify<_LockupBodyElementProps | _LockupBodyRend
  */
 export function Lockup({
 	className,
-	elementType,
 	gap,
 	railAlignment = 'firstLine',
-	renderRoot,
 	...props
 }: LockupProps): JSX.Element {
 	const parent = use(LockupContext);
-	const rootElement = resolveRootElement(elementType, renderRoot, parent.isPhrasing);
+	const rootProps = resolveRootElement(
+		omitUnsupportedSprinklesProps(props, layoutProperties),
+		parent.isPhrasing,
+	);
 	// A caller-owned root can be any element, so it keeps the surrounding mode.
 	const isPhrasing =
-		rootElement.renderRoot == null ? rootElement.elementType === 'span' : parent.isPhrasing;
+		rootProps.renderRoot == null ? rootProps.elementType === 'span' : parent.isPhrasing;
 	const { root } = lockupRecipe({ isInline: isPhrasing, railAlignment });
 
 	return (
 		<LockupContext.Provider value={{ isPhrasing, railAlignment }}>
-			<Box
-				{...omitUnsupportedSprinklesProps(props, layoutProperties)}
-				{...rootElement}
-				className={root({ className })}
-				gap={gap}
-			/>
+			<Box {...rootProps} className={root({ className })} gap={gap} />
 		</LockupContext.Provider>
 	);
 }
 
 /** Supporting content beside a `LockupBody` that keeps its intrinsic inline size. */
-export function LockupRail({
-	className,
-	elementType,
-	renderRoot,
-	...props
-}: LockupRailProps): JSX.Element {
+export function LockupRail({ className, ...props }: LockupRailProps): JSX.Element {
 	const { isPhrasing, railAlignment } = use(LockupContext);
 	const { rail } = lockupRecipe({ railAlignment });
 
 	return (
 		<Box
-			{...omitUnsupportedSprinklesProps(props, railProperties)}
-			{...resolveRootElement(elementType, renderRoot, isPhrasing)}
+			{...resolveRootElement(omitUnsupportedSprinklesProps(props, railProperties), isPhrasing)}
 			className={rail({ className })}
 		/>
 	);
 }
 
 /** The primary content of a `Lockup`. It grows and shrinks to fill the space the rails leave. */
-export function LockupBody({
-	className,
-	elementType,
-	renderRoot,
-	...props
-}: LockupBodyProps): JSX.Element {
+export function LockupBody({ className, ...props }: LockupBodyProps): JSX.Element {
 	const { isPhrasing } = use(LockupContext);
 	const { body } = lockupRecipe();
 
 	return (
 		<Box
-			{...omitUnsupportedSprinklesProps(props, bodyProperties)}
-			{...resolveRootElement(elementType, renderRoot, isPhrasing)}
+			{...resolveRootElement(omitUnsupportedSprinklesProps(props, bodyProperties), isPhrasing)}
 			className={body({ className })}
 		/>
 	);
@@ -99,21 +84,11 @@ const LockupContext = createContext<LockupContextValue>({
 	railAlignment: 'firstLine',
 });
 
-type RenderRoot = BoxLikeRenderProps['renderRoot'];
-
-type RootElement =
-	| { elementType: 'div' | 'li' | 'span'; renderRoot?: undefined }
-	| { elementType?: undefined; renderRoot: RenderRoot };
-
 /** Keeps a caller-owned root, or picks the element, defaulting to `span` in phrasing mode. */
-function resolveRootElement(
-	elementType: 'div' | 'li' | 'span' | undefined,
-	renderRoot: RenderRoot | undefined,
-	isPhrasing: boolean,
-): RootElement {
-	if (renderRoot != null) return { renderRoot };
+function resolveRootElement(props: BoxProps, isPhrasing: boolean): BoxProps {
+	if (props.renderRoot != null) return props;
 
-	return { elementType: elementType ?? (isPhrasing ? 'span' : 'div') };
+	return { ...props, elementType: props.elementType ?? (isPhrasing ? 'span' : 'div') };
 }
 
 interface _LockupOwnProps {
