@@ -21,28 +21,56 @@ const OPEN_DELAY_MS = 600;
 
 type TriggerElement = Element & HTMLOrSVGElement;
 
-interface TooltipTriggerProps {
-	'aria-describedby': string | undefined;
-	onBlur: FocusEventHandler;
-	onFocus: FocusEventHandler;
-	onKeyDown: KeyboardEventHandler;
-	onPointerDown: PointerEventHandler;
-	onPointerEnter: PointerEventHandler;
-	onPointerLeave: PointerEventHandler;
+interface TooltipTriggerProps<
+	TriggerRef = unknown,
+	OnBlur = FocusEventHandler,
+	OnFocus = FocusEventHandler,
+	OnKeyDown = KeyboardEventHandler,
+	OnPointerDown = PointerEventHandler,
+	OnPointerEnter = PointerEventHandler,
+	OnPointerLeave = PointerEventHandler,
+> {
+	'aria-describedby'?: string | undefined;
+	onBlur?: OnBlur | undefined;
+	onFocus?: OnFocus | undefined;
+	onKeyDown?: OnKeyDown | undefined;
+	onPointerDown?: OnPointerDown | undefined;
+	onPointerEnter?: OnPointerEnter | undefined;
+	onPointerLeave?: OnPointerLeave | undefined;
+	ref?: TriggerRef | undefined;
 }
-
-type OwnTriggerProps = Partial<TooltipTriggerProps> & { ref?: unknown };
 
 /**
  * Returns the control's own `ref` and handlers with their own types, so TypeScript rejects one that is
  * for another element, as it does without a tooltip.
  */
-type GetTriggerProps = <OwnProps = {}>(
-	ownProps?: OwnTriggerProps &
-		OwnProps &
-		Record<Exclude<keyof OwnProps, keyof OwnTriggerProps>, never>,
-) => Omit<OwnProps, 'aria-describedby'> &
-	Omit<TooltipTriggerProps, Exclude<keyof OwnProps, 'aria-describedby'>>;
+type GetTriggerProps = <
+	TriggerRef = undefined,
+	OnBlur extends FocusEventHandler = FocusEventHandler,
+	OnFocus extends FocusEventHandler = FocusEventHandler,
+	OnKeyDown extends KeyboardEventHandler = KeyboardEventHandler,
+	OnPointerDown extends PointerEventHandler = PointerEventHandler,
+	OnPointerEnter extends PointerEventHandler = PointerEventHandler,
+	OnPointerLeave extends PointerEventHandler = PointerEventHandler,
+>(
+	ownProps?: TooltipTriggerProps<
+		TriggerRef,
+		OnBlur,
+		OnFocus,
+		OnKeyDown,
+		OnPointerDown,
+		OnPointerEnter,
+		OnPointerLeave
+	>,
+) => TooltipTriggerProps<
+	TriggerRef,
+	OnBlur,
+	OnFocus,
+	OnKeyDown,
+	OnPointerDown,
+	OnPointerEnter,
+	OnPointerLeave
+>;
 
 interface _TooltipProps {
 	/**
@@ -102,7 +130,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 	}, [state]);
 
 	// TypeScript cannot tell that each of the control's own handlers still runs under its own name.
-	const getTriggerProps = ((ownProps: OwnTriggerProps = {}): TooltipTriggerProps => ({
+	const getTriggerProps = ((ownProps: TooltipTriggerProps = {}): TooltipTriggerProps => ({
 		...ownProps,
 		'aria-describedby': joinIds(ownProps['aria-describedby'], triggerProps['aria-describedby']),
 		onBlur: chain(ownProps.onBlur, triggerProps.onBlur),
