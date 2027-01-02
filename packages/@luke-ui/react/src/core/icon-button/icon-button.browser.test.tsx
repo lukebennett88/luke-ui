@@ -2,6 +2,7 @@ import { IconButton } from '@luke-ui/react/icon-button';
 import { act, createRef } from 'react';
 import { expect, test, vi } from 'vite-plus/test';
 import { page } from 'vite-plus/test/context';
+import { expectNoAxeViolations } from '../test-utils/axe.js';
 import { getDescribedText } from '../test-utils/get-described-text.js';
 import { render, visualAppearances } from '../test-utils/render.js';
 import { captureVisualAppearance, focusViaKeyboard, Grid } from '../test-utils/visual.js';
@@ -21,6 +22,12 @@ function IconButtonScene() {
 		</Grid>
 	);
 }
+
+test('the IconButton scene has no axe violations', async () => {
+	const { container } = render(<IconButtonScene />);
+
+	await expectNoAxeViolations(container);
+});
 
 test('shows its tooltip and keeps its own name, ref, description, and focus handler', async () => {
 	const onFocus = vi.fn<() => void>();
