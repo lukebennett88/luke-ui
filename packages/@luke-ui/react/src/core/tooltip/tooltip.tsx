@@ -210,9 +210,13 @@ function TooltipBubble(props: TooltipBubbleProps): JSX.Element {
 	const openId = triggerProps['aria-describedby'];
 
 	// An insertion effect runs before `autoFocus` and every layout effect, so a trigger that takes focus
-	// as it mounts finds these handlers. `useImperativeHandle` sets them too late.
+	// as it mounts finds these handlers. `useImperativeHandle` sets them too late. On an update, React
+	// runs the cleanup directly before the next setup, so no event finds the ref empty.
 	useInsertionEffect(() => {
 		ref.current = triggerProps;
+		return () => {
+			ref.current = null;
+		};
 	});
 
 	useLayoutEffect(() => {
