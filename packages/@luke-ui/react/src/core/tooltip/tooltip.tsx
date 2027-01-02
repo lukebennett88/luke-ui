@@ -1,4 +1,4 @@
-import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
 import type {
 	FocusEvent,
 	FocusEventHandler,
@@ -22,14 +22,23 @@ const OPEN_DELAY_MS = 600;
 
 type TriggerElement = Element & HTMLOrSVGElement;
 
-interface TooltipTriggerProps {
+interface TooltipTriggerProps<
+	TriggerRef = unknown,
+	OnBlur = FocusEventHandler,
+	OnFocus = FocusEventHandler,
+	OnKeyDown = KeyboardEventHandler,
+	OnPointerDown = PointerEventHandler,
+	OnPointerEnter = PointerEventHandler,
+	OnPointerLeave = PointerEventHandler,
+> {
 	'aria-describedby'?: string | undefined;
-	onBlur?: FocusEventHandler;
-	onFocus?: FocusEventHandler;
-	onKeyDown?: KeyboardEventHandler;
-	onPointerDown?: PointerEventHandler;
-	onPointerEnter?: PointerEventHandler;
-	onPointerLeave?: PointerEventHandler;
+	onBlur?: OnBlur | undefined;
+	onFocus?: OnFocus | undefined;
+	onKeyDown?: OnKeyDown | undefined;
+	onPointerDown?: OnPointerDown | undefined;
+	onPointerEnter?: OnPointerEnter | undefined;
+	onPointerLeave?: OnPointerLeave | undefined;
+	ref?: TriggerRef | undefined;
 }
 
 interface TriggerNameProps {
@@ -37,9 +46,38 @@ interface TriggerNameProps {
 	'aria-labelledby'?: string | undefined;
 }
 
-type GetTriggerProps = <TriggerRef = undefined>(
-	ownProps?: TooltipTriggerProps & TriggerNameProps & { ref?: TriggerRef },
-) => TooltipTriggerProps & { ref?: TriggerRef };
+/**
+ * Returns the control's own `ref` and handlers with their own types, so TypeScript rejects one that is
+ * for another element, as it does without a tooltip.
+ */
+type GetTriggerProps = <
+	TriggerRef = undefined,
+	OnBlur extends FocusEventHandler = FocusEventHandler,
+	OnFocus extends FocusEventHandler = FocusEventHandler,
+	OnKeyDown extends KeyboardEventHandler = KeyboardEventHandler,
+	OnPointerDown extends PointerEventHandler = PointerEventHandler,
+	OnPointerEnter extends PointerEventHandler = PointerEventHandler,
+	OnPointerLeave extends PointerEventHandler = PointerEventHandler,
+>(
+	ownProps?: TriggerNameProps &
+		TooltipTriggerProps<
+			TriggerRef,
+			OnBlur,
+			OnFocus,
+			OnKeyDown,
+			OnPointerDown,
+			OnPointerEnter,
+			OnPointerLeave
+		>,
+) => TooltipTriggerProps<
+	TriggerRef,
+	OnBlur,
+	OnFocus,
+	OnKeyDown,
+	OnPointerDown,
+	OnPointerEnter,
+	OnPointerLeave
+>;
 
 interface _TooltipProps {
 	/**
@@ -83,19 +121,13 @@ export type TooltipProps = Prettify<_TooltipProps>;
 export function Tooltip(props: TooltipProps): JSX.Element {
 	const { children, content, placement = 'top' } = props;
 	const triggerRef = useRef<TriggerElement>(null);
-	const bubbleRef = useRef<TooltipBubbleHandle>(null);
+	const bubbleRef = useRef<TooltipTriggerProps>(null);
 	const [openId, setOpenId] = useState<string>();
 
-	// Nothing else closes the tooltip when its trigger becomes disabled under the pointer, or when a
-	// React Aria link becomes disabled, which replaces its element. The check runs here because
-	// React Compiler skips `TooltipBubble` when only the trigger changes.
-	useEffect(() => {
-		if (!openId) return;
-		const trigger = triggerRef.current;
-		if (trigger && (!trigger.isConnected || isDisabled(trigger))) bubbleRef.current?.close();
-	});
-
-	const getTriggerProps: GetTriggerProps = (ownProps = {}) => {
+	// TypeScript cannot tell that each of the control's own handlers still runs under its own name.
+	const getTriggerProps = ((
+		ownProps: TooltipTriggerProps & TriggerNameProps = {},
+	): TooltipTriggerProps => {
 		if (!content) return ownProps;
 		const repeatsName = ownProps['aria-label'] === content && !ownProps['aria-labelledby'];
 		return {
@@ -122,7 +154,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 			},
 			onPointerEnter(event: PointerEvent<TriggerElement>) {
 				ownProps.onPointerEnter?.(event);
-				if (isDisabled(event.currentTarget)) return;
+				if (isUnavailable(event.currentTarget)) return;
 				triggerRef.current = event.currentTarget;
 				bubbleRef.current?.onPointerEnter?.(event);
 			},
@@ -131,7 +163,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 				bubbleRef.current?.onPointerLeave?.(event);
 			},
 		};
-	};
+	}) as GetTriggerProps;
 
 	return (
 		<>
@@ -149,15 +181,11 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 	);
 }
 
-interface TooltipBubbleHandle extends TooltipTriggerProps {
-	close: () => void;
-}
-
 interface TooltipBubbleProps {
 	content: string;
 	onOpenIdChange: (openId: string | undefined) => void;
 	placement: RacTooltipProps['placement'];
-	ref: Ref<TooltipBubbleHandle>;
+	ref: Ref<TooltipTriggerProps>;
 	triggerRef: RefObject<TriggerElement | null>;
 }
 
@@ -171,18 +199,40 @@ function TooltipBubble(props: TooltipBubbleProps): JSX.Element {
 	const { tooltipProps, triggerProps } = useTooltipTrigger({}, state, triggerRef);
 	const openId = triggerProps['aria-describedby'];
 
-	useImperativeHandle(ref, () => ({ ...triggerProps, close: () => state.close(true) }));
+	useImperativeHandle(ref, () => triggerProps);
 
 	useLayoutEffect(() => {
 		onOpenIdChange(openId);
 		return () => onOpenIdChange(undefined);
 	}, [onOpenIdChange, openId]);
 
+	// Nothing else closes the tooltip when its trigger becomes unavailable. That can happen without
+	// rendering this component, and a change to any ancestor can cause it, so this observes the
+	// document.
+	useLayoutEffect(() => {
+		if (!state.isOpen || !triggerRef.current) return;
+
+		function closeIfUnavailable() {
+			if (triggerRef.current && isUnavailable(triggerRef.current)) state.close(true);
+		}
+		closeIfUnavailable();
+		const observer = new MutationObserver(closeIfUnavailable);
+		observer.observe(triggerRef.current.ownerDocument, {
+			attributeFilter: ['disabled', 'data-disabled', 'inert'],
+			childList: true,
+			subtree: true,
+		});
+		return () => observer.disconnect();
+	}, [state, triggerRef]);
+
 	return (
 		<TooltipTriggerStateContext value={state}>
+			{/* A modal dialog makes an element outside it inert, which stops the pointer reaching the
+			tooltip, unless the element has React Aria's `data-react-aria-top-layer`. */}
 			<RacTooltip
 				{...tooltipProps}
 				className={tooltip}
+				data-react-aria-top-layer
 				offset={8}
 				placement={placement}
 				triggerRef={triggerRef}
@@ -197,7 +247,11 @@ function joinIds(...ids: Array<string | undefined>): string | undefined {
 	return ids.filter(Boolean).join(' ') || undefined;
 }
 
-/** A pending button is `aria-disabled` too, but it stays focusable and keeps its tooltip. */
-function isDisabled(element: Element): boolean {
-	return element.matches(':disabled, [data-disabled]');
+/**
+ * A disabled control cannot be focused, so it shows no tooltip. One that is only `aria-disabled`, such
+ * as a pending button, can be focused and keeps its tooltip. An open modal dialog makes the page
+ * behind it `inert`.
+ */
+function isUnavailable(trigger: Element): boolean {
+	return !trigger.isConnected || trigger.matches(':disabled, [data-disabled], [inert], [inert] *');
 }
