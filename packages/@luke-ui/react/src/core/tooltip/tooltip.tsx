@@ -1,5 +1,5 @@
 import { chain } from '@react-aria/utils';
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type {
 	FocusEvent,
 	FocusEventHandler,
@@ -74,12 +74,23 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 	const triggerRef = useRef<TriggerElement>(null);
 	const { tooltipProps, triggerProps } = useTooltipTrigger({}, state, triggerRef);
 
-	// Nothing else closes the tooltip when its trigger becomes disabled under the pointer, or when a
-	// React Aria link becomes disabled, which replaces its element.
-	useEffect(() => {
-		const trigger = triggerRef.current;
-		if (state.isOpen && trigger && (!trigger.isConnected || isDisabled(trigger))) state.close(true);
-	});
+	// Nothing else closes the tooltip when its trigger becomes unavailable. That can happen without
+	// rendering `Tooltip`, and a change to any ancestor can cause it, so this observes the document.
+	useLayoutEffect(() => {
+		if (!state.isOpen || !triggerRef.current) return;
+
+		function closeIfUnavailable() {
+			if (triggerRef.current && isUnavailable(triggerRef.current)) state.close(true);
+		}
+		closeIfUnavailable();
+		const observer = new MutationObserver(closeIfUnavailable);
+		observer.observe(triggerRef.current.ownerDocument, {
+			attributeFilter: ['disabled', 'data-disabled'],
+			childList: true,
+			subtree: true,
+		});
+		return () => observer.disconnect();
+	}, [state]);
 
 	const getTriggerProps: GetTriggerProps = (ownProps = {}) => ({
 		...ownProps,
@@ -99,7 +110,7 @@ export function Tooltip(props: TooltipProps): JSX.Element {
 		onPointerDown: chain(ownProps.onPointerDown, triggerProps.onPointerDown),
 		onPointerEnter(event: PointerEvent<TriggerElement>) {
 			ownProps.onPointerEnter?.(event);
-			if (isDisabled(event.currentTarget)) return;
+			if (isUnavailable(event.currentTarget)) return;
 			triggerRef.current = event.currentTarget;
 			triggerProps.onPointerEnter?.(event);
 		},
@@ -129,6 +140,6 @@ function joinIds(...ids: Array<string | undefined>): string | undefined {
 }
 
 /** A pending button is `aria-disabled` too, but it stays focusable and keeps its tooltip. */
-function isDisabled(element: Element): boolean {
-	return element.matches(':disabled, [data-disabled]');
+function isUnavailable(trigger: Element): boolean {
+	return !trigger.isConnected || trigger.matches(':disabled, [data-disabled]');
 }

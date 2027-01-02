@@ -3,8 +3,8 @@ import { Dialog } from '@luke-ui/react/dialog';
 import { IconButton } from '@luke-ui/react/icon-button';
 import { Link } from '@luke-ui/react/link';
 import { Tooltip } from '@luke-ui/react/tooltip';
-import { act, createRef } from 'react';
-import type { ReactNode } from 'react';
+import { act, createRef, useEffect, useState } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { assert, expect, onTestFinished, test, vi } from 'vite-plus/test';
 import { page, userEvent } from 'vite-plus/test/context';
 import type { Locator } from 'vite-plus/test/context';
@@ -140,7 +140,7 @@ function inlineCentre(bounds: DOMRect) {
 	return bounds.left + bounds.width / 2;
 }
 
-test('shows on a pending trigger but not a disabled one', async () => {
+test('shows on a pending trigger, and on a disabled one only after it is enabled', async () => {
 	installFakeClock();
 	const { rerender } = render(<CopyButton isPending />);
 	const trigger = page.getByRole('button', { name: 'Copy' });
@@ -156,6 +156,19 @@ test('shows on a pending trigger but not a disabled one', async () => {
 	await hover(trigger);
 	advance(HOVER_DELAY_MS);
 	expect(tooltip().elements()).toHaveLength(0);
+
+	// The trigger becomes disabled while the tooltip waits to open.
+	rerender(<CopyButton />);
+	await hover(trigger);
+	advance(HOVER_DELAY_MS - 1);
+	rerender(<CopyButton isDisabled />);
+	advance(1);
+	await expect.element(tooltip()).not.toBeInTheDocument();
+
+	rerender(<CopyButton />);
+	await hover(trigger);
+	advance(HOVER_DELAY_MS);
+	await expect.element(tooltip()).toBeVisible();
 });
 
 test('closes when its trigger is a focused link that becomes disabled', async () => {
@@ -180,6 +193,60 @@ test('closes when its trigger is a focused link that becomes disabled', async ()
 	rerender(<HelpLink isDisabled />);
 	await expect.element(tooltip()).not.toBeInTheDocument();
 });
+
+const SELF_CHANGE_DELAY_MS = 2000;
+
+/** Changes in its own state after a delay, so `Tooltip` does not render again. */
+function SelfChangingButton({
+	change,
+	...props
+}: ComponentProps<'button'> & { change: 'disabled' | 'removed' | 'replaced' }) {
+	const [hasChanged, setHasChanged] = useState(false);
+	useEffect(() => {
+		const timeout = setTimeout(() => setHasChanged(true), SELF_CHANGE_DELAY_MS);
+		return () => clearTimeout(timeout);
+	}, []);
+
+	if (hasChanged && change === 'removed') return null;
+	return (
+		<button
+			{...props}
+			disabled={hasChanged && change === 'disabled'}
+			key={hasChanged && change === 'replaced' ? 'replacement' : 'original'}
+		>
+			Copy
+		</button>
+	);
+}
+
+for (const change of ['disabled', 'removed', 'replaced'] as const) {
+	test(`closes when its trigger is ${change} without Tooltip rendering`, async () => {
+		installFakeClock();
+		render(
+			<Scene>
+				<Tooltip content="Copy to clipboard">
+					{({ getTriggerProps }) => <SelfChangingButton change={change} {...getTriggerProps()} />}
+				</Tooltip>
+			</Scene>,
+		);
+		const trigger = page.getByRole('button', { name: 'Copy' });
+		// React Aria closes the tooltip of a focused trigger that becomes disabled, and of a hovered
+		// trigger that leaves the page.
+		if (change === 'disabled') {
+			await hover(trigger);
+			advance(HOVER_DELAY_MS);
+		} else {
+			await focusViaKeyboard(trigger);
+		}
+		await expect.element(tooltip()).toBeVisible();
+
+		advance(SELF_CHANGE_DELAY_MS);
+		await expect.element(tooltip()).not.toBeInTheDocument();
+		for (const element of trigger.elements()) {
+			expect(element).not.toHaveAttribute('aria-describedby');
+		}
+	});
+}
 
 test('Tab moves on from the trigger inside a modal dialog', async () => {
 	render(
